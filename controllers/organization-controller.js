@@ -1,18 +1,18 @@
 import OrganizationService from "../services/organization-service.js";
 
 export default class OrganizationController {
-  static async createOrganization(req, res) {
+  static async createOrganization(req, res, nextFunction) {
     try {
       const newOrganization = await OrganizationService.createOrganization(
         req.body
       );
       res.status(201).json(newOrganization);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateOrganization(req, res) {
+  static async updateOrganization(req, res, nextFunction) {
     try {
       const updatedOrganization = await OrganizationService.updateOrganization(
         req.params.uuid,
@@ -20,11 +20,11 @@ export default class OrganizationController {
       );
       res.status(200).json(updatedOrganization);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllOrganization(req, res) {
+  static async getAllOrganization(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -38,27 +38,29 @@ export default class OrganizationController {
         res.status(200).json(organizationList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getOrganizationById(req, res) {
+  static async getOrganizationById(req, res, nextFunction) {
     try {
       const organization = await OrganizationService.getOrganizationById(
         req.params.uuid
       );
       res.status(200).json(organization);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteOrganization(req, res) {
+  static async deleteOrganization(req, res, nextFunction) {
     try {
-      await OrganizationService.deleteOrganization(req.params.uuid);
-      res.status(204).send();
+      const organization = await OrganizationService.deleteOrganization(
+        req.params.uuid
+      );
+      res.status(204).send(organization);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

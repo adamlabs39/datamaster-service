@@ -61,15 +61,6 @@ const Surat = db.define(
   {
     tableName: "surat",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (surat) => {
-        surat.createdAt = Math.floor(Date.now() / 1000);
-        surat.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (surat) => {
-        surat.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

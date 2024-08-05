@@ -49,16 +49,6 @@ const Faskes = db.define(
         fields: ["name"],
       },
     ],
-    hooks: {
-      beforeCreate: (faskes) => {
-        faskes.createdAt = Math.floor(Date.now() / 1000);
-        faskes.updatedAt = Math.floor(Date.now() / 1000);
-        faskes.deletedAt = null;
-      },
-      beforeUpdate: (faskes) => {
-        faskes.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

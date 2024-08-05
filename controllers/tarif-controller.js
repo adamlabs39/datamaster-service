@@ -1,16 +1,16 @@
 import TarifService from "../services/tarif-service.js";
 
 export default class TarifController {
-  static async createTarif(req, res) {
+  static async createTarif(req, res, nextFunction) {
     try {
       const newTarif = await TarifService.createTarif(req.body);
       res.status(201).json(newTarif);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateTarif(req, res) {
+  static async updateTarif(req, res, nextFunction) {
     try {
       const updatedTarif = await TarifService.updateTarif(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class TarifController {
       );
       res.status(200).json(updatedTarif);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllTarif(req, res) {
+  static async getAllTarif(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -34,25 +34,25 @@ export default class TarifController {
         res.status(200).json(tarifList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getTarifById(req, res) {
+  static async getTarifById(req, res, nextFunction) {
     try {
       const tarif = await TarifService.getTarifById(req.params.uuid);
       res.status(200).json(tarif);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteTarif(req, res) {
+  static async deleteTarif(req, res, nextFunction) {
     try {
-      await TarifService.deleteTarif(req.params.uuid);
-      res.status(204).send();
+      const tarif = await TarifService.deleteTarif(req.params.uuid);
+      res.status(200).send(tarif);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

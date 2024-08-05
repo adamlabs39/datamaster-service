@@ -1,6 +1,8 @@
 import SuratRepository from "../repositories/surat-repository.js";
 import SuratValidation from "../validations/surat-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class SuratService {
   // Create a new Surat
@@ -12,11 +14,9 @@ export default class SuratService {
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
@@ -25,7 +25,7 @@ export default class SuratService {
       const newSurat = await SuratRepository.addSurat(data);
       return newSurat;
     } catch (error) {
-      throw new Error("Error while creating Surat: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -37,17 +37,19 @@ export default class SuratService {
       data
     );
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Update the existing Surat
       const updatedSurat = await SuratRepository.updateSurat(uuid, data);
+
       return updatedSurat;
     } catch (error) {
-      throw new Error("Error while updating Surat: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -57,7 +59,7 @@ export default class SuratService {
       const suratList = await SuratRepository.getAllSurat();
       return suratList;
     } catch (error) {
-      throw new Error("Error while retrieving Surat: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -67,7 +69,7 @@ export default class SuratService {
       const surat = await SuratRepository.findSurat(uuid);
       return surat;
     } catch (error) {
-      throw new Error("Error while finding Surat: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -76,7 +78,7 @@ export default class SuratService {
       const surat = await SuratRepository.searchSurat(query);
       return surat;
     } catch (error) {
-      throw new Error("Error while searching Surat: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -86,7 +88,7 @@ export default class SuratService {
       const result = await SuratRepository.deleteSurat(uuid);
       return result;
     } catch (error) {
-      throw new Error("Error while deleting Surat: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

@@ -74,15 +74,6 @@ const Organization = db.define(
   {
     tableName: "organization",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (organization) => {
-        organization.createdAt = Math.floor(Date.now() / 1000);
-        organization.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (organization) => {
-        organization.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

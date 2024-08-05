@@ -2,6 +2,9 @@ import DokterRepository from "../repositories/dokter-repository.js";
 import { parseData } from "../utils/date-parsing.js";
 import DokterValidation from "../validations/dokter-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class DokterService {
   // Create a new Dokter
@@ -16,17 +19,18 @@ export default class DokterService {
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Create a new Dokter
-      const newDokter = await DokterRepository.addDokter(data);
-      return newDokter;
+      await DokterRepository.addDokter(data);
+      return successResponse("Dokter berhasil dibuat!");
     } catch (error) {
-      throw new Error("Error while creating dokter: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -39,18 +43,19 @@ export default class DokterService {
       DokterValidation.UPDATE,
       resultParsing
     );
+
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
-      // Update the existing Dokter
-      const updatedDokter = await DokterRepository.updateDokter(uuid, data);
-      return updatedDokter;
+      await DokterRepository.updateDokter(uuid, data);
+      return successResponse("Dokter berhasil diubah!");
     } catch (error) {
-      throw new Error("Error while updating dokter: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -58,9 +63,9 @@ export default class DokterService {
   static async getAllDokter() {
     try {
       const dokterList = await DokterRepository.getAllDokter();
-      return dokterList;
+      return successResponse("Dokter berhasil didapatkan!", dokterList);
     } catch (error) {
-      throw new Error("Error while retrieving dokter: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -68,29 +73,29 @@ export default class DokterService {
   static async getDokterById(uuid) {
     try {
       const dokter = await DokterRepository.findDokter(uuid);
-      return dokter;
+      return successResponse("Dokter berhasil didapatkan!", dokter);
     } catch (error) {
-      throw new Error("Error while finding dokter: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Delete a Dokter by UUID
   static async searchDokter(query) {
     try {
-      const dokter = await DokterRepository.searchDokter(query);
-      return dokter;
+      const dokterList = await DokterRepository.searchDokter(query);
+      return successResponse("Dokter berhasil didapatkan!", dokterList);
     } catch (error) {
-      throw new Error("Error while deleting Dokter: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Delete a Dokter by UUID
   static async deleteDokter(uuid) {
     try {
-      const result = await DokterRepository.deleteDokter(uuid);
-      return result;
+      await DokterRepository.deleteDokter(uuid);
+      return successResponse("Dokter berhasil dihapus!");
     } catch (error) {
-      throw new Error("Error while deleting Dokter: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

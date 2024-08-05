@@ -45,15 +45,6 @@ const SNOMED = db.define(
   {
     tableName: "snomed",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (snomed) => {
-        snomed.createdAt = Math.floor(Date.now() / 1000);
-        snomed.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (snomed) => {
-        snomed.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

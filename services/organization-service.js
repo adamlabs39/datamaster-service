@@ -1,6 +1,9 @@
+import ValidationException from "../errors/validation-exception.js";
 import OrganizationRepository from "../repositories/organization-repository.js";
 import OrganizationValidation from "../validations/organization-validation.js";
 import ZodValidator from "../validations/validator.js";
+import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class OrganizationService {
   // Create a new Organization
@@ -14,19 +17,18 @@ export default class OrganizationService {
     // console.log(validationResult.errors);
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Create a new Organization
-      const newOrganization = await OrganizationRepository.addOrganization(
-        data
-      );
-      return newOrganization;
+      await OrganizationRepository.addOrganization(data);
+      return successResponse("Organization berhasil dibuat!");
     } catch (error) {
-      throw new Error("Error while creating Organization: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -37,19 +39,20 @@ export default class OrganizationService {
       OrganizationValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
-
     try {
       // Update the existing Organization
-      const updatedOrganization =
-        await OrganizationRepository.updateOrganization(uuid, data);
-      return updatedOrganization;
+      await OrganizationRepository.updateOrganization(uuid, data);
+
+      return successResponse("Organization berhasil diubah!");
     } catch (error) {
-      throw new Error("Error while updating Organization: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -58,9 +61,12 @@ export default class OrganizationService {
     try {
       const organizationList =
         await OrganizationRepository.getAllOrganization();
-      return organizationList;
+      return successResponse(
+        "Organization berhasil didapatkan!",
+        organizationList
+      );
     } catch (error) {
-      throw new Error("Error while retrieving Organization: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -68,9 +74,9 @@ export default class OrganizationService {
   static async getOrganizationById(uuid) {
     try {
       const organization = await OrganizationRepository.findOrganization(uuid);
-      return organization;
+      return successResponse("Organization berhasil didapatkan!", organization);
     } catch (error) {
-      throw new Error("Error while finding Organization: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -80,19 +86,19 @@ export default class OrganizationService {
       const organization = await OrganizationRepository.searchOrganization(
         query
       );
-      return organization;
+      return successResponse("Organization berhasil didapatkan!", organization);
     } catch (error) {
-      throw new Error("Error while deleting Organization: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Delete a Organization by UUID
   static async deleteOrganization(uuid) {
     try {
-      const result = await OrganizationRepository.deleteOrganization(uuid);
-      return result;
+      await OrganizationRepository.deleteOrganization(uuid);
+      return successResponse("Organization berhasil dihapus!");
     } catch (error) {
-      throw new Error(error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

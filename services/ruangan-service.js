@@ -1,6 +1,9 @@
 import RuanganRepository from "../repositories/ruangan-repository.js";
 import RuanganValidation from "../validations/ruangan-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class RuanganService {
   // Create a new Ruangan
@@ -12,20 +15,18 @@ export default class RuanganService {
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Create a new Ruangan
-      const newRuangan = await RuanganRepository.addRuangan(data);
-      return newRuangan;
+      await RuanganRepository.addRuangan(data);
+      return successResponse("Ruangan berhasil didapatkan!");
     } catch (error) {
-      throw new Error("Error while creating Ruangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -36,18 +37,21 @@ export default class RuanganService {
       RuanganValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Update the existing Ruangan
       const updatedRuangan = await RuanganRepository.updateRuangan(uuid, data);
+
       return updatedRuangan;
     } catch (error) {
-      throw new Error("Error while updating Ruangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -57,7 +61,7 @@ export default class RuanganService {
       const ruanganList = await RuanganRepository.getAllRuangan();
       return ruanganList;
     } catch (error) {
-      throw new Error("Error while retrieving Ruangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -67,7 +71,7 @@ export default class RuanganService {
       const ruangan = await RuanganRepository.findRuangan(uuid);
       return ruangan;
     } catch (error) {
-      throw new Error("Error while finding Ruangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -77,7 +81,7 @@ export default class RuanganService {
       const ruangan = await RuanganRepository.searchRuangan(query);
       return ruangan;
     } catch (error) {
-      throw new Error("Error while deleting Ruangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -87,7 +91,7 @@ export default class RuanganService {
       const result = await RuanganRepository.deleteRuangan(uuid);
       return result;
     } catch (error) {
-      throw new Error("Error while deleting Ruangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

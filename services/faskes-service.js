@@ -1,53 +1,51 @@
 import FaskesValidation from "../validations/faskes-validation.js";
-import FaskesRepository from "../repositories/faskes-repository.js"; // Sesuaikan path ini dengan lokasi repository Anda
+import FaskesRepository from "../repositories/faskes-repository.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class FaskesService {
   // Create a new Faskes
   static async createFaskes(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       FaskesValidation.CREATE,
       data
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
-      // Create a new Faskes
-      const newFaskes = await FaskesRepository.addFaskes(data);
-      return newFaskes;
+      await FaskesRepository.addFaskes(data);
+      return successResponse("Faskes berhasil dibuat!");
     } catch (error) {
-      throw new Error("Error while creating Faskes: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Update a Faskes by UUID
   static async updateFaskes(uuid, data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       FaskesValidation.UPDATE,
       data
     );
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
-      // Update the existing Faskes
-      const updatedFaskes = await FaskesRepository.updateFaskes(uuid, data);
-      return updatedFaskes;
+      await FaskesRepository.updateFaskes(uuid, data);
+      return successResponse("Faskes berhasil diubah!");
     } catch (error) {
-      throw new Error("Error while updating Faskes: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -55,9 +53,9 @@ export default class FaskesService {
   static async getAllFaskes() {
     try {
       const faskesList = await FaskesRepository.getAllFaskes();
-      return faskesList;
+      return successResponse("Faskes berhasil didapatkan!", faskesList);
     } catch (error) {
-      throw new Error("Error while retrieving Faskes: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -65,29 +63,38 @@ export default class FaskesService {
   static async getFaskesById(uuid) {
     try {
       const faskes = await FaskesRepository.findFaskes(uuid);
-      return faskes;
+      return successResponse("Faskes ditemukan!", faskes);
     } catch (error) {
-      throw new Error("Error while finding Faskes: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Search a Faskes by Name
   static async searchFaskes(query) {
     try {
-      const Faskes = await FaskesRepository.searchFaskes(query);
-      return Faskes;
+      const faskesList = await FaskesRepository.searchFaskes(query);
+      return successResponse("Faskes berhasil dicari!", faskesList);
     } catch (error) {
-      throw new Error("Error while deleting Faskes: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Delete a Faskes by UUID
   static async deleteFaskes(uuid) {
     try {
-      const result = await FaskesRepository.deleteFaskes(uuid);
+      await FaskesRepository.deleteFaskes(uuid);
+      return successResponse("Faskes berhasil dihapus!");
+    } catch (error) {
+      throw new DatabaseException(error.message);
+    }
+  }
+
+  static async restoreFaskes(uuid) {
+    try {
+      const result = await FaskesRepository.restoreFaskes(uuid);
       return result;
     } catch (error) {
-      throw new Error("Error while deleting Faskes: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

@@ -1,6 +1,8 @@
 import TindakanRepository from "../repositories/tindakan-repository.js";
 import TindakanValidation from "../validations/tindakan-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class TindakanService {
   // Create a new Tindakan
@@ -12,11 +14,9 @@ export default class TindakanService {
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
@@ -25,7 +25,7 @@ export default class TindakanService {
       const newTindakan = await TindakanRepository.addTindakan(data);
       return newTindakan;
     } catch (error) {
-      throw new Error("Error while creating Tindakan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -36,9 +36,11 @@ export default class TindakanService {
       TindakanValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
@@ -50,7 +52,7 @@ export default class TindakanService {
       );
       return updatedTindakan;
     } catch (error) {
-      throw new Error("Error while updating Tindakan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -60,7 +62,7 @@ export default class TindakanService {
       const tindakanList = await TindakanRepository.getAllTindakan();
       return tindakanList;
     } catch (error) {
-      throw new Error("Error while retrieving Tindakan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -70,7 +72,7 @@ export default class TindakanService {
       const tindakan = await TindakanRepository.findTindakan(uuid);
       return tindakan;
     } catch (error) {
-      throw new Error("Error while finding Tindakan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -79,7 +81,7 @@ export default class TindakanService {
       const tindakan = await TindakanRepository.searchTindakan(query);
       return tindakan;
     } catch (error) {
-      throw new Error("Error while searching Tindakan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -89,7 +91,7 @@ export default class TindakanService {
       const result = await TindakanRepository.deleteTindakan(uuid);
       return result;
     } catch (error) {
-      throw new Error("Error while deleting Tindakan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

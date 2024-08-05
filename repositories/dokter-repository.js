@@ -5,90 +5,80 @@ import Dokter from "../models/dokter-model.js";
 export default class DokterRepository {
   // Create a new Dokter
   static async addDokter(data) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const dokter = await Dokter.create(data, { transaction: tr });
-        return dokter;
-      });
-      return result;
-    } catch (error) {
-      throw new Error("Error while creating dokter: " + error.message);
-    }
+    const result = await db.transaction(async (tr) => {
+      const dokter = await Dokter.create(data, { transaction: tr });
+      return dokter;
+    });
+    return result;
   }
 
   // Get all Dokter
   static async getAllDokter() {
-    try {
-      const dokterList = await Dokter.findAll({
-        where: {
-          deletedAt: null,
-        },
-      });
-      return dokterList;
-    } catch (error) {
-      throw new Error("Error while retrieving dokter: " + error.message);
-    }
+    const dokterList = await Dokter.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+    return dokterList;
   }
 
   // Find a Dokter by UUID
   static async findDokter(uuid) {
-    try {
-      const dokter = await Dokter.findOne({ where: { uuid } });
-      if (!dokter) {
-        throw new Error("Dokter not found");
-      }
-      return dokter;
-    } catch (error) {
-      throw new Error("Error while finding dokter: " + error.message);
+    const dokter = await Dokter.findOne({ where: { uuid } });
+    if (!dokter) {
+      throw new NotFoundException(`Dokter with UUID ${uuid} not found`, 404);
     }
+    return dokter;
   }
 
   // Update a Dokter by UUID
   static async updateDokter(uuid, data) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const dokter = await this.findDokter(uuid);
-        const updatedDokter = await dokter.update(data, { transaction: tr });
-        return updatedDokter;
-      });
-      return result;
-    } catch (error) {
-      throw new Error("Error while updating dokter: " + error.message);
-    }
+    const result = await db.transaction(async (tr) => {
+      const dokter = await this.findDokter(uuid);
+      const updatedDokter = await dokter.update(data, { transaction: tr });
+      return updatedDokter;
+    });
+    return result;
   }
 
   static async searchDokter(query) {
-    try {
-      const dokter = await Dokter.findAll({
-        where: {
-          name: {
-            [Sequelize.Op.iLike]: `%${query}%`,
-          },
-          deletedAt: null,
+    const dokter = await Dokter.findAll({
+      where: {
+        name: {
+          [Sequelize.Op.iLike]: `%${query}%`,
         },
-      });
-      return dokter;
-    } catch (error) {
-      throw new Error("Error while searching Dokter: " + error.message);
-    }
+        deletedAt: null,
+      },
+    });
+    return dokter;
   }
 
   // Delete a Dokter by UUID
   static async deleteDokter(uuid) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const dokter = await this.findDokter(uuid);
-        await dokter.update(
-          {
-            deletedAt: Math.floor(Date.now() / 1000),
-          },
-          { transaction: tr }
-        );
-        return true;
-      });
-      return result;
-    } catch (error) {
-      throw new Error("Error while deleting dokter: " + error.message);
-    }
+    const result = await db.transaction(async (tr) => {
+      const dokter = await this.findDokter(uuid);
+      await dokter.update(
+        {
+          deletedAt: Math.floor(Date.now() / 1000),
+        },
+        { transaction: tr }
+      );
+      return true;
+    });
+    return result;
+  }
+
+  static async restoreDokter(uuid) {
+    const result = await db.transaction(async (tr) => {
+      const dokter = await this.findDokter(uuid);
+      await dokter.update(
+        {
+          deletedAt: null,
+        },
+        { transaction: tr }
+      );
+      return true;
+    });
+    return result;
   }
 }

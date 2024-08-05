@@ -1,16 +1,16 @@
 import SuratService from "../services/surat-service.js";
 
 export default class SuratController {
-  static async createSurat(req, res) {
+  static async createSurat(req, res, nextFunction) {
     try {
       const newSurat = await SuratService.createSurat(req.body);
       res.status(201).json(newSurat);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateSurat(req, res) {
+  static async updateSurat(req, res, nextFunction) {
     try {
       const updatedSurat = await SuratService.updateSurat(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class SuratController {
       );
       res.status(200).json(updatedSurat);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllSurat(req, res) {
+  static async getAllSurat(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -35,25 +35,25 @@ export default class SuratController {
         res.status(200).json(suratList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getSuratById(req, res) {
+  static async getSuratById(req, res, nextFunction) {
     try {
       const surat = await SuratService.getSuratById(req.params.uuid);
       res.status(200).json(surat);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteSurat(req, res) {
+  static async deleteSurat(req, res, nextFunction) {
     try {
-      await SuratService.deleteSurat(req.params.uuid);
-      res.status(204).send();
+      const surat = await SuratService.deleteSurat(req.params.uuid);
+      res.status(200).send(surat);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

@@ -5,93 +5,69 @@ import LOINC from "../models/loinc-model.js";
 export default class LOINCRepository {
   // Create a new LOINC
   static async addLOINC(data) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const loinc = await LOINC.create(data, { transaction: tr });
-        return loinc;
-      });
+    const result = await db.transaction(async (tr) => {
+      const loinc = await LOINC.create(data, { transaction: tr });
+      return loinc;
+    });
 
-      return result;
-    } catch (error) {
-      throw new Error("Error while creating LOINC: " + error.message);
-    }
+    return result;
   }
 
   // Get all LOINC
   static async getAllLOINC() {
-    try {
-      const loincList = await LOINC.findAll({
-        where: {
-          deletedAt: null,
-        },
-      });
-      return loincList;
-    } catch (error) {
-      throw new Error("Error while retrieving LOINC: " + error.message);
-    }
+    const loincList = await LOINC.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+    return loincList;
   }
 
   // Find a LOINC by UUID
   static async findLOINC(uuid) {
-    try {
-      const loinc = await LOINC.findOne({ where: { uuid } });
-      if (!loinc) {
-        throw new Error("LOINC not found");
-      }
-      return loinc;
-    } catch (error) {
-      throw new Error("Error while finding LOINC: " + error.message);
+    const loinc = await LOINC.findOne({ where: { uuid } });
+    if (!loinc) {
+      throw new NotFoundException(`LOINC with UUID ${uuid} not found`, 404);
     }
+    return loinc;
   }
 
   // Update a LOINC by UUID
   static async updateLOINC(uuid, data) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const loinc = await this.findLOINC(uuid);
-        const updatedLOINC = await loinc.update(data, { transaction: tr });
-        return updatedLOINC;
-      });
+    const result = await db.transaction(async (tr) => {
+      const loinc = await this.findLOINC(uuid);
+      const updatedLOINC = await loinc.update(data, { transaction: tr });
+      return updatedLOINC;
+    });
 
-      return result;
-    } catch (error) {
-      throw new Error("Error while updating LOINC: " + error.message);
-    }
+    return result;
   }
 
   // Delete a LOINC by UUID
   static async deleteLOINC(uuid) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const loinc = await this.findLOINC(uuid);
-        await loinc.update(
-          {
-            deletedAt: Math.floor(Date.now() / 1000),
-          },
-          { transaction: tr }
-        );
-        return true;
-      });
+    const result = await db.transaction(async (tr) => {
+      const loinc = await this.findLOINC(uuid);
+      await loinc.update(
+        {
+          deletedAt: Math.floor(Date.now() / 1000),
+        },
+        { transaction: tr }
+      );
+      return true;
+    });
 
-      return result;
-    } catch (error) {
-      throw new Error("Error while deleting LOINC: " + error.message);
-    }
+    return result;
   }
 
   static async searchLOINC(query) {
-    try {
-      const loinc = await LOINC.findAll({
-        where: {
-          name: {
-            [Sequelize.Op.iLike]: `%${query}%`,
-          },
-          deletedAt: null,
+    const loinc = await LOINC.findAll({
+      where: {
+        name: {
+          [Sequelize.Op.iLike]: `%${query}%`,
         },
-      });
-      return loinc;
-    } catch (error) {
-      throw new Error("Error while searching LOINC: " + error.message);
-    }
+        deletedAt: null,
+      },
+    });
+    return loinc;
   }
 }

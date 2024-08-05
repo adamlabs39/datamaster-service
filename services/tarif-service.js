@@ -1,6 +1,8 @@
 import TarifRepository from "../repositories/tarif-repository.js";
 import TarifValidation from "../validations/tarif-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class TarifService {
   // Create a new Tarif
@@ -11,15 +13,10 @@ export default class TarifService {
       data
     );
 
-    // console.log(validationResult.errors);
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].path[0] +
-          " " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
@@ -28,7 +25,7 @@ export default class TarifService {
       const newTarif = await TarifRepository.addTarif(data);
       return newTarif;
     } catch (error) {
-      throw new Error("Error while creating Tarif: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -39,18 +36,21 @@ export default class TarifService {
       TarifValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Update the existing Tarif
       const updatedTarif = await TarifRepository.updateTarif(uuid, data);
+
       return updatedTarif;
     } catch (error) {
-      throw new Error("Error while updating Tarif: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -60,7 +60,7 @@ export default class TarifService {
       const tarifList = await TarifRepository.getAllTarif();
       return tarifList;
     } catch (error) {
-      throw new Error("Error while retrieving Tarif: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -70,7 +70,7 @@ export default class TarifService {
       const tarif = await TarifRepository.findTarif(uuid);
       return tarif;
     } catch (error) {
-      throw new Error("Error while finding Tarif: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -79,7 +79,7 @@ export default class TarifService {
       const tarif = await TarifRepository.searchTarif(query);
       return tarif;
     } catch (error) {
-      throw new Error("Error while searching Tarif: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -89,7 +89,7 @@ export default class TarifService {
       const result = await TarifRepository.deleteTarif(uuid);
       return result;
     } catch (error) {
-      throw new Error("Error while deleting Tarif: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

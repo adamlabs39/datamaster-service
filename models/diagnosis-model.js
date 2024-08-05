@@ -53,15 +53,6 @@ const Diagnosis = db.define(
         fields: ["name"],
       },
     ],
-    hooks: {
-      beforeCreate: (diagnosis) => {
-        diagnosis.createdAt = Math.floor(Date.now() / 1000);
-        diagnosis.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (diagnosis) => {
-        diagnosis.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

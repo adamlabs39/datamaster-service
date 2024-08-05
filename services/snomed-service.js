@@ -1,6 +1,8 @@
 import SNOMEDRepository from "../repositories/snomed-repository.js";
 import SNOMEDValidation from "../validations/snomed-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class SNOMEDService {
   // Create a new SNOMED
@@ -12,11 +14,9 @@ export default class SNOMEDService {
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
@@ -25,7 +25,7 @@ export default class SNOMEDService {
       const newSNOMED = await SNOMEDRepository.addSNOMED(data);
       return newSNOMED;
     } catch (error) {
-      throw new Error("Error while creating SNOMED: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -36,9 +36,11 @@ export default class SNOMEDService {
       SNOMEDValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
@@ -47,7 +49,7 @@ export default class SNOMEDService {
       const updatedSNOMED = await SNOMEDRepository.updateSNOMED(uuid, data);
       return updatedSNOMED;
     } catch (error) {
-      throw new Error("Error while updating SNOMED: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -57,7 +59,7 @@ export default class SNOMEDService {
       const snomedList = await SNOMEDRepository.getAllSNOMED();
       return snomedList;
     } catch (error) {
-      throw new Error("Error while retrieving SNOMED: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -67,7 +69,7 @@ export default class SNOMEDService {
       const snomed = await SNOMEDRepository.findSNOMED(uuid);
       return snomed;
     } catch (error) {
-      throw new Error("Error while finding SNOMED: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -77,7 +79,7 @@ export default class SNOMEDService {
       const snomed = await SNOMEDRepository.searchSNOMED(query);
       return snomed;
     } catch (error) {
-      throw new Error("Error while deleting SNOMED: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -87,7 +89,7 @@ export default class SNOMEDService {
       const result = await SNOMEDRepository.deleteSNOMED(uuid);
       return result;
     } catch (error) {
-      throw new Error("Error while deleting SNOMED: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

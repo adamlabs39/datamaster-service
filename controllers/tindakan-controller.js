@@ -1,16 +1,16 @@
 import TindakanService from "../services/tindakan-service.js";
 
 export default class TindakanController {
-  static async createTindakan(req, res) {
+  static async createTindakan(req, res, nextFunction) {
     try {
       const newTindakan = await TindakanService.createTindakan(req.body);
       res.status(201).json(newTindakan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateTindakan(req, res) {
+  static async updateTindakan(req, res, nextFunction) {
     try {
       const updatedTindakan = await TindakanService.updateTindakan(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class TindakanController {
       );
       res.status(200).json(updatedTindakan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllTindakan(req, res) {
+  static async getAllTindakan(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -34,25 +34,25 @@ export default class TindakanController {
         res.status(200).json(tindakanList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getTindakanById(req, res) {
+  static async getTindakanById(req, res, nextFunction) {
     try {
       const tindakan = await TindakanService.getTindakanById(req.params.uuid);
       res.status(200).json(tindakan);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteTindakan(req, res) {
+  static async deleteTindakan(req, res, nextFunction) {
     try {
-      await TindakanService.deleteTindakan(req.params.uuid);
-      res.status(204).send();
+      const tindakan = await TindakanService.deleteTindakan(req.params.uuid);
+      res.status(200).send(tindakan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

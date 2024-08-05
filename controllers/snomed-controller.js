@@ -1,16 +1,16 @@
 import SNOMEDService from "../services/snomed-service.js";
 
 export default class SNOMEDController {
-  static async createSNOMED(req, res) {
+  static async createSNOMED(req, res, nextFunction) {
     try {
       const newSNOMED = await SNOMEDService.createSNOMED(req.body);
       res.status(201).json(newSNOMED);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateSNOMED(req, res) {
+  static async updateSNOMED(req, res, nextFunction) {
     try {
       const updatedSNOMED = await SNOMEDService.updateSNOMED(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class SNOMEDController {
       );
       res.status(200).json(updatedSNOMED);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllSNOMED(req, res) {
+  static async getAllSNOMED(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -34,25 +34,25 @@ export default class SNOMEDController {
         res.status(200).json(snomedList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getSNOMEDById(req, res) {
+  static async getSNOMEDById(req, res, nextFunction) {
     try {
       const snomed = await SNOMEDService.getSNOMEDById(req.params.uuid);
       res.status(200).json(snomed);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteSNOMED(req, res) {
+  static async deleteSNOMED(req, res, nextFunction) {
     try {
-      await SNOMEDService.deleteSNOMED(req.params.uuid);
-      res.status(204).send();
+      const snomed = await SNOMEDService.deleteSNOMED(req.params.uuid);
+      res.status(200).send(snomed);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

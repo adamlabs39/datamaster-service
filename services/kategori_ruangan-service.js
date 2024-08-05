@@ -1,6 +1,9 @@
 import KategoriRuanganRepository from "../repositories/kategori_ruangan-repository.js";
 import KategoriRuanganValidation from "../validations/kategori_ruangan-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class KategoriRuanganService {
   // Create a new KategoriRuangan
@@ -12,23 +15,18 @@ export default class KategoriRuanganService {
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Create a new KategoriRuangan
-      const newKategoriRuangan =
-        await KategoriRuanganRepository.addKategoriRuangan(data);
-      return newKategoriRuangan;
+      await KategoriRuanganRepository.addKategoriRuangan(data);
+      return successResponse("Kategori Ruangan berhasil dibuat!");
     } catch (error) {
-      throw new Error(
-        "Error while creating kategori ruangan: " + error.message
-      );
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -40,20 +38,19 @@ export default class KategoriRuanganService {
       data
     );
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Update the existing KategoriRuangan
-      const updatedKategoriRuangan =
-        await KategoriRuanganRepository.updateKategoriRuangan(uuid, data);
-      return updatedKategoriRuangan;
+      await KategoriRuanganRepository.updateKategoriRuangan(uuid, data);
+
+      return successResponse("Kategori Ruangan berhasil diubah!");
     } catch (error) {
-      throw new Error(
-        "Error while updating kategori ruangan: " + error.message
-      );
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -62,11 +59,12 @@ export default class KategoriRuanganService {
     try {
       const kategoriRuanganList =
         await KategoriRuanganRepository.getAllKategoriRuangan();
-      return kategoriRuanganList;
-    } catch (error) {
-      throw new Error(
-        "Error while retrieving kategori ruangan: " + error.message
+      return successResponse(
+        "Kategori Ruangan berhasil didapatkan!",
+        kategoriRuanganList
       );
+    } catch (error) {
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -75,31 +73,36 @@ export default class KategoriRuanganService {
     try {
       const kategoriRuangan =
         await KategoriRuanganRepository.findKategoriRuangan(uuid);
-      return kategoriRuangan;
+      return successResponse(
+        "Kategori Ruangan berhasil didapatkan!",
+        kategoriRuangan
+      );
     } catch (error) {
-      throw new Error("Error while finding kategori ruangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Search a Faskes by Name
   static async searchKategoriRuangan(query) {
     try {
-      const kategoriRuangan = await KategoriRuanganRepository.searchKategoriRuangan(query);
-      return kategoriRuangan;
+      const kategoriRuangan =
+        await KategoriRuanganRepository.searchKategoriRuangan(query);
+      return successResponse(
+        "Kategori Ruangan berhasil didapatkan!",
+        kategoriRuangan
+      );
     } catch (error) {
-      throw new Error("Error while searching Kategori Ruangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Delete a KategoriRuangan by UUID
   static async deleteKategoriRuangan(uuid) {
     try {
-      const result = await KategoriRuanganRepository.deleteKategoriRuangan(
-        uuid
-      );
-      return result;
+      await KategoriRuanganRepository.deleteKategoriRuangan(uuid);
+      return successResponse("Kategori Ruangan berhasil dihapus!");
     } catch (error) {
-      throw new Error("Error while deleting KategoriRuangan: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

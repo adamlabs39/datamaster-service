@@ -37,9 +37,10 @@ const Tindakan = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    mode: {
+    isMultiple: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
+      defaultValue: false,
     },
     status: {
       type: DataTypes.BOOLEAN,
@@ -61,15 +62,6 @@ const Tindakan = db.define(
   {
     tableName: "tindakan",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (tindakan) => {
-        tindakan.createdAt = Math.floor(Date.now() / 1000);
-        tindakan.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (tindakan) => {
-        tindakan.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

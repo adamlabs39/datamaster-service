@@ -5,92 +5,68 @@ import Surat from "../models/surat-model.js";
 export default class SuratRepository {
   // Create a new Surat
   static async addSurat(data) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const surat = await Surat.create(data, { transaction: tr });
-        return surat;
-      });
-      return result;
-    } catch (error) {
-      throw new Error("Error while creating Surat: " + error.message);
-    }
+    const result = await db.transaction(async (tr) => {
+      const surat = await Surat.create(data, { transaction: tr });
+      return surat;
+    });
+    return result;
   }
 
   // Get all Surat
   static async getAllSurat() {
-    try {
-      const suratList = await Surat.findAll({
-        where: {
-          deletedAt: null,
-        },
-      });
-      return suratList;
-    } catch (error) {
-      throw new Error("Error while retrieving Surat: " + error.message);
-    }
+    const suratList = await Surat.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+    return suratList;
   }
 
   // Find a Surat by UUID
   static async findSurat(uuid) {
-    try {
-      const surat = await Surat.findOne({ where: { uuid } });
-      if (!surat) {
-        throw new Error("Surat not found");
-      }
-      return surat;
-    } catch (error) {
-      throw new Error("Error while finding Surat: " + error.message);
+    const surat = await Surat.findOne({ where: { uuid } });
+    if (!surat) {
+      throw new NotFoundException(`Surat with UUID ${uuid} not found`, 404);
     }
+    return surat;
   }
 
   // Update a Surat by UUID
   static async updateSurat(uuid, data) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const surat = await this.findSurat(uuid);
-        const updatedSurat = await surat.update(data);
-        return updatedSurat;
-      });
+    const result = await db.transaction(async (tr) => {
+      const surat = await this.findSurat(uuid);
+      const updatedSurat = await surat.update(data);
+      return updatedSurat;
+    });
 
-      return result;
-    } catch (error) {
-      throw new Error("Error while updating Surat: " + error.message);
-    }
+    return result;
   }
 
   static async searchSurat(query) {
-    try {
-      const surat = await Surat.findAll({
-        where: {
-          name: {
-            [Sequelize.Op.iLike]: `%${query}%`,
-          },
-          deletedAt: null,
+    const surat = await Surat.findAll({
+      where: {
+        name: {
+          [Sequelize.Op.iLike]: `%${query}%`,
         },
-      });
-      return surat;
-    } catch (error) {
-      throw new Error("Error while searching surat: " + error.message);
-    }
+        deletedAt: null,
+      },
+    });
+    return surat;
   }
 
   // Delete a Surat by UUID
   static async deleteSurat(uuid) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const surat = await this.findSurat(uuid);
-        await surat.update(
-          {
-            deletedAt: Math.floor(Date.now() / 1000),
-          },
-          { transaction: tr }
-        );
-        return true;
-      });
+    const result = await db.transaction(async (tr) => {
+      const surat = await this.findSurat(uuid);
+      await surat.update(
+        {
+          deletedAt: Math.floor(Date.now() / 1000),
+        },
+        { transaction: tr }
+      );
+      return true;
+    });
 
-      return result;
-    } catch (error) {
-      throw new Error("Error while deleting Surat: " + error.message);
-    }
+    return result;
   }
 }

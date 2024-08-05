@@ -49,15 +49,6 @@ const KategoriRuangan = db.define(
   {
     tableName: "kategoriRuangan",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (kategoriRuangan) => {
-        kategoriRuangan.createdAt = Math.floor(Date.now() / 1000);
-        kategoriRuangan.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (kategoriRuangan) => {
-        kategoriRuangan.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

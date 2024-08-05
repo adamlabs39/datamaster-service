@@ -1,17 +1,17 @@
 import KategoriRuanganService from "../services/kategori_ruangan-service.js";
 
 export default class KategoriRuanganController {
-  static async createKategoriRuangan(req, res) {
+  static async createKategoriRuangan(req, res, nextFunction) {
     try {
       const newKategoriRuangan =
         await KategoriRuanganService.createKategoriRuangan(req.body);
       res.status(201).json(newKategoriRuangan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateKategoriRuangan(req, res) {
+  static async updateKategoriRuangan(req, res, nextFunction) {
     try {
       const updatedKategoriRuangan =
         await KategoriRuanganService.updateKategoriRuangan(
@@ -20,11 +20,11 @@ export default class KategoriRuanganController {
         );
       res.status(200).json(updatedKategoriRuangan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllKategoriRuangan(req, res) {
+  static async getAllKategoriRuangan(req, res, nextFunction) {
     try {
       const query = req.query.name;
       if (query) {
@@ -37,26 +37,27 @@ export default class KategoriRuanganController {
         res.status(200).json(kategoriRuanganList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getKategoriRuanganById(req, res) {
+  static async getKategoriRuanganById(req, res, nextFunction) {
     try {
       const kategoriRuangan =
         await KategoriRuanganService.getKategoriRuanganById(req.params.uuid);
       res.status(200).json(kategoriRuangan);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteKategoriRuangan(req, res) {
+  static async deleteKategoriRuangan(req, res, nextFunction) {
     try {
-      await KategoriRuanganService.deleteKategoriRuangan(req.params.uuid);
-      res.status(204).send();
+      const kategori_ruangan =
+        await KategoriRuanganService.deleteKategoriRuangan(req.params.uuid);
+      res.status(204).send(kategori_ruangan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

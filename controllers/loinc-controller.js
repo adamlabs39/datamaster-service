@@ -1,16 +1,16 @@
 import LOINCService from "../services/loinc-service.js";
 
 export default class LOINCController {
-  static async createLOINC(req, res) {
+  static async createLOINC(req, res, nextFunction) {
     try {
       const newLOINC = await LOINCService.createLOINC(req.body);
       res.status(201).json(newLOINC);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateLOINC(req, res) {
+  static async updateLOINC(req, res, nextFunction) {
     try {
       const updatedLOINC = await LOINCService.updateLOINC(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class LOINCController {
       );
       res.status(200).json(updatedLOINC);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllLOINC(req, res) {
+  static async getAllLOINC(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -34,25 +34,25 @@ export default class LOINCController {
         res.status(200).json(loincList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getLOINCById(req, res) {
+  static async getLOINCById(req, res, nextFunction) {
     try {
       const loinc = await LOINCService.getLOINCById(req.params.uuid);
       res.status(200).json(loinc);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteLOINC(req, res) {
+  static async deleteLOINC(req, res, nextFunction) {
     try {
-      await LOINCService.deleteLOINC(req.params.uuid);
-      res.status(204).send();
+      const loinc = await LOINCService.deleteLOINC(req.params.uuid);
+      res.status(200).send(loinc);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

@@ -1,16 +1,16 @@
 import FaskesService from "../services/faskes-service.js";
 
 export default class FaskesController {
-  static async createFaskes(req, res) {
+  static async createFaskes(req, res, nextFunction) {
     try {
       const newFaskes = await FaskesService.createFaskes(req.body);
       res.status(201).json(newFaskes);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateFaskes(req, res) {
+  static async updateFaskes(req, res, nextFunction) {
     try {
       const updatedFaskes = await FaskesService.updateFaskes(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class FaskesController {
       );
       res.status(200).json(updatedFaskes);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllFaskes(req, res) {
+  static async getAllFaskes(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -34,25 +34,34 @@ export default class FaskesController {
         res.status(200).json(faskesList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getFaskesById(req, res) {
+  static async getFaskesById(req, res, nextFunction) {
     try {
       const faskes = await FaskesService.getFaskesById(req.params.uuid);
       res.status(200).json(faskes);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteFaskes(req, res) {
+  static async deleteFaskes(req, res, nextFunction) {
     try {
-      await FaskesService.deleteFaskes(req.params.uuid);
+      const faskes = await FaskesService.deleteFaskes(req.params.uuid);
+      res.status(200).json(faskes);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async restoreFaskes(req, res, nextFunction) {
+    try {
+      await FaskesService.restoreFaskes(req.params.uuid);
       res.status(204).send();
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

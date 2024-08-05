@@ -81,15 +81,6 @@ const Tarif = db.define(
   {
     tableName: "tarif",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (tarif) => {
-        tarif.createdAt = Math.floor(Date.now() / 1000);
-        tarif.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (tarif) => {
-        tarif.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

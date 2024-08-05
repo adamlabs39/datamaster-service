@@ -1,6 +1,9 @@
+import ValidationException from "../errors/validation-exception.js";
 import DiagnosisRepository from "../repositories/diagnosis-repository.js";
 import DiagnosisValidation from "../validations/diagnosis-validation.js";
 import ZodValidator from "../validations/validator.js";
+import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class DiagnosisService {
   // Create a new Diagnosis
@@ -12,20 +15,18 @@ export default class DiagnosisService {
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Create a new Diagnosis
-      const newDiagnosis = await DiagnosisRepository.addDiagnosis(data);
-      return newDiagnosis;
+      await DiagnosisRepository.addDiagnosis(data);
+      return successResponse("Diagnosis berhasil dibuat!");
     } catch (error) {
-      throw new Error("Error while creating diagnosis: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -36,21 +37,20 @@ export default class DiagnosisService {
       DiagnosisValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Update the existing Diagnosis
-      const updatedDiagnosis = await DiagnosisRepository.updateDiagnosis(
-        uuid,
-        data
-      );
-      return updatedDiagnosis;
+      await DiagnosisRepository.updateDiagnosis(uuid, data);
+      return successResponse("Diagnosis berhasil diupdate!");
     } catch (error) {
-      throw new Error("Error while updating diagnosis: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -58,9 +58,9 @@ export default class DiagnosisService {
   static async getAllDiagnosis() {
     try {
       const diagnosisList = await DiagnosisRepository.getAllDiagnosis();
-      return diagnosisList;
+      return successResponse("Diagnosis berhasil didapatkan!", diagnosisList);
     } catch (error) {
-      throw new Error("Error while retrieving diagnosis: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -68,9 +68,9 @@ export default class DiagnosisService {
   static async getDiagnosisById(uuid) {
     try {
       const diagnosis = await DiagnosisRepository.findDiagnosis(uuid);
-      return diagnosis;
+      return successResponse("Diagnosis berhasil didapatkan!", diagnosis);
     } catch (error) {
-      throw new Error("Error while finding diagnosis: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -78,19 +78,19 @@ export default class DiagnosisService {
   static async searchDiagnosis(query) {
     try {
       const diagnosis = await DiagnosisRepository.searchDiagnosis(query);
-      return diagnosis;
+      return successResponse("Diagnosis berhasil didapatkan!", diagnosis);
     } catch (error) {
-      throw new Error("Error while deleting diagnosis: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Delete a Diagnosis by UUID
   static async deleteDiagnosis(uuid) {
     try {
-      const result = await DiagnosisRepository.deleteDiagnosis(uuid);
-      return result;
+      await DiagnosisRepository.deleteDiagnosis(uuid);
+      return successResponse("Diagnosis berhasil dihapus!");
     } catch (error) {
-      throw new Error("Error while deleting diagnosis: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

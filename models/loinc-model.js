@@ -45,15 +45,6 @@ const LOINC = db.define(
   {
     tableName: "loinc",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (loinc) => {
-        loinc.createdAt = Math.floor(Date.now() / 1000);
-        loinc.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (loinc) => {
-        loinc.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

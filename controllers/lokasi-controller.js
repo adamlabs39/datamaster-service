@@ -1,16 +1,16 @@
 import LokasiService from "../services/lokasi-service.js";
 
 export default class LokasiController {
-  static async createLokasi(req, res) {
+  static async createLokasi(req, res, nextFunction) {
     try {
       const newLokasi = await LokasiService.createLokasi(req.body);
       res.status(201).json(newLokasi);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateLokasi(req, res) {
+  static async updateLokasi(req, res, nextFunction) {
     try {
       const updatedLokasi = await LokasiService.updateLokasi(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class LokasiController {
       );
       res.status(200).json(updatedLokasi);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllLokasi(req, res) {
+  static async getAllLokasi(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -34,25 +34,25 @@ export default class LokasiController {
         res.status(200).json(lokasiList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getLokasiById(req, res) {
+  static async getLokasiById(req, res, nextFunction) {
     try {
       const lokasi = await LokasiService.getLokasiById(req.params.uuid);
       res.status(200).json(lokasi);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteLokasi(req, res) {
+  static async deleteLokasi(req, res, nextFunction) {
     try {
-      await LokasiService.deleteLokasi(req.params.uuid);
-      res.status(204).send();
+      const lokasi = await LokasiService.deleteLokasi(req.params.uuid);
+      res.status(200).send(lokasi);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

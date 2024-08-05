@@ -1,16 +1,16 @@
 import DiagnosisService from "../services/diagnosis-service.js";
 
 export default class DiagnosisController {
-  static async createDiagnosis(req, res) {
+  static async createDiagnosis(req, res, nextFunction) {
     try {
       const newDiagnosis = await DiagnosisService.createDiagnosis(req.body);
       res.status(201).json(newDiagnosis);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateDiagnosis(req, res) {
+  static async updateDiagnosis(req, res, nextFunction) {
     try {
       const updatedDiagnosis = await DiagnosisService.updateDiagnosis(
         req.params.uuid,
@@ -18,14 +18,14 @@ export default class DiagnosisController {
       );
       res.status(200).json(updatedDiagnosis);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllDiagnosis(req, res) {
+  static async getAllDiagnosis(req, res, nextFunction) {
     try {
       const query = req.query.name;
-      
+
       if (query) {
         const diagnosisList = await DiagnosisService.searchDiagnosis(query);
         res.status(200).json(diagnosisList);
@@ -34,37 +34,37 @@ export default class DiagnosisController {
         res.status(200).json(diagnosisList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getDiagnosisById(req, res) {
+  static async getDiagnosisById(req, res, nextFunction) {
     try {
       const diagnosis = await DiagnosisService.getDiagnosisById(
         req.params.uuid
       );
       res.status(200).json(diagnosis);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async searchDiagnosis(req, res) {
+  static async searchDiagnosis(req, res, nextFunction) {
     try {
-      const query = req.query.name; // Mengambil query dari parameter URL
-      const diagnosis = await DiagnosisService.searchDiagnosis(query); // Memanggil fungsi searchDiagnosis dari DiagnosisService
-      res.status(200).json(diagnosis); // Mengembalikan hasil pencarian dengan status 200 (OK)
+      const query = req.query.name;
+      const diagnosis = await DiagnosisService.searchDiagnosis(query);
+      res.status(200).json(diagnosis);
     } catch (error) {
-      res.status(404).json({ error: error.message }); // Mengembalikan error dengan status 404 (Not Found)
+      nextFunction(error);
     }
   }
 
-  static async deleteDiagnosis(req, res) {
+  static async deleteDiagnosis(req, res, nextFunction) {
     try {
-      await DiagnosisService.deleteDiagnosis(req.params.uuid);
-      res.status(204).send();
+      const diagnosis = await DiagnosisService.deleteDiagnosis(req.params.uuid);
+      res.status(200).json(diagnosis);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

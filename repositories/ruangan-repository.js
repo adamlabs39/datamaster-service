@@ -5,87 +5,63 @@ import Ruangan from "../models/ruangan-model.js";
 export default class RuanganRepository {
   // Create a new Ruangan
   static async addRuangan(data) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const ruangan = await Ruangan.create(data, { transaction: tr });
-        return ruangan;
-      });
-      return result;
-    } catch (error) {
-      throw new Error("Error while creating Ruangan: " + error.message);
-    }
+    const result = await db.transaction(async (tr) => {
+      const ruangan = await Ruangan.create(data, { transaction: tr });
+      return ruangan;
+    });
+    return result;
   }
 
   // Get all Ruangan
   static async getAllRuangan() {
-    try {
-      const ruanganList = await Ruangan.findAll({
-        where: {
-          deletedAt: null,
-        },
-      });
-      return ruanganList;
-    } catch (error) {
-      throw new Error("Error while retrieving Ruangan: " + error.message);
-    }
+    const ruanganList = await Ruangan.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+    return ruanganList;
   }
 
   // Find a Ruangan by UUID
   static async findRuangan(uuid) {
-    try {
-      const ruangan = await Ruangan.findOne({ where: { uuid } });
-      if (!ruangan) {
-        throw new Error("Ruangan not found");
-      }
-      return ruangan;
-    } catch (error) {
-      throw new Error("Error while finding Ruangan: " + error.message);
+    const ruangan = await Ruangan.findOne({ where: { uuid } });
+    if (!ruangan) {
+      throw new NotFoundException(`Ruangan with UUID ${uuid} not found`, 404);
     }
+    return ruangan;
   }
 
   // Update a Ruangan by UUID
   static async updateRuangan(uuid, data) {
-    try {
-      const result = await db.transaction(async (tr) => {
-        const ruangan = await this.findRuangan(uuid);
-        const updatedRuangan = await ruangan.update(data, { transaction: tr });
-        return updatedRuangan;
-      });
-      return result;
-    } catch (error) {
-      throw new Error("Error while updating Ruangan: " + error.message);
-    }
+    const result = await db.transaction(async (tr) => {
+      const ruangan = await this.findRuangan(uuid);
+      const updatedRuangan = await ruangan.update(data, { transaction: tr });
+      return updatedRuangan;
+    });
+    return result;
   }
 
   static async searchRuangan(query) {
-    try {
-      const ruangan = await Ruangan.findAll({
-        where: {
-          name: {
-            [Sequelize.Op.iLike]: `%${query}%`,
-          },
-          deletedAt: null,
+    const ruangan = await Ruangan.findAll({
+      where: {
+        name: {
+          [Sequelize.Op.iLike]: `%${query}%`,
         },
-      });
-      return ruangan;
-    } catch (error) {
-      throw new Error("Error while searching Ruangan: " + error.message);
-    }
+        deletedAt: null,
+      },
+    });
+    return ruangan;
   }
 
   // Delete a Ruangan by UUID
   static async deleteRuangan(uuid) {
-    try {
-      const ruangan = await this.findRuangan(uuid);
-      await ruangan.update(
-        {
-          deletedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
-      return true;
-    } catch (error) {
-      throw new Error("Error while deleting Ruangan: " + error.message);
-    }
+    const ruangan = await this.findRuangan(uuid);
+    await ruangan.update(
+      {
+        deletedAt: Math.floor(Date.now() / 1000),
+      },
+      { transaction: tr }
+    );
+    return true;
   }
 }

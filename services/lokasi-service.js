@@ -1,6 +1,9 @@
 import LokasiRepository from "../repositories/lokasi-repository.js";
 import LokasiValidation from "../validations/lokasi-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class LokasiService {
   // Create a new Lokasi
@@ -10,22 +13,19 @@ export default class LokasiService {
       LokasiValidation.CREATE,
       data
     );
-
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Create a new Lokasi
-      const newLokasi = await LokasiRepository.addLokasi(data);
-      return newLokasi;
+      await LokasiRepository.addLokasi(data);
+      return successResponse("Lokasi berhasil dibuat!");
     } catch (error) {
-      throw new Error("Error while creating lokasi: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -36,18 +36,20 @@ export default class LokasiService {
       LokasiValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Update the existing Lokasi
-      const updatedLokasi = await LokasiRepository.updateLokasi(uuid, data);
-      return updatedLokasi;
+      await LokasiRepository.updateLokasi(uuid, data);
+      return successResponse("Lokasi berhasil diubah!");
     } catch (error) {
-      throw new Error("Error while updating lokasi: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -55,9 +57,9 @@ export default class LokasiService {
   static async getAllLokasi() {
     try {
       const lokasiList = await LokasiRepository.getAllLokasi();
-      return lokasiList;
+      return successResponse("Lokasi berhasil didapatkan!", lokasiList);
     } catch (error) {
-      throw new Error("Error while retrieving lokasi: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -65,9 +67,9 @@ export default class LokasiService {
   static async getLokasiById(uuid) {
     try {
       const lokasi = await LokasiRepository.findLokasi(uuid);
-      return lokasi;
+      return successResponse("Lokasi berhasil didapatkan!", lokasi);
     } catch (error) {
-      throw new Error("Error while finding lokasi: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -75,19 +77,19 @@ export default class LokasiService {
   static async searchLokasi(query) {
     try {
       const lokasi = await LokasiRepository.searchLokasi(query);
-      return lokasi;
+      return successResponse("Lokasi berhasil didapatkan!", lokasi);
     } catch (error) {
-      throw new Error("Error while searching lokasi: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Delete a Lokasi by UUID
   static async deleteLokasi(uuid) {
     try {
-      const result = await LokasiRepository.deleteLokasi(uuid);
-      return result;
+      await LokasiRepository.deleteLokasi(uuid);
+      return successResponse("Lokasi berhasil dihapus!");
     } catch (error) {
-      throw new Error("Error while deleting lokasi: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

@@ -64,22 +64,11 @@ const Lokasi = db.define(
   },
   {
     tableName: "lokasi",
-    timestamps: true,
-    paranoid: true,
     indexes: [
       {
         fields: ["name"],
       },
     ],
-    hooks: {
-      beforeCreate: (lokasi) => {
-        lokasi.createdAt = Math.floor(Date.now() / 1000);
-        lokasi.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (lokasi) => {
-        lokasi.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

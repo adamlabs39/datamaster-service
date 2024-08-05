@@ -57,15 +57,6 @@ const Penjamin = db.define(
   {
     tableName: "penjamin",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (penjamin) => {
-        penjamin.createdAt = Math.floor(Date.now() / 1000);
-        penjamin.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (penjamin) => {
-        penjamin.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

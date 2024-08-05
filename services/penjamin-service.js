@@ -1,6 +1,8 @@
 import PenjaminRepository from "../repositories/penjamin-repository.js";
 import PenjaminValidation from "../validations/penjamin-validation.js";
 import ZodValidator from "../validations/validator.js";
+import ValidationException from "../errors/validation-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class PenjaminService {
   // Create a new Penjamin
@@ -12,20 +14,18 @@ export default class PenjaminService {
     );
 
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " +
-          validationResult.errors[0].message +
-          " or " +
-          validationResult.errors[0].code
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Create a new Penjamin
-      const newPenjamin = await PenjaminRepository.addPenjamin(data);
-      return newPenjamin;
+      await PenjaminRepository.addPenjamin(data);
+      return successResponse("Penjamin berhasil dibuat!");
     } catch (error) {
-      throw new Error("Error while creating penjamin: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -37,20 +37,18 @@ export default class PenjaminService {
       data
     );
     if (validationResult.errors) {
-      throw new Error(
-        "Validation error: " + validationResult.errors[0].message
+      throw new ValidationException(
+        "Validation error",
+        validationResult.errors
       );
     }
 
     try {
       // Update the existing Penjamin
-      const updatedPenjamin = await PenjaminRepository.updatePenjamin(
-        uuid,
-        data
-      );
-      return updatedPenjamin;
+      await PenjaminRepository.updatePenjamin(uuid, data);
+      return successResponse("Penjamin berhasil diubah!");
     } catch (error) {
-      throw new Error("Error while updating penjamin: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -58,9 +56,9 @@ export default class PenjaminService {
   static async getAllPenjamin() {
     try {
       const penjaminList = await PenjaminRepository.getAllPenjamin();
-      return penjaminList;
+      return successResponse("Penjamin berhasil didapatkan!", penjaminList);
     } catch (error) {
-      throw new Error("Error while retrieving penjamin: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -68,9 +66,9 @@ export default class PenjaminService {
   static async getPenjaminById(uuid) {
     try {
       const penjamin = await PenjaminRepository.findPenjamin(uuid);
-      return penjamin;
+      return successResponse("Penjamin berhasil didapatkan!", penjamin);
     } catch (error) {
-      throw new Error("Error while finding penjamin: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
@@ -78,19 +76,19 @@ export default class PenjaminService {
   static async searchPenjamin(query) {
     try {
       const penjamin = await PenjaminRepository.searchPenjamin(query);
-      return penjamin;
+      return successResponse("Penjamin berhasil didapatkan!", penjamin);
     } catch (error) {
-      throw new Error("Error while deleting Penjamin: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 
   // Delete a Penjamin by UUID
   static async deletePenjamin(uuid) {
     try {
-      const result = await PenjaminRepository.deletePenjamin(uuid);
-      return result;
+      await PenjaminRepository.deletePenjamin(uuid);
+      return successResponse("Penjamin berhasil dihapus!");
     } catch (error) {
-      throw new Error("Error while deleting penjamin: " + error.message);
+      throw new DatabaseException(error.message);
     }
   }
 }

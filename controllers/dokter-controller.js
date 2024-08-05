@@ -1,12 +1,12 @@
 import DokterService from "../services/dokter-service.js";
 
 export default class DokterController {
-  static async createDokter(req, res) {
+  static async createDokter(req, res, nextFunction) {
     try {
       const newDokter = await DokterService.createDokter(req.body);
       res.status(201).json(newDokter);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
@@ -18,7 +18,7 @@ export default class DokterController {
       );
       res.status(200).json(updatedDokter);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
@@ -49,8 +49,8 @@ export default class DokterController {
 
   static async deleteDokter(req, res) {
     try {
-      await DokterService.deleteDokter(req.params.uuid);
-      res.status(204).send();
+      const dokter = await DokterService.deleteDokter(req.params.uuid);
+      res.status(200).send(dokter);
     } catch (error) {
       res.status(400).json({ error: error.message });
     }

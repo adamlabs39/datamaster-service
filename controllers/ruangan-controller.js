@@ -1,16 +1,16 @@
 import RuanganService from "../services/ruangan-service.js";
 
 export default class RuanganController {
-  static async createRuangan(req, res) {
+  static async createRuangan(req, res, nextFunction) {
     try {
       const newRuangan = await RuanganService.createRuangan(req.body);
       res.status(201).json(newRuangan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updateRuangan(req, res) {
+  static async updateRuangan(req, res, nextFunction) {
     try {
       const updatedRuangan = await RuanganService.updateRuangan(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class RuanganController {
       );
       res.status(200).json(updatedRuangan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllRuangan(req, res) {
+  static async getAllRuangan(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -34,25 +34,25 @@ export default class RuanganController {
         res.status(200).json(ruanganList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getRuanganById(req, res) {
+  static async getRuanganById(req, res, nextFunction) {
     try {
       const ruangan = await RuanganService.getRuanganById(req.params.uuid);
       res.status(200).json(ruangan);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteRuangan(req, res) {
+  static async deleteRuangan(req, res, nextFunction) {
     try {
-      await RuanganService.deleteRuangan(req.params.uuid);
-      res.status(204).send();
+      const ruangan = await RuanganService.deleteRuangan(req.params.uuid);
+      res.status(200).send(ruangan);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

@@ -45,15 +45,6 @@ const ICD9 = db.define(
   {
     tableName: "icd9",
     indexes: [{ fields: ["name"] }],
-    hooks: {
-      beforeCreate: (icd9) => {
-        icd9.createdAt = Math.floor(Date.now() / 1000);
-        icd9.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (icd9) => {
-        icd9.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 

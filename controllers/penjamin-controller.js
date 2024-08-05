@@ -1,16 +1,16 @@
 import PenjaminService from "../services/penjamin-service.js";
 
 export default class PenjaminController {
-  static async createPenjamin(req, res) {
+  static async createPenjamin(req, res, nextFunction) {
     try {
       const newPenjamin = await PenjaminService.createPenjamin(req.body);
       res.status(201).json(newPenjamin);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async updatePenjamin(req, res) {
+  static async updatePenjamin(req, res, nextFunction) {
     try {
       const updatedPenjamin = await PenjaminService.updatePenjamin(
         req.params.uuid,
@@ -18,11 +18,11 @@ export default class PenjaminController {
       );
       res.status(200).json(updatedPenjamin);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getAllPenjamin(req, res) {
+  static async getAllPenjamin(req, res, nextFunction) {
     try {
       const query = req.query.name;
 
@@ -31,28 +31,28 @@ export default class PenjaminController {
         res.status(200).json(penjaminList);
       } else {
         const penjaminList = await PenjaminService.getAllPenjamin();
-        res.status(200).json(penjaminList);
+        nextFunction(error);
       }
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
   }
 
-  static async getPenjaminById(req, res) {
+  static async getPenjaminById(req, res, nextFunction) {
     try {
       const penjamin = await PenjaminService.getPenjaminById(req.params.uuid);
       res.status(200).json(penjamin);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deletePenjamin(req, res) {
+  static async deletePenjamin(req, res, nextFunction) {
     try {
-      await PenjaminService.deletePenjamin(req.params.uuid);
-      res.status(204).send();
+      const penjamin = await PenjaminService.deletePenjamin(req.params.uuid);
+      res.status(200).send(penjamin);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

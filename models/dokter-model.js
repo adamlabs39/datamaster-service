@@ -87,15 +87,6 @@ const Dokter = db.define(
         fields: ["name"],
       },
     ],
-    hooks: {
-      beforeCreate: (dokter) => {
-        dokter.createdAt = Math.floor(Date.now() / 1000);
-        dokter.updatedAt = Math.floor(Date.now() / 1000);
-      },
-      beforeUpdate: (dokter) => {
-        dokter.updatedAt = Math.floor(Date.now() / 1000);
-      },
-    },
   }
 );
 
