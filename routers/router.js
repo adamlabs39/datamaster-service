@@ -1,0 +1,35 @@
+import express from "express";
+
+import faskesRouter from "./faskes-router.js";
+import organizationRouter from "./organization-router.js";
+import lokasiRouter from "./lokasi-router.js";
+import penjaminRouter from "./penjamin-router.js";
+import dokterRouter from "./dokter-router.js";
+import diagnosisRouter from "./diagnosis-router.js";
+import tindakanRouter from "./tindakan-router.js";
+import tarifRouter from "./tarif-router.js";
+import ruanganRouter from "./ruangan-router.js";
+import kategoriRuanganRouter from "./kategori_ruangan-router.js";
+import suratRouter from "./surat-router.js";
+import loincRouter from "./loinc.js";
+import snomedRouter from "./snomed-router.js";
+import icd9Router from "./icd9-router.js";
+
+const router = express.Router();
+
+router.use(faskesRouter);
+router.use(organizationRouter);
+router.use(lokasiRouter);
+router.use(penjaminRouter);
+router.use(dokterRouter);
+router.use(diagnosisRouter);
+router.use(tindakanRouter);
+router.use(tarifRouter);
+router.use(ruanganRouter);
+router.use(kategoriRuanganRouter);
+router.use(suratRouter);
+router.use(loincRouter);
+router.use(snomedRouter);
+router.use(icd9Router);
+
+export default router;

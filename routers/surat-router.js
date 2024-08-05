@@ -1,0 +1,13 @@
+import { Router } from "express";
+import SuratController from "../controllers/surat-controller.js";
+
+const suratRouter = Router();
+
+// Surat
+suratRouter.post("/surat", SuratController.createSurat);
+suratRouter.put("/surat/:uuid", SuratController.updateSurat);
+suratRouter.get("/surat", SuratController.getAllSurat);
+suratRouter.get("/surat/:uuid", SuratController.getSuratById);
+suratRouter.delete("/surat/:uuid", SuratController.deleteSurat);
+
+export default suratRouter;

@@ -1,0 +1,28 @@
+import { Router } from "express";
+import OrganizationController from "../controllers/organization-controller.js";
+
+const organizationRouter = Router();
+
+// Organization
+organizationRouter.post(
+  "/organization",
+  OrganizationController.createOrganization
+);
+organizationRouter.put(
+  "/organization/:uuid",
+  OrganizationController.updateOrganization
+);
+organizationRouter.get(
+  "/organization",
+  OrganizationController.getAllOrganization
+);
+organizationRouter.get(
+  "/organization/:uuid",
+  OrganizationController.getOrganizationById
+);
+organizationRouter.delete(
+  "/organization/:uuid",
+  OrganizationController.deleteOrganization
+);
+
+export default organizationRouter;
