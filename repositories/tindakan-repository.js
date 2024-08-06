@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import Tindakan from "../models/tindakan-model.js";
 import db from "../config/database.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class TindakanRepository {
   // Create a new Tindakan
@@ -35,9 +36,15 @@ export default class TindakanRepository {
   static async updateTindakan(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const tindakan = await this.findTindakan(uuid);
-      const updatedTindakan = await tindakan.update(data, {
-        transaction: tr,
-      });
+      const updatedTindakan = await tindakan.update(
+        data,
+        {
+          updatedAt: Math.floor(Date.now() / 1000),
+        },
+        {
+          transaction: tr,
+        }
+      );
       return updatedTindakan;
     });
     return result;

@@ -37,7 +37,11 @@ export default class FaskesRepository {
   static async updateFaskes(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const faskes = await this.findFaskes(uuid);
-      const updatedFaskes = await faskes.update(data, { transaction: tr });
+      const updatedFaskes = await faskes.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        { transaction: tr }
+      );
       return updatedFaskes;
     });
 

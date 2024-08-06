@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import Organization from "../models/organization-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class OrganizationRepository {
   // Create a new Organization
@@ -40,9 +41,13 @@ export default class OrganizationRepository {
   static async updateOrganization(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const organization = await this.findOrganization(uuid);
-      const updatedOrganization = await organization.update(data, {
-        transaction: tr,
-      });
+      const updatedOrganization = await organization.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        {
+          transaction: tr,
+        }
+      );
       return updatedOrganization;
     });
     return result;

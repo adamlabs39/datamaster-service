@@ -28,7 +28,7 @@ export default class OrganizationService {
       await OrganizationRepository.addOrganization(data);
       return successResponse("Organization berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -52,7 +52,7 @@ export default class OrganizationService {
 
       return successResponse("Organization berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -66,7 +66,7 @@ export default class OrganizationService {
         organizationList
       );
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -76,7 +76,8 @@ export default class OrganizationService {
       const organization = await OrganizationRepository.findOrganization(uuid);
       return successResponse("Organization berhasil didapatkan!", organization);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      console.log(error);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -88,7 +89,7 @@ export default class OrganizationService {
       );
       return successResponse("Organization berhasil didapatkan!", organization);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -98,7 +99,7 @@ export default class OrganizationService {
       await OrganizationRepository.deleteOrganization(uuid);
       return successResponse("Organization berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

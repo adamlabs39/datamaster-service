@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class KategoriRuanganRepository {
   // Create a new KategoriRuangan
@@ -42,9 +43,13 @@ export default class KategoriRuanganRepository {
   static async updateKategoriRuangan(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const kategoriRuangan = await this.findKategoriRuangan(uuid);
-      const updatedKategoriRuangan = await kategoriRuangan.update(data, {
-        transaction: tr,
-      });
+      const updatedKategoriRuangan = await kategoriRuangan.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        {
+          transaction: tr,
+        }
+      );
       return updatedKategoriRuangan;
     });
     return result;

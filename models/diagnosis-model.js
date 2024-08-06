@@ -39,10 +39,6 @@ const Diagnosis = db.define(
     },
     deletedAt: {
       type: DataTypes.BIGINT,
-      defaultValue: Math.floor(Date.now() / 1000),
-    },
-    deletedAt: {
-      type: DataTypes.BIGINT,
       allowNull: true,
     },
   },

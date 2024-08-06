@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import SNOMED from "../models/snomed-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class SNOMEDRepository {
   // Create a new SNOMED
@@ -27,7 +28,7 @@ export default class SNOMEDRepository {
   static async findSNOMED(uuid) {
     const snomed = await SNOMED.findOne({ where: { uuid } });
     if (!snomed) {
-      throw new Error("SNOMED not found");
+      throw new NotFoundException(`SNOMED with UUID ${uuid} not found`, 404);
     }
     return snomed;
   }
@@ -36,7 +37,11 @@ export default class SNOMEDRepository {
   static async updateSNOMED(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const snomed = await this.findSNOMED(uuid);
-      const updatedSNOMED = await snomed.update(data, { transaction: tr });
+      const updatedSNOMED = await snomed.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        { transaction: tr }
+      );
       return updatedSNOMED;
     });
 

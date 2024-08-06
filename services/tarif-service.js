@@ -3,6 +3,7 @@ import TarifValidation from "../validations/tarif-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class TarifService {
   // Create a new Tarif
@@ -22,8 +23,8 @@ export default class TarifService {
 
     try {
       // Create a new Tarif
-      const newTarif = await TarifRepository.addTarif(data);
-      return newTarif;
+      await TarifRepository.addTarif(data);
+      return successResponse("Tarif berhasil dibuat!");
     } catch (error) {
       throw new DatabaseException(error.message);
     }
@@ -46,9 +47,9 @@ export default class TarifService {
 
     try {
       // Update the existing Tarif
-      const updatedTarif = await TarifRepository.updateTarif(uuid, data);
+      await TarifRepository.updateTarif(uuid, data);
 
-      return updatedTarif;
+      return successResponse("Tarif berhasil diubah!");
     } catch (error) {
       throw new DatabaseException(error.message);
     }
@@ -68,7 +69,7 @@ export default class TarifService {
   static async getTarifById(uuid) {
     try {
       const tarif = await TarifRepository.findTarif(uuid);
-      return tarif;
+      return successResponse("Tarif berhasil didapatkan!", tarif);
     } catch (error) {
       throw new DatabaseException(error.message);
     }
@@ -77,7 +78,7 @@ export default class TarifService {
   static async searchTarif(query) {
     try {
       const tarif = await TarifRepository.searchTarif(query);
-      return tarif;
+      return successResponse("Tarif berhasil didapatkan!", tarif);
     } catch (error) {
       throw new DatabaseException(error.message);
     }
@@ -86,8 +87,8 @@ export default class TarifService {
   // Delete a Tarif by UUID
   static async deleteTarif(uuid) {
     try {
-      const result = await TarifRepository.deleteTarif(uuid);
-      return result;
+      await TarifRepository.deleteTarif(uuid);
+      return successResponse("Tarif berhasil dihapus!");
     } catch (error) {
       throw new DatabaseException(error.message);
     }

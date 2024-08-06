@@ -25,7 +25,7 @@ export default class LokasiService {
       await LokasiRepository.addLokasi(data);
       return successResponse("Lokasi berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -49,7 +49,7 @@ export default class LokasiService {
       await LokasiRepository.updateLokasi(uuid, data);
       return successResponse("Lokasi berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -59,7 +59,7 @@ export default class LokasiService {
       const lokasiList = await LokasiRepository.getAllLokasi();
       return successResponse("Lokasi berhasil didapatkan!", lokasiList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -69,7 +69,7 @@ export default class LokasiService {
       const lokasi = await LokasiRepository.findLokasi(uuid);
       return successResponse("Lokasi berhasil didapatkan!", lokasi);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -79,7 +79,7 @@ export default class LokasiService {
       const lokasi = await LokasiRepository.searchLokasi(query);
       return successResponse("Lokasi berhasil didapatkan!", lokasi);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -89,7 +89,7 @@ export default class LokasiService {
       await LokasiRepository.deleteLokasi(uuid);
       return successResponse("Lokasi berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

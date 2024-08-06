@@ -26,7 +26,6 @@ export default class SuratController {
     try {
       const query = req.query.name;
 
-      // console.log("f", query);
       if (query) {
         const suratList = await SuratService.searchSurat(query);
         res.status(200).json(suratList);

@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import Surat from "../models/surat-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class SuratRepository {
   // Create a new Surat
@@ -35,7 +36,13 @@ export default class SuratRepository {
   static async updateSurat(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const surat = await this.findSurat(uuid);
-      const updatedSurat = await surat.update(data);
+      const updatedSurat = await surat.update(
+        data,
+        {
+          updatedAt: Math.floor(Date.now() / 1000),
+        },
+        { transaction: tr }
+      );
       return updatedSurat;
     });
 

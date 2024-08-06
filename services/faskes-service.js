@@ -24,7 +24,7 @@ export default class FaskesService {
       await FaskesRepository.addFaskes(data);
       return successResponse("Faskes berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -45,7 +45,7 @@ export default class FaskesService {
       await FaskesRepository.updateFaskes(uuid, data);
       return successResponse("Faskes berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -55,7 +55,7 @@ export default class FaskesService {
       const faskesList = await FaskesRepository.getAllFaskes();
       return successResponse("Faskes berhasil didapatkan!", faskesList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -65,7 +65,7 @@ export default class FaskesService {
       const faskes = await FaskesRepository.findFaskes(uuid);
       return successResponse("Faskes ditemukan!", faskes);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -75,7 +75,7 @@ export default class FaskesService {
       const faskesList = await FaskesRepository.searchFaskes(query);
       return successResponse("Faskes berhasil dicari!", faskesList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -85,7 +85,7 @@ export default class FaskesService {
       await FaskesRepository.deleteFaskes(uuid);
       return successResponse("Faskes berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -94,7 +94,7 @@ export default class FaskesService {
       const result = await FaskesRepository.restoreFaskes(uuid);
       return result;
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

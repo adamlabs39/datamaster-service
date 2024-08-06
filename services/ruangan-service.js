@@ -26,7 +26,7 @@ export default class RuanganService {
       await RuanganRepository.addRuangan(data);
       return successResponse("Ruangan berhasil didapatkan!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -47,11 +47,11 @@ export default class RuanganService {
 
     try {
       // Update the existing Ruangan
-      const updatedRuangan = await RuanganRepository.updateRuangan(uuid, data);
+      await RuanganRepository.updateRuangan(uuid, data);
 
-      return updatedRuangan;
+      return successResponse("Ruangan berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -59,9 +59,9 @@ export default class RuanganService {
   static async getAllRuangan() {
     try {
       const ruanganList = await RuanganRepository.getAllRuangan();
-      return ruanganList;
+      return successResponse("Ruangan berhasil didapatkan!", ruanganList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -69,9 +69,9 @@ export default class RuanganService {
   static async getRuanganById(uuid) {
     try {
       const ruangan = await RuanganRepository.findRuangan(uuid);
-      return ruangan;
+      return successResponse("Ruangan berhasil didapatkan!", ruangan);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -79,19 +79,19 @@ export default class RuanganService {
   static async searchRuangan(query) {
     try {
       const ruangan = await RuanganRepository.searchRuangan(query);
-      return ruangan;
+      return successResponse("Ruangan berhasil didapatkan!", ruangan);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
   // Delete a Ruangan by UUID
   static async deleteRuangan(uuid) {
     try {
-      const result = await RuanganRepository.deleteRuangan(uuid);
-      return result;
+      await RuanganRepository.deleteRuangan(uuid);
+      return successResponse("Ruangan berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

@@ -14,8 +14,10 @@ import suratRouter from "./surat-router.js";
 import loincRouter from "./loinc.js";
 import snomedRouter from "./snomed-router.js";
 import icd9Router from "./icd9-router.js";
+import authorizationMiddleware from "../middlewares/auth-middleware.js";
 
 const router = express.Router();
+router.use(authorizationMiddleware);
 
 router.use(faskesRouter);
 router.use(organizationRouter);

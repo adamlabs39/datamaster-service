@@ -26,7 +26,7 @@ export default class KategoriRuanganService {
       await KategoriRuanganRepository.addKategoriRuangan(data);
       return successResponse("Kategori Ruangan berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -50,7 +50,7 @@ export default class KategoriRuanganService {
 
       return successResponse("Kategori Ruangan berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -64,7 +64,7 @@ export default class KategoriRuanganService {
         kategoriRuanganList
       );
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -78,7 +78,7 @@ export default class KategoriRuanganService {
         kategoriRuangan
       );
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -92,7 +92,7 @@ export default class KategoriRuanganService {
         kategoriRuangan
       );
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -102,7 +102,7 @@ export default class KategoriRuanganService {
       await KategoriRuanganRepository.deleteKategoriRuangan(uuid);
       return successResponse("Kategori Ruangan berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import Penjamin from "../models/penjamin-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class PenjaminRepository {
   // Create a new Penjamin
@@ -35,9 +36,13 @@ export default class PenjaminRepository {
   static async updatePenjamin(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const penjamin = await this.findPenjamin(uuid);
-      const updatedPenjamin = await penjamin.update(data, {
-        transaction: tr,
-      });
+      const updatedPenjamin = await penjamin.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        {
+          transaction: tr,
+        }
+      );
       return updatedPenjamin;
     });
     return result;

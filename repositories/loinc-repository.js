@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import LOINC from "../models/loinc-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class LOINCRepository {
   // Create a new LOINC
@@ -36,7 +37,11 @@ export default class LOINCRepository {
   static async updateLOINC(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const loinc = await this.findLOINC(uuid);
-      const updatedLOINC = await loinc.update(data, { transaction: tr });
+      const updatedLOINC = await loinc.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        { transaction: tr }
+      );
       return updatedLOINC;
     });
 

@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import Dokter from "../models/dokter-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class DokterRepository {
   // Create a new Dokter
@@ -35,7 +36,11 @@ export default class DokterRepository {
   static async updateDokter(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const dokter = await this.findDokter(uuid);
-      const updatedDokter = await dokter.update(data, { transaction: tr });
+      const updatedDokter = await dokter.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        { transaction: tr }
+      );
       return updatedDokter;
     });
     return result;

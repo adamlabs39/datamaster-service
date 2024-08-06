@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import ICD9 from "../models/icd9-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class ICD9Repository {
   // Create a new ICD9
@@ -36,7 +37,11 @@ export default class ICD9Repository {
   static async updateICD9(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const icd9 = await this.findICD9(uuid);
-      const updatedIcd9 = await icd9.update(data, { transaction: tr });
+      const updatedIcd9 = await icd9.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        { transaction: tr }
+      );
       return updatedIcd9;
     });
 

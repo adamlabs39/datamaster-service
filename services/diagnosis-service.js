@@ -26,7 +26,7 @@ export default class DiagnosisService {
       await DiagnosisRepository.addDiagnosis(data);
       return successResponse("Diagnosis berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -50,7 +50,7 @@ export default class DiagnosisService {
       await DiagnosisRepository.updateDiagnosis(uuid, data);
       return successResponse("Diagnosis berhasil diupdate!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -60,7 +60,7 @@ export default class DiagnosisService {
       const diagnosisList = await DiagnosisRepository.getAllDiagnosis();
       return successResponse("Diagnosis berhasil didapatkan!", diagnosisList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -70,7 +70,7 @@ export default class DiagnosisService {
       const diagnosis = await DiagnosisRepository.findDiagnosis(uuid);
       return successResponse("Diagnosis berhasil didapatkan!", diagnosis);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -80,7 +80,7 @@ export default class DiagnosisService {
       const diagnosis = await DiagnosisRepository.searchDiagnosis(query);
       return successResponse("Diagnosis berhasil didapatkan!", diagnosis);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -90,7 +90,7 @@ export default class DiagnosisService {
       await DiagnosisRepository.deleteDiagnosis(uuid);
       return successResponse("Diagnosis berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

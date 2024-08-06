@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import Ruangan from "../models/ruangan-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class RuanganRepository {
   // Create a new Ruangan
@@ -35,7 +36,11 @@ export default class RuanganRepository {
   static async updateRuangan(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const ruangan = await this.findRuangan(uuid);
-      const updatedRuangan = await ruangan.update(data, { transaction: tr });
+      const updatedRuangan = await ruangan.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        { transaction: tr }
+      );
       return updatedRuangan;
     });
     return result;

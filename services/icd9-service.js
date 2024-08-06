@@ -23,7 +23,7 @@ export default class ICD9Service {
       const newICD9 = await ICD9Repository.addICD9(data);
       return successResponse("ICD9 berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -43,7 +43,7 @@ export default class ICD9Service {
       await ICD9Repository.updateICD9(uuid, data);
       return successResponse("ICD9 berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -53,7 +53,7 @@ export default class ICD9Service {
       const icd9List = await ICD9Repository.getAllICD9();
       return successResponse("ICD9 berhasil didapatkan!", icd9List);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -63,7 +63,7 @@ export default class ICD9Service {
       const icd9 = await ICD9Repository.findICD9(uuid);
       return successResponse("ICD9 berhasil didapatkan!", icd9);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -73,7 +73,7 @@ export default class ICD9Service {
       const icd9 = await ICD9Repository.searchICD9(query);
       return successResponse("ICD9 berhasil didapatkan!", icd9);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -83,7 +83,7 @@ export default class ICD9Service {
       await ICD9Repository.deleteICD9(uuid);
       return successResponse("ICD9 berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

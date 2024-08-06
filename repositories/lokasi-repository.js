@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import Lokasi from "../models/lokasi-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class LokasiRepository {
   // Create a new Lokasi
@@ -26,7 +27,7 @@ export default class LokasiRepository {
   static async findLokasi(uuid) {
     const lokasi = await Lokasi.findOne({ where: { uuid } });
     if (!lokasi) {
-      throw new Error("LSokasi not found");
+      throw new NotFoundException(`Lokasi with UUID ${uuid} not found`, 404);
     }
     return lokasi;
   }
@@ -35,7 +36,11 @@ export default class LokasiRepository {
   static async updateLokasi(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const lokasi = await this.findLokasi(uuid);
-      const updatedLokasi = await lokasi.update(data, { transaction: tr });
+      const updatedLokasi = await lokasi.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        { transaction: tr }
+      );
       return updatedLokasi;
     });
     return result;

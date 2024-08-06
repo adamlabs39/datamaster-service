@@ -3,6 +3,7 @@ import SNOMEDValidation from "../validations/snomed-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class SNOMEDService {
   // Create a new SNOMED
@@ -22,10 +23,10 @@ export default class SNOMEDService {
 
     try {
       // Create a new SNOMED
-      const newSNOMED = await SNOMEDRepository.addSNOMED(data);
-      return newSNOMED;
+      await SNOMEDRepository.addSNOMED(data);
+      return successResponse("SNOMED berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -46,10 +47,10 @@ export default class SNOMEDService {
 
     try {
       // Update the existing SNOMED
-      const updatedSNOMED = await SNOMEDRepository.updateSNOMED(uuid, data);
-      return updatedSNOMED;
+      await SNOMEDRepository.updateSNOMED(uuid, data);
+      return successResponse("SNOMED berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -57,9 +58,9 @@ export default class SNOMEDService {
   static async getAllSNOMED() {
     try {
       const snomedList = await SNOMEDRepository.getAllSNOMED();
-      return snomedList;
+      return successResponse("SNOMED berhasil didapatkan!", snomedList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -67,9 +68,9 @@ export default class SNOMEDService {
   static async getSNOMEDById(uuid) {
     try {
       const snomed = await SNOMEDRepository.findSNOMED(uuid);
-      return snomed;
+      return successResponse("SNOMED berhasil didapatkan!", snomed);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -77,19 +78,19 @@ export default class SNOMEDService {
   static async searchSNOMED(query) {
     try {
       const snomed = await SNOMEDRepository.searchSNOMED(query);
-      return snomed;
+      return successResponse("SNOMED berhasil didapatkan!", snomed);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
   // Delete a SNOMED by UUID
   static async deleteSNOMED(uuid) {
     try {
-      const result = await SNOMEDRepository.deleteSNOMED(uuid);
-      return result;
+      await SNOMEDRepository.deleteSNOMED(uuid);
+      return successResponse("SNOMED berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

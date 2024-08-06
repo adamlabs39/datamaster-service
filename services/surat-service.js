@@ -3,6 +3,7 @@ import SuratValidation from "../validations/surat-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class SuratService {
   // Create a new Surat
@@ -22,10 +23,10 @@ export default class SuratService {
 
     try {
       // Create a new Surat
-      const newSurat = await SuratRepository.addSurat(data);
-      return newSurat;
+      await SuratRepository.addSurat(data);
+      return successResponse("Surat berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -45,11 +46,11 @@ export default class SuratService {
 
     try {
       // Update the existing Surat
-      const updatedSurat = await SuratRepository.updateSurat(uuid, data);
+      await SuratRepository.updateSurat(uuid, data);
 
-      return updatedSurat;
+      return successResponse("Surat berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -57,9 +58,9 @@ export default class SuratService {
   static async getAllSurat() {
     try {
       const suratList = await SuratRepository.getAllSurat();
-      return suratList;
+      return successResponse("Surat berhasil didapatkan!", suratList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -67,28 +68,28 @@ export default class SuratService {
   static async getSuratById(uuid) {
     try {
       const surat = await SuratRepository.findSurat(uuid);
-      return surat;
+      return successResponse("Surat berhasil didapatkan!", surat);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
   static async searchSurat(query) {
     try {
       const surat = await SuratRepository.searchSurat(query);
-      return surat;
+      return successResponse("Surat berhasil didapatkan!", surat);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
   // Delete a Surat by UUID
   static async deleteSurat(uuid) {
     try {
-      const result = await SuratRepository.deleteSurat(uuid);
-      return result;
+      await SuratRepository.deleteSurat(uuid);
+      return successResponse("Surat berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

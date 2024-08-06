@@ -37,9 +37,13 @@ export default class DiagnosisRepository {
   static async updateDiagnosis(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const diagnosis = await this.findDiagnosis(uuid);
-      const updatedDiagnosis = await diagnosis.update(data, {
-        transaction: tr,
-      });
+      const updatedDiagnosis = await diagnosis.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        {
+          transaction: tr,
+        }
+      );
       return updatedDiagnosis;
     });
 
@@ -50,7 +54,7 @@ export default class DiagnosisRepository {
   static async deleteDiagnosis(uuid) {
     const result = await db.transaction(async (tr) => {
       const diagnosis = await this.findDiagnosis(uuid);
-      
+
       await diagnosis.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

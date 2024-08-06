@@ -26,7 +26,7 @@ export default class LOINCService {
       await LOINCRepository.addLOINC(data);
       return successResponse("LOINC berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -50,7 +50,7 @@ export default class LOINCService {
       await LOINCRepository.updateLOINC(uuid, data);
       return successResponse("LOINC berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -60,7 +60,7 @@ export default class LOINCService {
       const loincList = await LOINCRepository.getAllLOINC();
       return successResponse("LOINC berhasil didapatkan!", loincList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -70,7 +70,7 @@ export default class LOINCService {
       const loinc = await LOINCRepository.findLOINC(uuid);
       return successResponse("LOINC berhasil didapatkan!", loinc);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -80,7 +80,7 @@ export default class LOINCService {
       const loinc = await LOINCRepository.searchLOINC(query);
       return successResponse("LOINC berhasil didapatkan!", loinc);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -90,7 +90,7 @@ export default class LOINCService {
       await LOINCRepository.deleteLOINC(uuid);
       return successResponse("LOINC berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

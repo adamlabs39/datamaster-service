@@ -30,7 +30,7 @@ export default class DokterService {
       await DokterRepository.addDokter(data);
       return successResponse("Dokter berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -55,7 +55,7 @@ export default class DokterService {
       await DokterRepository.updateDokter(uuid, data);
       return successResponse("Dokter berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -65,7 +65,7 @@ export default class DokterService {
       const dokterList = await DokterRepository.getAllDokter();
       return successResponse("Dokter berhasil didapatkan!", dokterList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -75,7 +75,7 @@ export default class DokterService {
       const dokter = await DokterRepository.findDokter(uuid);
       return successResponse("Dokter berhasil didapatkan!", dokter);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -85,7 +85,7 @@ export default class DokterService {
       const dokterList = await DokterRepository.searchDokter(query);
       return successResponse("Dokter berhasil didapatkan!", dokterList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -95,7 +95,7 @@ export default class DokterService {
       await DokterRepository.deleteDokter(uuid);
       return successResponse("Dokter berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }

@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../config/database.js";
 import Tarif from "../models/tarif-model.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class TarifRepository {
   // Create a new Tarif
@@ -35,7 +36,13 @@ export default class TarifRepository {
   static async updateTarif(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const tarif = await this.findTarif(uuid);
-      const updatedTarif = await tarif.update(data, { transaction: tr });
+      const updatedTarif = await tarif.update(
+        data,
+        {
+          updatedAt: Math.floor(Date.now() / 1000),
+        },
+        { transaction: tr }
+      );
       return updatedTarif;
     });
 

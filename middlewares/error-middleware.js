@@ -30,7 +30,7 @@ const errorMiddleware = (error, request, response, next) => {
       message: error.message,
     });
   } else if (error instanceof NotFoundException) {
-    response.status(error.statusCode).json({
+    response.status(404).json({
       status: "error",
       message: error.message,
     });

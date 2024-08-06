@@ -25,7 +25,7 @@ export default class PenjaminService {
       await PenjaminRepository.addPenjamin(data);
       return successResponse("Penjamin berhasil dibuat!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -48,7 +48,7 @@ export default class PenjaminService {
       await PenjaminRepository.updatePenjamin(uuid, data);
       return successResponse("Penjamin berhasil diubah!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -58,7 +58,7 @@ export default class PenjaminService {
       const penjaminList = await PenjaminRepository.getAllPenjamin();
       return successResponse("Penjamin berhasil didapatkan!", penjaminList);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -68,7 +68,7 @@ export default class PenjaminService {
       const penjamin = await PenjaminRepository.findPenjamin(uuid);
       return successResponse("Penjamin berhasil didapatkan!", penjamin);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -78,7 +78,7 @@ export default class PenjaminService {
       const penjamin = await PenjaminRepository.searchPenjamin(query);
       return successResponse("Penjamin berhasil didapatkan!", penjamin);
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
@@ -88,7 +88,7 @@ export default class PenjaminService {
       await PenjaminRepository.deletePenjamin(uuid);
       return successResponse("Penjamin berhasil dihapus!");
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 }
