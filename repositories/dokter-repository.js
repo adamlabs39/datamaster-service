@@ -14,13 +14,27 @@ export default class DokterRepository {
   }
 
   // Get all Dokter
-  static async getAllDokter() {
-    const dokterList = await Dokter.findAll({
+  static async getAllDokter(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Dokter.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return dokterList;
+
+    return {
+      totalItems: count,
+      dokterList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a Dokter by UUID

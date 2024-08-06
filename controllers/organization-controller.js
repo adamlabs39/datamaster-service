@@ -26,6 +26,8 @@ export default class OrganizationController {
 
   static async getAllOrganization(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
@@ -34,7 +36,10 @@ export default class OrganizationController {
         );
         res.status(200).json(organizationList);
       } else {
-        const organizationList = await OrganizationService.getAllOrganization();
+        const organizationList = await OrganizationService.getAllOrganization(
+          page,
+          pageSize
+        );
         res.status(200).json(organizationList);
       }
     } catch (error) {

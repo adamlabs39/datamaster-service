@@ -57,14 +57,19 @@ export default class OrganizationService {
   }
 
   // Get all Organization
-  static async getAllOrganization() {
+  static async getAllOrganization(page, pageSize) {
     try {
-      const organizationList =
-        await OrganizationRepository.getAllOrganization();
-      return successResponse(
-        "Organization berhasil didapatkan!",
-        organizationList
+      const result = await OrganizationRepository.getAllOrganization(
+        page,
+        pageSize
       );
+      return successResponse("Organization berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        organizationList: result.organizationList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

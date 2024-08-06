@@ -24,7 +24,7 @@ export default class TindakanService {
     try {
       // Create a new Tindakan
       await TindakanRepository.addTindakan(data);
-      return successResponse("Ruangan berhasil dibuat!");
+      return successResponse("Tindakan berhasil dibuat!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -48,17 +48,23 @@ export default class TindakanService {
     try {
       // Update the existing Tindakan
       await TindakanRepository.updateTindakan(uuid, data);
-      return successResponse("Ruangan berhasil diubah!");
+      return successResponse("Tindakan berhasil diubah!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
   // Get all Tindakan
-  static async getAllTindakan() {
+  static async getAllTindakan(page, pageSize) {
     try {
-      const tindakanList = await TindakanRepository.getAllTindakan();
-      return successResponse("Ruangan berhasil didapatkan!", tindakanList);
+      const result = await TindakanRepository.getAllTindakan(page, pageSize);
+      return successResponse("Tindakan berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        tindakanList: result.tindakanList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -68,7 +74,7 @@ export default class TindakanService {
   static async getTindakanById(uuid) {
     try {
       const tindakan = await TindakanRepository.findTindakan(uuid);
-      return successResponse("Ruangan berhasil didapatkan!", tindakan);
+      return successResponse("Tindakan berhasil didapatkan!", tindakan);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -77,7 +83,7 @@ export default class TindakanService {
   static async searchTindakan(query) {
     try {
       const tindakan = await TindakanRepository.searchTindakan(query);
-      return successResponse("Ruangan berhasil didapatkan!", tindakan);
+      return successResponse("Tindakan berhasil didapatkan!", tindakan);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -87,7 +93,7 @@ export default class TindakanService {
   static async deleteTindakan(uuid) {
     try {
       await TindakanRepository.deleteTindakan(uuid);
-      return successResponse("Ruangan berhasil dihapus!");
+      return successResponse("Tindakan berhasil dihapus!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

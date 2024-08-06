@@ -55,10 +55,16 @@ export default class SuratService {
   }
 
   // Get all Surat
-  static async getAllSurat() {
+  static async getAllSurat(page, pageSize) {
     try {
-      const suratList = await SuratRepository.getAllSurat();
-      return successResponse("Surat berhasil didapatkan!", suratList);
+      const result = await SuratRepository.getAllSurat(page, pageSize);
+      return successResponse("Surat berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        suratList: result.suratList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

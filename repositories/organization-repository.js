@@ -16,13 +16,27 @@ export default class OrganizationRepository {
   }
 
   // Get all Organization
-  static async getAllOrganization() {
-    const organizationList = await Organization.findAll({
+  static async getAllOrganization(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Organization.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return organizationList;
+
+    return {
+      totalItems: count,
+      organizationList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a Organization by UUID

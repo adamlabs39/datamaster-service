@@ -56,12 +56,18 @@ export default class TarifService {
   }
 
   // Get all Tarif
-  static async getAllTarif() {
+  static async getAllTarif(page, pageSize) {
     try {
-      const tarifList = await TarifRepository.getAllTarif();
-      return tarifList;
+      const result = await TarifRepository.getAllTarif(page, pageSize);
+      return successResponse("Tarif berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        tarifList: result.tarifList,
+      });
     } catch (error) {
-      throw new DatabaseException(error.message);
+      throw new DatabaseException(error.message, error.statusCode);
     }
   }
 

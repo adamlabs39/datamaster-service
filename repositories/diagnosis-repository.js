@@ -15,14 +15,29 @@ export default class DiagnosisRepository {
   }
 
   // Get all Diagnosis
-  static async getAllDiagnosis() {
-    const diagnosisList = await Diagnosis.findAll({
+  static async getAllDiagnosis(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Diagnosis.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]], 
     });
-    return diagnosisList;
+
+    return {
+      totalItems: count,
+      diagnosisList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
+
 
   // Find a Diagnosis by UUID
   static async findDiagnosis(uuid) {

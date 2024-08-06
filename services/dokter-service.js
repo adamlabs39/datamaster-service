@@ -60,10 +60,16 @@ export default class DokterService {
   }
 
   // Get all Dokter
-  static async getAllDokter() {
+  static async getAllDokter(page, pageSize) {
     try {
-      const dokterList = await DokterRepository.getAllDokter();
-      return successResponse("Dokter berhasil didapatkan!", dokterList);
+      const result = await DokterRepository.getAllDokter(page, pageSize);
+      return successResponse("Dokter berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        dokterList: result.dokterList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

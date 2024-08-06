@@ -14,13 +14,27 @@ export default class PenjaminRepository {
   }
 
   // Get all Penjamin
-  static async getAllPenjamin() {
-    const penjaminList = await Penjamin.findAll({
+  static async getAllPenjamin(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Penjamin.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return penjaminList;
+
+    return {
+      totalItems: count,
+      penjaminList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a Penjamin by UUID

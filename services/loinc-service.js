@@ -55,10 +55,16 @@ export default class LOINCService {
   }
 
   // Get all LOINC
-  static async getAllLOINC() {
+  static async getAllLOINC(page, pageSize) {
     try {
-      const loincList = await LOINCRepository.getAllLOINC();
-      return successResponse("LOINC berhasil didapatkan!", loincList);
+      const result = await LOINCRepository.getAllLOINC(page, pageSize);
+      return successResponse("LOINC berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        loincist: result.loincList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

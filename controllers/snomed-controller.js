@@ -24,13 +24,15 @@ export default class SNOMEDController {
 
   static async getAllSNOMED(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const snomedList = await SNOMEDService.searchSNOMED(query);
         res.status(200).json(snomedList);
       } else {
-        const snomedList = await SNOMEDService.getAllSNOMED();
+        const snomedList = await SNOMEDService.getAllSNOMED(page, pageSize);
         res.status(200).json(snomedList);
       }
     } catch (error) {

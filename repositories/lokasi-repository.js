@@ -14,13 +14,27 @@ export default class LokasiRepository {
   }
 
   // Get all Lokasi
-  static async getAllLokasi() {
-    const lokasiList = await Lokasi.findAll({
+  static async getAllLokasi(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Lokasi.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return lokasiList;
+
+    return {
+      totalItems: count,
+      lokasiList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a Lokasi by UUID

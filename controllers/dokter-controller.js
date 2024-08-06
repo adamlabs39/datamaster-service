@@ -24,13 +24,15 @@ export default class DokterController {
 
   static async getAllDokter(req, res) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const dokterList = await DokterService.searchDokter(query);
         res.status(200).json(dokterList);
       } else {
-        const dokterList = await DokterService.getAllDokter();
+        const dokterList = await DokterService.getAllDokter(page, pageSize);
         res.status(200).json(dokterList);
       }
     } catch (error) {

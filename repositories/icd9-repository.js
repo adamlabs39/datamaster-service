@@ -15,13 +15,27 @@ export default class ICD9Repository {
   }
 
   // Get all ICD9
-  static async getAllICD9() {
-    const icd9List = await ICD9.findAll({
+  static async getAllICD9(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await ICD9.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return icd9List;
+
+    return {
+      totalItems: count,
+      icd9List: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a ICD9 by UUID

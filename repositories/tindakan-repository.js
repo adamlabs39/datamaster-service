@@ -14,13 +14,27 @@ export default class TindakanRepository {
   }
 
   // Get all Tindakan
-  static async getAllTindakan() {
-    const tindakanList = await Tindakan.findAll({
+  static async getAllTindakan(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Tindakan.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return tindakanList;
+
+    return {
+      totalItems: count,
+      tindakanList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a Tindakan by UUID

@@ -55,14 +55,19 @@ export default class KategoriRuanganService {
   }
 
   // Get all KategoriRuangan
-  static async getAllKategoriRuangan() {
+  static async getAllKategoriRuangan(page, pageSize) {
     try {
-      const kategoriRuanganList =
-        await KategoriRuanganRepository.getAllKategoriRuangan();
-      return successResponse(
-        "Kategori Ruangan berhasil didapatkan!",
-        kategoriRuanganList
+      const result = await KategoriRuanganRepository.getAllKategoriRuangan(
+        page,
+        pageSize
       );
+      return successResponse("Kategori Ruangan berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        kategoriRuanganList: result.kategoriRuanganList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

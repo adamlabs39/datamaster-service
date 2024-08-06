@@ -24,13 +24,15 @@ export default class SuratController {
 
   static async getAllSurat(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const suratList = await SuratService.searchSurat(query);
         res.status(200).json(suratList);
       } else {
-        const suratList = await SuratService.getAllSurat();
+        const suratList = await SuratService.getAllSurat(page, pageSize);
         res.status(200).json(suratList);
       }
     } catch (error) {

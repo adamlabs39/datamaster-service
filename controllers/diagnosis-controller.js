@@ -24,13 +24,15 @@ export default class DiagnosisController {
 
   static async getAllDiagnosis(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const diagnosisList = await DiagnosisService.searchDiagnosis(query);
         res.status(200).json(diagnosisList);
       } else {
-        const diagnosisList = await DiagnosisService.getAllDiagnosis();
+        const diagnosisList = await DiagnosisService.getAllDiagnosis(page, pageSize);
         res.status(200).json(diagnosisList);
       }
     } catch (error) {

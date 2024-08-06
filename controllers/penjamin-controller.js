@@ -24,17 +24,22 @@ export default class PenjaminController {
 
   static async getAllPenjamin(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const penjaminList = await PenjaminService.searchPenjamin(query);
         res.status(200).json(penjaminList);
       } else {
-        const penjaminList = await PenjaminService.getAllPenjamin();
-        nextFunction(error);
+        const penjaminList = await PenjaminService.getAllPenjamin(
+          page,
+          pageSize
+        );
+        res.status(200).json(penjaminList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 

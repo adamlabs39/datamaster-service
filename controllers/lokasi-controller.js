@@ -24,13 +24,15 @@ export default class LokasiController {
 
   static async getAllLokasi(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const lokasiList = await LokasiService.searchLokasi(query);
         res.status(200).json(lokasiList);
       } else {
-        const lokasiList = await LokasiService.getAllLokasi();
+        const lokasiList = await LokasiService.getAllLokasi(page, pageSize);
         res.status(200).json(lokasiList);
       }
     } catch (error) {

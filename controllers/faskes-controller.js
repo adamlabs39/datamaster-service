@@ -25,7 +25,7 @@ export default class FaskesController {
   static async getAllFaskes(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.pageSize) || 2;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {

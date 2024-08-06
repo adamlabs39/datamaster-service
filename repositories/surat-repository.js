@@ -14,13 +14,27 @@ export default class SuratRepository {
   }
 
   // Get all Surat
-  static async getAllSurat() {
-    const suratList = await Surat.findAll({
+  static async getAllSurat(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Surat.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return suratList;
+
+    return {
+      totalItems: count,
+      suratList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a Surat by UUID

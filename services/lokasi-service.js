@@ -54,10 +54,16 @@ export default class LokasiService {
   }
 
   // Get all Lokasi
-  static async getAllLokasi() {
+  static async getAllLokasi(page, pageSize) {
     try {
-      const lokasiList = await LokasiRepository.getAllLokasi();
-      return successResponse("Lokasi berhasil didapatkan!", lokasiList);
+      const result = await LokasiRepository.getAllLokasi(page, pageSize);
+      return successResponse("Kategori Ruangan berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        lokasiList: result.lokasiList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

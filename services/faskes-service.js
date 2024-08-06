@@ -69,6 +69,7 @@ export default class FaskesService {
   static async getFaskesById(uuid) {
     try {
       const faskes = await FaskesRepository.findFaskes(uuid);
+
       return successResponse("Faskes ditemukan!", faskes);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);

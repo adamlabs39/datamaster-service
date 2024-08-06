@@ -24,13 +24,15 @@ export default class RuanganController {
 
   static async getAllRuangan(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const ruanganList = await RuanganService.searchRuangan(query);
         res.status(200).json(ruanganList);
       } else {
-        const ruanganList = await RuanganService.getAllRuangan();
+        const ruanganList = await RuanganService.getAllRuangan(page, pageSize);
         res.status(200).json(ruanganList);
       }
     } catch (error) {

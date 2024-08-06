@@ -3,6 +3,7 @@ import PenjaminValidation from "../validations/penjamin-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
+import successResponse from "../response/success-response.js";
 
 export default class PenjaminService {
   // Create a new Penjamin
@@ -53,10 +54,16 @@ export default class PenjaminService {
   }
 
   // Get all Penjamin
-  static async getAllPenjamin() {
+  static async getAllPenjamin(page, pageSize) {
     try {
-      const penjaminList = await PenjaminRepository.getAllPenjamin();
-      return successResponse("Penjamin berhasil didapatkan!", penjaminList);
+      const result = await PenjaminRepository.getAllPenjamin(page, pageSize);
+      return successResponse("Penjamin berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        penjaminList: result.penjaminList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

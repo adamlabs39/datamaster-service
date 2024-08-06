@@ -24,13 +24,15 @@ export default class TarifController {
 
   static async getAllTarif(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const tarifList = await TarifService.searchTarif(query);
         res.status(200).json(tarifList);
       } else {
-        const tarifList = await TarifService.getAllTarif();
+        const tarifList = await TarifService.getAllTarif(page, pageSize);
         res.status(200).json(tarifList);
       }
     } catch (error) {

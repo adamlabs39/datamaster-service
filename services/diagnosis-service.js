@@ -55,10 +55,16 @@ export default class DiagnosisService {
   }
 
   // Get all Diagnosis
-  static async getAllDiagnosis() {
+  static async getAllDiagnosis(page, pageSize) {
     try {
-      const diagnosisList = await DiagnosisRepository.getAllDiagnosis();
-      return successResponse("Diagnosis berhasil didapatkan!", diagnosisList);
+      const result = await DiagnosisRepository.getAllDiagnosis(page, pageSize);
+      return successResponse("Diagnosis berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        diagnosisList: result.diagnosisList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

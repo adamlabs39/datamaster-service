@@ -15,13 +15,27 @@ export default class SNOMEDRepository {
   }
 
   // Get all SNOMED
-  static async getAllSNOMED() {
-    const snomedList = await SNOMED.findAll({
+  static async getAllSNOMED(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await SNOMED.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return snomedList;
+
+    return {
+      totalItems: count,
+      snomedList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a SNOMED by UUID

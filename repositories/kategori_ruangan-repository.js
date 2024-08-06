@@ -16,13 +16,27 @@ export default class KategoriRuanganRepository {
   }
 
   // Get all KategoriRuangan
-  static async getAllKategoriRuangan() {
-    const kategoriRuanganList = await KategoriRuangan.findAll({
+  static async getAllKategoriRuangan(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await KategoriRuangan.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return kategoriRuanganList;
+
+    return {
+      totalItems: count,
+      kategoriRuanganList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a KategoriRuangan by UUID

@@ -32,7 +32,7 @@ export default class FaskesRepository {
       },
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]], // You can change the ordering as needed
+      order: [["createdAt", "DESC"]],
     });
 
     return {

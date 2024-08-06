@@ -24,13 +24,15 @@ export default class LOINCController {
 
   static async getAllLOINC(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const loincList = await LOINCService.searchLOINC(query);
         res.status(200).json(loincList);
       } else {
-        const loincList = await LOINCService.getAllLOINC();
+        const loincList = await LOINCService.getAllLOINC(pageSize);
         res.status(200).json(loincList);
       }
     } catch (error) {

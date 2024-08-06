@@ -24,13 +24,18 @@ export default class TindakanController {
 
   static async getAllTindakan(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const tindakanList = await TindakanService.searchTindakan(query);
         res.status(200).json(tindakanList);
       } else {
-        const tindakanList = await TindakanService.getAllTindakan();
+        const tindakanList = await TindakanService.getAllTindakan(
+          page,
+          pageSize
+        );
         res.status(200).json(tindakanList);
       }
     } catch (error) {

@@ -15,13 +15,27 @@ export default class LOINCRepository {
   }
 
   // Get all LOINC
-  static async getAllLOINC() {
-    const loincList = await LOINC.findAll({
+  static async getAllLOINC(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await LOINC.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return loincList;
+
+    return {
+      totalItems: count,
+      loincList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a LOINC by UUID

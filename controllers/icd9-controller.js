@@ -24,13 +24,15 @@ export default class ICD9Controller {
 
   static async getAllICD9(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
         const icd9List = await ICD9Service.searchICD9(query);
         res.status(200).json(icd9List);
       } else {
-        const icd9List = await ICD9Service.getAllICD9();
+        const icd9List = await ICD9Service.getAllICD9(page, pageSize);
         res.status(200).json(icd9List);
       }
     } catch (error) {

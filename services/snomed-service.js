@@ -55,10 +55,16 @@ export default class SNOMEDService {
   }
 
   // Get all SNOMED
-  static async getAllSNOMED() {
+  static async getAllSNOMED(page, pageSize) {
     try {
-      const snomedList = await SNOMEDRepository.getAllSNOMED();
-      return successResponse("SNOMED berhasil didapatkan!", snomedList);
+      const result = await SNOMEDRepository.getAllSNOMED(page, pageSize);
+      return successResponse("Kategori Ruangan berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        snomedList: result.snomedList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
