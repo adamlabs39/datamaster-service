@@ -50,10 +50,16 @@ export default class FaskesService {
   }
 
   // Get all Faskes
-  static async getAllFaskes() {
+  static async getAllFaskes(page, pageSize) {
     try {
-      const faskesList = await FaskesRepository.getAllFaskes();
-      return successResponse("Faskes berhasil didapatkan!", faskesList);
+      const result = await FaskesRepository.getAllFaskes(page, pageSize);
+      return successResponse("Faskes berhasil didapatkan!", {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+        faskesList: result.faskesList,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

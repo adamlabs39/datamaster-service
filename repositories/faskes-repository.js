@@ -14,14 +14,37 @@ export default class FaskesRepository {
     return result;
   }
 
-  // Get all Faskes
-  static async getAllFaskes() {
-    const faskesList = await Faskes.findAll({
+  // // Get all Faskes
+  // static async getAllFaskes() {
+  //   const faskesList = await Faskes.findAll({
+  //     where: {
+  //       deletedAt: null,
+  //     },
+  //   });
+  //   return faskesList;
+  // }
+
+  static async getAllFaskes(page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Faskes.findAndCountAll({
       where: {
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]], // You can change the ordering as needed
     });
-    return faskesList;
+
+    return {
+      totalItems: count,
+      faskesList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Find a Faskes by UUID

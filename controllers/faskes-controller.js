@@ -24,13 +24,15 @@ export default class FaskesController {
 
   static async getAllFaskes(req, res, nextFunction) {
     try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 2;
       const query = req.query.name;
 
       if (query) {
         const faskesList = await FaskesService.searchFaskes(query);
         res.status(200).json(faskesList);
       } else {
-        const faskesList = await FaskesService.getAllFaskes();
+        const faskesList = await FaskesService.getAllFaskes(page, pageSize);
         res.status(200).json(faskesList);
       }
     } catch (error) {
