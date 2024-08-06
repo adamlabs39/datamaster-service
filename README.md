@@ -1,3 +1,10 @@
+# How To Run
+
+1. Edit file .env, sesuaikan semua dengan data masing-masing.
+2. Buka Terminal dan Jalankan `npm install`
+3. Jalan migration model dengan uncomment kode `import syncDB from "./config/db-sync.js";` dan `syncDB()` di server.js
+4. Buka terminal dan jalankan `npm start`
+
 # Node Express template project
 
 This project is based on a GitLab [Project Template](https://docs.gitlab.com/ee/user/project/#create-a-project-from-a-built-in-template).
