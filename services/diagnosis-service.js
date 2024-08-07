@@ -58,13 +58,16 @@ export default class DiagnosisService {
   static async getAllDiagnosis(page, pageSize) {
     try {
       const result = await DiagnosisRepository.getAllDiagnosis(page, pageSize);
-      return successResponse("Diagnosis berhasil didapatkan!", {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-        diagnosisList: result.diagnosisList,
-      });
+      return successResponse(
+        "Diagnosis berhasil didapatkan!",
+        result.diagnosisList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -81,10 +84,23 @@ export default class DiagnosisService {
   }
 
   // Delete a Diagnosis by UUID
-  static async searchDiagnosis(query) {
+  static async searchDiagnosis(query, page, pageSize) {
     try {
-      const diagnosis = await DiagnosisRepository.searchDiagnosis(query);
-      return successResponse("Diagnosis berhasil didapatkan!", diagnosis);
+      const result = await DiagnosisRepository.searchDiagnosis(
+        query,
+        page,
+        pageSize
+      );
+      return successResponse(
+        "Diagnosis berhasil didapatkan!",
+        result.diagnosisList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

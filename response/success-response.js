@@ -1,15 +1,24 @@
 // Fungsi khusus untuk respons sukses
-export default function successResponse(message, data) {
-  if (!data) {
+export default function successResponse(message, data, property) {
+  if (!data && !property) {
     return {
       status: "success",
       message: message,
-    };
-  } else {
-    return {
-      status: "success",
-      message: message,
-      data: data,
     };
   }
+
+  if (property) {
+    return {
+      status: "success",
+      message: message,
+      properties: property,
+      payload: data,
+    };
+  }
+
+  return {
+    status: "success",
+    message: message,
+    payload: data,
+  };
 }

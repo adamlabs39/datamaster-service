@@ -23,7 +23,7 @@ export default class DiagnosisRepository {
       },
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]], 
+      order: [["createdAt", "DESC"]],
     });
 
     return {
@@ -37,7 +37,6 @@ export default class DiagnosisRepository {
       },
     };
   }
-
 
   // Find a Diagnosis by UUID
   static async findDiagnosis(uuid) {
@@ -83,15 +82,29 @@ export default class DiagnosisRepository {
     return result;
   }
 
-  static async searchDiagnosis(query) {
-    const diagnosis = await Diagnosis.findAll({
+  static async searchDiagnosis(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Diagnosis.findAndCountAll({
       where: {
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
         deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return diagnosis;
+
+    return {
+      totalItems: count,
+      diagnosisList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 }
