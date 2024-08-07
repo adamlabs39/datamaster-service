@@ -32,7 +32,11 @@ export default class KategoriRuanganController {
 
       if (query) {
         const kategoriRuanganList =
-          await KategoriRuanganService.searchKategoriRuangan(query);
+          await KategoriRuanganService.searchKategoriRuangan(
+            query,
+            page,
+            pageSize
+          );
         res.status(200).json(kategoriRuanganList);
       } else {
         const kategoriRuanganList =

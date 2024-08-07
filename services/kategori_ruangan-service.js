@@ -61,13 +61,16 @@ export default class KategoriRuanganService {
         page,
         pageSize
       );
-      return successResponse("Kategori Ruangan berhasil didapatkan!", {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-        kategoriRuanganList: result.kategoriRuanganList,
-      });
+      return successResponse(
+        "Kategori Ruangan berhasil didapatkan!",
+        result.kategoriRuanganList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -88,13 +91,22 @@ export default class KategoriRuanganService {
   }
 
   // Search a Faskes by Name
-  static async searchKategoriRuangan(query) {
+  static async searchKategoriRuangan(query, page, pageSize) {
     try {
-      const kategoriRuangan =
-        await KategoriRuanganRepository.searchKategoriRuangan(query);
+      const result = await KategoriRuanganRepository.searchKategoriRuangan(
+        query,
+        page,
+        pageSize
+      );
       return successResponse(
         "Kategori Ruangan berhasil didapatkan!",
-        kategoriRuangan
+        result.kategoriRuanganList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
       );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);

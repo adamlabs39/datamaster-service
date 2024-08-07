@@ -69,16 +69,30 @@ export default class KategoriRuanganRepository {
     return result;
   }
 
-  static async searchKategoriRuangan(query) {
-    const kategoriRuangan = await KategoriRuangan.findAll({
+  static async searchKategoriRuangan(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await KategoriRuangan.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return kategoriRuangan;
+
+    return {
+      totalItems: count,
+      kategoriRuanganList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Delete a KategoriRuangan by UUID
