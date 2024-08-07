@@ -60,16 +60,30 @@ export default class DokterRepository {
     return result;
   }
 
-  static async searchDokter(query) {
-    const dokter = await Dokter.findAll({
+  static async searchDokter(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Dokter.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return dokter;
+
+    return {
+      totalItems: count,
+      dokterList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Delete a Dokter by UUID

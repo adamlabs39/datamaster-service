@@ -10,51 +10,59 @@ export default class DokterController {
     }
   }
 
-  static async updateDokter(req, res) {
+  static async updateDokter(req, res, nextFunction) {
     try {
+      console.log(req.body);
       const updatedDokter = await DokterService.updateDokter(
         req.params.uuid,
         req.body
       );
+
+      console.log(updatedDokter);
+
       res.status(200).json(updatedDokter);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getAllDokter(req, res) {
+  static async getAllDokter(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
-        const dokterList = await DokterService.searchDokter(query);
+        const dokterList = await DokterService.searchDokter(
+          query,
+          page,
+          pageSize
+        );
         res.status(200).json(dokterList);
       } else {
         const dokterList = await DokterService.getAllDokter(page, pageSize);
         res.status(200).json(dokterList);
       }
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async getDokterById(req, res) {
+  static async getDokterById(req, res, nextFunction) {
     try {
       const dokter = await DokterService.getDokterById(req.params.uuid);
       res.status(200).json(dokter);
     } catch (error) {
-      res.status(404).json({ error: error.message });
+      nextFunction(error);
     }
   }
 
-  static async deleteDokter(req, res) {
+  static async deleteDokter(req, res, nextFunction) {
     try {
       const dokter = await DokterService.deleteDokter(req.params.uuid);
       res.status(200).send(dokter);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      nextFunction(error);
     }
   }
 }

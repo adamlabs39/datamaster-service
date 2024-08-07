@@ -36,12 +36,12 @@ export default class DokterService {
 
   // Update a Dokter by UUID
   static async updateDokter(uuid, data) {
-    const resultParsing = parseData(data);
+    // const resultParsing = parseData(data);
 
     // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       DokterValidation.UPDATE,
-      resultParsing
+      data
     );
 
     if (validationResult.errors) {
@@ -63,12 +63,11 @@ export default class DokterService {
   static async getAllDokter(page, pageSize) {
     try {
       const result = await DokterRepository.getAllDokter(page, pageSize);
-      return successResponse("Dokter berhasil didapatkan!", {
+      return successResponse("Dokter berhasil didapatkan!", result.dokterList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
         limit: result.paginationInfo.limit,
         totalItems: result.totalItems,
-        dokterList: result.dokterList,
       });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
@@ -86,10 +85,16 @@ export default class DokterService {
   }
 
   // Delete a Dokter by UUID
-  static async searchDokter(query) {
+  static async searchDokter(query, page, pageSize) {
     try {
-      const dokterList = await DokterRepository.searchDokter(query);
-      return successResponse("Dokter berhasil didapatkan!", dokterList);
+      const result = await DokterRepository.searchDokter(query, page, pageSize);
+
+      return successResponse("Dokter berhasil didapatkan!", result.dokterList, {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

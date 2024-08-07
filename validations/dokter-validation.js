@@ -56,7 +56,7 @@ export default class DokterValidation {
       kuota_jkn: z.number().int(kuotaJknRequired).optional(),
       kuota_nonJkn: z.number().int(kuotaNonJknRequired).optional(),
       time_pelayanan: z.number().int(timePelayananRequired).optional(),
-      durasi_pelayanan: z.number().int(durasiPelayananRequired).optional,
+      durasi_pelayanan: z.number().int(durasiPelayananRequired).optional(),
       lokasi_uuid: z.string().uuid(lokasiUuidRequired).optional(),
       status: z.boolean(statusRequired).optional(),
     })
