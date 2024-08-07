@@ -58,12 +58,11 @@ export default class LOINCService {
   static async getAllLOINC(page, pageSize) {
     try {
       const result = await LOINCRepository.getAllLOINC(page, pageSize);
-      return successResponse("LOINC berhasil didapatkan!", {
+      return successResponse("LOINC berhasil didapatkan!", result.loincList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
         limit: result.paginationInfo.limit,
         totalItems: result.totalItems,
-        loincist: result.loincList,
       });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);

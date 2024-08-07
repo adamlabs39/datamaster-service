@@ -78,15 +78,29 @@ export default class LOINCRepository {
     return result;
   }
 
-  static async searchLOINC(query) {
-    const loinc = await LOINC.findAll({
+  static async searchLOINC(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await LOINC.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return loinc;
+
+    return {
+      totalItems: count,
+      loincList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 }

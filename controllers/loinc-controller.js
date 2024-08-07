@@ -29,10 +29,10 @@ export default class LOINCController {
       const query = req.query.name;
 
       if (query) {
-        const loincList = await LOINCService.searchLOINC(query);
+        const loincList = await LOINCService.searchLOINC(query, page, pageSize);
         res.status(200).json(loincList);
       } else {
-        const loincList = await LOINCService.getAllLOINC(pageSize);
+        const loincList = await LOINCService.getAllLOINC(page, pageSize);
         res.status(200).json(loincList);
       }
     } catch (error) {
