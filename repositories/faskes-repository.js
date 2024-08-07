@@ -104,15 +104,29 @@ export default class FaskesRepository {
     return result;
   }
 
-  static async searchFaskes(query) {
-    const faskes = await Faskes.findAll({
+  static async searchFaskes(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Faskes.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return faskes;
+
+    return {
+      totalItems: count,
+      faskesList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 }

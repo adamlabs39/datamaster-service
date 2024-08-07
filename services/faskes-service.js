@@ -77,10 +77,16 @@ export default class FaskesService {
   }
 
   // Search a Faskes by Name
-  static async searchFaskes(query) {
+  static async searchFaskes(query, page, pageSize) {
     try {
-      const faskesList = await FaskesRepository.searchFaskes(query);
-      return successResponse("Faskes berhasil dicari!", faskesList);
+      const result = await FaskesRepository.searchFaskes(query, page, pageSize);
+
+      return successResponse("Faskes berhasil didapatkan!", result.faskesList, {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

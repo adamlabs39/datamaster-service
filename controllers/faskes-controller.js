@@ -29,7 +29,11 @@ export default class FaskesController {
       const query = req.query.name;
 
       if (query) {
-        const faskesList = await FaskesService.searchFaskes(query);
+        const faskesList = await FaskesService.searchFaskes(
+          query,
+          page,
+          pageSize
+        );
         res.status(200).json(faskesList);
       } else {
         const faskesList = await FaskesService.getAllFaskes(page, pageSize);
