@@ -29,7 +29,7 @@ export default class ICD9Controller {
       const query = req.query.name;
 
       if (query) {
-        const icd9List = await ICD9Service.searchICD9(query);
+        const icd9List = await ICD9Service.searchICD9(query, page, pageSize);
         res.status(200).json(icd9List);
       } else {
         const icd9List = await ICD9Service.getAllICD9(page, pageSize);

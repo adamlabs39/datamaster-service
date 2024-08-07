@@ -78,15 +78,29 @@ export default class ICD9Repository {
     return result;
   }
 
-  static async searchICD9(query) {
-    const icd9 = await ICD9.findAll({
+  static async searchICD9(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await ICD9.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return icd9;
+
+    return {
+      totalItems: count,
+      icd9List: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 }

@@ -51,12 +51,11 @@ export default class ICD9Service {
   static async getAllICD9(page, pageSize) {
     try {
       const result = await ICD9Repository.getAllICD9(page, pageSize);
-      return successResponse("ICD9 berhasil didapatkan!", {
+      return successResponse("ICD9 berhasil didapatkan!", result.icd9List, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
         limit: result.paginationInfo.limit,
         totalItems: result.totalItems,
-        icd9List: result.icd9List,
       });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
@@ -74,10 +73,16 @@ export default class ICD9Service {
   }
 
   // Search a ICD9 by Name
-  static async searchICD9(query) {
+  static async searchICD9(query, page, pageSize) {
     try {
-      const icd9 = await ICD9Repository.searchICD9(query);
-      return successResponse("ICD9 berhasil didapatkan!", icd9);
+      const result = await ICD9Repository.searchICD9(query, page, pageSize);
+
+      return successResponse("ICD9 berhasil didapatkan!", result.icd9List, {
+        currentPage: result.paginationInfo.currentPage,
+        totalPages: result.paginationInfo.totalPages,
+        limit: result.paginationInfo.limit,
+        totalItems: result.totalItems,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
