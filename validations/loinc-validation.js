@@ -1,15 +1,20 @@
 import { z } from "zod";
+import {
+  codeRequired,
+  nameRequired,
+  statusRequired,
+} from "./message-validation-error.js";
 
 export default class LOINCValidation {
   static CREATE = z.object({
-    code: z.string().max(255),
-    name: z.string().max(255),
-    status: z.boolean().optional().nullable(),
+    code: z.string().min(1, codeRequired).max(255),
+    name: z.string().min(1, nameRequired).max(255),
+    status: z.boolean(statusRequired).optional().nullable(),
   });
 
   static UPDATE = z.object({
-    code: z.string().max(255).optional(),
-    name: z.string().max(255).optional(),
-    status: z.boolean().optional().nullable(),
+    code: z.string().min(1, codeRequired).max(255).optional(),
+    name: z.string().min(1, nameRequired).max(255).optional(),
+    status: z.boolean(statusRequired).optional().nullable(),
   });
 }
