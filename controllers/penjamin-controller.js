@@ -24,12 +24,16 @@ export default class PenjaminController {
 
   static async getAllPenjamin(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.pageSize) || 10;
+      const page = req.query.page;
+      const pageSize = req.query.pageSize;
       const query = req.query.name;
 
       if (query) {
-        const penjaminList = await PenjaminService.searchPenjamin(query);
+        const penjaminList = await PenjaminService.searchPenjamin(
+          query,
+          page,
+          pageSize
+        );
         res.status(200).json(penjaminList);
       } else {
         const penjaminList = await PenjaminService.getAllPenjamin(
@@ -43,6 +47,14 @@ export default class PenjaminController {
     }
   }
 
+  static async getPenjaminAktif(req, res, nextFunction) {
+    try {
+      const penjaminList = await PenjaminService.getAllPenjaminAktif();
+      res.status(200).json(penjaminList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
   static async getPenjaminById(req, res, nextFunction) {
     try {
       const penjamin = await PenjaminService.getPenjaminById(req.params.uuid);

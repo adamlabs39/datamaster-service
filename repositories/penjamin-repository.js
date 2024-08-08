@@ -13,8 +13,17 @@ export default class PenjaminRepository {
     return result;
   }
 
-  // Get all Penjamin
-  static async getAllPenjamin(page = 1, limit = 10) {
+  static async getAllPenjaminAktif() {
+    return await Penjamin.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
+  static async getAllPenjaminPaginate(page = 1, limit = 10) {
+    // Jika limit valid, lakukan paginasi
     const offset = (page - 1) * limit;
     const { count, rows } = await Penjamin.findAndCountAll({
       where: {
@@ -33,6 +42,26 @@ export default class PenjaminRepository {
         currentPage: page,
         totalPages: Math.ceil(count / limit),
         limit: limit,
+      },
+    };
+  }
+
+  static async getAllPenjamin() {
+    const { count, rows } = await Penjamin.findAndCountAll({
+      where: {
+        deletedAt: null,
+      },
+      order: [["createdAt", "DESC"]],
+    });
+
+    return {
+      totalItems: count,
+      penjaminList: rows,
+      currentPage: 1,
+      paginationInfo: {
+        currentPage: 1,
+        totalPages: 1,
+        limit: count,
       },
     };
   }

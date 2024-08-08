@@ -56,14 +56,30 @@ export default class PenjaminService {
   // Get all Penjamin
   static async getAllPenjamin(page, pageSize) {
     try {
-      const result = await PenjaminRepository.getAllPenjamin(page, pageSize);
-      return successResponse("Penjamin berhasil didapatkan!", {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-        penjaminList: result.penjaminList,
-      });
+      page = Number(page);
+      pageSize = Number(pageSize);
+      var result;
+
+      if (isNaN(pageSize) || !Number.isFinite(pageSize) || pageSize <= 0) {
+        result = await PenjaminRepository.getAllPenjamin();
+      } else {
+        console.log("sdas");
+        result = await PenjaminRepository.getAllPenjaminPaginate(
+          page,
+          pageSize
+        );
+      }
+
+      return successResponse(
+        "Penjamin berhasil didapatkan!",
+        result.penjaminList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -74,6 +90,15 @@ export default class PenjaminService {
     try {
       const penjamin = await PenjaminRepository.findPenjamin(uuid);
       return successResponse("Penjamin berhasil didapatkan!", penjamin);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  static async getAllPenjaminAktif() {
+    try {
+      const penjaminList = await PenjaminRepository.getAllPenjaminAktif();
+      return successResponse("Penjamin berhasil didapatkan!", penjaminList);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
