@@ -6,6 +6,7 @@ const dokterRouter = Router();
 dokterRouter.post("/dokter", DokterController.createDokter);
 dokterRouter.put("/dokter/:uuid", DokterController.updateDokter);
 dokterRouter.get("/dokter", DokterController.getAllDokter);
+dokterRouter.get("/dokter/aktif", DokterController.getAllDokterAktif);
 dokterRouter.get("/dokter/:uuid", DokterController.getDokterById);
 dokterRouter.delete("/dokter/:uuid", DokterController.deleteDokter);
 

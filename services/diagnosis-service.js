@@ -72,6 +72,15 @@ export default class DiagnosisService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all Diagnosis
+  static async getAllDiagnosisAktif() {
+    try {
+      const result = await DiagnosisRepository.getAllDiagnosisAktif();
+      return successResponse("Diagnosis berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a Diagnosis by UUID
   static async getDiagnosisById(uuid) {

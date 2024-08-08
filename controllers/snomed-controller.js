@@ -39,6 +39,14 @@ export default class SNOMEDController {
       nextFunction(error);
     }
   }
+  static async getAllSNOMEDAktif(req, res, nextFunction) {
+    try {
+      const snomedList = await SNOMEDService.getAllSNOMEDAktif();
+      res.status(200).json(snomedList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
 
   static async getSNOMEDById(req, res, nextFunction) {
     try {

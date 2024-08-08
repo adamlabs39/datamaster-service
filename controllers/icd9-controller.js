@@ -39,6 +39,14 @@ export default class ICD9Controller {
       nextFunction(error);
     }
   }
+  static async getAllICD9Aktif(req, res, nextFunction) {
+    try {
+      const icd9List = await ICD9Service.getAllICD9Aktif();
+      res.status(200).json(icd9List);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
 
   static async getICD9ById(req, res, nextFunction) {
     try {

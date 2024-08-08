@@ -68,6 +68,15 @@ export default class LOINCService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all LOINC
+  static async getAllLOINCAktif() {
+    try {
+      const result = await LOINCRepository.getAllLOINCAktif();
+      return successResponse("LOINC berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a LOINC by UUID
   static async getLOINCById(uuid) {

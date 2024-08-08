@@ -26,9 +26,8 @@ export default class OrganizationController {
 
   static async getAllOrganization(req, res, nextFunction) {
     try {
-      const page = req.query.page;
-      const pageSize = req.query.pageSize;
-      // console.log("pageSize",typeof(req.query.pageSize));
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
@@ -50,6 +49,16 @@ export default class OrganizationController {
     }
   }
 
+  static async getAllOrganizationAktif(req, res, nextFunction) {
+    try {
+      const organizationList =
+        await OrganizationService.getAllOrganizationAktif();
+      res.status(200).json(organizationList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getOrganizationById(req, res, nextFunction) {
     try {
       const organization = await OrganizationService.getOrganizationById(
@@ -66,7 +75,7 @@ export default class OrganizationController {
       const organization = await OrganizationService.deleteOrganization(
         req.params.uuid
       );
-      res.status(204).send(organization);
+      res.status(200).send(organization);
     } catch (error) {
       nextFunction(error);
     }

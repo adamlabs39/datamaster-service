@@ -70,6 +70,15 @@ export default class TarifService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all Tarif
+  static async getAllTarifAktif() {
+    try {
+      const result = await TarifRepository.getAllTarifAktif();
+      return successResponse("Tarif berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a Tarif by UUID
   static async getTarifById(uuid) {

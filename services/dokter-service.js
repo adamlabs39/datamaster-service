@@ -73,6 +73,15 @@ export default class DokterService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all Dokter aktif
+  static async getAllDokterAktif() {
+    try {
+      const result = await DokterRepository.getAllDokterAktif();
+      return successResponse("Dokter berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a Dokter by UUID
   static async getDokterById(uuid) {

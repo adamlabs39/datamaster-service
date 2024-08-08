@@ -6,6 +6,7 @@ const icd9Router = Router();
 // ICD9
 icd9Router.post("/icd9", ICD9Controller.createICD9);
 icd9Router.put("/icd9/:uuid", ICD9Controller.updateICD9);
+icd9Router.get("/icd9/aktif", ICD9Controller.getAllICD9Aktif);
 icd9Router.get("/icd9", ICD9Controller.getAllICD9);
 icd9Router.get("/icd9/:uuid", ICD9Controller.getICD9ById);
 icd9Router.delete("/icd9/:uuid", ICD9Controller.deleteICD9);

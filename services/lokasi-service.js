@@ -71,6 +71,15 @@ export default class LokasiService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all Lokasi
+  static async getAllLokasiAktif() {
+    try {
+      const result = await LokasiRepository.getAllLokasiAktif();
+      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a Lokasi by UUID
   static async getLokasiById(uuid) {

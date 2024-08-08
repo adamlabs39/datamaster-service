@@ -69,6 +69,15 @@ export default class SNOMEDService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all SNOMED
+  static async getAllSNOMEDAktif() {
+    try {
+      const result = await SNOMEDRepository.getAllSNOMEDAktif();
+      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a SNOMED by UUID
   static async getSNOMEDById(uuid) {

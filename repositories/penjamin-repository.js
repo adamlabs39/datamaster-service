@@ -22,8 +22,8 @@ export default class PenjaminRepository {
     });
   }
 
-  static async getAllPenjaminPaginate(page = 1, limit = 10) {
-    // Jika limit valid, lakukan paginasi
+  // Get all Penjamin
+  static async getAllPenjamin(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Penjamin.findAndCountAll({
       where: {
@@ -42,26 +42,6 @@ export default class PenjaminRepository {
         currentPage: page,
         totalPages: Math.ceil(count / limit),
         limit: limit,
-      },
-    };
-  }
-
-  static async getAllPenjamin() {
-    const { count, rows } = await Penjamin.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      penjaminList: rows,
-      currentPage: 1,
-      paginationInfo: {
-        currentPage: 1,
-        totalPages: 1,
-        limit: count,
       },
     };
   }
@@ -91,16 +71,30 @@ export default class PenjaminRepository {
     return result;
   }
 
-  static async searchPenjamin(query) {
-    const penjamin = await Penjamin.findAll({
+  static async searchPenjamin(query, page, limit) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Penjamin.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return penjamin;
+
+    return {
+      totalItems: count,
+      penjaminList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Delete a Penjamin by UUID

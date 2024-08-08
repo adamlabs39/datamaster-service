@@ -87,15 +87,29 @@ export default class SNOMEDRepository {
     return result;
   }
 
-  static async searchSNOMED(query) {
-    const snomed = await SNOMED.findAll({
+  static async searchSNOMED(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await SNOMED.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return snomed;
+
+    return {
+      totalItems: count,
+      snomedList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 }

@@ -29,12 +29,25 @@ export default class RuanganController {
       const query = req.query.name;
 
       if (query) {
-        const ruanganList = await RuanganService.searchRuangan(query);
+        const ruanganList = await RuanganService.searchRuangan(
+          query,
+          page,
+          pageSize
+        );
         res.status(200).json(ruanganList);
       } else {
         const ruanganList = await RuanganService.getAllRuangan(page, pageSize);
         res.status(200).json(ruanganList);
       }
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async getAllRuanganAktif(req, res, nextFunction) {
+    try {
+      const ruanganList = await RuanganService.getAllRuanganAktif();
+      res.status(200).json(ruanganList);
     } catch (error) {
       nextFunction(error);
     }

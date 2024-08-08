@@ -40,6 +40,15 @@ export default class SuratController {
     }
   }
 
+  static async getAllSuratAktif(req, res, nextFunction) {
+    try {
+      const suratList = await SuratService.getAllSuratAktif();
+      res.status(200).json(suratList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getSuratById(req, res, nextFunction) {
     try {
       const surat = await SuratService.getSuratById(req.params.uuid);

@@ -69,6 +69,15 @@ export default class SuratService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all Surat
+  static async getAllSuratAktif() {
+    try {
+      const result = await SuratRepository.getAllSuratAktif();
+      return successResponse("Surat berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a Surat by UUID
   static async getSuratById(uuid) {

@@ -7,6 +7,7 @@ const snomedRouter = Router();
 snomedRouter.post("/snomed", SNOMEDController.createSNOMED);
 snomedRouter.put("/snomed/:uuid", SNOMEDController.updateSNOMED);
 snomedRouter.get("/snomed", SNOMEDController.getAllSNOMED);
+snomedRouter.get("/snomed/aktif", SNOMEDController.getAllSNOMEDAktif);
 snomedRouter.get("/snomed/:uuid", SNOMEDController.getSNOMEDById);
 snomedRouter.delete("/snomed/:uuid", SNOMEDController.deleteSNOMED);
 

@@ -59,13 +59,26 @@ export default class RuanganService {
   static async getAllRuangan(page, pageSize) {
     try {
       const result = await RuanganRepository.getAllRuangan(page, pageSize);
-      return successResponse("Ruangan berhasil didapatkan!", {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-        ruanganList: result.ruanganList,
-      });
+      return successResponse(
+        "Ruangan berhasil didapatkan!",
+        result.ruanganList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Get all Ruangan
+  static async getAllRuanganAktif() {
+    try {
+      const result = await RuanganRepository.getAllRuanganAktif();
+      return successResponse("Ruangan berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

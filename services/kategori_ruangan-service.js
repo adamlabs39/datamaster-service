@@ -76,6 +76,17 @@ export default class KategoriRuanganService {
     }
   }
 
+  // Get all KategoriRuangan
+  static async getAllKategoriRuanganAktif() {
+    try {
+      const result =
+        await KategoriRuanganRepository.getAllKategoriRuanganAktif();
+      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Find a KategoriRuangan by UUID
   static async getKategoriRuanganById(uuid) {
     try {

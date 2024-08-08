@@ -63,11 +63,8 @@ export default class OrganizationService {
         page,
         pageSize
       );
-
-      // console.log(result);
-
       return successResponse(
-        "Organization berhasil didapatkan!",
+        "Kategori Ruangan berhasil didapatkan!",
         result.organizationList,
         {
           currentPage: result.paginationInfo.currentPage,
@@ -76,6 +73,28 @@ export default class OrganizationService {
           totalItems: result.totalItems,
         }
       );
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+  // Get all Organization
+  static async getAllOrganizationAktif() {
+    try {
+      const result = await OrganizationRepository.getAllOrganizationAktif();
+      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Get all Organization
+  static async getAllOrganizationAktif() {
+    try {
+      const result = await OrganizationRepository.getAllOrganizationAktif();
+
+      // console.log(result);
+
+      return successResponse("Organization berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -100,6 +119,7 @@ export default class OrganizationService {
         page,
         pageSize
       );
+
       return successResponse(
         "Organization berhasil didapatkan!",
         result.organizationList,
@@ -111,6 +131,7 @@ export default class OrganizationService {
         }
       );
     } catch (error) {
+      console.log(error);
       throw new DatabaseException(error.message, error.statusCode);
     }
   }

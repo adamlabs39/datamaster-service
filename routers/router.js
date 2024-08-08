@@ -11,13 +11,13 @@ import tarifRouter from "./tarif-router.js";
 import ruanganRouter from "./ruangan-router.js";
 import kategoriRuanganRouter from "./kategori_ruangan-router.js";
 import suratRouter from "./surat-router.js";
-import loincRouter from "./loinc.js";
+import loincRouter from "./loinc-router.js";
 import snomedRouter from "./snomed-router.js";
 import icd9Router from "./icd9-router.js";
 import authorizationMiddleware from "../middlewares/auth-middleware.js";
 
 const router = express.Router();
-router.use(authorizationMiddleware);
+// router.use(authorizationMiddleware);
 
 router.use(faskesRouter);
 router.use(organizationRouter);

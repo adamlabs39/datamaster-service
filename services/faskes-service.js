@@ -63,6 +63,15 @@ export default class FaskesService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all Faskes
+  static async getAllFaskesAktif() {
+    try {
+      const result = await FaskesRepository.getAllFaskesAktif();
+      return successResponse("Faskes berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a Faskes by UUID
   static async getFaskesById(uuid) {

@@ -44,6 +44,15 @@ export default class FaskesController {
     }
   }
 
+  static async getAllFaskesAktif(req, res, nextFunction) {
+    try {
+      const faskesList = await FaskesService.getAllFaskesAktif();
+      res.status(200).json(faskesList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getFaskesById(req, res, nextFunction) {
     try {
       const faskes = await FaskesService.getFaskesById(req.params.uuid);

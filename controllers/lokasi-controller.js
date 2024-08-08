@@ -44,6 +44,15 @@ export default class LokasiController {
     }
   }
 
+  static async getAllLokasiAktif(req, res, nextFunction) {
+    try {
+      const lokasiList = await LokasiService.getAllLokasiAktif();
+      res.status(200).json(lokasiList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getLokasiById(req, res, nextFunction) {
     try {
       const lokasi = await LokasiService.getLokasiById(req.params.uuid);

@@ -47,6 +47,15 @@ export default class KategoriRuanganController {
       nextFunction(error);
     }
   }
+  static async getAllKategoriRuanganAktif(req, res, nextFunction) {
+    try {
+      const kategoriRuanganList =
+        await KategoriRuanganService.getAllKategoriRuanganAktif();
+      res.status(200).json(kategoriRuanganList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
 
   static async getKategoriRuanganById(req, res, nextFunction) {
     try {

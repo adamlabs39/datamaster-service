@@ -24,8 +24,8 @@ export default class PenjaminController {
 
   static async getAllPenjamin(req, res, nextFunction) {
     try {
-      const page = req.query.page;
-      const pageSize = req.query.pageSize;
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
       if (query) {
@@ -55,6 +55,7 @@ export default class PenjaminController {
       nextFunction(error);
     }
   }
+
   static async getPenjaminById(req, res, nextFunction) {
     try {
       const penjamin = await PenjaminService.getPenjaminById(req.params.uuid);

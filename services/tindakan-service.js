@@ -70,6 +70,16 @@ export default class TindakanService {
     }
   }
 
+  // Get all Tindakan
+  static async getAllTindakanAktif() {
+    try {
+      const result = await TindakanRepository.getAllTindakanAktif();
+      return successResponse("Tindakan berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Find a Tindakan by UUID
   static async getTindakanById(uuid) {
     try {

@@ -56,22 +56,9 @@ export default class PenjaminService {
   // Get all Penjamin
   static async getAllPenjamin(page, pageSize) {
     try {
-      page = Number(page);
-      pageSize = Number(pageSize);
-      var result;
-
-      if (isNaN(pageSize) || !Number.isFinite(pageSize) || pageSize <= 0) {
-        result = await PenjaminRepository.getAllPenjamin();
-      } else {
-        console.log("sdas");
-        result = await PenjaminRepository.getAllPenjaminPaginate(
-          page,
-          pageSize
-        );
-      }
-
+      const result = await PenjaminRepository.getAllPenjamin(page, pageSize);
       return successResponse(
-        "Penjamin berhasil didapatkan!",
+        "Kategori Ruangan berhasil didapatkan!",
         result.penjaminList,
         {
           currentPage: result.paginationInfo.currentPage,
@@ -80,6 +67,15 @@ export default class PenjaminService {
           totalItems: result.totalItems,
         }
       );
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+  // Get all Penjamin
+  static async getAllPenjaminAktif() {
+    try {
+      const result = await PenjaminRepository.getAllPenjaminAktif();
+      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -105,10 +101,23 @@ export default class PenjaminService {
   }
 
   // Search a Penjamin by Name
-  static async searchPenjamin(query) {
+  static async searchPenjamin(query, page, pageSize) {
     try {
-      const penjamin = await PenjaminRepository.searchPenjamin(query);
-      return successResponse("Penjamin berhasil didapatkan!", penjamin);
+      const result = await PenjaminRepository.searchPenjamin(
+        query,
+        page,
+        pageSize
+      );
+      return successResponse(
+        "Penjamin berhasil didapatkan!",
+        result.penjaminList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

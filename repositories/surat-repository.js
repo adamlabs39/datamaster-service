@@ -72,16 +72,30 @@ export default class SuratRepository {
     return result;
   }
 
-  static async searchSurat(query) {
-    const surat = await Surat.findAll({
+  static async searchSurat(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Surat.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return surat;
+
+    return {
+      totalItems: count,
+      suratList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Delete a Surat by UUID

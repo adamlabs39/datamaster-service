@@ -6,6 +6,14 @@ export default function successResponse(message, data, property) {
       message: message,
     };
   }
+  
+  if (!property) {
+    return {
+      status: "success",
+      message: message,
+      payload: data,
+    };
+  }
 
   if (property) {
     return {
@@ -15,10 +23,4 @@ export default function successResponse(message, data, property) {
       payload: data,
     };
   }
-
-  return {
-    status: "success",
-    message: message,
-    payload: data,
-  };
 }

@@ -17,6 +17,10 @@ organizationRouter.get(
   OrganizationController.getAllOrganization
 );
 organizationRouter.get(
+  "/organization/aktif",
+  OrganizationController.getAllOrganization
+);
+organizationRouter.get(
   "/organization/:uuid",
   OrganizationController.getOrganizationById
 );

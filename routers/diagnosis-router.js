@@ -7,6 +7,7 @@ const diagnosisRouter = Router();
 diagnosisRouter.post("/diagnosis", DiagnosisController.createDiagnosis);
 diagnosisRouter.put("/diagnosis/:uuid", DiagnosisController.updateDiagnosis);
 diagnosisRouter.get("/diagnosis", DiagnosisController.getAllDiagnosis);
+diagnosisRouter.get("/diagnosis/aktif", DiagnosisController.getAllDiagnosisAktif);
 diagnosisRouter.get("/diagnosis/:uuid", DiagnosisController.getDiagnosisById);
 diagnosisRouter.delete("/diagnosis/:uuid", DiagnosisController.deleteDiagnosis);
 

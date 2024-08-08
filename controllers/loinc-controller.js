@@ -40,6 +40,15 @@ export default class LOINCController {
     }
   }
 
+  static async getAllLOINCAktif(req, res, nextFunction) {
+    try {
+      const loincList = await LOINCService.getAllLOINCAktif();
+      res.status(200).json(loincList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getLOINCById(req, res, nextFunction) {
     try {
       const loinc = await LOINCService.getLOINCById(req.params.uuid);

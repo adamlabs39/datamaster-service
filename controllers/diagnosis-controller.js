@@ -32,9 +32,21 @@ export default class DiagnosisController {
         const diagnosisList = await DiagnosisService.searchDiagnosis(query);
         res.status(200).json(diagnosisList);
       } else {
-        const diagnosisList = await DiagnosisService.getAllDiagnosis(page, pageSize);
+        const diagnosisList = await DiagnosisService.getAllDiagnosis(
+          page,
+          pageSize
+        );
         res.status(200).json(diagnosisList);
       }
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async getAllDiagnosisAktif(req, res, nextFunction) {
+    try {
+      const diagnosisList = await DiagnosisService.getAllDiagnosisAktif();
+      res.status(200).json(diagnosisList);
     } catch (error) {
       nextFunction(error);
     }

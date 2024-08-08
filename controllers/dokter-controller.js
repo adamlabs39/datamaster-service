@@ -48,6 +48,15 @@ export default class DokterController {
     }
   }
 
+  static async getAllDokterAktif(req, res, nextFunction) {
+    try {
+      const dokterList = await DokterService.getAllDokterAktif();
+      res.status(200).json(dokterList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getDokterById(req, res, nextFunction) {
     try {
       const dokter = await DokterService.getDokterById(req.params.uuid);

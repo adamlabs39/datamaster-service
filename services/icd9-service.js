@@ -61,6 +61,16 @@ export default class ICD9Service {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Get all ICD9
+  static async getAllICD9Aktif() {
+    try {
+      const result = await ICD9Repository.getAllICD9Aktif();
+      // return result;
+      return successResponse("ICD9 berhasil didapatkan!", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a ICD9 by UUID
   static async getICD9ById(uuid) {

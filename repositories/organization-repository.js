@@ -18,35 +18,18 @@ export default class OrganizationRepository {
     return result;
   }
 
+  static async getAllOrganizationAktif() {
+    return await Organization.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
+  // Get all Organization
   // Get all Organization
   static async getAllOrganization(page = 1, limit = 10) {
-    // Konversi page dan limit ke number
-    page = Number(page);
-    limit = Number(limit);
-
-    // Pengecekan validitas limit
-    if (isNaN(limit) || !Number.isFinite(limit) || limit <= 0) {
-      // Jika limit tidak valid, ambil semua data
-      const { count, rows } = await Organization.findAndCountAll({
-        where: {
-          deletedAt: null,
-        },
-        order: [["createdAt", "DESC"]],
-      });
-
-      return {
-        totalItems: count,
-        organizationList: rows,
-        currentPage: 1,
-        paginationInfo: {
-          currentPage: 1,
-          totalPages: 1,
-          limit: count,
-        },
-      };
-    }
-
-    // Jika limit valid, lakukan paginasi
     const offset = (page - 1) * limit;
     const { count, rows } = await Organization.findAndCountAll({
       where: {
@@ -113,7 +96,7 @@ export default class OrganizationRepository {
     return result;
   }
 
-  static async searchOrganization(query, page = 1, limit = 10) {
+  static async searchOrganization(query, page, limit) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Organization.findAndCountAll({
       where: {

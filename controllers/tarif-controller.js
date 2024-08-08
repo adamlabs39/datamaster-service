@@ -40,6 +40,15 @@ export default class TarifController {
     }
   }
 
+  static async getAllTarifAktif(req, res, nextFunction) {
+    try {
+      const tarifList = await TarifService.getAllTarifAktif();
+      res.status(200).json(tarifList);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getTarifById(req, res, nextFunction) {
     try {
       const tarif = await TarifService.getTarifById(req.params.uuid);

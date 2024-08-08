@@ -69,16 +69,30 @@ export default class RuanganRepository {
     return result;
   }
 
-  static async searchRuangan(query) {
-    const ruangan = await Ruangan.findAll({
+  static async searchRuangan(query, page = 1, limit = 10) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Ruangan.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return ruangan;
+
+    return {
+      totalItems: count,
+      ruanganList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Delete a Ruangan by UUID

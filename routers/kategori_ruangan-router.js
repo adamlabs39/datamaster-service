@@ -17,6 +17,10 @@ kategoriRuanganRouter.get(
   KategoriRuanganController.getAllKategoriRuangan
 );
 kategoriRuanganRouter.get(
+  "/kategori-ruangan/aktif",
+  KategoriRuanganController.getAllKategoriRuanganAktif
+);
+kategoriRuanganRouter.get(
   "/kategori-ruangan/:uuid",
   KategoriRuanganController.getKategoriRuanganById
 );
