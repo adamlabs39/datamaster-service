@@ -63,13 +63,19 @@ export default class OrganizationService {
         page,
         pageSize
       );
-      return successResponse("Organization berhasil didapatkan!", {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-        organizationList: result.organizationList,
-      });
+
+      // console.log(result);
+
+      return successResponse(
+        "Organization berhasil didapatkan!",
+        result.organizationList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -87,12 +93,23 @@ export default class OrganizationService {
   }
 
   // Search a Organization by Name
-  static async searchOrganization(query) {
+  static async searchOrganization(query, page, pageSize) {
     try {
-      const organization = await OrganizationRepository.searchOrganization(
-        query
+      const result = await OrganizationRepository.searchOrganization(
+        query,
+        page,
+        pageSize
       );
-      return successResponse("Organization berhasil didapatkan!", organization);
+      return successResponse(
+        "Organization berhasil didapatkan!",
+        result.organizationList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

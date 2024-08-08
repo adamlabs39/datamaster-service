@@ -26,13 +26,16 @@ export default class OrganizationController {
 
   static async getAllOrganization(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.pageSize) || 10;
+      const page = req.query.page;
+      const pageSize = req.query.pageSize;
+      // console.log("pageSize",typeof(req.query.pageSize));
       const query = req.query.name;
 
       if (query) {
         const organizationList = await OrganizationService.searchOrganization(
-          query
+          query,
+          page,
+          pageSize
         );
         res.status(200).json(organizationList);
       } else {
