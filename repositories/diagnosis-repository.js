@@ -14,6 +14,15 @@ export default class DiagnosisRepository {
     return result;
   }
 
+  static async getAllDiagnosisAktif() {
+    return await Diagnosis.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // Get all Diagnosis
   static async getAllDiagnosis(page = 1, limit = 10) {
     const offset = (page - 1) * limit;

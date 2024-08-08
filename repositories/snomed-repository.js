@@ -14,6 +14,15 @@ export default class SNOMEDRepository {
     return result;
   }
 
+  static async getAllSNOMEDAktif() {
+    return await SNOMED.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // Get all SNOMED
   static async getAllSNOMED(page = 1, limit = 10) {
     const offset = (page - 1) * limit;

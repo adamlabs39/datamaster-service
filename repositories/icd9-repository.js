@@ -78,6 +78,15 @@ export default class ICD9Repository {
     return result;
   }
 
+  static async getAllICD9Aktif() {
+    return await ICD9.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   static async searchICD9(query, page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await ICD9.findAndCountAll({

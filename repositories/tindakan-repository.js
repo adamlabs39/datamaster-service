@@ -37,6 +37,15 @@ export default class TindakanRepository {
     };
   }
 
+  static async getAllTindakanAktif() {
+    return await Tindakan.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // Find a Tindakan by UUID
   static async findTindakan(uuid) {
     const tindakan = await Tindakan.findOne({ where: { uuid } });

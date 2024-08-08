@@ -86,6 +86,15 @@ export default class LokasiRepository {
     };
   }
 
+  static async getAllLokasiAktif() {
+    return await Lokasi.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // Delete a Lokasi by UUID
   static async deleteLokasi(uuid) {
     const result = await db.transaction(async (tr) => {

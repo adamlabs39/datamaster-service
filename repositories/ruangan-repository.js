@@ -37,6 +37,15 @@ export default class RuanganRepository {
     };
   }
 
+  static async getAllRuanganAktif() {
+    return await Ruangan.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // Find a Ruangan by UUID
   static async findRuangan(uuid) {
     const ruangan = await Ruangan.findOne({ where: { uuid } });

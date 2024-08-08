@@ -39,6 +39,15 @@ export default class KategoriRuanganRepository {
     };
   }
 
+  static async getAllKategoriRuanganAktif() {
+    return await KategoriRuangan.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // Find a KategoriRuangan by UUID
   static async findKategoriRuangan(uuid) {
     const kategoriRuangan = await KategoriRuangan.findOne({

@@ -14,6 +14,15 @@ export default class FaskesRepository {
     return result;
   }
 
+  static async getAllFaskesAktif() {
+    return await Faskes.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // // Get all Faskes
   // static async getAllFaskes() {
   //   const faskesList = await Faskes.findAll({

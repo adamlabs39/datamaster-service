@@ -60,6 +60,15 @@ export default class DokterRepository {
     return result;
   }
 
+  static async getAllDokterAktif() {
+    return await Dokter.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   static async searchDokter(query, page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Dokter.findAndCountAll({

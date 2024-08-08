@@ -37,6 +37,15 @@ export default class SuratRepository {
     };
   }
 
+  static async getAllSuratAktif() {
+    return await Surat.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // Find a Surat by UUID
   static async findSurat(uuid) {
     const surat = await Surat.findOne({ where: { uuid } });

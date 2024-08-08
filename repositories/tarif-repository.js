@@ -37,6 +37,15 @@ export default class TarifRepository {
     };
   }
 
+  static async getAllTarifAktif() {
+    return await Tarif.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   // Find a Tarif by UUID
   static async findTarif(uuid) {
     const tarif = await Tarif.findOne({ where: { uuid } });

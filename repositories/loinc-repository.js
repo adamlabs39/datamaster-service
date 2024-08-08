@@ -78,6 +78,15 @@ export default class LOINCRepository {
     return result;
   }
 
+  static async getAllLOINCAktif() {
+    return await LOINC.findAll({
+      where: {
+        deletedAt: null,
+        status: true,
+      },
+    });
+  }
+
   static async searchLOINC(query, page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await LOINC.findAndCountAll({
