@@ -23,6 +23,19 @@ export default class SNOMEDRepository {
     });
   }
 
+  static async exportSNOMED() {
+    return await SNOMED.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importSNOMED(data) {
+    // proses input to db
+    return true;
+  }
+
   // Get all SNOMED
   static async getAllSNOMED(page = 1, limit = 10) {
     const offset = (page - 1) * limit;

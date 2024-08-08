@@ -55,6 +55,19 @@ export default class PenjaminRepository {
     return penjamin;
   }
 
+  static async exportPenjamin() {
+    return await Penjamin.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importPenjamin(data) {
+    // proses input to db
+    return true;
+  }
+
   // Update a Penjamin by UUID
   static async updatePenjamin(uuid, data) {
     const result = await db.transaction(async (tr) => {

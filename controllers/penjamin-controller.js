@@ -65,6 +65,24 @@ export default class PenjaminController {
     }
   }
 
+  static async importPenjamin(req, res, nextFunction) {
+    try {
+      // const data = await PenjaminService.importPenjamin(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportPenjamin(req, res, nextFunction) {
+    try {
+      const data = await PenjaminService.exportPenjamin();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async deletePenjamin(req, res, nextFunction) {
     try {
       const penjamin = await PenjaminService.deletePenjamin(req.params.uuid);

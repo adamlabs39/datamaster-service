@@ -39,6 +39,25 @@ export default class ICD9Controller {
       nextFunction(error);
     }
   }
+
+  static async importICD9(req, res, nextFunction) {
+    try {
+      // const data = await ICD9Service.importICD9(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportICD9(req, res, nextFunction) {
+    try {
+      const data = await ICD9Service.exportICD9();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getAllICD9Aktif(req, res, nextFunction) {
     try {
       const icd9List = await ICD9Service.getAllICD9Aktif();

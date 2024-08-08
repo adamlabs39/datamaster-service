@@ -123,6 +123,26 @@ export default class PenjaminService {
     }
   }
 
+  // Export all Penjamin
+  static async exportPenjamin() {
+    try {
+      const result = await PenjaminRepository.exportPenjamin();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Penjamin
+  static async importPenjamin(file) {
+    try {
+      await PenjaminRepository.importPenjamin(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Delete a Penjamin by UUID
   static async deletePenjamin(uuid) {
     try {

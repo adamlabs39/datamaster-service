@@ -98,6 +98,19 @@ export default class SuratRepository {
     };
   }
 
+  static async exportSurat() {
+    return await Surat.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importSurat(data) {
+    // proses input to db
+    return true;
+  }
+
   // Delete a Surat by UUID
   static async deleteSurat(uuid) {
     const result = await db.transaction(async (tr) => {

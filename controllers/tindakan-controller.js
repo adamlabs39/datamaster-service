@@ -51,6 +51,24 @@ export default class TindakanController {
     }
   }
 
+  static async importTindakan(req, res, nextFunction) {
+    try {
+      // const data = await TindakanService.importTindakan(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportTindakan(req, res, nextFunction) {
+    try {
+      const data = await TindakanService.exportTindakan();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getTindakanById(req, res, nextFunction) {
     try {
       const tindakan = await TindakanService.getTindakanById(req.params.uuid);

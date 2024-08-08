@@ -87,6 +87,26 @@ export default class KategoriRuanganService {
     }
   }
 
+  // Export all KategoriRuangan
+  static async exportKategoriRuangan() {
+    try {
+      const result = await KategoriRuanganRepository.exportKategoriRuangan();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all KategoriRuangan
+  static async importKategoriRuangan(file) {
+    try {
+      await KategoriRuanganRepository.importKategoriRuangan(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Find a KategoriRuangan by UUID
   static async getKategoriRuanganById(uuid) {
     try {

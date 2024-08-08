@@ -122,6 +122,19 @@ export default class OrganizationRepository {
     };
   }
 
+  static async exportOrganization() {
+    return await Organization.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importOrganization(data) {
+    // proses input to db
+    return true;
+  }
+
   // Delete a Organization by UUID
   static async deleteOrganization(uuid) {
     const result = await db.transaction(async (tr) => {

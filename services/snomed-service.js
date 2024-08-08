@@ -78,6 +78,25 @@ export default class SNOMEDService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+  // Export all SNOMED
+  static async exportSNOMED() {
+    try {
+      const result = await SNOMEDRepository.exportSNOMED();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all SNOMED
+  static async importSNOMED(file) {
+    try {
+      await SNOMEDRepository.importSNOMED(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
 
   // Find a SNOMED by UUID
   static async getSNOMEDById(uuid) {

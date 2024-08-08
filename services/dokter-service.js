@@ -73,6 +73,27 @@ export default class DokterService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+
+  // Export all Dokter
+  static async exportDokter() {
+    try {
+      const result = await DokterRepository.exportDokter();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Dokter
+  static async importDokter(file) {
+    try {
+      await DokterRepository.importDokter(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Get all Dokter aktif
   static async getAllDokterAktif() {
     try {

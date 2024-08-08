@@ -22,6 +22,24 @@ export default class LokasiController {
     }
   }
 
+  static async importLokasi(req, res, nextFunction) {
+    try {
+      // const data = await LokasiService.importLokasi(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportLokasi(req, res, nextFunction) {
+    try {
+      const data = await LokasiService.exportLokasi();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getAllLokasi(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;

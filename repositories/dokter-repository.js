@@ -46,6 +46,19 @@ export default class DokterRepository {
     return dokter;
   }
 
+  static async exportDokter() {
+    return await Dokter.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importDokter(data) {
+    // proses input to db
+    return true;
+  }
+
   // Update a Dokter by UUID
   static async updateDokter(uuid, data) {
     const result = await db.transaction(async (tr) => {

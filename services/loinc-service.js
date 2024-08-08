@@ -68,6 +68,27 @@ export default class LOINCService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+
+  // Export all LOINC
+  static async exportLOINC() {
+    try {
+      const result = await LOINCRepository.exportLOINC();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all LOINC
+  static async importLOINC(file) {
+    try {
+      await LOINCRepository.importLOINC(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Get all LOINC
   static async getAllLOINCAktif() {
     try {

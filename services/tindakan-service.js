@@ -54,6 +54,26 @@ export default class TindakanService {
     }
   }
 
+  // Export all Tindakan
+  static async exportTindakan() {
+    try {
+      const result = await TindakanRepository.exportTindakan();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Tindakan
+  static async importTindakan(file) {
+    try {
+      await TindakanRepository.importTindakan(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Get all Tindakan
   static async getAllTindakan(page, pageSize) {
     try {

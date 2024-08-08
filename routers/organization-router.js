@@ -17,8 +17,16 @@ organizationRouter.get(
   OrganizationController.getAllOrganization
 );
 organizationRouter.get(
+  "/organization/export",
+  OrganizationController.exportOrganization
+);
+organizationRouter.post(
+  "/organization/import",
+  OrganizationController.importOrganization
+);
+organizationRouter.get(
   "/organization/aktif",
-  OrganizationController.getAllOrganization
+  OrganizationController.getAllOrganizationAktif
 );
 organizationRouter.get(
   "/organization/:uuid",

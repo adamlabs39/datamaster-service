@@ -84,6 +84,26 @@ export default class FaskesService {
     }
   }
 
+  // Export all Faskes
+  static async exportFaskes() {
+    try {
+      const result = await FaskesRepository.exportFaskes();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Faskes
+  static async importFaskes(file) {
+    try {
+      await FaskesRepository.importFaskes(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Search a Faskes by Name
   static async searchFaskes(query, page, pageSize) {
     try {

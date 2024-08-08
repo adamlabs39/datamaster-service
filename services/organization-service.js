@@ -32,6 +32,26 @@ export default class OrganizationService {
     }
   }
 
+  // Export all Organization
+  static async exportOrganization() {
+    try {
+      const result = await OrganizationRepository.exportOrganization();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Organization
+  static async importOrganization(file) {
+    try {
+      await OrganizationRepository.importOrganization(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Update a Organization by UUID
   static async updateOrganization(uuid, data) {
     // Validate the data using Zod schema

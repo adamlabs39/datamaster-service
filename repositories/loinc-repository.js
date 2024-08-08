@@ -78,6 +78,19 @@ export default class LOINCRepository {
     return result;
   }
 
+  static async exportLOINC() {
+    return await LOINC.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importLOINC(data) {
+    // proses input to db
+    return true;
+  }
+
   static async getAllLOINCAktif() {
     return await LOINC.findAll({
       where: {

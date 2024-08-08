@@ -48,6 +48,24 @@ export default class SNOMEDController {
     }
   }
 
+  static async importSNOMED(req, res, nextFunction) {
+    try {
+      // const data = await SNOMEDService.importSNOMED(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportSNOMED(req, res, nextFunction) {
+    try {
+      const data = await SNOMEDService.exportSNOMED();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getSNOMEDById(req, res, nextFunction) {
     try {
       const snomed = await SNOMEDService.getSNOMEDById(req.params.uuid);

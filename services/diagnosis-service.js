@@ -82,6 +82,26 @@ export default class DiagnosisService {
     }
   }
 
+  // Export all Diagnosis
+  static async exportDiagnosis() {
+    try {
+      const result = await DiagnosisRepository.exportDiagnosis();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Diagnosis
+  static async importDiagnosis(file) {
+    try {
+      await DiagnosisRepository.importDiagnosis(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Find a Diagnosis by UUID
   static async getDiagnosisById(uuid) {
     try {

@@ -98,6 +98,19 @@ export default class TarifRepository {
     };
   }
 
+  static async exportTarif() {
+    return await Tarif.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importTarif(data) {
+    // proses input to db
+    return true;
+  }
+
   // Delete a Tarif by UUID
   static async deleteTarif(uuid) {
     const result = await db.transaction(async (tr) => {

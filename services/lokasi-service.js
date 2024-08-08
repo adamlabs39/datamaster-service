@@ -91,6 +91,26 @@ export default class LokasiService {
     }
   }
 
+  // Export all Lokasi
+  static async exportLokasi() {
+    try {
+      const result = await LokasiRepository.exportLokasi();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Lokasi
+  static async importLokasi(file) {
+    try {
+      await LokasiRepository.importLokasi(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // search a Lokasi by name
   static async searchLokasi(query, page, pageSize) {
     try {

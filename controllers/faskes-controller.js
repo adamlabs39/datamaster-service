@@ -44,6 +44,24 @@ export default class FaskesController {
     }
   }
 
+  static async importFaskes(req, res, nextFunction) {
+    try {
+      // const data = await FaskesService.importFaskes(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportFaskes(req, res, nextFunction) {
+    try {
+      const data = await FaskesService.exportFaskes();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getAllFaskesAktif(req, res, nextFunction) {
     try {
       const faskesList = await FaskesService.getAllFaskesAktif();

@@ -46,6 +46,19 @@ export default class LokasiRepository {
     return lokasi;
   }
 
+  static async exportLokasi() {
+    return await Lokasi.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importLokasi(data) {
+    // proses input to db
+    return true;
+  }
+
   // Update a Lokasi by UUID
   static async updateLokasi(uuid, data) {
     const result = await db.transaction(async (tr) => {

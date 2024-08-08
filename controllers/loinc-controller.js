@@ -40,6 +40,24 @@ export default class LOINCController {
     }
   }
 
+  static async importLOINC(req, res, nextFunction) {
+    try {
+      // const data = await LOINCService.importLOINC(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportLOINC(req, res, nextFunction) {
+    try {
+      const data = await LOINCService.exportLOINC();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getAllLOINCAktif(req, res, nextFunction) {
     try {
       const loincList = await LOINCService.getAllLOINCAktif();

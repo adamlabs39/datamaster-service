@@ -61,6 +61,27 @@ export default class ICD9Service {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
+
+   // Export all ICD9
+   static async exportICD9() {
+    try {
+      const result = await ICD9Repository.exportICD9();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all ICD9
+  static async importICD9(file) {
+    try {
+      await ICD9Repository.importICD9(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Get all ICD9
   static async getAllICD9Aktif() {
     try {

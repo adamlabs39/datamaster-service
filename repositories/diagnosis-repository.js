@@ -14,6 +14,19 @@ export default class DiagnosisRepository {
     return result;
   }
 
+  static async exportDiagnosis() {
+    return await Diagnosis.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importDiagnosis(data) {
+    // proses input to db
+    return true;
+  }
+
   static async getAllDiagnosisAktif() {
     return await Diagnosis.findAll({
       where: {

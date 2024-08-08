@@ -80,6 +80,26 @@ export default class TarifService {
     }
   }
 
+  // Export all Tarif
+  static async exportTarif() {
+    try {
+      const result = await TarifRepository.exportTarif();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Tarif
+  static async importTarif(file) {
+    try {
+      await TarifRepository.importTarif(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Find a Tarif by UUID
   static async getTarifById(uuid) {
     try {

@@ -52,6 +52,24 @@ export default class DiagnosisController {
     }
   }
 
+  static async importDiagnosis(req, res, nextFunction) {
+    try {
+      // const data = await DiagnosisService.importDiagnosis(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportDiagnosis(req, res, nextFunction) {
+    try {
+      const data = await DiagnosisService.exportDiagnosis();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getDiagnosisById(req, res, nextFunction) {
     try {
       const diagnosis = await DiagnosisService.getDiagnosisById(

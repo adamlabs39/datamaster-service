@@ -17,6 +17,14 @@ kategoriRuanganRouter.get(
   KategoriRuanganController.getAllKategoriRuangan
 );
 kategoriRuanganRouter.get(
+  "/kategori-ruangan/export",
+  KategoriRuanganController.exportKategoriRuangan
+);
+kategoriRuanganRouter.post(
+  "/kategori-ruangan/import",
+  KategoriRuanganController.importKategoriRuangan
+);
+kategoriRuanganRouter.get(
   "/kategori-ruangan/aktif",
   KategoriRuanganController.getAllKategoriRuanganAktif
 );

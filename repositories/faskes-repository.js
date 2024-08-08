@@ -23,6 +23,19 @@ export default class FaskesRepository {
     });
   }
 
+  static async exportFaskes() {
+    return await Faskes.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importFaskes(data) {
+    // proses input to db
+    return true;
+  }
+
   // // Get all Faskes
   // static async getAllFaskes() {
   //   const faskesList = await Faskes.findAll({

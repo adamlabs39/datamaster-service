@@ -39,6 +39,19 @@ export default class KategoriRuanganRepository {
     };
   }
 
+  static async exportKategoriRuangan() {
+    return await KategoriRuangan.findAll({
+      where: {
+        deletedAt: null,
+      },
+    });
+  }
+
+  static async importKategoriRuangan(data) {
+    // proses input to db
+    return true;
+  }
+
   static async getAllKategoriRuanganAktif() {
     return await KategoriRuangan.findAll({
       where: {

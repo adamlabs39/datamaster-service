@@ -59,6 +59,24 @@ export default class OrganizationController {
     }
   }
 
+  static async importOrganization(req, res, nextFunction) {
+    try {
+      // const data = await OrganizationService.importOrganization(req.body.file);
+      res.status(200).json({ message: "Ongoing..." });
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async exportOrganization(req, res, nextFunction) {
+    try {
+      const data = await OrganizationService.exportOrganization();
+      res.status(200).json(data);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getOrganizationById(req, res, nextFunction) {
     try {
       const organization = await OrganizationService.getOrganizationById(

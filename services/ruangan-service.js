@@ -84,6 +84,26 @@ export default class RuanganService {
     }
   }
 
+  // Export all Ruangan
+  static async exportRuangan() {
+    try {
+      const result = await RuanganRepository.exportRuangan();
+      return successResponse("Export data berhasil", result);
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
+  // Import all Ruangan
+  static async importRuangan(file) {
+    try {
+      await RuanganRepository.importRuangan(file);
+      return successResponse("Import data berhasil");
+    } catch (error) {
+      throw new DatabaseException(error.message, error.statusCode);
+    }
+  }
+
   // Find a Ruangan by UUID
   static async getRuanganById(uuid) {
     try {
