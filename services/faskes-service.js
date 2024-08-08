@@ -53,12 +53,11 @@ export default class FaskesService {
   static async getAllFaskes(page, pageSize) {
     try {
       const result = await FaskesRepository.getAllFaskes(page, pageSize);
-      return successResponse("Faskes berhasil didapatkan!", {
+      return successResponse("Faskes berhasil didapatkan!", result.faskesList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
         limit: result.paginationInfo.limit,
         totalItems: result.totalItems,
-        faskesList: result.faskesList,
       });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
