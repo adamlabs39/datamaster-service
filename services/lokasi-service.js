@@ -57,13 +57,16 @@ export default class LokasiService {
   static async getAllLokasi(page, pageSize) {
     try {
       const result = await LokasiRepository.getAllLokasi(page, pageSize);
-      return successResponse("Kategori Ruangan berhasil didapatkan!", {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-        lokasiList: result.lokasiList,
-      });
+      return successResponse(
+        "Kategori Ruangan berhasil didapatkan!",
+        result.lokasiList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -80,10 +83,19 @@ export default class LokasiService {
   }
 
   // search a Lokasi by name
-  static async searchLokasi(query) {
+  static async searchLokasi(query, page, pageSize) {
     try {
-      const lokasi = await LokasiRepository.searchLokasi(query);
-      return successResponse("Lokasi berhasil didapatkan!", lokasi);
+      const result = await LokasiRepository.searchLokasi(query, page, pageSize);
+      return successResponse(
+        "Kategori Ruangan berhasil didapatkan!",
+        result.lokasiList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

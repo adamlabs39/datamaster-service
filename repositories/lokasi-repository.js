@@ -60,16 +60,30 @@ export default class LokasiRepository {
     return result;
   }
 
-  static async searchLokasi(query) {
-    const lokasi = await Lokasi.findAll({
+  static async searchLokasi(query, page, limit) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Lokasi.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return lokasi;
+
+    return {
+      totalItems: count,
+      lokasiList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Delete a Lokasi by UUID

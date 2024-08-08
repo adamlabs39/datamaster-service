@@ -29,7 +29,11 @@ export default class LokasiController {
       const query = req.query.name;
 
       if (query) {
-        const lokasiList = await LokasiService.searchLokasi(query);
+        const lokasiList = await LokasiService.searchLokasi(
+          query,
+          page,
+          pageSize
+        );
         res.status(200).json(lokasiList);
       } else {
         const lokasiList = await LokasiService.getAllLokasi(page, pageSize);
