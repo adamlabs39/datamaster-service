@@ -1,4 +1,5 @@
 import OrganizationService from "../services/organization-service.js";
+import deleteFile from "../utils/delete-file.js";
 
 export default class OrganizationController {
   static async createOrganization(req, res, nextFunction) {
@@ -61,9 +62,17 @@ export default class OrganizationController {
 
   static async importOrganization(req, res, nextFunction) {
     try {
-      // const data = await OrganizationService.importOrganization(req.body.file);
-      res.status(200).json({ message: "Ongoing..." });
+      if (!req.file || !req.file.path) {
+        throw new Error("File tidak ditemukan dalam request.");
+      }
+      const result = await OrganizationService.importOrganization(
+        req.file.path
+      );
+      deleteFile(req.file.path);
+
+      res.status(200).json(result);
     } catch (error) {
+      deleteFile(req.file.path);
       nextFunction(error);
     }
   }

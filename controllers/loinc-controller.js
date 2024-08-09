@@ -1,4 +1,5 @@
 import LOINCService from "../services/loinc-service.js";
+import deleteFile from "../utils/delete-file.js";
 
 export default class LOINCController {
   static async createLOINC(req, res, nextFunction) {
@@ -42,8 +43,13 @@ export default class LOINCController {
 
   static async importLOINC(req, res, nextFunction) {
     try {
-      // const data = await LOINCService.importLOINC(req.body.file);
-      res.status(200).json({ message: "Ongoing..." });
+      if (!req.file || !req.file.path) {
+        throw new Error("File tidak ditemukan dalam request.");
+      }
+      const result = await LOINCService.importLOINC(req.body.file);
+      deleteFile(req.file.path);
+
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }

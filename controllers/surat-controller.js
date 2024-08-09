@@ -1,4 +1,5 @@
 import SuratService from "../services/surat-service.js";
+import deleteFile from "../utils/delete-file.js";
 
 export default class SuratController {
   static async createSurat(req, res, nextFunction) {
@@ -50,9 +51,15 @@ export default class SuratController {
   }
   static async importSurat(req, res, nextFunction) {
     try {
-      // const data = await SuratService.importSurat(req.body.file);
-      res.status(200).json({ message: "Ongoing..." });
+      if (!req.file || !req.file.path) {
+        throw new Error("File tidak ditemukan dalam request.");
+      }
+      const result = await SuratService.importSurat(req.file.path);
+      deleteFile(req.file.path);
+
+      res.status(200).json(result);
     } catch (error) {
+      deleteFile(req.file.path);
       nextFunction(error);
     }
   }

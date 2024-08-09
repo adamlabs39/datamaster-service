@@ -1,4 +1,5 @@
 import DiagnosisService from "../services/diagnosis-service.js";
+import deleteFile from "../utils/delete-file.js";
 
 export default class DiagnosisController {
   static async createDiagnosis(req, res, nextFunction) {
@@ -54,9 +55,17 @@ export default class DiagnosisController {
 
   static async importDiagnosis(req, res, nextFunction) {
     try {
-      // const data = await DiagnosisService.importDiagnosis(req.body.file);
-      res.status(200).json({ message: "Ongoing..." });
+      if (!req.file || !req.file.path) {
+        throw new Error("File tidak ditemukan dalam request.");
+      }
+
+      const result = await DiagnosisService.importDiagnosis(req.file.path);
+
+      deleteFile(req.file.path);
+
+      res.status(200).json(result);
     } catch (error) {
+      deleteFile(req.file.path);
       nextFunction(error);
     }
   }

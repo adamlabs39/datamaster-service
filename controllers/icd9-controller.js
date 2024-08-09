@@ -1,4 +1,5 @@
 import ICD9Service from "../services/icd9-service.js";
+import deleteFile from "../utils/delete-file.js";
 
 export default class ICD9Controller {
   static async createICD9(req, res, nextFunction) {
@@ -42,9 +43,16 @@ export default class ICD9Controller {
 
   static async importICD9(req, res, nextFunction) {
     try {
-      // const data = await ICD9Service.importICD9(req.body.file);
-      res.status(200).json({ message: "Ongoing..." });
+      if (!req.file || !req.file.path) {
+        throw new Error("File tidak ditemukan dalam request.");
+      }
+      const result = await ICD9Service.importICD9(req.file.path);
+
+      deleteFile(req.file.path);
+
+      res.status(200).json(result);
     } catch (error) {
+      deleteFile(req.file.path);
       nextFunction(error);
     }
   }

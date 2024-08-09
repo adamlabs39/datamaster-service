@@ -1,4 +1,5 @@
 import RuanganService from "../services/ruangan-service.js";
+import deleteFile from "../utils/delete-file.js";
 
 export default class RuanganController {
   static async createRuangan(req, res, nextFunction) {
@@ -46,9 +47,15 @@ export default class RuanganController {
 
   static async importRuangan(req, res, nextFunction) {
     try {
-      // const data = await RuanganService.importRuangan(req.body.file);
-      res.status(200).json({ message: "Ongoing..." });
+      if (!req.file || !req.file.path) {
+        throw new Error("File tidak ditemukan dalam request.");
+      }
+      const result = await RuanganService.importRuangan(req.file.path);
+      deleteFile(req.file.path);
+
+      res.status(200).json(result);
     } catch (error) {
+      deleteFile(req.file.path);
       nextFunction(error);
     }
   }
