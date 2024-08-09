@@ -50,6 +50,7 @@ export default class SNOMEDController {
 
   static async importSNOMED(req, res, nextFunction) {
     try {
+      console.log(res);
       // const data = await SNOMEDService.importSNOMED(req.body.file);
       res.status(200).json({ message: "Ongoing..." });
     } catch (error) {

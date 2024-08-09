@@ -1,7 +1,9 @@
 import { Router } from "express";
 import OrganizationController from "../controllers/organization-controller.js";
+import multer from "multer";
 
 const organizationRouter = Router();
+const upload = multer({ dest: "uploads/" });
 
 // Organization
 organizationRouter.post(
@@ -22,6 +24,7 @@ organizationRouter.get(
 );
 organizationRouter.post(
   "/organization/import",
+  upload.single("file"),
   OrganizationController.importOrganization
 );
 organizationRouter.get(

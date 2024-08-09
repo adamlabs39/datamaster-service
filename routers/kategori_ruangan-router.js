@@ -1,7 +1,9 @@
 import { Router } from "express";
 import KategoriRuanganController from "../controllers/kategori_ruangan-controller.js";
+import multer from "multer";
 
 const kategoriRuanganRouter = Router();
+const upload = multer({ dest: "uploads/" });
 
 // Kategori Ruangan
 kategoriRuanganRouter.post(
@@ -22,6 +24,7 @@ kategoriRuanganRouter.get(
 );
 kategoriRuanganRouter.post(
   "/kategori-ruangan/import",
+  upload.single("file"),
   KategoriRuanganController.importKategoriRuangan
 );
 kategoriRuanganRouter.get(
