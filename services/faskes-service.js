@@ -4,6 +4,8 @@ import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/success-response.js";
+import xlsx from "node-xlsx";
+import fs from "fs/promises";
 
 export default class FaskesService {
   // Create a new Faskes
@@ -12,6 +14,8 @@ export default class FaskesService {
       FaskesValidation.CREATE,
       data
     );
+
+    // console.log("valid", validationResult);
 
     if (validationResult.errors) {
       throw new ValidationException(
@@ -94,12 +98,77 @@ export default class FaskesService {
     }
   }
 
-  // Import all Faskes
-  static async importFaskes(file) {
+  static async importFaskes(filePath) {
+    let dataValid = [];
+    let error = [];
+
     try {
-      await FaskesRepository.importFaskes(file);
-      return successResponse("Import data berhasil");
+      // Membaca file dari disk
+      const fileBuffer = await fs.readFile(filePath);
+
+      // Mengurai file Excel yang diterima sebagai buffer
+      const data = xlsx.parse(fileBuffer);
+
+      // check banyak sheet
+      // for (let s = 0; s < data.length; s++) {
+      // check data sheet 0
+      for (let i = 1; i < data[0].data.length; i++) {
+        const no = data[0].data[i][0];
+        const kode = data[0].data[i][1];
+        const nama = data[0].data[i][2];
+        const status = data[0].data[i][3];
+
+        // validate data
+        if (!kode || kode == undefined) {
+          error.push("Kode Faskes Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!nama || nama == undefined) {
+          error.push("Nama Faskes Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (status == undefined) {
+          error.push("Status Faskes Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+
+        dataValid.push({ code: kode, name: nama, status: status });
+      }
+      // }
+
+      if (error.length > 0) {
+        return {
+          success: false,
+          message: "Import data gagal",
+          totalError: error.length,
+          errors: error,
+        };
+      }
     } catch (error) {
+      throw new Error(`DatabaseException: ${error.message}`);
+    }
+
+    let dataValidZod = [];
+
+    for (let i = 0; i < dataValid.length; i++) {
+      const validationResult = ZodValidator.validate(
+        FaskesValidation.CREATE,
+        dataValid[i]
+      );
+
+      dataValidZod.push(validationResult);
+    }
+
+    try {
+      // Proses data yang valid
+      for (let i = 0; i < dataValidZod.length; i++) {
+        await FaskesRepository.addFaskes(dataValidZod[i]);
+      }
+
+      // Mengembalikan respons dengan informasi sukses dan error
+      return successResponse("Data berhasil diimport!");
+    } catch (error) {
+      console.log(error);
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
