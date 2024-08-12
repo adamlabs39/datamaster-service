@@ -1,9 +1,9 @@
 import express from "express";
 import "dotenv/config";
-import db from "./config/database.js";
-import router from "./routers/router.js";
-import { errorMiddleware } from "./middlewares/error-middleware.js";
-// import syncDB from "./config/db-sync.js";
+import db from "./src/configurations/database.js";
+import router from "./src/routers/router.js";
+import { errorMiddleware } from "./src/middlewares/error-middleware.js";
+// import syncDB from "./src/configurations/db-sync.js";
 
 const APPLICATION_PORT = process.env.APPLICATION_PORT;
 const APPLICATION_HOST = process.env.APPLICATION_HOST;
