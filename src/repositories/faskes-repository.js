@@ -2,16 +2,30 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Faskes from "../models/faskes-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class FaskesRepository {
   // Create a new Faskes
   static async addFaskes(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findFaskesByCode(data.code);
       const faskes = await Faskes.create(data, { transaction: tr });
       return faskes;
     });
 
     return result;
+  }
+
+  // Find a faskes by code
+  static async findFaskesByCode(code) {
+    const faskes = await Faskes.findOne({ where: { code: code } });
+    if (faskes) {
+      throw new DatabaseException(`Code Faskes sudah terdaftar`, 409);
+    }
+
+    return !faskes;
+
+    // return organization;
   }
 
   static async getAllFaskesAktif() {
@@ -46,7 +60,7 @@ export default class FaskesRepository {
   //   return faskesList;
   // }
 
-  static async getAllFaskes(page = 1, limit = 10) {
+  static async getAllFaskes(page, limit) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Faskes.findAndCountAll({
       where: {

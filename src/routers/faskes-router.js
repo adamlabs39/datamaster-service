@@ -15,7 +15,6 @@ faskesRouter.post(
   upload.single("file"),
   FaskesController.importFaskes
 );
-faskesRouter.get("/faskes/aktif", FaskesController.getAllFaskesAktif);
 faskesRouter.get("/faskes/:uuid", FaskesController.getFaskesById);
 faskesRouter.delete("/faskes/:uuid", FaskesController.deleteFaskes);
 

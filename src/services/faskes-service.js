@@ -15,8 +15,6 @@ export default class FaskesService {
       data
     );
 
-    // console.log("valid", validationResult);
-
     if (validationResult.errors) {
       throw new ValidationException(
         "Validation error",
@@ -56,7 +54,9 @@ export default class FaskesService {
   // Get all Faskes
   static async getAllFaskes(page, pageSize) {
     try {
-      const result = await FaskesRepository.getAllFaskes(page, pageSize);
+      const pages = Number(page) || 1;
+      const limit = Number(pageSize) || 10;
+      const result = await FaskesRepository.getAllFaskes(pages, limit);
       return successResponse("Faskes berhasil didapatkan!", result.faskesList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
@@ -176,7 +176,9 @@ export default class FaskesService {
   // Search a Faskes by Name
   static async searchFaskes(query, page, pageSize) {
     try {
-      const result = await FaskesRepository.searchFaskes(query, page, pageSize);
+      const pages = Number(page) || 1;
+      const limit = Number(pageSize) || 10;
+      const result = await FaskesRepository.searchFaskes(query, pages, limit);
 
       return successResponse("Faskes berhasil didapatkan!", result.faskesList, {
         currentPage: result.paginationInfo.currentPage,
