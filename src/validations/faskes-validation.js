@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { codeRequired, nameRequired } from "./message-validation-error.js";
+import {
+  codeRequired,
+  nameRequired,
+  statusRequired,
+} from "./message-validation-error.js";
 
 export default class FaskesValidation {
   static CREATE = z.object({
@@ -11,10 +15,12 @@ export default class FaskesValidation {
       .string({ required_error: nameRequired })
       .min(1, nameRequired)
       .max(255),
+    status: z.boolean(statusRequired),
   });
 
   static UPDATE = z.object({
     code: z.string().min(1, codeRequired).max(255).optional(),
     name: z.string().min(1, nameRequired).max(255).optional(),
+    status: z.boolean(statusRequired).optional(),
   });
 }

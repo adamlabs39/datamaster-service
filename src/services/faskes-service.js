@@ -168,7 +168,7 @@ export default class FaskesService {
       // Mengembalikan respons dengan informasi sukses dan error
       return successResponse("Data berhasil diimport!");
     } catch (error) {
-      console.log(error);
+      // console.log(error);
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
