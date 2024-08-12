@@ -25,17 +25,9 @@ const Tarif = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
-    jenis_tarif: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
     organization_uuid: {
       type: DataTypes.UUID,
-      allowNull: true,
+      allowNull: false,
     },
     penjamin_uuid: {
       type: DataTypes.UUID,
@@ -45,25 +37,29 @@ const Tarif = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    tarif_layanan: {
+    tarif_komponen: {
       type: DataTypes.DOUBLE,
-      allowNull: true,
+      allowNull: false,
     },
-    persentase: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-    },
-    total: {
+    grand_total: {
       type: DataTypes.DOUBLE,
-      allowNull: true,
+      allowNull: false,
     },
-    kelasRuangan: {
+    mode: {
       type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    ruangan_uuid: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    harga_bed: {
+      type: DataTypes.DOUBLE,
       allowNull: false,
     },
     status: {
       type: DataTypes.BOOLEAN,
-      allowNull: true,
+      allowNull: false,
     },
     createdAt: {
       type: DataTypes.BIGINT,
@@ -80,7 +76,7 @@ const Tarif = db.define(
   },
   {
     tableName: "tarif",
-    indexes: [{ fields: ["name"] }],
+    // indexes: [{ fields: ["name"] }],
   }
 );
 

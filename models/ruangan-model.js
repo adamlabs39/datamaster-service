@@ -23,16 +23,13 @@ const Ruangan = db.define(
     },
     code: {
       type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
     },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    qty_bed: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
+    // name: {
+    //   type: DataTypes.STRING(255),
+    //   allowNull: false,
+    // },
     no_room: {
       type: DataTypes.INTEGER,
       allowNull: false,

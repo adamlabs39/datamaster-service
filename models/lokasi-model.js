@@ -23,15 +23,8 @@ const Lokasi = db.define(
     },
     code: {
       type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
-    },
-    code_bpjs: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
-    },
-    code_satuSehat: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
     },
     name: {
       type: DataTypes.STRING(255),
@@ -44,6 +37,46 @@ const Lokasi = db.define(
     phone: {
       type: DataTypes.STRING(15),
       allowNull: false,
+    },
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    url: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    status_operasional: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    satu_sehat_id: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    organization_uuid: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+    location_type: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    class_code: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    class_name: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    part_of_name: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    part_of: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
     },
     status: {
       type: DataTypes.BOOLEAN,

@@ -19,6 +19,7 @@ const ICD9 = db.define(
     },
     code: {
       type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
     },
     name: {

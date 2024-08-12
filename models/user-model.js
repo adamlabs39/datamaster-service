@@ -21,25 +21,30 @@ const User = db.define(
       allowNull: false,
       unique: false,
     },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-      unique: false,
-    },
+    // practitioner_uuid: {
+    //   type: DataTypes.UUID,
+    //   allowNull: false,
+    //   unique: false,
+    // },
+    // name: {
+    //   type: DataTypes.STRING(255),
+    //   allowNull: false,
+    //   unique: false,
+    // },
     phone: {
       type: DataTypes.STRING(15),
-      allowNull: false,
+      allowNull: true,
       unique: false,
     },
     email: {
       type: DataTypes.STRING(255),
-      allowNull: false,
+      allowNull: true,
       unique: true,
     },
     username: {
       type: DataTypes.STRING(255),
       allowNull: false,
-      unique: false,
+      unique: true,
     },
     password: {
       type: DataTypes.STRING(255),

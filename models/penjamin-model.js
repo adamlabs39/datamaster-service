@@ -23,10 +23,7 @@ const Penjamin = db.define(
     },
     code: {
       type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    name: {
-      type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
     },
     phone: {
@@ -56,7 +53,7 @@ const Penjamin = db.define(
   },
   {
     tableName: "penjamin",
-    indexes: [{ fields: ["name"] }],
+    indexes: [{ fields: ["code"] }],
   }
 );
 

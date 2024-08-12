@@ -19,14 +19,11 @@ const Faskes = db.define(
     },
     code: {
       type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
     },
     name: {
       type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    status: {
-      type: DataTypes.BOOLEAN,
       allowNull: false,
     },
     createdAt: {

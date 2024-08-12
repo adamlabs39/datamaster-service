@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import db from "../config/database.js";
 
+// Surat atau General Consent
 const Surat = db.define(
   "Surat",
   {
@@ -23,19 +24,20 @@ const Surat = db.define(
     },
     code: {
       type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
     },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    kategori_surat: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
+    // name: {
+    //   type: DataTypes.STRING(255),
+    //   allowNull: false,
+    // },
+    // kategori_surat: {
+    //   type: DataTypes.STRING(255),
+    //   allowNull: false,
+    // },
     isi_surat: {
       type: DataTypes.STRING(500),
-      allowNull: true,
+      allowNull: false,
     },
     organization_uuid: {
       type: DataTypes.UUID,
@@ -59,8 +61,8 @@ const Surat = db.define(
     },
   },
   {
-    tableName: "surat",
-    indexes: [{ fields: ["name"] }],
+    tableName: "general_consent",
+    // indexes: [{ fields: ["name"] }],
   }
 );
 

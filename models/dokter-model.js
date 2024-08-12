@@ -24,16 +24,18 @@ const Dokter = db.define(
     // kode HFIS
     code_bpjs: {
       type: DataTypes.STRING(255),
+      unique: true,
       allowNull: true,
     },
-    code_antrian: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
+    // code_antrian: {
+    //   type: DataTypes.STRING(255),
+    //   unique: true,
+    //   allowNull: false,
+    // },
+    // name: {
+    //   type: DataTypes.STRING(255),
+    //   allowNull: false,
+    // },
     title: {
       type: DataTypes.STRING(25),
       allowNull: true,
@@ -43,24 +45,42 @@ const Dokter = db.define(
       allowNull: false,
     },
     // jika input kode HFIS maka kouta_jkn required
-    kuota_jkn: {
-      type: DataTypes.INTEGER,
+    // kuota_jkn: {
+    //   type: DataTypes.INTEGER,
+    //   allowNull: false,
+    // },
+    // kuota_nonJkn: {
+    //   type: DataTypes.INTEGER,
+    //   allowNull: false,
+    // },
+    // time_pelayanan: {
+    //   type: DataTypes.BIGINT,
+    //   allowNull: false,
+    // },
+    // durasi_pelayanan: {
+    //   type: DataTypes.INTEGER,
+    //   allowNull: false,
+    // },
+    lokasi_uuid: {
+      type: DataTypes.UUID,
       allowNull: false,
     },
-    kuota_nonJkn: {
-      type: DataTypes.INTEGER,
+    satu_sehat_id: {
+      type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
     },
-    time_pelayanan: {
+    NIK: {
+      type: DataTypes.STRING(255),
+      unique: true,
+      allowNull: false,
+    },
+    tanggal_lahir: {
       type: DataTypes.BIGINT,
       allowNull: false,
     },
-    durasi_pelayanan: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
-    lokasi_uuid: {
-      type: DataTypes.UUID,
+    gender: {
+      type: DataTypes.STRING(255),
       allowNull: false,
     },
     status: {
@@ -84,7 +104,7 @@ const Dokter = db.define(
     tableName: "dokter",
     indexes: [
       {
-        fields: ["name"],
+        fields: ["satu_sehat_id"],
       },
     ],
   }

@@ -23,14 +23,7 @@ const Organization = db.define(
     },
     code: {
       type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    phone: {
-      type: DataTypes.STRING(15),
+      unique: true,
       allowNull: false,
     },
     email: {
@@ -40,19 +33,24 @@ const Organization = db.define(
     },
     url: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
     },
-    address: {
+    address_uuid: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    part_of_name: {
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    address_city: {
+    part_of: {
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    postal_code: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
+    satu_sehat_id: {
+      type: DataTypes.STRING(255),
+      unique: true,
+      allowNull: false,
     },
     status: {
       type: DataTypes.BOOLEAN,
@@ -73,7 +71,7 @@ const Organization = db.define(
   },
   {
     tableName: "organization",
-    indexes: [{ fields: ["name"] }],
+    indexes: [{ fields: ["part_of_name"] }],
   }
 );
 

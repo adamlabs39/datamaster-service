@@ -23,24 +23,12 @@ const Tindakan = db.define(
     },
     code: {
       type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
-    },
-    SNOMED_uuid: {
-      type: DataTypes.UUID,
-      allowNull: true,
     },
     ICD9_uuid: {
       type: DataTypes.UUID,
       allowNull: true,
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    isMultiple: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: false,
     },
     status: {
       type: DataTypes.BOOLEAN,
@@ -61,7 +49,7 @@ const Tindakan = db.define(
   },
   {
     tableName: "tindakan",
-    indexes: [{ fields: ["name"] }],
+    // indexes: [{ fields: ["name"] }],
   }
 );
 
