@@ -1,0 +1,108 @@
+import { DataTypes } from "sequelize";
+import db from "../configurations/database.js";
+
+const Lokasi = db.define(
+  "Lokasi",
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      unique: true,
+      allowNull: false,
+    },
+    uuid: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      unique: true,
+      primaryKey: true,
+      allowNull: false,
+    },
+    faskes_uuid: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    code: {
+      type: DataTypes.STRING(255),
+      unique: true,
+      allowNull: false,
+    },
+    name: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    description: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    phone: {
+      type: DataTypes.STRING(15),
+      allowNull: false,
+    },
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    url: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    status_operasional: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    satu_sehat_id: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    organization_uuid: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+    location_type: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    class_code: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    class_name: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    part_of_name: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    part_of: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    status: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+    },
+    createdAt: {
+      type: DataTypes.BIGINT,
+      defaultValue: Math.floor(Date.now() / 1000),
+    },
+    updatedAt: {
+      type: DataTypes.BIGINT,
+      defaultValue: Math.floor(Date.now() / 1000),
+    },
+    deletedAt: {
+      type: DataTypes.BIGINT,
+      allowNull: true,
+    },
+  },
+  {
+    tableName: "lokasi",
+    indexes: [
+      {
+        fields: ["name"],
+      },
+    ],
+  }
+);
+
+export default Lokasi;
