@@ -50,7 +50,7 @@ const Dokter = db.define(
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
-    unique: true,
+      unique: true,
       allowNull: false,
     },
     NIK: {
@@ -87,7 +87,7 @@ const Dokter = db.define(
     tableName: "dokter",
     indexes: [
       {
-        fields: ["satu_sehat_id"],
+        fields: ["name"],
       },
     ],
   }

@@ -49,7 +49,7 @@ const KategoriRuangan = db.define(
   },
   {
     tableName: "kategoriRuangan",
-    // indexes: [{ fields: ["name"] }],
+    indexes: [{ fields: ["name"] }],
   }
 );
 

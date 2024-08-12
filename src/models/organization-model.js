@@ -78,7 +78,7 @@ const Organization = db.define(
   },
   {
     tableName: "organization",
-    indexes: [{ fields: ["part_of_name"] }],
+    indexes: [{ fields: ["name"] }],
   }
 );
 

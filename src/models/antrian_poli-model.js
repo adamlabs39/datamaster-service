@@ -58,11 +58,6 @@ const AntrianPoli = db.define(
   },
   {
     tableName: "antrian_poli",
-    // indexes: [
-    //   {
-    //     fields: ["satu_sehat_id"],
-    //   },
-    // ],
   }
 );
 

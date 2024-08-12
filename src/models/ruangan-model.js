@@ -65,7 +65,7 @@ const Ruangan = db.define(
   },
   {
     tableName: "ruangan",
-    // indexes: [{ fields: ["name"] }],
+    indexes: [{ fields: ["name"] }],
   }
 );
 

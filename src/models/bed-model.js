@@ -44,11 +44,6 @@ const Bed = db.define(
   },
   {
     tableName: "bed",
-    indexes: [
-      {
-        fields: ["name"],
-      },
-    ],
   }
 );
 

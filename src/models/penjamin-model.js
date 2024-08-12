@@ -57,7 +57,7 @@ const Penjamin = db.define(
   },
   {
     tableName: "penjamin",
-    // indexes: [{ fields: ["code"] }],
+    indexes: [{ fields: ["name"] }],
   }
 );
 
