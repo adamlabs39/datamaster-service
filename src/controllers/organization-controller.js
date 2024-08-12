@@ -31,20 +31,20 @@ export default class OrganizationController {
       const pageSize = parseInt(req.query.pageSize) || 10;
       const query = req.query.name;
 
-      if (query) {
-        const organizationList = await OrganizationService.searchOrganization(
-          query,
-          page,
-          pageSize
-        );
-        res.status(200).json(organizationList);
-      } else {
-        const organizationList = await OrganizationService.getAllOrganization(
-          page,
-          pageSize
-        );
-        res.status(200).json(organizationList);
-      }
+      // if (query) {
+      //   const organizationList = await OrganizationService.searchOrganization(
+      //     query,
+      //     page,
+      //     pageSize
+      //   );
+      //   res.status(200).json(organizationList);
+      // } else {
+      const organizationList = await OrganizationService.getAllOrganization(
+        page,
+        pageSize
+      );
+      res.status(200).json(organizationList);
+      // }
     } catch (error) {
       nextFunction(error);
     }
@@ -68,6 +68,7 @@ export default class OrganizationController {
       const result = await OrganizationService.importOrganization(
         req.file.path
       );
+      
       deleteFile(req.file.path);
 
       res.status(200).json(result);

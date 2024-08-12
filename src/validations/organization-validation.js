@@ -20,30 +20,37 @@ export default class OrganizationValidation {
   static CREATE = z.object({
     faskes_uuid: z.string().uuid(faskesUuidRequired),
     code: z.string().min(1, codeRequired).max(255, codeMaxLength),
-    name: z.string().min(1, nameRequired).max(255, nameMaxLength),
-    phone: z.string().min(1, phoneRequired).max(15, phoneMaxLength),
+    name: z.string().min(1, nameRequired).max(255),
     email: z.string().min(1, emailRequired).email(emailInvalid).max(255),
-    url: z.string().url(urlInvalid).max(255).optional().nullable(),
-    address: z.string().min(1, addressRequired).max(255),
-    address_city: z.string().min(1, addressCityRequired).max(255),
-    postal_code: z.number().int(postalCodeRequired).optional().nullable(),
+    phone: z.string().min(1, phoneRequired).max(255),
+    url: z.string().url(urlInvalid).max(255),
+    address_uuid: z.string().min(1, addressRequired).uuid(addressRequired),
     status: z.boolean(statusRequired),
+    part_of_name: z.string().min(1).max(255).optional().nullable(),
+    part_of: z.string().min(1).max(255).optional().nullable(),
+    satu_sehat_id: z.string().min(1).max(255),
   });
 
   static UPDATE = z.object({
+    faskes_uuid: z.string().uuid(faskesUuidRequired).optional(),
     code: z.string().min(1, codeRequired).max(255, codeMaxLength).optional(),
-    name: z.string().min(1, nameRequired).max(255, nameMaxLength).optional(),
-    phone: z.string().min(1, phoneRequired).max(15, phoneMaxLength).optional(),
+    name: z.string().min(1, nameRequired).max(255).optional(),
     email: z
       .string()
       .min(1, emailRequired)
       .email(emailInvalid)
       .max(255)
       .optional(),
-    url: z.string().url(urlInvalid).max(255).optional().nullable(),
-    address: z.string().min(1, addressRequired).max(255).optional(),
-    address_city: z.string().min(1, addressCityRequired).max(255).optional(),
-    postal_code: z.number().int(postalCodeRequired).optional().nullable(),
+    phone: z.string().min(1, phoneRequired).max(255).optional(),
+    url: z.string().url(urlInvalid).max(255).optional(),
+    address_uuid: z
+      .string()
+      .min(1, addressRequired)
+      .uuid(addressRequired)
+      .optional(),
     status: z.boolean(statusRequired).optional(),
+    part_of_name: z.string().min(1).max(255).optional().nullable(),
+    part_of: z.string().min(1).max(255).optional().nullable(),
+    satu_sehat_id: z.string().min(1).max(255).optional(),
   });
 }

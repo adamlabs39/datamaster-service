@@ -8,7 +8,8 @@ export default class OrganizationRepository {
   // Create a new Organization
   static async addOrganization(data) {
     const result = await db.transaction(async (tr) => {
-      await this.checkEmailOrganization(data.email);
+      await this.findOrganizationByCode(data.code);
+      await this.findOrganizationBySatuSehatID(data.satu_sehat_id);
 
       const organization = await Organization.create(data, {
         transaction: tr,
@@ -53,15 +54,24 @@ export default class OrganizationRepository {
   }
 
   // Find a Organization by UUID
-  static async checkEmailOrganization(email) {
-    const checkEmail = await Organization.findOne({ where: { email: email } });
-    if (checkEmail) {
-      throw new DatabaseException(`Email sudah terdaftar`, 409);
+  static async findOrganizationByCode(code) {
+    const organization = await Organization.findOne({ where: { code: code } });
+    if (organization) {
+      throw new DatabaseException(`Code Organization sudah terdaftar`, 409);
     }
 
-    return !checkEmail;
+    return !organization;
+  }
 
-    // return organization;
+  static async findOrganizationBySatuSehatID(satu_sehat_id) {
+    const organization = await Organization.findOne({
+      where: { satu_sehat_id: satu_sehat_id },
+    });
+    if (organization) {
+      throw new DatabaseException(`Satu sehat id sudah terdaftar`, 409);
+    }
+
+    return !organization;
   }
 
   // Find a Organization by UUID
@@ -80,8 +90,12 @@ export default class OrganizationRepository {
   static async updateOrganization(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const organization = await this.findOrganization(uuid);
-      if (data.email) {
-        await this.checkEmailOrganization(data.email);
+      if (data.code) {
+        await this.findOrganizationByCode(data.code);
+      }
+
+      if (data.satu_sehat_id) {
+        await this.findOrganizationBySatuSehatID(data.satu_sehat_id);
       }
 
       const updatedOrganization = await organization.update(
@@ -132,6 +146,7 @@ export default class OrganizationRepository {
 
   static async importOrganization(data) {
     // proses input to db
+
     return true;
   }
 
