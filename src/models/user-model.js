@@ -32,7 +32,7 @@ const User = db.define(
     //   unique: false,
     // },
     phone: {
-      type: DataTypes.STRING(15),
+      type: DataTypes.STRING(100),
       allowNull: true,
       unique: false,
     },

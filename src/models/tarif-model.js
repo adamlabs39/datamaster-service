@@ -25,6 +25,15 @@ const Tarif = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
+    jenis_tarif: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    name: {
+      type: DataTypes.STRING(255),
+      unique: true,
+      allowNull: false,
+    },
     organization_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
@@ -76,7 +85,7 @@ const Tarif = db.define(
   },
   {
     tableName: "tarif",
-    // indexes: [{ fields: ["name"] }],
+    indexes: [{ fields: ["name"] }],
   }
 );
 

@@ -15,30 +15,39 @@ import Surat from "../models/surat-model.js";
 import User from "../models/user-model.js";
 import Nakes from "../models/nakes-model.js";
 import AntrianPoli from "../models/antrian_poli-model.js";
+import Bed from "../models/bed-model.js";
 import db from "./database.js";
 
 export default async function syncDB() {
   try {
     await db.authenticate();
     // console.log("database connect...");
-    await SNOMED.sync();
-    await LOINC.sync();
-    await ICD9.sync();
-    await Faskes.sync();
-    await Organization.sync();
-    await Lokasi.sync();
-    await Penjamin.sync();
-    await Dokter.sync();
-    await Diagnosis.sync();
-    await Tindakan.sync();
-    await Tarif.sync();
-    await KategoriRuangan.sync();
-    await Ruangan.sync();
-    await Surat.sync();
-    await User.sync();
-    await Nakes.sync();
-    await AntrianPoli.sync();
+
+    const models = [
+      SNOMED,
+      LOINC,
+      ICD9,
+      Faskes,
+      Organization,
+      Lokasi,
+      Penjamin,
+      Dokter,
+      Diagnosis,
+      Tindakan,
+      Tarif,
+      KategoriRuangan,
+      Ruangan,
+      Surat,
+      User,
+      Nakes,
+      AntrianPoli,
+      Bed
+    ];
+
+    for (const model of models) {
+      await model.sync();
+    }
   } catch (error) {
-    console.log(error);
+    console.error("Terjadi kesalahan saat sinkronisasi:", error);
   }
 }

@@ -27,16 +27,16 @@ const Surat = db.define(
       unique: true,
       allowNull: false,
     },
-    // name: {
-    //   type: DataTypes.STRING(255),
-    //   allowNull: false,
-    // },
-    // kategori_surat: {
-    //   type: DataTypes.STRING(255),
-    //   allowNull: false,
-    // },
+    name: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    kategori_surat: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
     isi_surat: {
-      type: DataTypes.STRING(500),
+      type: DataTypes.TEXT,
       allowNull: false,
     },
     organization_uuid: {
@@ -62,7 +62,7 @@ const Surat = db.define(
   },
   {
     tableName: "general_consent",
-    // indexes: [{ fields: ["name"] }],
+    indexes: [{ fields: ["name"] }],
   }
 );
 

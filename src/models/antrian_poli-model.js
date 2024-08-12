@@ -26,16 +26,6 @@ const AntrianPoli = db.define(
       type: DataTypes.UUID,
       allowNull: true,
     },
-
-    // code_antrian: {
-    //   type: DataTypes.STRING(255),
-    //   unique: true,
-    //   allowNull: false,
-    // },
-    // name: {
-    //   type: DataTypes.STRING(255),
-    //   allowNull: false,
-    // },
     // jika input kode HFIS maka kouta_jkn required
     kuota_jkn: {
       type: DataTypes.INTEGER,

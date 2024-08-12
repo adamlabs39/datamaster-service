@@ -25,14 +25,6 @@ const Nakes = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    // title: {
-    //   type: DataTypes.STRING(25),
-    //   allowNull: true,
-    // },
-    // STR: {
-    //   type: DataTypes.STRING(255),
-    //   allowNull: false,
-    // },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
       unique: true,
@@ -48,7 +40,7 @@ const Nakes = db.define(
       allowNull: false,
     },
     gender: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.STRING(100),
       allowNull: false,
     },
     status: {

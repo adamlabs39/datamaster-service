@@ -26,14 +26,14 @@ const KategoriRuangan = db.define(
       unique: true,
       allowNull: false,
     },
-    // name: {
-    //   type: DataTypes.STRING(255),
-    //   allowNull: false,
-    // },
-    // status: {
-    //   type: DataTypes.BOOLEAN,
-    //   allowNull: true,
-    // },
+    name: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    status: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+    },
     createdAt: {
       type: DataTypes.BIGINT,
       defaultValue: Math.floor(Date.now() / 1000),

@@ -26,9 +26,16 @@ const Organization = db.define(
       unique: true,
       allowNull: false,
     },
+    name: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    phone: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
     email: {
       type: DataTypes.STRING(255),
-      unique: true,
       allowNull: false,
     },
     url: {
@@ -41,11 +48,11 @@ const Organization = db.define(
     },
     part_of_name: {
       type: DataTypes.STRING(255),
-      allowNull: false,
+      allowNull: true,
     },
     part_of: {
       type: DataTypes.STRING(255),
-      allowNull: false,
+      allowNull: true,
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),

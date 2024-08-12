@@ -35,7 +35,7 @@ const Lokasi = db.define(
       allowNull: false,
     },
     phone: {
-      type: DataTypes.STRING(15),
+      type: DataTypes.STRING(100),
       allowNull: false,
     },
     email: {
@@ -52,11 +52,13 @@ const Lokasi = db.define(
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      unique:true,
+      allowNull: false,
     },
     organization_uuid: {
       type: DataTypes.UUID,
-      allowNull: true,
+      unique:true,
+      allowNull: false,
     },
     location_type: {
       type: DataTypes.STRING(255),

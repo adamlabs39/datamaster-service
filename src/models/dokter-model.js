@@ -27,15 +27,15 @@ const Dokter = db.define(
       unique: true,
       allowNull: true,
     },
-    // code_antrian: {
-    //   type: DataTypes.STRING(255),
-    //   unique: true,
-    //   allowNull: false,
-    // },
-    // name: {
-    //   type: DataTypes.STRING(255),
-    //   allowNull: false,
-    // },
+    code_antrian: {
+      type: DataTypes.STRING(255),
+      unique: true,
+      allowNull: false,
+    },
+    name: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
     title: {
       type: DataTypes.STRING(25),
       allowNull: true,
@@ -44,30 +44,13 @@ const Dokter = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    // jika input kode HFIS maka kouta_jkn required
-    // kuota_jkn: {
-    //   type: DataTypes.INTEGER,
-    //   allowNull: false,
-    // },
-    // kuota_nonJkn: {
-    //   type: DataTypes.INTEGER,
-    //   allowNull: false,
-    // },
-    // time_pelayanan: {
-    //   type: DataTypes.BIGINT,
-    //   allowNull: false,
-    // },
-    // durasi_pelayanan: {
-    //   type: DataTypes.INTEGER,
-    //   allowNull: false,
-    // },
     lokasi_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
-      unique: true,
+    unique: true,
       allowNull: false,
     },
     NIK: {
@@ -80,7 +63,7 @@ const Dokter = db.define(
       allowNull: false,
     },
     gender: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.STRING(100),
       allowNull: false,
     },
     status: {

@@ -26,6 +26,10 @@ const Penjamin = db.define(
       unique: true,
       allowNull: false,
     },
+    name: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
     phone: {
       type: DataTypes.STRING(15),
       allowNull: true,
