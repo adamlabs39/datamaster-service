@@ -7,11 +7,13 @@ export default class DiagnosisRepository {
   // Create a new Diagnosis
   static async addDiagnosis(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findDiagnosisByCode(data.code);
       const diagnosis = await Diagnosis.create(data, { transaction: tr });
       return diagnosis;
     });
 
     return result;
+    d;
   }
 
   static async exportDiagnosis() {
@@ -69,10 +71,23 @@ export default class DiagnosisRepository {
     return diagnosis;
   }
 
+  // Find a Diagnosis by code
+  static async findDiagnosisByCode(code) {
+    const diagnosis = await Diagnosis.findOne({ where: { code: code } });
+    if (diagnosis) {
+      throw new DatabaseException(`Code Diagnosis sudah terdaftar`, 409);
+    }
+
+    return !diagnosis;
+  }
+
   // Update a Diagnosis by UUID
   static async updateDiagnosis(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const diagnosis = await this.findDiagnosis(uuid);
+      if (data.code) {
+        await this.findDiagnosisByCode(data.code);
+      }
       const updatedDiagnosis = await diagnosis.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },

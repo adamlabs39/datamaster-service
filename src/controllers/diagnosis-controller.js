@@ -1,5 +1,6 @@
 import DiagnosisService from "../services/diagnosis-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class DiagnosisController {
   static async createDiagnosis(req, res, nextFunction) {
@@ -30,7 +31,11 @@ export default class DiagnosisController {
       const query = req.query.name;
 
       if (query) {
-        const diagnosisList = await DiagnosisService.searchDiagnosis(query);
+        const diagnosisList = await DiagnosisService.searchDiagnosis(
+          query,
+          page,
+          pageSize
+        );
         res.status(200).json(diagnosisList);
       } else {
         const diagnosisList = await DiagnosisService.getAllDiagnosis(
@@ -56,16 +61,18 @@ export default class DiagnosisController {
   static async importDiagnosis(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
 
       const result = await DiagnosisService.importDiagnosis(req.file.path);
 
-      deleteFile(req.file.path);
+      await deleteFile(req.file.path);
 
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }
