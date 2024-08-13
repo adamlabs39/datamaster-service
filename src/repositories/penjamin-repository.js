@@ -2,15 +2,27 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Penjamin from "../models/penjamin-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class PenjaminRepository {
   // Create a new Penjamin
   static async addPenjamin(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findPenjaminByCode(data.code);
       const penjamin = await Penjamin.create(data, { transaction: tr });
       return penjamin;
     });
     return result;
+  }
+
+  // Find a Penjamin by code
+  static async findPenjaminByCode(code) {
+    const penjamin = await Penjamin.findOne({ where: { code: code } });
+    if (penjamin) {
+      throw new DatabaseException(`Code Penjamin sudah terdaftar`, 409);
+    }
+
+    return !Penjamin;
   }
 
   static async getAllPenjaminAktif() {
@@ -72,6 +84,11 @@ export default class PenjaminRepository {
   static async updatePenjamin(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const penjamin = await this.findPenjamin(uuid);
+
+      if (data.code) {
+        await this.findPenjaminByCode(data.code);
+      }
+
       const updatedPenjamin = await penjamin.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },

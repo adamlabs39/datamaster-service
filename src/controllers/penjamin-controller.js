@@ -1,5 +1,6 @@
 import PenjaminService from "../services/penjamin-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class PenjaminController {
   static async createPenjamin(req, res, nextFunction) {
@@ -68,15 +69,25 @@ export default class PenjaminController {
 
   static async importPenjamin(req, res, nextFunction) {
     try {
+      // Periksa apakah req.file ada dan memiliki path yang valid
       if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+        // Kembalikan pesan error jika file tidak ditemukan
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
-      const result = await PenjaminService.importPenjamin(req.file.path);
-      deleteFile(req.file.path);
 
+      // Proses file dengan layanan
+      const result = await PenjaminService.importPenjamin(req.file.path);
+
+      // Hapus file setelah proses selesai
+      await deleteFile(req.file.path);
+
+      // Kirim respons berhasil
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      // Hapus file jika terjadi error
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }
