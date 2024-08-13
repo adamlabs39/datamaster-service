@@ -26,14 +26,16 @@ export default class LokasiController {
 
   static async importLokasi(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path || req.file === undefined) {
+      if (!req.file || !req.file.path) {
         throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
       const result = await LokasiService.importLokasi(req.file.path);
-      deleteFile(req.file.path);
+      await deleteFile(req.file.path);
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }
