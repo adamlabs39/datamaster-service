@@ -2,11 +2,16 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Dokter from "../models/dokter-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class DokterRepository {
   // Create a new Dokter
   static async addDokter(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findDokterByCodeBpjs(data.code_bpjs);
+      await this.findDokterByCodeAntrian(data.code_antrian);
+      await this.findDokterBySatuSehatId(data.satu_sehat_id);
+      await this.findDokterByCodeNIK(data.NIK);
       const dokter = await Dokter.create(data, { transaction: tr });
       return dokter;
     });
@@ -46,6 +51,52 @@ export default class DokterRepository {
     return dokter;
   }
 
+  // Find a Dokter by code
+  static async findDokterByCodeBpjs(code_bpjs) {
+    const dokter = await Dokter.findOne({ where: { code_bpjs: code_bpjs } });
+    if (dokter) {
+      throw new DatabaseException(`Code BPJS sudah terdaftar`, 409);
+    }
+
+    return !dokter;
+  }
+
+  // Find a Dokter by code antrian
+  static async findDokterByCodeAntrian(code_antrian) {
+    const dokter = await Dokter.findOne({
+      where: { code_antrian: code_antrian },
+    });
+    if (dokter) {
+      throw new DatabaseException(`Code antrian sudah terdaftar`, 409);
+    }
+
+    return !dokter;
+  }
+
+  // Find a Dokter by code antrian
+  static async findDokterBySatuSehatId(satu_sehat_id) {
+    const dokter = await Dokter.findOne({
+      where: { satu_sehat_id: satu_sehat_id },
+    });
+    if (dokter) {
+      throw new DatabaseException(`Satu sehat id Antrian sudah terdaftar`, 409);
+    }
+
+    return !dokter;
+  }
+
+  // Find a Dokter by code antrian
+  static async findDokterByCodeNIK(NIK) {
+    const dokter = await Dokter.findOne({
+      where: { NIK: NIK },
+    });
+    if (dokter) {
+      throw new DatabaseException(`NIK sudah terdaftar`, 409);
+    }
+
+    return !dokter;
+  }
+
   static async exportDokter() {
     return await Dokter.findAll({
       where: {
@@ -63,6 +114,22 @@ export default class DokterRepository {
   static async updateDokter(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const dokter = await this.findDokter(uuid);
+      if (data.code_bpjs) {
+        await this.findDokterByCodeBpjs(data.code_bpjs);
+      }
+
+      if (data.code_antrian) {
+        await this.findDokterByCodeAntrian(data.code_antrian);
+      }
+
+      if (data.satu_sehat_id) {
+        await this.findDokterBySatuSehatId(data.satu_sehat_id);
+      }
+
+      if (data.nik) {
+        await this.findDokterByCodeNIK(data.nik);
+      }
+
       const updatedDokter = await dokter.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
