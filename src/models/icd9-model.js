@@ -5,7 +5,7 @@ const ICD9 = db.define(
   "ICD9",
   {
     id: {
-      type: DataTypes.INTEGER,
+    type: DataTypes.INTEGER,
       autoIncrement: true,
       unique: true,
       allowNull: false,
@@ -28,7 +28,7 @@ const ICD9 = db.define(
     },
     status: {
       type: DataTypes.BOOLEAN,
-      allowNull: true,
+      allowNull: false,
     },
     createdAt: {
       type: DataTypes.BIGINT,
