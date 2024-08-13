@@ -31,11 +31,8 @@ export default class LokasiController {
       }
       const result = await LokasiService.importLokasi(req.file.path);
       deleteFile(req.file.path);
-
-      // console.log(req);
       res.status(200).json(result);
     } catch (error) {
-      console.log(error)
       deleteFile(req.file.path);
       nextFunction(error);
     }
