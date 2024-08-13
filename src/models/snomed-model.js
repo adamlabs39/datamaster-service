@@ -28,7 +28,7 @@ const SNOMED = db.define(
     },
     status: {
       type: DataTypes.BOOLEAN,
-      allowNull: true,
+      allowNull: false,
     },
     createdAt: {
       type: DataTypes.BIGINT,

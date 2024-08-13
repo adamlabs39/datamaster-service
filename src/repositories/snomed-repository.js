@@ -2,11 +2,13 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import SNOMED from "../models/snomed-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class SNOMEDRepository {
   // Create a new SNOMED
   static async addSNOMED(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findSNOMEDByCode(data.code);
       const snomed = await SNOMED.create(data, { transaction: tr });
       return snomed;
     });
@@ -69,10 +71,23 @@ export default class SNOMEDRepository {
     return snomed;
   }
 
+  // Find a SNOMED by code
+  static async findSNOMEDByCode(code) {
+    const snomed = await SNOMED.findOne({ where: { code: code } });
+    if (snomed) {
+      throw new DatabaseException(`Code SNOMED sudah terdaftar`, 409);
+    }
+
+    return !snomed;
+  }
+
   // Update a SNOMED by UUID
   static async updateSNOMED(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const snomed = await this.findSNOMED(uuid);
+      if (data.code) {
+        await this.findSNOMEDByCode(data.code);
+      }
       const updatedSNOMED = await snomed.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
