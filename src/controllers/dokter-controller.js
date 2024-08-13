@@ -1,5 +1,6 @@
 import DokterService from "../services/dokter-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class DokterController {
   static async createDokter(req, res, nextFunction) {
@@ -52,7 +53,7 @@ export default class DokterController {
   static async importDokter(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
 
       const result = await DokterService.importDokter(req.file.path);
@@ -61,7 +62,10 @@ export default class DokterController {
 
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      // Hapus file jika terjadi error
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }

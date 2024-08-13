@@ -25,7 +25,7 @@ const Dokter = db.define(
     code_bpjs: {
       type: DataTypes.STRING(255),
       unique: true,
-      allowNull: true,
+      allowNull: false,
     },
     code_antrian: {
       type: DataTypes.STRING(255),

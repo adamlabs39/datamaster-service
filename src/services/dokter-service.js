@@ -5,6 +5,8 @@ import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/success-response.js";
+import xlsx from "node-xlsx";
+import fs from "fs/promises";
 
 export default class DokterService {
   // Create a new Dokter
@@ -85,10 +87,134 @@ export default class DokterService {
   }
 
   // Import all Dokter
-  static async importDokter(file) {
+  static async importDokter(filePath) {
+    let dataValid = [];
+    let error = [];
+
     try {
-      await DokterRepository.importDokter(file);
-      return successResponse("Import data berhasil");
+      // Membaca file dari disk
+      const fileBuffer = await fs.readFile(filePath);
+
+      // Mengurai file Excel yang diterima sebagai buffer
+      const data = xlsx.parse(fileBuffer);
+
+      // check banyak sheet
+      // for (let s = 0; s < data.length; s++) {
+      // check data sheet 0
+      for (let i = 1; i < data[0].data.length; i++) {
+        const no = data[0].data[i][0];
+        const faskes_uuid = data[0].data[i][1];
+        const code_bpjs = data[0].data[i][2];
+        const code_antrian = data[0].data[i][3];
+        const name = data[0].data[i][4];
+        const title = data[0].data[i][5];
+        const sip = data[0].data[i][6];
+        const lokasi_uuid = data[0].data[i][7];
+        const satu_sehat_id = data[0].data[i][8];
+        const NIK = data[0].data[i][9];
+        const tanggal_lahir = data[0].data[i][10];
+        const gender = data[0].data[i][11];
+        const status = data[0].data[i][12];
+
+        // validate data
+        if (!faskes_uuid || faskes_uuid == undefined) {
+          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!code_bpjs || code_bpjs == undefined) {
+          error.push("Kode BPJS Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!code_antrian || code_antrian == undefined) {
+          error.push("Kode Antrian Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!name || name == undefined) {
+          error.push("Name Dokter Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!sip || sip == undefined) {
+          error.push("SIP Dokter Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!lokasi_uuid || lokasi_uuid == undefined) {
+          error.push("Lokasi UUID Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!satu_sehat_id || satu_sehat_id == undefined) {
+          error.push("Satu Sehat Id Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!NIK || NIK == undefined) {
+          error.push("NIK Dokter Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!tanggal_lahir || tanggal_lahir == undefined) {
+          error.push(
+            "Tanggal Lahir Dokter Pada Baris " + (no + 1) + " Kosong "
+          );
+          continue;
+        }
+        if (!gender || gender == undefined) {
+          error.push("Gender Dokter Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (status == undefined) {
+          error.push("Status Dokter Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+
+        dataValid.push({
+          faskes_uuid: faskes_uuid,
+          code_bpjs: code_bpjs,
+          code_antrian: code_antrian,
+          name: name,
+          SIP: String(sip),
+          lokasi_uuid: lokasi_uuid,
+          tanggal_lahir: tanggal_lahir,
+          satu_sehat_id: satu_sehat_id,
+          NIK: String(NIK),
+          gender: gender,
+          status: status,
+          title: title,
+        });
+      }
+      // }
+
+      if (error.length > 0) {
+        return {
+          success: false,
+          message: "Import data gagal",
+          totalError: error.length,
+          errors: error,
+        };
+      }
+    } catch (error) {
+      throw new Error(`DatabaseException: ${error.message}`);
+    }
+
+    let dataValidZod = [];
+
+    for (let i = 0; i < dataValid.length; i++) {
+      const validationResult = ZodValidator.validate(
+        DokterValidation.CREATE,
+        dataValid[i]
+      );
+
+      dataValidZod.push(validationResult);
+    }
+
+    console.log(dataValidZod);
+    try {
+      let messageInsert = [];
+      // Proses data yang valid
+      for (let i = 0; i < dataValidZod.length; i++) {
+        await DokterRepository.addDokter(dataValidZod[i]);
+        messageInsert.push("Dokter Baris " + (i + 1) + " Berhasil Diimport");
+      }
+
+      // Mengembalikan respons dengan informasi sukses dan error
+      return successResponse(messageInsert);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
