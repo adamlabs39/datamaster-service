@@ -7,6 +7,7 @@ export default class LOINCRepository {
   // Create a new LOINC
   static async addLOINC(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findLOINCByCode(data.code);
       const loinc = await LOINC.create(data, { transaction: tr });
       return loinc;
     });
@@ -47,10 +48,25 @@ export default class LOINCRepository {
     return loinc;
   }
 
+  // Find a LOINC by code
+  static async findLOINCByCode(code) {
+    const loinc = await LOINC.findOne({ where: { code: code } });
+    if (loinc) {
+      throw new DatabaseException(`Code LOINC sudah terdaftar`, 409);
+    }
+
+    return !loinc;
+  }
+
   // Update a LOINC by UUID
   static async updateLOINC(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const loinc = await this.findLOINC(uuid);
+
+      if (data.loinc) {
+        await this.findLOINCByCode(data.code);
+      }
+
       const updatedLOINC = await loinc.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
