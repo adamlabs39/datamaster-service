@@ -1,5 +1,6 @@
 import LokasiService from "../services/lokasi-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class LokasiController {
   static async createLokasi(req, res, nextFunction) {
@@ -25,14 +26,16 @@ export default class LokasiController {
 
   static async importLokasi(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+      if (!req.file || !req.file.path || req.file === undefined) {
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
       const result = await LokasiService.importLokasi(req.file.path);
       deleteFile(req.file.path);
 
+      // console.log(req);
       res.status(200).json(result);
     } catch (error) {
+      console.log(error)
       deleteFile(req.file.path);
       nextFunction(error);
     }

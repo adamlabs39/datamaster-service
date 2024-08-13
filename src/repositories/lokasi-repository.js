@@ -2,11 +2,15 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Lokasi from "../models/lokasi-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class LokasiRepository {
   // Create a new Lokasi
   static async addLokasi(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findLokasiByCode(data.code);
+      await this.findLokasiBySatuSehatId(data.satu_sehat_id);
+      await this.findLokasiByOraganizationUuid(data.organization_uuid);
       const lokasi = await Lokasi.create(data, { transaction: tr });
       return lokasi;
     });
@@ -37,6 +41,41 @@ export default class LokasiRepository {
     };
   }
 
+  // Find a Lokasi by code
+  static async findLokasiByCode(code) {
+    const lokasi = await Lokasi.findOne({ where: { code: code } });
+    if (lokasi) {
+      throw new DatabaseException(`Code Lokasi sudah terdaftar`, 409);
+    }
+
+    return !lokasi;
+  }
+  // Find a Lokasi by satu sehat id
+  static async findLokasiBySatuSehatId(satu_sehat_id) {
+    const lokasi = await Lokasi.findOne({
+      where: { satu_sehat_id: satu_sehat_id },
+    });
+    if (lokasi) {
+      throw new DatabaseException(`Satu Sehat ID Lokasi sudah terdaftar`, 409);
+    }
+
+    return !lokasi;
+  }
+  // Find a Organ by organization UUID
+  static async findLokasiByOraganizationUuid(organization_uuid) {
+    const lokasi = await Lokasi.findOne({
+      where: { organization_uuid: organization_uuid },
+    });
+    if (lokasi) {
+      throw new DatabaseException(
+        `Organization UUID Lokasi sudah terdaftar`,
+        409
+      );
+    }
+
+    return !lokasi;
+  }
+
   // Find a Lokasi by UUID
   static async findLokasi(uuid) {
     const lokasi = await Lokasi.findOne({ where: { uuid } });
@@ -63,6 +102,16 @@ export default class LokasiRepository {
   static async updateLokasi(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const lokasi = await this.findLokasi(uuid);
+      if (data.code) {
+        await this.findLokasiByCode(data.code);
+      }
+      if (data.satu_sehat_id) {
+        await this.findLokasiBySatuSehatId(data.satu_sehat_id);
+      }
+
+      if (data.organization_uuid) {
+        await this.findLokasiByOraganizationUuid(data.organization_uuid);
+      }
       const updatedLokasi = await lokasi.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
