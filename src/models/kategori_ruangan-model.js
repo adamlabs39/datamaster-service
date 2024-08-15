@@ -28,7 +28,7 @@ const KategoriRuangan = db.define(
     },
     name: {
       type: DataTypes.STRING(255),
-      allowNull: false,
+      allowNull: true,
     },
     status: {
       type: DataTypes.BOOLEAN,

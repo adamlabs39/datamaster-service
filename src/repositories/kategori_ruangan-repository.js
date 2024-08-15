@@ -2,11 +2,13 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class KategoriRuanganRepository {
   // Create a new KategoriRuangan
   static async addKategoriRuangan(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findKategoriRuanganByCode(data.code);
       const kategoriRuangan = await KategoriRuangan.create(data, {
         transaction: tr,
       });
@@ -75,10 +77,24 @@ export default class KategoriRuanganRepository {
     return kategoriRuangan;
   }
 
+  // Find a KategoriRuangan by code
+  static async findKategoriRuanganByCode(code) {
+    const kategoriRuangan = await KategoriRuangan.findOne({
+      where: { code: code },
+    });
+    if (kategoriRuangan) {
+      throw new DatabaseException(`Kategori Ruangan sudah terdaftar`, 409);
+    }
+    return !kategoriRuangan;
+  }
+
   // Update a KategoriRuangan by UUID
   static async updateKategoriRuangan(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const kategoriRuangan = await this.findKategoriRuangan(uuid);
+      if (data.code) {
+        await this.findKategoriRuanganByCode(data.code);
+      }
       const updatedKategoriRuangan = await kategoriRuangan.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
