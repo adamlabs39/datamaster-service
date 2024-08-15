@@ -20,8 +20,18 @@ export default class RuanganValidation {
   static CREATE = z.object({
     faskes_uuid: z.string().uuid(faskesUuidInvalid),
     code: z.string().min(1, codeRequired).max(255, codeMaxLength),
-    name: z.string().min(1, nameRequired).max(255, nameMaxLength),
-    qty_bed: z.number().int(qtyBedInvalid).min(1, qtyBedRequired),
+    name: z
+      .string()
+      .min(1, nameRequired)
+      .max(255, nameMaxLength)
+      .optional()
+      .nullable(),
+    qty_bed: z
+      .number()
+      .int(qtyBedInvalid)
+      .min(1, qtyBedRequired)
+      .optional()
+      .nullable(),
     no_room: z.number().int(noRoomInvalid).min(1, noRoomRequired),
     kategoriRuangan_uuid: z.string().uuid(kategoriRuanganUuidInvalid),
     kelasRuangan: z

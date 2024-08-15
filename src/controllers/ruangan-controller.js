@@ -1,5 +1,6 @@
 import RuanganService from "../services/ruangan-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class RuanganController {
   static async createRuangan(req, res, nextFunction) {
@@ -30,6 +31,7 @@ export default class RuanganController {
       const query = req.query.name;
 
       if (query) {
+        // console.log(page, pageSize, "PGA")
         const ruanganList = await RuanganService.searchRuangan(
           query,
           page,
@@ -41,6 +43,7 @@ export default class RuanganController {
         res.status(200).json(ruanganList);
       }
     } catch (error) {
+      console.log(error)
       nextFunction(error);
     }
   }
@@ -48,14 +51,18 @@ export default class RuanganController {
   static async importRuangan(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+        // Kembalikan pesan error jika file tidak ditemukan
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
+
       const result = await RuanganService.importRuangan(req.file.path);
-      deleteFile(req.file.path);
+      await deleteFile(req.file.path);
 
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }

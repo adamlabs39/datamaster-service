@@ -4,6 +4,8 @@ import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/success-response.js";
+import xlsx from "node-xlsx";
+import fs from "fs/promises";
 
 export default class RuanganService {
   // Create a new Ruangan
@@ -24,7 +26,7 @@ export default class RuanganService {
     try {
       // Create a new Ruangan
       await RuanganRepository.addRuangan(data);
-      return successResponse("Ruangan berhasil didapatkan!");
+      return successResponse("Ruangan berhasil dibuat!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -95,10 +97,109 @@ export default class RuanganService {
   }
 
   // Import all Ruangan
-  static async importRuangan(file) {
+  static async importRuangan(filePath) {
+    let dataValid = [];
+    let error = [];
+
     try {
-      await RuanganRepository.importRuangan(file);
-      return successResponse("Import data berhasil");
+      // Membaca file dari disk
+      const fileBuffer = await fs.readFile(filePath);
+
+      // Mengurai file Excel yang diterima sebagai buffer
+      const data = xlsx.parse(fileBuffer);
+
+      // check banyak sheet
+      // for (let s = 0; s < data.length; s++) {
+      // check data sheet 0
+      for (let i = 1; i < data[0].data.length; i++) {
+        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
+
+        const no = data[0].data[i][0];
+        const faskes_uuid = data[0].data[i][1];
+        const kode = data[0].data[i][2];
+        const name = data[0].data[i][3];
+        const qty_bed = data[0].data[i][4];
+        const no_room = data[0].data[i][5];
+        const kategoriRuangan_uuid = data[0].data[i][6];
+        const kelasRuangan = data[0].data[i][7];
+        const status = data[0].data[i][8];
+
+        // validate data
+        if (!faskes_uuid || faskes_uuid == undefined) {
+          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!kode || kode == undefined) {
+          error.push("Kode Ruangan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!name || name == undefined) {
+          error.push("Name Ruangan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!no_room || no_room == undefined) {
+          error.push("No Room Ruangan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!kategoriRuangan_uuid || kategoriRuangan_uuid == undefined) {
+          error.push(
+            "Kategori Ruangan UUID Pada Baris " + (no + 1) + " Kosong "
+          );
+          continue;
+        }
+        if (!kelasRuangan || kelasRuangan == undefined) {
+          error.push("Kelas Ruangan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (status == undefined) {
+          error.push("Status Ruangan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+
+        dataValid.push({
+          faskes_uuid: faskes_uuid,
+          code: kode,
+          name: name,
+          qty_bed: qty_bed,
+          no_room: no_room,
+          kategoriRuangan_uuid: kategoriRuangan_uuid,
+          kelasRuangan: kelasRuangan, // kelas 1, kelas 2, kelas 3, VIP, VVIP
+          status: status,
+        });
+      }
+      // }
+
+      if (error.length > 0) {
+        return {
+          success: false,
+          message: "Import data gagal",
+          totalError: error.length,
+          errors: error,
+        };
+      }
+    } catch (error) {
+      throw new Error(`DatabaseException: ${error.message}`);
+    }
+
+    let dataValidZod = [];
+
+    for (let i = 0; i < dataValid.length; i++) {
+      const validationResult = ZodValidator.validate(
+        RuanganValidation.CREATE,
+        dataValid[i]
+      );
+
+      dataValidZod.push(validationResult);
+    }
+
+    try {
+      // Proses data yang valid
+      for (let i = 0; i < dataValidZod.length; i++) {
+        await RuanganRepository.addRuangan(dataValidZod[i]);
+      }
+
+      // Mengembalikan respons dengan informasi sukses dan error
+      return successResponse("Data berhasil diimport!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -115,11 +216,25 @@ export default class RuanganService {
   }
 
   // Search a Ruangan by Name
-  static async searchRuangan(query) {
+  static async searchRuangan(query, page, pageSize) {
     try {
-      const ruangan = await RuanganRepository.searchRuangan(query);
-      return successResponse("Ruangan berhasil didapatkan!", ruangan);
+      const result = await RuanganRepository.searchRuangan(
+        query,
+        page,
+        pageSize
+      );
+      return successResponse(
+        "Ruangan berhasil didapatkan!",
+        result.ruanganList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
+      console.log(error);
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
