@@ -150,9 +150,10 @@ export default class NakesService {
         const name = data[0].data[i][2];
         const satu_sehat_id = data[0].data[i][3];
         const nik = data[0].data[i][4];
-        const tanggal_lahir = data[0].data[i][5];
-        const gender = data[0].data[i][6];
-        const status = data[0].data[i][7];
+        const str = data[0].data[i][5];
+        const tanggal_lahir = data[0].data[i][6];
+        const gender = data[0].data[i][7];
+        const status = data[0].data[i][8];
 
         // validate data
         if (!faskes_uuid || faskes_uuid == undefined) {
@@ -168,6 +169,10 @@ export default class NakesService {
           continue;
         }
         if (!nik || nik == undefined) {
+          error.push("NIK Nakes Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!str || str == undefined) {
           error.push("NIK Nakes Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
@@ -192,6 +197,7 @@ export default class NakesService {
           tanggal_lahir: tanggal_lahir,
           satu_sehat_id: satu_sehat_id,
           NIK: String(nik),
+          STR: str,
           gender: gender,
           status: status,
         });

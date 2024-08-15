@@ -43,6 +43,10 @@ const Nakes = db.define(
       type: DataTypes.STRING(100),
       allowNull: false,
     },
+    STR: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
     status: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
