@@ -17,40 +17,34 @@ export default class TarifValidation {
     tindakan_uuid: z.string().uuid(tindakanUuidRequired),
     jenis_tarif: z.string().min(1, jenisTarifRequired).max(255),
     name: z.string().min(1, nameRequired).max(255),
-    organization_uuid: z
-      .string()
-      .uuid(organizationUuidInvalid)
-      .optional()
-      .nullable(),
+    organization_uuid: z.string().uuid(organizationUuidInvalid),
     penjamin_uuid: z.string().uuid(penjaminUuidInvalid),
     komponen_tarif: z.string().min(1, komponenTarifRequired).max(255),
-    tarif_layanan: z.number().optional().nullable(),
-    persentase: z.number().int().optional().nullable(),
-    total: z.number().optional().nullable(),
-    kelasRuangan: z.string().min(1, kelasRuanganRequired).max(255),
-    status: z.boolean(statusRequired).optional().nullable(),
+    tarif_komponen: z.number("Tarif komponen required"),
+    grand_total: z.number("Grand total required"),
+    mode: z.string().min(1, "Mode required").max(255),
+    ruangan_uuid: z.string().min(1, "Rangan UUID required").max(255),
+    harga_bed: z.number("Harga bed required"),
+    status: z.boolean(statusRequired),
   });
 
   static UPDATE = z.object({
     faskes_uuid: z.string().uuid(faskesUuidRequired).optional(),
     tindakan_uuid: z.string().uuid(tindakanUuidRequired).optional(),
     jenis_tarif: z.string().min(1, jenisTarifRequired).max(255).optional(),
-    name: z.string().min(1, nameRequired).max(255),
-    organization_uuid: z
-      .string()
-      .uuid(organizationUuidInvalid)
-      .optional()
-      .nullable(),
+    name: z.string().min(1, nameRequired).max(255).optional(),
+    organization_uuid: z.string().uuid(organizationUuidInvalid).optional(),
     penjamin_uuid: z.string().uuid(penjaminUuidInvalid).optional(),
     komponen_tarif: z
       .string()
       .min(1, komponenTarifRequired)
       .max(255)
       .optional(),
-    tarif_layanan: z.number().optional().nullable(),
-    persentase: z.number().int().optional().nullable(),
-    total: z.number().optional().nullable(),
-    kelasRuangan: z.string().min(1, kelasRuanganRequired).max(255).optional(),
-    status: z.boolean(statusRequired).optional().nullable(),
+    tarif_komponen: z.number("Tarif komponen required").optional(),
+    grand_total: z.number("Grand total required").optional(),
+    mode: z.string().min(1, "Mode required").max(255).optional(),
+    ruangan_uuid: z.string().min(1, "Rangan UUID required").max(255).optional(),
+    harga_bed: z.number("Harga bed required").optional(),
+    status: z.boolean(statusRequired).optional(),
   });
 }

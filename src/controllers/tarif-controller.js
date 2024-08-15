@@ -1,5 +1,6 @@
 import TarifService from "../services/tarif-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class TarifController {
   static async createTarif(req, res, nextFunction) {
@@ -30,7 +31,7 @@ export default class TarifController {
       const query = req.query.name;
 
       if (query) {
-        const tarifList = await TarifService.searchTarif(query);
+        const tarifList = await TarifService.searchTarif(query, page, pageSize);
         res.status(200).json(tarifList);
       } else {
         const tarifList = await TarifService.getAllTarif(page, pageSize);
@@ -53,21 +54,23 @@ export default class TarifController {
   static async importTarif(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
-      const data = await TarifService.importTarif(req.file.path);
-      deleteFile(req.file.path);
+      const result = await TarifService.importTarif(req.file.path);
+      await deleteFile(req.file.path);
 
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }
 
   static async exportTarif(req, res, nextFunction) {
     try {
-      const data = await TarifService.exportDiagnosis();
+      const data = await TarifService.exportTarif();
       res.status(200).json(data);
     } catch (error) {
       nextFunction(error);

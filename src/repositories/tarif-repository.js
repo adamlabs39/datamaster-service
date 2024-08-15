@@ -2,11 +2,13 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Tarif from "../models/tarif-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import DatabaseException from "../errors/database-exception.js";
 
 export default class TarifRepository {
   // Create a new Tarif
   static async addTarif(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findTarifByName(data.name);
       const tarif = await Tarif.create(data, { transaction: tr });
       return tarif;
     });
@@ -37,6 +39,16 @@ export default class TarifRepository {
     };
   }
 
+  // Find a Tarif by code
+  static async findTarifByName(name) {
+    const tarif = await Tarif.findOne({ where: { name: name } });
+    if (tarif) {
+      throw new DatabaseException(`Name Tarif sudah terdaftar`, 409);
+    }
+
+    return !tarif;
+  }
+
   static async getAllTarifAktif() {
     return await Tarif.findAll({
       where: {
@@ -59,6 +71,9 @@ export default class TarifRepository {
   static async updateTarif(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const tarif = await this.findTarif(uuid);
+      if (data.name) {
+        await this.findTarifByName(data.name);
+      }
       const updatedTarif = await tarif.update(
         data,
         {
