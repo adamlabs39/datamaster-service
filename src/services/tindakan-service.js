@@ -65,10 +65,97 @@ export default class TindakanService {
   }
 
   // Import all Tindakan
-  static async importTindakan(file) {
+  static async importTindakan(filePath) {
+    let dataValid = [];
+    let error = [];
+
     try {
-      await TindakanRepository.importTindakan(file);
-      return successResponse("Import data berhasil");
+      // Membaca file dari disk
+      const fileBuffer = await fs.readFile(filePath);
+
+      // Mengurai file Excel yang diterima sebagai buffer
+      const data = xlsx.parse(fileBuffer);
+
+      // check banyak sheet
+      // for (let s = 0; s < data.length; s++) {
+      // check data sheet 0
+      for (let i = 1; i < data[0].data.length; i++) {
+        const no = data[0].data[i][0];
+        const faskes_uuid = data[0].data[i][0];
+        const kode = data[0].data[i][1];
+        const name = data[0].data[i][2];
+        const SNOMED_uuid = data[0].data[i][3];
+        const ICD9_uuid = data[0].data[i][4];
+        const status = data[0].data[i][5];
+
+        // validate data
+        if (!faskes_uuid || faskes_uuid == undefined) {
+          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!kode || kode == undefined) {
+          error.push("Kode Tindakan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!name || name == undefined) {
+          error.push("Name Tindakan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (status == undefined) {
+          error.push("Status Tindakan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+
+        dataValid.push({
+          faskes_uuid: faskes_uuid,
+          code: kode,
+          name: name,
+          SNOMED_uuid: SNOMED_uuid,
+          ICD9_uuid: ICD9_uuid,
+          status: status,
+        });
+      }
+      // }
+
+      if (error.length > 0) {
+        return {
+          success: false,
+          message: "Import data gagal",
+          totalError: error.length,
+          errors: error,
+        };
+      }
+    } catch (error) {
+      throw new Error(`DatabaseException: ${error.message}`);
+    }
+
+    let dataValidZod = [];
+
+    for (let i = 0; i < dataValid.length; i++) {
+      const validationResult = ZodValidator.validate(
+        TindakanValidation.CREATE,
+        dataValid[i]
+      );
+
+      dataValidZod.push(validationResult);
+    }
+
+    try {
+      let statusImport = [];
+
+      // Proses data yang valid
+      for (let i = 0; i < dataValidZod.length; i++) {
+        const result = await TindakanRepository.addTindakan(dataValidZod[i]);
+        if (!result) {
+          continue;
+        }
+        statusImport.push(
+          "Data baris ke-" + (i + 1) + " berhasil ditambahkan."
+        );
+      }
+
+      // Mengembalikan respons dengan informasi sukses dan error
+      return successResponse(statusImport);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -78,13 +165,16 @@ export default class TindakanService {
   static async getAllTindakan(page, pageSize) {
     try {
       const result = await TindakanRepository.getAllTindakan(page, pageSize);
-      return successResponse("Tindakan berhasil didapatkan!", {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-        tindakanList: result.tindakanList,
-      });
+      return successResponse(
+        "Tindakan berhasil didapatkan!",
+        result.tindakanList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -110,10 +200,23 @@ export default class TindakanService {
     }
   }
 
-  static async searchTindakan(query) {
+  static async searchTindakan(query, page, pageSize) {
     try {
-      const tindakan = await TindakanRepository.searchTindakan(query);
-      return successResponse("Tindakan berhasil didapatkan!", tindakan);
+      const result = await TindakanRepository.searchTindakan(
+        query,
+        page,
+        pageSize
+      );
+      return successResponse(
+        "Tindakan berhasil didapatkan!",
+        result.tindakanList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

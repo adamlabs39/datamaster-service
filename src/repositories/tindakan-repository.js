@@ -86,16 +86,30 @@ export default class TindakanRepository {
     return result;
   }
 
-  static async searchTindakan(query) {
-    const tindakan = await Tindakan.findAll({
+  static async searchTindakan(query, page, limit) {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Tindakan.findAndCountAll({
       where: {
+        deletedAt: null,
         name: {
           [Sequelize.Op.iLike]: `%${query}%`,
         },
-        deletedAt: null,
       },
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
     });
-    return tindakan;
+
+    return {
+      totalItems: count,
+      tindakanList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
   }
 
   // Delete a Tindakan by UUID

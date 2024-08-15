@@ -1,5 +1,6 @@
 import TindakanService from "../services/tindakan-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class TindakanController {
   static async createTindakan(req, res, nextFunction) {
@@ -30,7 +31,11 @@ export default class TindakanController {
       const query = req.query.name;
 
       if (query) {
-        const tindakanList = await TindakanService.searchTindakan(query);
+        const tindakanList = await TindakanService.searchTindakan(
+          query,
+          page,
+          pageSize
+        );
         res.status(200).json(tindakanList);
       } else {
         const tindakanList = await TindakanService.getAllTindakan(
@@ -55,14 +60,18 @@ export default class TindakanController {
   static async importTindakan(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
+
       const result = await TindakanService.importTindakan(req.file.path);
-      deleteFile(req.file.path);
+      await deleteFile(req.file.path);
 
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      console.log(error);
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }
