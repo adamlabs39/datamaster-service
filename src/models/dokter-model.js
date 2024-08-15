@@ -44,6 +44,10 @@ const Dokter = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
+    STR: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
     lokasi_uuid: {
       type: DataTypes.UUID,
       allowNull: false,

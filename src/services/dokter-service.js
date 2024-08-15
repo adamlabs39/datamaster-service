@@ -109,12 +109,13 @@ export default class DokterService {
         const name = data[0].data[i][4];
         const title = data[0].data[i][5];
         const sip = data[0].data[i][6];
-        const lokasi_uuid = data[0].data[i][7];
-        const satu_sehat_id = data[0].data[i][8];
-        const NIK = data[0].data[i][9];
-        const tanggal_lahir = data[0].data[i][10];
-        const gender = data[0].data[i][11];
-        const status = data[0].data[i][12];
+        const str = data[0].data[i][7];
+        const lokasi_uuid = data[0].data[i][8];
+        const satu_sehat_id = data[0].data[i][9];
+        const NIK = data[0].data[i][10];
+        const tanggal_lahir = data[0].data[i][11];
+        const gender = data[0].data[i][12];
+        const status = data[0].data[i][13];
 
         // validate data
         if (!faskes_uuid || faskes_uuid == undefined) {
@@ -134,6 +135,10 @@ export default class DokterService {
           continue;
         }
         if (!sip || sip == undefined) {
+          error.push("SIP Dokter Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!str || str == undefined) {
           error.push("SIP Dokter Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
@@ -170,6 +175,7 @@ export default class DokterService {
           code_antrian: code_antrian,
           name: name,
           SIP: String(sip),
+          STR: str,
           lokasi_uuid: lokasi_uuid,
           tanggal_lahir: tanggal_lahir,
           satu_sehat_id: satu_sehat_id,
