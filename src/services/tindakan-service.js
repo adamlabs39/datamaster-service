@@ -4,6 +4,8 @@ import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/success-response.js";
+import xlsx from "node-xlsx";
+import fs from "fs/promises";
 
 export default class TindakanService {
   // Create a new Tindakan
@@ -81,12 +83,12 @@ export default class TindakanService {
       // check data sheet 0
       for (let i = 1; i < data[0].data.length; i++) {
         const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][0];
-        const kode = data[0].data[i][1];
-        const name = data[0].data[i][2];
-        const SNOMED_uuid = data[0].data[i][3];
-        const ICD9_uuid = data[0].data[i][4];
-        const status = data[0].data[i][5];
+        const faskes_uuid = data[0].data[i][1];
+        const kode = data[0].data[i][2];
+        const name = data[0].data[i][3];
+        const SNOMED_uuid = data[0].data[i][4];
+        const ICD9_uuid = data[0].data[i][5];
+        const status = data[0].data[i][6];
 
         // validate data
         if (!faskes_uuid || faskes_uuid == undefined) {
