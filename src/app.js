@@ -1,9 +1,10 @@
 import express from "express";
 import "dotenv/config";
-import db from "./src/configurations/database.js";
-import router from "./src/routers/router.js";
-import { errorMiddleware } from "./src/middlewares/error-middleware.js";
-// import syncDB from "./src/configurations/db-sync.js";
+import db from "./configurations/database.js";
+import router from "./routers/router.js";
+import { errorMiddleware } from "./middlewares/error-middleware.js";
+import syncDB from "./configurations/db-sync.js";
+import cors from "cors";
 
 const APPLICATION_PORT = process.env.APPLICATION_PORT;
 const APPLICATION_HOST = process.env.APPLICATION_HOST;
@@ -12,11 +13,12 @@ const API_VERSION = process.env.API_VERSION;
 const API_MODULE = process.env.API_MODULE;
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, router);
 app.use(errorMiddleware);
-// syncDB();
+syncDB();
 
 app.get("/", (req, res) => {
   return res.status(200).send({
