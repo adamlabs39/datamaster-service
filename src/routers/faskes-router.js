@@ -10,6 +10,7 @@ faskesRouter.post("/faskes", FaskesController.createFaskes);
 faskesRouter.put("/faskes/:uuid", FaskesController.updateFaskes);
 faskesRouter.get("/faskes", FaskesController.getAllFaskes);
 faskesRouter.get("/faskes/export", FaskesController.exportFaskes);
+faskesRouter.get("/faskes/aktif", FaskesController.getAllFaskesAktif);
 faskesRouter.post(
   "/faskes/import",
   upload.single("file"),
