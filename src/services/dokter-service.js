@@ -4,7 +4,7 @@ import DokterValidation from "../validations/dokter-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
-import successResponse from "../response/success-response.js";
+import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
 

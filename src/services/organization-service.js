@@ -3,7 +3,7 @@ import OrganizationRepository from "../repositories/organization-repository.js";
 import OrganizationValidation from "../validations/organization-validation.js";
 import ZodValidator from "../validations/validator.js";
 import DatabaseException from "../errors/database-exception.js";
-import successResponse from "../response/success-response.js";
+import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
 

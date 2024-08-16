@@ -1,5 +1,5 @@
 // Fungsi khusus untuk respons sukses
-export default function successResponse(message, data, property) {
+export default function resultResponse(message, data, property) {
   if (!data && !property) {
     return {
       status: "success",
