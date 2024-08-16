@@ -21,7 +21,7 @@ export default class SuratValidation {
       .string()
       .min(1, kategoriSuratRequired)
       .max(255, kategoriSuratMaxLength),
-    isi_surat: z.string().max(500, isiSuratMaxLength).optional().nullable(),
+    isi_surat: z.string().max(500, isiSuratMaxLength),
     organization_uuid: z.string().uuid(organizationUuidInvalid),
     status: z.boolean({
       required_error: statusRequired,
@@ -38,7 +38,7 @@ export default class SuratValidation {
       .min(1, kategoriSuratRequired)
       .max(255, kategoriSuratMaxLength)
       .optional(),
-    isi_surat: z.string().max(500, isiSuratMaxLength).optional().nullable(),
+    isi_surat: z.string().max(500, isiSuratMaxLength).optional(),
     organization_uuid: z.string().uuid(organizationUuidInvalid).optional(),
     status: z
       .boolean({

@@ -1,5 +1,6 @@
 import SuratService from "../services/surat-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class SuratController {
   static async createSurat(req, res, nextFunction) {
@@ -30,7 +31,7 @@ export default class SuratController {
       const query = req.query.name;
 
       if (query) {
-        const suratList = await SuratService.searchSurat(query);
+        const suratList = await SuratService.searchSurat(query, page, pageSize);
         res.status(200).json(suratList);
       } else {
         const suratList = await SuratService.getAllSurat(page, pageSize);
@@ -52,14 +53,18 @@ export default class SuratController {
   static async importSurat(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+        // Kembalikan pesan error jika file tidak ditemukan
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
       const result = await SuratService.importSurat(req.file.path);
-      deleteFile(req.file.path);
+      await deleteFile(req.file.path);
 
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
+      // console.log(req);
       nextFunction(error);
     }
   }

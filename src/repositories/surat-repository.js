@@ -7,10 +7,21 @@ export default class SuratRepository {
   // Create a new Surat
   static async addSurat(data) {
     const result = await db.transaction(async (tr) => {
+      await this.findSuratByCode(data.code);
       const surat = await Surat.create(data, { transaction: tr });
       return surat;
     });
     return result;
+  }
+
+  // Find a Surat by code
+  static async findSuratByCode(code) {
+    const surat = await Surat.findOne({ where: { code: code } });
+    if (surat) {
+      throw new DatabaseException(`Code Surat sudah terdaftar`, 409);
+    }
+
+    return !surat;
   }
 
   // Get all Surat
@@ -59,6 +70,9 @@ export default class SuratRepository {
   static async updateSurat(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const surat = await this.findSurat(uuid);
+      if (data.code) {
+        await this.findSuratByCode(data.code);
+      }
       const updatedSurat = await surat.update(
         data,
         {

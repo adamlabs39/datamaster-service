@@ -6,17 +6,17 @@ const suratRouter = Router();
 const upload = multer({ dest: "src/uploads/" });
 
 // Surat
-suratRouter.post("/surat", SuratController.createSurat);
-suratRouter.put("/surat/:uuid", SuratController.updateSurat);
-suratRouter.get("/surat", SuratController.getAllSurat);
-suratRouter.post("/surat/import", SuratController.importSurat);
-suratRouter.get(
-  "/surat/export",
+suratRouter.post("/general-consent", SuratController.createSurat);
+suratRouter.put("/general-consent/:uuid", SuratController.updateSurat);
+suratRouter.get("/general-consent", SuratController.getAllSurat);
+suratRouter.post(
+  "/general-consent/import",
   upload.single("file"),
-  SuratController.exportSurat
+  SuratController.importSurat
 );
-suratRouter.get("/surat/aktif", SuratController.getAllSuratAktif);
-suratRouter.get("/surat/:uuid", SuratController.getSuratById);
-suratRouter.delete("/surat/:uuid", SuratController.deleteSurat);
+suratRouter.get("/general-consent/export", SuratController.exportSurat);
+suratRouter.get("/general-consent/aktif", SuratController.getAllSuratAktif);
+suratRouter.get("/general-consent/:uuid", SuratController.getSuratById);
+suratRouter.delete("/general-consent/:uuid", SuratController.deleteSurat);
 
 export default suratRouter;
