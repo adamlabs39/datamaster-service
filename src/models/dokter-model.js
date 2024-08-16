@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
+import { uuidv7 } from "uuidv7";
 
 const Dokter = db.define(
   "Dokter",
@@ -12,7 +13,7 @@ const Dokter = db.define(
     },
     uuid: {
       type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      defaultValue: () => uuidv7(),
       unique: true,
       primaryKey: true,
       allowNull: false,

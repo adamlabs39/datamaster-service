@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
+import { uuidv7 } from "uuidv7";
 
 // Surat atau General Consent
 const Surat = db.define(
@@ -13,7 +14,7 @@ const Surat = db.define(
     },
     uuid: {
       type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      defaultValue: () => uuidv7(),
       unique: true,
       primaryKey: true,
       allowNull: false,

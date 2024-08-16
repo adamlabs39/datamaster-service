@@ -1,18 +1,19 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
+import { uuidv7 } from "uuidv7";
 
 const ICD9 = db.define(
   "ICD9",
   {
     id: {
-    type: DataTypes.INTEGER,
+      type: DataTypes.INTEGER,
       autoIncrement: true,
       unique: true,
       allowNull: false,
     },
     uuid: {
       type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      defaultValue: () => uuidv7(),
       unique: true,
       primaryKey: true,
       allowNull: false,

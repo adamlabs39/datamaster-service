@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
+import { uuidv7 } from "uuidv7";
 
 const User = db.define(
   "User",
@@ -12,9 +13,10 @@ const User = db.define(
       autoIncrement: true,
     },
     uuid: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.UUID,
       allowNull: false,
       unique: true,
+      defaultValue: () => uuidv7(),
     },
     roleUuid: {
       type: DataTypes.STRING(255),

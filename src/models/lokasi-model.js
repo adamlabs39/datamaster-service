@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
+import { uuidv7 } from "uuidv7";
 
 const Lokasi = db.define(
   "Lokasi",
@@ -12,7 +13,7 @@ const Lokasi = db.define(
     },
     uuid: {
       type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      defaultValue: () => uuidv7(),
       unique: true,
       primaryKey: true,
       allowNull: false,
@@ -52,12 +53,12 @@ const Lokasi = db.define(
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
-      unique:true,
+      unique: true,
       allowNull: false,
     },
     organization_uuid: {
       type: DataTypes.UUID,
-      unique:true,
+      unique: true,
       allowNull: false,
     },
     location_type: {
