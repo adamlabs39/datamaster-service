@@ -41,11 +41,11 @@ export default async function syncDB() {
       User,
       Nakes,
       AntrianPoli,
-      Bed
+      Bed,
     ];
 
     for (const model of models) {
-      await model.sync();
+      await model.sync({ force: true, alter: true });
     }
   } catch (error) {
     console.error("Terjadi kesalahan saat sinkronisasi:", error);
