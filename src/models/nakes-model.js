@@ -31,20 +31,20 @@ const Nakes = db.define(
       unique: true,
       allowNull: false,
     },
-    NIK: {
+    nik: {
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
     },
     tanggal_lahir: {
-      type: DataTypes.BIGINT,
+      type: DataTypes.DATEONLY,
       allowNull: false,
     },
     gender: {
       type: DataTypes.STRING(100),
       allowNull: false,
     },
-    STR: {
+    str: {
       type: DataTypes.STRING(255),
       allowNull: false,
     },
@@ -68,6 +68,7 @@ const Nakes = db.define(
   {
     tableName: "nakes",
     indexes: [{ fields: ["name"] }],
+    underscored: true,
   }
 );
 

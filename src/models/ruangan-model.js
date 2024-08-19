@@ -31,19 +31,15 @@ const Ruangan = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    qty_bed: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-    },
     no_room: {
       type: DataTypes.INTEGER,
       allowNull: false,
     },
-    kategoriRuangan_uuid: {
+    kategori_ruangan_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
     },
-    kelasRuangan: {
+    kelas_ruangan: {
       type: DataTypes.STRING(255),
       allowNull: false,
     },
@@ -67,6 +63,7 @@ const Ruangan = db.define(
   {
     tableName: "ruangan",
     indexes: [{ fields: ["name"] }],
+    underscored: true,
   }
 );
 

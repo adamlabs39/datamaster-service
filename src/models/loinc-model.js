@@ -47,6 +47,7 @@ const LOINC = db.define(
   {
     tableName: "loinc",
     indexes: [{ fields: ["name"] }],
+    underscored: true,
   }
 );
 

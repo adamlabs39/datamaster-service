@@ -41,11 +41,11 @@ const Dokter = db.define(
       type: DataTypes.STRING(25),
       allowNull: true,
     },
-    SIP: {
+    sip: {
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    STR: {
+    str: {
       type: DataTypes.STRING(255),
       allowNull: false,
     },
@@ -58,13 +58,13 @@ const Dokter = db.define(
       unique: true,
       allowNull: false,
     },
-    NIK: {
+    nik: {
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
     },
     tanggal_lahir: {
-      type: DataTypes.BIGINT,
+      type: DataTypes.DATEONLY,
       allowNull: false,
     },
     gender: {
@@ -95,6 +95,7 @@ const Dokter = db.define(
         fields: ["name"],
       },
     ],
+    underscored: true,
   }
 );
 

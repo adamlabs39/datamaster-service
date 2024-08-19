@@ -11,7 +11,7 @@ export default class DokterRepository {
       await this.findDokterByCodeBpjs(data.code_bpjs);
       await this.findDokterByCodeAntrian(data.code_antrian);
       await this.findDokterBySatuSehatId(data.satu_sehat_id);
-      await this.findDokterByCodeNIK(data.NIK);
+      await this.findDokterByCodeNIK(data.nik);
       const dokter = await Dokter.create(data, { transaction: tr });
       return dokter;
     });
@@ -88,7 +88,7 @@ export default class DokterRepository {
   // Find a Dokter by code antrian
   static async findDokterByCodeNIK(NIK) {
     const dokter = await Dokter.findOne({
-      where: { NIK: NIK },
+      where: { nik: NIK },
     });
     if (dokter) {
       throw new DatabaseException(`NIK sudah terdaftar`, 409);

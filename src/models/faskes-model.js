@@ -51,6 +51,7 @@ const Faskes = db.define(
         fields: ["name"],
       },
     ],
+    underscored: true,
   }
 );
 

@@ -61,6 +61,7 @@ export default class RuanganService {
   static async getAllRuangan(page, pageSize) {
     try {
       const result = await RuanganRepository.getAllRuangan(page, pageSize);
+      // console.log(result.ruanganList);
       return successResponse(
         "Ruangan berhasil didapatkan!",
         result.ruanganList,
@@ -118,11 +119,10 @@ export default class RuanganService {
         const faskes_uuid = data[0].data[i][1];
         const kode = data[0].data[i][2];
         const name = data[0].data[i][3];
-        const qty_bed = data[0].data[i][4];
-        const no_room = data[0].data[i][5];
-        const kategoriRuangan_uuid = data[0].data[i][6];
-        const kelasRuangan = data[0].data[i][7];
-        const status = data[0].data[i][8];
+        const no_room = data[0].data[i][4];
+        const kategoriRuangan_uuid = data[0].data[i][5];
+        const kelasRuangan = data[0].data[i][6];
+        const status = data[0].data[i][7];
 
         // validate data
         if (!faskes_uuid || faskes_uuid == undefined) {
@@ -160,7 +160,6 @@ export default class RuanganService {
           faskes_uuid: faskes_uuid,
           code: kode,
           name: name,
-          qty_bed: qty_bed,
           no_room: no_room,
           kategoriRuangan_uuid: kategoriRuangan_uuid,
           kelasRuangan: kelasRuangan, // kelas 1, kelas 2, kelas 3, VIP, VVIP

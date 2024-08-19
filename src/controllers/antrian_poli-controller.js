@@ -1,3 +1,4 @@
+import NotFoundException from "../errors/notfound-exception.js";
 import deleteFile from "../helpers/delete-file.js";
 import AntrianPoliService from "../services/antrian_poli-service.js";
 
@@ -7,6 +8,7 @@ export default class AntrianPoliController {
       const newAntrianPoli = await AntrianPoliService.createAntrianPoli(
         req.body
       );
+
       res.status(201).json(newAntrianPoli);
     } catch (error) {
       nextFunction(error);
@@ -28,7 +30,7 @@ export default class AntrianPoliController {
   static async getAllAntrianPoli(req, res, nextFunction) {
     try {
       const page = req.query.page;
-      const pageSize = req.query.pageSize;
+      const pageSize = req.query.limit;
       // const query = req.query.name;
 
       // if (query) {
@@ -54,16 +56,18 @@ export default class AntrianPoliController {
   static async importAntrianPoli(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new Error("File tidak ditemukan dalam request.");
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
 
       const result = await AntrianPoliService.importAntrianPoli(req.file.path);
 
-      deleteFile(req.file.path);
+      await deleteFile(req.file.path);
 
       res.status(200).json(result);
     } catch (error) {
-      deleteFile(req.file.path);
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }

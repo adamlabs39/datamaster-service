@@ -112,8 +112,8 @@ export default class TindakanService {
           faskes_uuid: faskes_uuid,
           code: kode,
           name: name,
-          SNOMED_uuid: SNOMED_uuid,
-          ICD9_uuid: ICD9_uuid,
+          snomed_uuid: SNOMED_uuid,
+          icd9_uuid: ICD9_uuid,
           status: status,
         });
       }
@@ -123,7 +123,7 @@ export default class TindakanService {
         return {
           success: false,
           message: "Import data gagal",
-          totalError: error.length,
+          total_error: error.length,
           errors: error,
         };
       }

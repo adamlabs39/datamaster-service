@@ -6,14 +6,17 @@ import xlsx from "node-xlsx";
 import fs from "fs/promises";
 import NakesRepository from "../repositories/nakes-repository.js";
 import NakesValidation from "../validations/nakes-validation.js";
+import { parseData } from "../helpers/date-parsing.js";
 
 export default class NakesService {
   // Create a new Nakes
   static async createNakes(data) {
+    const resultParsing = parseData(data);
+
     // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       NakesValidation.CREATE,
-      data
+      resultParsing
     );
 
     if (validationResult.errors) {
@@ -196,8 +199,8 @@ export default class NakesService {
           name: name,
           tanggal_lahir: tanggal_lahir,
           satu_sehat_id: satu_sehat_id,
-          NIK: String(nik),
-          STR: str,
+          nik: String(nik),
+          str: str,
           gender: gender,
           status: status,
         });
@@ -208,7 +211,7 @@ export default class NakesService {
         return {
           success: false,
           message: "Import data gagal",
-          totalError: error.length,
+          total_error: error.length,
           errors: error,
         };
       }
@@ -219,9 +222,11 @@ export default class NakesService {
     let dataValidZod = [];
 
     for (let i = 0; i < dataValid.length; i++) {
+      const resultParsing = parseData(dataValid[i]);
+
       const validationResult = ZodValidator.validate(
         NakesValidation.CREATE,
-        dataValid[i]
+        resultParsing
       );
 
       dataValidZod.push(validationResult);

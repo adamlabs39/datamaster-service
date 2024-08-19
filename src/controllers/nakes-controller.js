@@ -8,6 +8,7 @@ export default class NakesController {
       const newNakes = await NakesService.createNakes(req.body);
       res.status(201).json(newNakes);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
@@ -27,7 +28,7 @@ export default class NakesController {
   static async getAllNakes(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.pageSize) || 10;
+      const pageSize = parseInt(req.query.limit) || 10;
       const query = req.query.name;
 
       if (query) {

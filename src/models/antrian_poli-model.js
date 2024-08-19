@@ -18,6 +18,10 @@ const AntrianPoli = db.define(
       primaryKey: true,
       allowNull: false,
     },
+    faskes_uuid: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
     lokasi_uuid: {
       type: DataTypes.UUID,
       unique: true,
@@ -32,7 +36,7 @@ const AntrianPoli = db.define(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
-    kuota_nonJkn: {
+    kuota_non_jkn: {
       type: DataTypes.INTEGER,
       allowNull: false,
     },
@@ -59,6 +63,12 @@ const AntrianPoli = db.define(
   },
   {
     tableName: "antrian_poli",
+    indexes: [
+      {
+        fields: ["lokasi_uuid"],
+      },
+    ],
+    underscored: true,
   }
 );
 

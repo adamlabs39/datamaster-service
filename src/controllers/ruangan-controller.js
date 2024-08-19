@@ -27,7 +27,7 @@ export default class RuanganController {
   static async getAllRuangan(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.pageSize) || 10;
+      const pageSize = parseInt(req.query.limit) || 10;
       const query = req.query.name;
 
       if (query) {
@@ -43,7 +43,7 @@ export default class RuanganController {
         res.status(200).json(ruanganList);
       }
     } catch (error) {
-      console.log(error)
+      console.log(error);
       nextFunction(error);
     }
   }

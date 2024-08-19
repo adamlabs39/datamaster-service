@@ -7,29 +7,29 @@ const upload = multer({ dest: "src/uploads/" });
 
 // AntrianPoli
 antrianPoliRouter.post(
-  "/antrian-poli",
+  "/antrian_poli",
   AntrianPoliController.createAntrianPoli
 );
 antrianPoliRouter.put(
-  "/antrian-poli/:uuid",
+  "/antrian_poli/:uuid",
   AntrianPoliController.updateAntrianPoli
 );
-antrianPoliRouter.get("/antrian-poli", AntrianPoliController.getAllAntrianPoli);
+antrianPoliRouter.get("/antrian_poli", AntrianPoliController.getAllAntrianPoli);
 antrianPoliRouter.get(
-  "/antrian-poli/export",
+  "/antrian_poli/export",
   AntrianPoliController.exportAntrianPoli
 );
 antrianPoliRouter.post(
-  "/antrian-poli/import",
+  "/antrian_poli/import",
   upload.single("file"),
   AntrianPoliController.importAntrianPoli
 );
 antrianPoliRouter.get(
-  "/antrian-poli/:uuid",
+  "/antrian_poli/:uuid",
   AntrianPoliController.getAntrianPoliById
 );
 antrianPoliRouter.delete(
-  "/antrian-poli/:uuid",
+  "/antrian_poli/:uuid",
   AntrianPoliController.deleteAntrianPoli
 );
 

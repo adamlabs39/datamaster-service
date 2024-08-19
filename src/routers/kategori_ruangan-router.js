@@ -7,36 +7,36 @@ const upload = multer({ dest: "src/uploads/" });
 
 // Kategori Ruangan
 kategoriRuanganRouter.post(
-  "/kategori-ruangan",
+  "/kategori_ruangan",
   KategoriRuanganController.createKategoriRuangan
 );
 kategoriRuanganRouter.put(
-  "/kategori-ruangan/:uuid",
+  "/kategori_ruangan/:uuid",
   KategoriRuanganController.updateKategoriRuangan
 );
 kategoriRuanganRouter.get(
-  "/kategori-ruangan",
+  "/kategori_ruangan",
   KategoriRuanganController.getAllKategoriRuangan
 );
 kategoriRuanganRouter.get(
-  "/kategori-ruangan/export",
+  "/kategori_ruangan/export",
   KategoriRuanganController.exportKategoriRuangan
 );
 kategoriRuanganRouter.post(
-  "/kategori-ruangan/import",
+  "/kategori_ruangan/import",
   upload.single("file"),
   KategoriRuanganController.importKategoriRuangan
 );
 kategoriRuanganRouter.get(
-  "/kategori-ruangan/aktif",
+  "/kategori_ruangan/aktif",
   KategoriRuanganController.getAllKategoriRuanganAktif
 );
 kategoriRuanganRouter.get(
-  "/kategori-ruangan/:uuid",
+  "/kategori_ruangan/:uuid",
   KategoriRuanganController.getKategoriRuanganById
 );
 kategoriRuanganRouter.delete(
-  "/kategori-ruangan/:uuid",
+  "/kategori_ruangan/:uuid",
   KategoriRuanganController.deleteKategoriRuangan
 );
 

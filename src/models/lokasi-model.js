@@ -105,6 +105,7 @@ const Lokasi = db.define(
         fields: ["name"],
       },
     ],
+    underscored: true,
   }
 );
 

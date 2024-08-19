@@ -1,5 +1,6 @@
 import FaskesService from "../services/faskes-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
 export default class FaskesController {
   static async createFaskes(req, res, nextFunction) {
     try {
@@ -25,7 +26,7 @@ export default class FaskesController {
   static async getAllFaskes(req, res, nextFunction) {
     try {
       const page = req.query.page;
-      const pageSize = req.query.pageSize;
+      const pageSize = req.query.limit;
       const query = req.query.name;
 
       if (query) {
@@ -59,6 +60,7 @@ export default class FaskesController {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }
+
       nextFunction(error);
     }
   }

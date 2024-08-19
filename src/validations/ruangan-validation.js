@@ -4,8 +4,6 @@ import {
   faskesUuidInvalid,
   codeRequired,
   nameRequired,
-  qtyBedRequired,
-  qtyBedInvalid,
   noRoomRequired,
   noRoomInvalid,
   kategoriRuanganUuidInvalid,
@@ -26,15 +24,9 @@ export default class RuanganValidation {
       .max(255, nameMaxLength)
       .optional()
       .nullable(),
-    qty_bed: z
-      .number()
-      .int(qtyBedInvalid)
-      .min(1, qtyBedRequired)
-      .optional()
-      .nullable(),
     no_room: z.number().int(noRoomInvalid).min(1, noRoomRequired),
-    kategoriRuangan_uuid: z.string().uuid(kategoriRuanganUuidInvalid),
-    kelasRuangan: z
+    kategori_ruangan_uuid: z.string().uuid(kategoriRuanganUuidInvalid),
+    kelas_ruangan: z
       .string()
       .min(1, kelasRuanganRequired)
       .max(255, kelasRuanganMaxLength),
@@ -45,13 +37,12 @@ export default class RuanganValidation {
     faskes_uuid: z.string().uuid(faskesUuidInvalid).optional(),
     code: z.string().min(1, codeRequired).max(255, codeMaxLength).optional(),
     name: z.string().min(1, nameRequired).max(255, nameMaxLength).optional(),
-    qty_bed: z.number().int(qtyBedInvalid).min(1, qtyBedRequired).optional(),
     no_room: z.number().int(noRoomInvalid).min(1, noRoomRequired).optional(),
-    kategoriRuangan_uuid: z
+    kategori_ruangan_uuid: z
       .string()
       .uuid(kategoriRuanganUuidInvalid)
       .optional(),
-    kelasRuangan: z
+    kelas_ruangan: z
       .string()
       .min(1, kelasRuanganRequired)
       .max(255, kelasRuanganMaxLength)

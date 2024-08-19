@@ -12,12 +12,12 @@ export default class DokterService {
   // Create a new Dokter
   static async createDokter(data) {
     // // Fungsi untuk mengonversi data sesuai schema
-    // const resultParsing = parseData(data);
+    const resultParsing = parseData(data);
 
     // // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       DokterValidation.CREATE,
-      data
+      resultParsing
     );
 
     if (validationResult.errors) {
@@ -174,12 +174,12 @@ export default class DokterService {
           code_bpjs: code_bpjs,
           code_antrian: code_antrian,
           name: name,
-          SIP: String(sip),
-          STR: str,
+          sip: String(sip),
+          str: str,
           lokasi_uuid: lokasi_uuid,
           tanggal_lahir: tanggal_lahir,
           satu_sehat_id: satu_sehat_id,
-          NIK: String(NIK),
+          nik: String(NIK),
           gender: gender,
           status: status,
           title: title,
@@ -191,7 +191,7 @@ export default class DokterService {
         return {
           success: false,
           message: "Import data gagal",
-          totalError: error.length,
+          total_error: error.length,
           errors: error,
         };
       }
@@ -202,15 +202,16 @@ export default class DokterService {
     let dataValidZod = [];
 
     for (let i = 0; i < dataValid.length; i++) {
+      const resultParsing = parseData(dataValid[i]);
+
       const validationResult = ZodValidator.validate(
         DokterValidation.CREATE,
-        dataValid[i]
+        resultParsing
       );
 
       dataValidZod.push(validationResult);
     }
 
-    console.log(dataValidZod);
     try {
       let messageInsert = [];
       // Proses data yang valid

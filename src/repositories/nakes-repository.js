@@ -9,7 +9,7 @@ export default class NakesRepository {
   static async addNakes(data) {
     const result = await db.transaction(async (tr) => {
       await this.findNakesBySatuSehatId(data.satu_sehat_id);
-      await this.findNakesByNIK(data.NIK);
+      await this.findNakesByNIK(data.nik);
       const nakes = await Nakes.create(data, { transaction: tr });
       return nakes;
     });
@@ -30,7 +30,7 @@ export default class NakesRepository {
   // Find a Nakes by NIK
   static async findNakesByNIK(nik) {
     const nakes = await Nakes.findOne({
-      where: { NIK: nik },
+      where: { nik: nik },
     });
     if (nakes) {
       throw new DatabaseException(`NIK Nakes sudah terdaftar`, 409);

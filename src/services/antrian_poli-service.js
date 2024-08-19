@@ -26,6 +26,8 @@ export default class AntrianPoliService {
       await AntrianPoliRepository.addAntrianPoli(data);
       return successResponse("Antrian Poli berhasil dibuat!");
     } catch (error) {
+      console.log("antrian_poli", data);
+
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
@@ -122,25 +124,53 @@ export default class AntrianPoliService {
       // check data sheet 0
       for (let i = 1; i < data[0].data.length; i++) {
         const no = data[0].data[i][0];
-        const kode = data[0].data[i][1];
-        const nama = data[0].data[i][2];
-        const status = data[0].data[i][3];
+        const faskes_uuid = data[0].data[i][1];
+        const lokasi_uuid = data[0].data[i][2];
+        const dokter_uuid = data[0].data[i][3];
+        const kuota_jkn = data[0].data[i][4];
+        const kuota_non_jkn = data[0].data[i][5];
+        const time_pelayanan = data[0].data[i][6];
+        const durasi_pelayanan = data[0].data[i][7];
 
         // validate data
-        if (!kode || kode == undefined) {
-          error.push("Kode AntrianPoli Pada Baris " + (no + 1) + " Kosong ");
+        if (!faskes_uuid || faskes_uuid == undefined) {
+          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
-        if (!nama || nama == undefined) {
-          error.push("Nama AntrianPoli Pada Baris " + (no + 1) + " Kosong ");
+        if (!lokasi_uuid || lokasi_uuid == undefined) {
+          error.push("Lokasi UUID Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
-        if (status == undefined) {
-          error.push("Status AntrianPoli Pada Baris " + (no + 1) + " Kosong ");
+        if (!dokter_uuid || dokter_uuid == undefined) {
+          error.push("Dokter UUID Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!kuota_jkn || kuota_jkn == undefined) {
+          error.push("Kuota JKN Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!kuota_non_jkn || kuota_non_jkn == undefined) {
+          error.push("Kuota Non JKN Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!time_pelayanan || time_pelayanan == undefined) {
+          error.push("Time Pelayanan Pada Baris " + (no + 1) + " Kosong ");
+          continue;
+        }
+        if (!durasi_pelayanan || durasi_pelayanan == undefined) {
+          error.push("Durasi Pelayanan Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
 
-        dataValid.push({ code: kode, name: nama, status: status });
+        dataValid.push({
+          faskes_uuid: faskes_uuid,
+          lokasi_uuid: lokasi_uuid,
+          dokter_uuid: dokter_uuid,
+          kuota_jkn: kuota_jkn,
+          kuota_non_jkn: kuota_non_jkn,
+          time_pelayanan: time_pelayanan,
+          durasi_pelayanan: durasi_pelayanan,
+        });
       }
       // }
 
@@ -148,7 +178,7 @@ export default class AntrianPoliService {
         return {
           success: false,
           message: "Import data gagal",
-          totalError: error.length,
+          total_error: error.length,
           errors: error,
         };
       }

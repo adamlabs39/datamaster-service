@@ -123,7 +123,7 @@ export default class ICD9Service {
         return {
           success: false,
           message: "Import data gagal",
-          totalError: error.length,
+          total_error: error.length,
           errors: error,
         };
       }

@@ -24,6 +24,7 @@ export default class FaskesService {
 
     try {
       await FaskesRepository.addFaskes(data);
+      console.log(faskes);
       return successResponse("Faskes berhasil dibuat!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
@@ -140,7 +141,7 @@ export default class FaskesService {
         return {
           success: false,
           message: "Import data gagal",
-          totalError: error.length,
+          total_error: error.length,
           errors: error,
         };
       }

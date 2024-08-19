@@ -87,6 +87,7 @@ const Tarif = db.define(
   {
     tableName: "tarif",
     indexes: [{ fields: ["name"] }],
+    underscored: true,
   }
 );
 

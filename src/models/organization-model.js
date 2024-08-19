@@ -80,6 +80,7 @@ const Organization = db.define(
   {
     tableName: "organization",
     indexes: [{ fields: ["name"] }],
+    underscored: true,
   }
 );
 

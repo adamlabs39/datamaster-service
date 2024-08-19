@@ -9,8 +9,7 @@ function parseDateString(dateString) {
 function parseData(data) {
   return {
     ...data,
-    time_pelayanan: parseDateString(data.time_pelayanan),
-    // tambahkan field date lain yang perlu dikonversi
+    tanggal_lahir: parseDateString(data.tanggal_lahir),
   };
 }
 

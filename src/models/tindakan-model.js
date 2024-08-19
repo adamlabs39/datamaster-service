@@ -31,11 +31,11 @@ const Tindakan = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    SNOMED_uuid: {
+    snomed_uuid: {
       type: DataTypes.UUID,
       allowNull: true,
     },
-    ICD9_uuid: {
+    icd9_uuid: {
       type: DataTypes.UUID,
       allowNull: true,
     },
@@ -59,6 +59,7 @@ const Tindakan = db.define(
   {
     tableName: "tindakan",
     indexes: [{ fields: ["name"] }],
+    underscored: true,
   }
 );
 

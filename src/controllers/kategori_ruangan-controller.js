@@ -29,7 +29,7 @@ export default class KategoriRuanganController {
   static async getAllKategoriRuangan(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.pageSize) || 10;
+      const pageSize = parseInt(req.query.limit) || 10;
       const query = req.query.name;
 
       if (query) {

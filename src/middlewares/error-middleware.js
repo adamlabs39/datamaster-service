@@ -17,7 +17,7 @@ const errorMiddleware = (error, request, response, next) => {
 
   if (error instanceof ZodError) {
     response.status(400).json({
-      status: "error",
+      status: false,
       message: "Validation failed",
       errors: error.errors.map((err) => ({
         field: err.path.join("."),
@@ -26,23 +26,23 @@ const errorMiddleware = (error, request, response, next) => {
     });
   } else if (error instanceof ForbiddenException) {
     response.status(error.statusCode).json({
-      status: "error",
+      status: false,
       message: error.message,
     });
   } else if (error instanceof NotFoundException) {
     response.status(404).json({
-      status: "error",
+      status: false,
       message: error.message,
     });
   } else if (error instanceof DatabaseException) {
     response.status(error.statusCode).json({
-      status: "error",
+      status: false,
       message: error.message,
     });
   } else {
     // Untuk error yang tidak diketahui, kita kembalikan status 500
     response.status(500).json({
-      status: "error",
+      status: false,
       message: "Internal Server Error",
       // Jika dalam mode development, kita bisa menambahkan stack trace
       // ...(process.env.NODE_ENV === 'development' && { stack: error.stack })

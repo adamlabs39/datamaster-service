@@ -45,7 +45,7 @@ export default async function syncDB() {
     ];
 
     for (const model of models) {
-      await model.sync({ force: true, alter: true });
+      await model.sync();
     }
   } catch (error) {
     console.error("Terjadi kesalahan saat sinkronisasi:", error);

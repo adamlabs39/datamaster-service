@@ -120,6 +120,8 @@ export default class OrganizationService {
           url: url,
           address_uuid: address_uuid,
           status: status,
+          part_of: part_of,
+          part_of_name: part_of_name,
           satu_sehat_id: satu_sehat_id,
         });
       }
@@ -129,7 +131,7 @@ export default class OrganizationService {
         return {
           success: false,
           message: "Import data gagal",
-          totalError: error.length,
+          total_error: error.length,
           errors: error,
         };
       }

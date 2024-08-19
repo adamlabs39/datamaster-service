@@ -5,18 +5,17 @@ import {
   kuotaJknRequired,
   kuotaJknRequiredIfBpjs,
   kuotaNonJknRequired,
-  statusRequired,
   timePelayananRequired,
 } from "./message-validation-error.js";
 
 export default class AntrianPoliValidation {
   static CREATE = z
     .object({
-      lokasi_uuid: z.string().min(1, faskesUuidRequired).uuid().optional(),
-      dokter_uuid: z.string().min(1, "Dokter UUID Required").uuid().optional(),
-
+      faskes_uuid: z.string().min(1, faskesUuidRequired).uuid(),
+      lokasi_uuid: z.string().min(1, "Lokasi UUID Required").uuid(),
+      dokter_uuid: z.string().min(1, "Dokter UUID Required").uuid(),
       kuota_jkn: z.number().int(kuotaJknRequired),
-      kuota_nonJkn: z.number().int(kuotaNonJknRequired),
+      kuota_non_jkn: z.number().int(kuotaNonJknRequired),
       time_pelayanan: z.number().int(timePelayananRequired),
       durasi_pelayanan: z.number().int(durasiPelayananRequired),
       // status: z.boolean(statusRequired),
@@ -37,10 +36,11 @@ export default class AntrianPoliValidation {
 
   static UPDATE = z
     .object({
-      lokasi_uuid: z.string().min(1, faskesUuidRequired).uuid().optional(),
+      faskes_uuid: z.string().min(1, faskesUuidRequired).uuid().optional(),
+      lokasi_uuid: z.string().min(1, "Lokasi UUID Required").uuid().optional(),
       dokter_uuid: z.string().min(1, "Dokter UUID Required").uuid().optional(),
       kuota_jkn: z.number().int(kuotaJknRequired).optional(),
-      kuota_nonJkn: z.number().int(kuotaNonJknRequired).optional(),
+      kuota_non_jkn: z.number().int(kuotaNonJknRequired).optional(),
       time_pelayanan: z.number().int(timePelayananRequired).optional(),
       durasi_pelayanan: z.number().int(durasiPelayananRequired).optional(),
     })
