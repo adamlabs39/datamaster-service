@@ -26,6 +26,8 @@ export default class AuthenticationService {
   //   return { message: `${userValid} gagal logout` }
   // }
 
+  
+
   static async isTokenExist(username) {
     return await AuthenticationRepository.isTokenExist(username);
   }

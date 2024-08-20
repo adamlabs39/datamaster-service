@@ -1,11 +1,14 @@
 import SuratService from "../services/surat-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 
 export default class SuratController {
   static async createSurat(req, res, nextFunction) {
     try {
-      const newSurat = await SuratService.createSurat(req.body);
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const newSurat = await SuratService.createSurat(body);
       res.status(201).json(newSurat);
     } catch (error) {
       nextFunction(error);

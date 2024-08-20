@@ -1,11 +1,14 @@
 import RuanganService from "../services/ruangan-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 
 export default class RuanganController {
   static async createRuangan(req, res, nextFunction) {
     try {
-      const newRuangan = await RuanganService.createRuangan(req.body);
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const newRuangan = await RuanganService.createRuangan(body);
       res.status(201).json(newRuangan);
     } catch (error) {
       nextFunction(error);

@@ -1,11 +1,14 @@
 import PenjaminService from "../services/penjamin-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 
 export default class PenjaminController {
   static async createPenjamin(req, res, nextFunction) {
     try {
-      const newPenjamin = await PenjaminService.createPenjamin(req.body);
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const newPenjamin = await PenjaminService.createPenjamin(body);
       res.status(201).json(newPenjamin);
     } catch (error) {
       nextFunction(error);

@@ -1,11 +1,15 @@
 import LokasiService from "../services/lokasi-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 
 export default class LokasiController {
   static async createLokasi(req, res, nextFunction) {
     try {
-      const newLokasi = await LokasiService.createLokasi(req.body);
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+
+      const newLokasi = await LokasiService.createLokasi(body);
       res.status(201).json(newLokasi);
     } catch (error) {
       nextFunction(error);

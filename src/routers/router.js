@@ -20,7 +20,7 @@ import nakesRouter from "./nakes-router.js";
 import bedRouter from "./bed-router.js";
 
 const router = express.Router();
-// router.use(authorizationMiddleware);
+router.use(authorizationMiddleware);
 
 router.use(faskesRouter);
 router.use(organizationRouter);

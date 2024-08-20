@@ -35,10 +35,10 @@ const Tarif = db.define(
       unique: true,
       allowNull: false,
     },
-    organization_uuid: {
-      type: DataTypes.UUID,
-      allowNull: false,
-    },
+    // organization_uuid: {
+    //   type: DataTypes.UUID,
+    //   allowNull: false,
+    // },
     penjamin_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
@@ -65,6 +65,10 @@ const Tarif = db.define(
     },
     harga_bed: {
       type: DataTypes.DOUBLE,
+      allowNull: false,
+    },
+    unit_pelayanan: {
+      type: DataTypes.INTEGER,
       allowNull: false,
     },
     status: {

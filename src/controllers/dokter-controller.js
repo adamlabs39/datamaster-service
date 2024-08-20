@@ -1,11 +1,15 @@
 import DokterService from "../services/dokter-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 
 export default class DokterController {
   static async createDokter(req, res, nextFunction) {
     try {
-      const newDokter = await DokterService.createDokter(req.body);
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+
+      const newDokter = await DokterService.createDokter(body);
       res.status(201).json(newDokter);
     } catch (error) {
       nextFunction(error);

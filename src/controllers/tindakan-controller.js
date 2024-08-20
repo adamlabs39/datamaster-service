@@ -1,11 +1,14 @@
 import TindakanService from "../services/tindakan-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 
 export default class TindakanController {
   static async createTindakan(req, res, nextFunction) {
     try {
-      const newTindakan = await TindakanService.createTindakan(req.body);
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const newTindakan = await TindakanService.createTindakan(body);
       res.status(201).json(newTindakan);
     } catch (error) {
       nextFunction(error);

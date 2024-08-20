@@ -1,13 +1,14 @@
 import NotFoundException from "../errors/notfound-exception.js";
 import deleteFile from "../helpers/delete-file.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import AntrianPoliService from "../services/antrian_poli-service.js";
 
 export default class AntrianPoliController {
   static async createAntrianPoli(req, res, nextFunction) {
     try {
-      const newAntrianPoli = await AntrianPoliService.createAntrianPoli(
-        req.body
-      );
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const newAntrianPoli = await AntrianPoliService.createAntrianPoli(body);
 
       res.status(201).json(newAntrianPoli);
     } catch (error) {

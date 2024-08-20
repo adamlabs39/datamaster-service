@@ -195,7 +195,7 @@ export default class OrganizationService {
         pageSize
       );
       return successResponse(
-        "Kategori Ruangan berhasil didapatkan!",
+        "Organization berhasil didapatkan!",
         result.organizationList,
         {
           currentPage: result.paginationInfo.currentPage,
@@ -212,7 +212,7 @@ export default class OrganizationService {
   static async getAllOrganizationAktif() {
     try {
       const result = await OrganizationRepository.getAllOrganizationAktif();
-      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
+      return successResponse("Organization berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

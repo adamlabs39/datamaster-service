@@ -1,11 +1,14 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import NakesService from "../services/nakes-service.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 
 export default class NakesController {
   static async createNakes(req, res, nextFunction) {
     try {
-      const newNakes = await NakesService.createNakes(req.body);
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const newNakes = await NakesService.createNakes(body);
       res.status(201).json(newNakes);
     } catch (error) {
       console.log(error);

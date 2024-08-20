@@ -13,40 +13,39 @@ const User = db.define(
       autoIncrement: true,
     },
     uuid: {
-      type: DataTypes.UUID,
+      type: DataTypes.STRING(255),
       allowNull: false,
       unique: true,
-      defaultValue: () => uuidv7(),
+      defaultValue: uuidv7(),
     },
-    roleUuid: {
+    faskes_uuid: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    role_uuid: {
       type: DataTypes.STRING(255),
       allowNull: false,
       unique: false,
     },
-    // practitioner_uuid: {
-    //   type: DataTypes.UUID,
-    //   allowNull: false,
-    //   unique: false,
-    // },
-    // name: {
-    //   type: DataTypes.STRING(255),
-    //   allowNull: false,
-    //   unique: false,
-    // },
+    name: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+      unique: false,
+    },
     phone: {
-      type: DataTypes.STRING(100),
-      allowNull: true,
+      type: DataTypes.STRING(15),
+      allowNull: false,
       unique: false,
     },
     email: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
       unique: true,
     },
     username: {
       type: DataTypes.STRING(255),
       allowNull: false,
-      unique: true,
+      unique: false,
     },
     password: {
       type: DataTypes.STRING(255),
@@ -57,15 +56,31 @@ const User = db.define(
       type: DataTypes.STRING(1000),
       allowNull: true,
     },
-    iventoryMedis: {
+    inventory_medis: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       unique: false,
     },
-    iventoryNonMedis: {
+    inventory_non_medis: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       unique: false,
+    },
+    photo: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    awalan_gelar: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    akhiran_gelar: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    status: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
     },
     status: {
       type: DataTypes.BOOLEAN,
@@ -75,6 +90,7 @@ const User = db.define(
       type: DataTypes.BIGINT,
       allowNull: false,
       unique: false,
+      defaultValue: Math.floor(Date.now() / 1000),
     },
     updatedAt: {
       type: DataTypes.BIGINT,

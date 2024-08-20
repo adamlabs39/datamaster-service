@@ -17,6 +17,8 @@ import Nakes from "../models/nakes-model.js";
 import AntrianPoli from "../models/antrian_poli-model.js";
 import Bed from "../models/bed-model.js";
 import db from "./database.js";
+import { Op, where } from "sequelize";
+import bcrypt from "bcrypt";
 
 export default async function syncDB() {
   try {
@@ -42,7 +44,37 @@ export default async function syncDB() {
       Nakes,
       AntrianPoli,
       Bed,
+      User,
     ];
+
+    await db.transaction(async (tr) => {
+      await User.findOrCreate({
+        transaction: tr,
+        where: {
+          [Op.and]: [
+            {
+              email: "alliano@gmail.com",
+              username: "alliano-dev",
+            },
+          ],
+        },
+        defaults: {
+          faskes_uuid: "01916de0-795c-7450-a68f-17f8bc5642fc",
+          role_uuid: "9d403ufjh43ufh3uf8430ihf",
+          // dokter_uuid: "coijr0i3nh0uc30hfjij3ci",
+          name: "alliano",
+          phone: "0811341082934",
+          email: "alliano@gmail.com",
+          username: "alliano-dev",
+          password: await bcrypt.hash("secreet_pass", 10),
+          inventory_medis: true,
+          inventory_non_medis: true,
+          token:
+            "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlVXVpZCI6IjAxOTE1YTI2LWI0MjAtN2VjOC1hYzc4LWJiZjgwYTMxMjU2ZiIsInVzZXJuYW1lIjoiYWxsaWFuby1kZXYiLCJmYXNrZXNVdWlkIjoiOWQ0MDN1ZmpoNDN1ZmgzdWY4NDMwaWhmIiwidXNlclV1aWQiOiIwMTkxNWEyNi1iNDJlLTcyODAtOTc1ZC0yMGEwNjNjZDI1NDEiLCJpYXQiOjE3MjQxMzQ3NjMsImV4cCI6MTcyNDE0NTU2MywiaXNzIjoiYXV0aGVudGljYXRpb24tc2VyaXZpY2UifQ.VtxG20POdBL-EO9ImszuvQUFwbivLGd-SZfDD1Zjsg8vw5_LJkEmPFO5Kp9Re6nL3OCGpCl0UjjPYi2Wa4vtHaYZsoP_aS7ThImeg8KS920QqMc4u8Yzhj5IzNwEkON2tUEhugEeCghJgyq4fftMB89DsXwhwtkPSpRXXqG4Yh8O8k2-Mxittu_r_UkzZOZz9T0G7q3XmBaUSyAtr9SlSz7QuLIrhRfLBSKNQXf0GBKyIdTySbSU60Pg9T3Mrk1AzgNqCOOJryMGZUiKPZ05Sp4OgQT0qTo7Znr1wEV6if79CKt8kdG60v4DnkUzfWoVhOF3gRaSg7qMC-F4SOeb_g",
+          status: true,
+        },
+      });
+    });
 
     for (const model of models) {
       await model.sync();

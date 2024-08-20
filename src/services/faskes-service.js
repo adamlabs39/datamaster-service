@@ -24,7 +24,6 @@ export default class FaskesService {
 
     try {
       await FaskesRepository.addFaskes(data);
-      console.log(faskes);
       return successResponse("Faskes berhasil dibuat!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);

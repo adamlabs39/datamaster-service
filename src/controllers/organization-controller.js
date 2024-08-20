@@ -1,14 +1,19 @@
 import OrganizationService from "../services/organization-service.js";
 import deleteFile from "../helpers/delete-file.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 
 export default class OrganizationController {
   static async createOrganization(req, res, nextFunction) {
     try {
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+
       const newOrganization = await OrganizationService.createOrganization(
-        req.body
+        body
       );
       res.status(201).json(newOrganization);
     } catch (error) {
+      // console.log(res.locals);
       nextFunction(error);
     }
   }
