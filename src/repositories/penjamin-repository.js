@@ -62,7 +62,7 @@ export default class PenjaminRepository {
   static async findPenjamin(uuid) {
     const penjamin = await Penjamin.findOne({ where: { uuid } });
     if (!penjamin) {
-      throw new NotFoundException(`Penjamin with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return penjamin;
   }
@@ -86,7 +86,9 @@ export default class PenjaminRepository {
       const penjamin = await this.findPenjamin(uuid);
 
       if (data.code) {
-        await this.findPenjaminByCode(data.code);
+        if (data.code != penjamin.code) {
+          await this.findPenjaminByCode(data.code);
+        }
       }
 
       const updatedPenjamin = await penjamin.update(

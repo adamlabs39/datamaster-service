@@ -69,10 +69,7 @@ export default class KategoriRuanganRepository {
       where: { uuid },
     });
     if (!kategoriRuangan) {
-      throw new NotFoundException(
-        `Kategori Ruangan with UUID ${uuid} not found`,
-        404
-      );
+      throw new NotFoundException();
     }
     return kategoriRuangan;
   }
@@ -93,7 +90,9 @@ export default class KategoriRuanganRepository {
     const result = await db.transaction(async (tr) => {
       const kategoriRuangan = await this.findKategoriRuangan(uuid);
       if (data.code) {
-        await this.findKategoriRuanganByCode(data.code);
+        if (data.code != kategoriRuangan.code) {
+          await this.findKategoriRuanganByCode(data.code);
+        }
       }
       const updatedKategoriRuangan = await kategoriRuangan.update(
         data,

@@ -62,7 +62,7 @@ export default class TarifRepository {
   static async findTarif(uuid) {
     const tarif = await Tarif.findOne({ where: { uuid } });
     if (!tarif) {
-      throw new NotFoundException(`Tarif with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return tarif;
   }

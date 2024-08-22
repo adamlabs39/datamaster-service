@@ -40,7 +40,7 @@ const Ruangan = db.define(
       allowNull: false,
     },
     kelas_ruangan: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.INTEGER,
       allowNull: false,
     },
     status: {

@@ -1,31 +1,29 @@
 import { z } from "zod";
 import {
-  codeSatuSehatRequired,
   faskesUuidRequired,
   nameRequired,
   statusRequired,
+  titleInvalid,
 } from "./message-validation-error.js";
 
 export default class NakesValidation {
   static CREATE = z.object({
-    faskes_uuid: z.string().min(1, faskesUuidRequired).uuid(),
     name: z.string().min(1, nameRequired).max(255),
-    satu_sehat_id: z.string().min(1, codeSatuSehatRequired).max(255),
     nik: z.string().min(1, "NIK Required").max(255),
-    str: z.string().min(1, "STR Required").max(255),
-    gender: z.string().min(1, "Gender Required").max(100),
-    tanggal_lahir: z.date("Tanggal Lahir Required").optional(),
+    tipe: z.number().int(),
+    title: z.string().max(25, titleInvalid).optional().nullable(),
+    tanggal_lahir: z.date("Tanggal Lahir Required"),
+    gender: z.string().min(1, "Gender Required").max(15),
     status: z.boolean(statusRequired),
   });
 
   static UPDATE = z.object({
-    faskes_uuid: z.string().min(1, faskesUuidRequired).uuid().optional(),
     name: z.string().min(1, nameRequired).max(255).optional(),
-    satu_sehat_id: z.string().min(1, codeSatuSehatRequired).max(255).optional(),
     nik: z.string().min(1, "NIK Required").max(255).optional(),
-    gender: z.string().min(1, "Gender Required").max(100).optional(),
-    str: z.string().min(1, "STR Required").max(255).optional(),
+    tipe: z.number().int().optional(),
+    title: z.string().max(25, titleInvalid).optional().nullable(),
     tanggal_lahir: z.date("Tanggal Lahir Required").optional(),
+    gender: z.string().min(1, "Gender Required").max(15).optional(),
     status: z.boolean(statusRequired).optional(),
   });
 }

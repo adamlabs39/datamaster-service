@@ -53,8 +53,7 @@ const Lokasi = db.define(
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
-      unique: true,
-      allowNull: false,
+      allowNull: true,
     },
     organization_uuid: {
       type: DataTypes.UUID,

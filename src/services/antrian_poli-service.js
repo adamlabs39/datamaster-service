@@ -24,10 +24,8 @@ export default class AntrianPoliService {
 
     try {
       await AntrianPoliRepository.addAntrianPoli(data);
-      return successResponse("Antrian Poli berhasil dibuat!");
+      return successResponse("Data berhasil dibuat");
     } catch (error) {
-      console.log("antrian_poli", data);
-
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
@@ -47,7 +45,7 @@ export default class AntrianPoliService {
 
     try {
       await AntrianPoliRepository.updateAntrianPoli(uuid, data);
-      return successResponse("Antrian Poli berhasil diubah!");
+      return successResponse("Data berhasil diubah!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -64,7 +62,7 @@ export default class AntrianPoliService {
         limit
       );
       return successResponse(
-        "Antrian Poli berhasil didapatkan!",
+        "Data berhasil ditampilkan",
         result.AntrianPoliList,
         {
           currentPage: result.paginationInfo.currentPage,
@@ -81,7 +79,7 @@ export default class AntrianPoliService {
   static async getAllAntrianPoliAktif() {
     try {
       const result = await AntrianPoliRepository.getAllAntrianPoliAktif();
-      return successResponse("Antrian Poli berhasil didapatkan!", result);
+      return successResponse("Data berhasil ditampilkan", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -92,7 +90,7 @@ export default class AntrianPoliService {
     try {
       const AntrianPoli = await AntrianPoliRepository.findAntrianPoli(uuid);
 
-      return successResponse("Antrian Poli ditemukan!", AntrianPoli);
+      return successResponse("Data berhasil ditampilkan", AntrianPoli);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -102,7 +100,7 @@ export default class AntrianPoliService {
   static async exportAntrianPoli() {
     try {
       const result = await AntrianPoliRepository.exportAntrianPoli();
-      return successResponse("Export data berhasil", result);
+      return successResponse("Data berhasil diexport", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -176,9 +174,9 @@ export default class AntrianPoliService {
 
       if (error.length > 0) {
         return {
-          success: false,
-          message: "Import data gagal",
-          total_error: error.length,
+          // success: false,
+          message: "Data gagal diimport!",
+          // total_error: error.length,
           errors: error,
         };
       }
@@ -204,7 +202,7 @@ export default class AntrianPoliService {
       }
 
       // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse("Data berhasil diimport!");
+      return successResponse("Data berhasil diimport");
     } catch (error) {
       // console.log(error);
       throw new DatabaseException(error.message, error.statusCode);
@@ -223,7 +221,7 @@ export default class AntrianPoliService {
       );
 
       return successResponse(
-        "Antrian Poli berhasil didapatkan!",
+        "Data berhasil ditampilkan",
         result.antrianPoliList,
         {
           currentPage: result.paginationInfo.currentPage,
@@ -241,7 +239,7 @@ export default class AntrianPoliService {
   static async deleteAntrianPoli(uuid) {
     try {
       await AntrianPoliRepository.deleteAntrianPoli(uuid);
-      return successResponse("Antrian Poli berhasil dihapus!");
+      return successResponse("Data berhasil dihapus");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

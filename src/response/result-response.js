@@ -4,14 +4,12 @@ import Utils from "../helpers/utils.js";
 export default function resultResponse(message, data, property) {
   if (!data && !property) {
     return {
-      status: true,
       message: message,
     };
   }
 
   if (!property) {
     return {
-      status: true,
       message: message,
       payload: Utils.convertSequelizeResultToSnakeCase(data),
     };
@@ -19,7 +17,6 @@ export default function resultResponse(message, data, property) {
 
   if (property) {
     return {
-      status: true,
       message: message,
       properties: Utils.convertKeysToSnakeCase(property),
       payload: Utils.convertSequelizeResultToSnakeCase(data),

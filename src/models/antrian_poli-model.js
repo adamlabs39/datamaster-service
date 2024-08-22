@@ -18,18 +18,19 @@ const AntrianPoli = db.define(
       primaryKey: true,
       allowNull: false,
     },
-    faskes_uuid: {
-      type: DataTypes.UUID,
-      allowNull: true,
-    },
     lokasi_uuid: {
       type: DataTypes.UUID,
       unique: true,
-      allowNull: true,
+      allowNull: false,
     },
-    dokter_uuid: {
+    faskes_uuid: {
       type: DataTypes.UUID,
-      allowNull: true,
+      unique: true,
+      allowNull: false,
+    },
+    practitioner_uuid: {
+      type: DataTypes.UUID,
+      allowNull: false,
     },
     // jika input kode HFIS maka kouta_jkn required
     kuota_jkn: {
@@ -48,6 +49,16 @@ const AntrianPoli = db.define(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+    code_antrian_poli: {
+      type: DataTypes.STRING(15),
+      unique: true,
+      allowNull: false,
+    },
+    code_antrian_dokter: {
+      type: DataTypes.STRING(15),
+      unique: true,
+      allowNull: false,
+    },
     createdAt: {
       type: DataTypes.BIGINT,
       defaultValue: Math.floor(Date.now() / 1000),
@@ -63,11 +74,6 @@ const AntrianPoli = db.define(
   },
   {
     tableName: "antrian_poli",
-    indexes: [
-      {
-        fields: ["lokasi_uuid"],
-      },
-    ],
     underscored: true,
   }
 );

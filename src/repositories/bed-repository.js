@@ -51,7 +51,7 @@ export default class BedRepository {
   static async findBed(uuid) {
     const bed = await Bed.findOne({ where: { uuid } });
     if (!bed) {
-      throw new NotFoundException(`Bed with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return bed;
   }

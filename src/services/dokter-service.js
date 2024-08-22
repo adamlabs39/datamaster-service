@@ -7,6 +7,7 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import SatuSehatId from "../helpers/axios-instance.js";
 
 export default class DokterService {
   // Create a new Dokter
@@ -28,6 +29,9 @@ export default class DokterService {
     }
 
     try {
+      const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
+      console.log(satu_sehat_id);
+      await NakesRepository.addNakes({ ...data, satu_sehat_id });
       // Create a new Dokter
       await DokterRepository.addDokter(data);
       return successResponse("Dokter berhasil dibuat!");

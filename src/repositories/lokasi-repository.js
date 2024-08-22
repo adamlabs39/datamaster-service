@@ -80,7 +80,7 @@ export default class LokasiRepository {
   static async findLokasi(uuid) {
     const lokasi = await Lokasi.findOne({ where: { uuid } });
     if (!lokasi) {
-      throw new NotFoundException(`Lokasi with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return lokasi;
   }
@@ -103,14 +103,20 @@ export default class LokasiRepository {
     const result = await db.transaction(async (tr) => {
       const lokasi = await this.findLokasi(uuid);
       if (data.code) {
-        await this.findLokasiByCode(data.code);
+        if (data.code != lokasi.code) {
+          await this.findLokasiByCode(data.code);
+        }
       }
       if (data.satu_sehat_id) {
-        await this.findLokasiBySatuSehatId(data.satu_sehat_id);
+        if (data.satu_sehat_id != lokasi.satu_sehat_id) {
+          await this.findLokasiBySatuSehatId(data.satu_sehat_id);
+        }
       }
 
       if (data.organization_uuid) {
-        await this.findLokasiByOraganizationUuid(data.organization_uuid);
+        if (data.organization_uuid != lokasi.organization_uuid) {
+          await this.findLokasiByOraganizationUuid(data.organization_uuid);
+        }
       }
       const updatedLokasi = await lokasi.update(
         data,

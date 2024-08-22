@@ -76,7 +76,7 @@ export default class NakesRepository {
   static async findNakes(uuid) {
     const nakes = await Nakes.findOne({ where: { uuid } });
     if (!nakes) {
-      throw new NotFoundException(`Nakes with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return nakes;
   }

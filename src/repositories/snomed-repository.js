@@ -66,7 +66,7 @@ export default class SNOMEDRepository {
   static async findSNOMED(uuid) {
     const snomed = await SNOMED.findOne({ where: { uuid } });
     if (!snomed) {
-      throw new NotFoundException(`SNOMED with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return snomed;
   }
@@ -86,7 +86,9 @@ export default class SNOMEDRepository {
     const result = await db.transaction(async (tr) => {
       const snomed = await this.findSNOMED(uuid);
       if (data.code) {
-        await this.findSNOMEDByCode(data.code);
+        if (data.code != snomed.code) {
+          await this.findSNOMEDByCode(data.code);
+        }
       }
       const updatedSNOMED = await snomed.update(
         data,

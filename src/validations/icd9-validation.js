@@ -7,14 +7,14 @@ import {
 
 export default class ICD9Validation {
   static CREATE = z.object({
-    code: z.string().min(1, codeRequired).max(255),
-    name: z.string().min(1, nameRequired).max(255),
+    code: z.string().trim().min(1, codeRequired).max(255),
+    name: z.string().trim().min(1, nameRequired).max(255),
     status: z.boolean(statusRequired),
   });
 
   static UPDATE = z.object({
-    code: z.string().min(1, codeRequired).max(255).optional(),
-    name: z.string().min(1, nameRequired).max(255).optional(),
+    code: z.string().trim().min(1, codeRequired).max(255).optional(),
+    name: z.string().trim().min(1, nameRequired).max(255).optional(),
     status: z.boolean(statusRequired).optional().nullable(),
   });
 }

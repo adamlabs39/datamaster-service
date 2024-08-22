@@ -87,7 +87,7 @@ export default class FaskesRepository {
   static async findFaskes(uuid) {
     const faskes = await Faskes.findOne({ where: { uuid } });
     if (!faskes) {
-      throw new NotFoundException(`Faskes with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return faskes;
   }

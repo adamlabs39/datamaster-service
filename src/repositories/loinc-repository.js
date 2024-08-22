@@ -43,7 +43,7 @@ export default class LOINCRepository {
   static async findLOINC(uuid) {
     const loinc = await LOINC.findOne({ where: { uuid } });
     if (!loinc) {
-      throw new NotFoundException(`LOINC with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return loinc;
   }
@@ -64,7 +64,9 @@ export default class LOINCRepository {
       const loinc = await this.findLOINC(uuid);
 
       if (data.loinc) {
-        await this.findLOINCByCode(data.code);
+        if (data.code != loinc.code) {
+          await this.findLOINCByCode(data.code);
+        }
       }
 
       const updatedLOINC = await loinc.update(

@@ -7,6 +7,7 @@ import fs from "fs/promises";
 import NakesRepository from "../repositories/nakes-repository.js";
 import NakesValidation from "../validations/nakes-validation.js";
 import { parseData } from "../helpers/date-parsing.js";
+import SatuSehatId from "../helpers/axios-instance.js";
 
 export default class NakesService {
   // Create a new Nakes
@@ -27,10 +28,12 @@ export default class NakesService {
     }
 
     try {
-      // Create a new Nakes
-      await NakesRepository.addNakes(data);
+      const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
+
+      await NakesRepository.addNakes({ ...data, satu_sehat_id });
       return successResponse("Nakes berhasil dibuat!");
     } catch (error) {
+      // console.log(error);
       throw new DatabaseException(error.message, error.statusCode);
     }
   }

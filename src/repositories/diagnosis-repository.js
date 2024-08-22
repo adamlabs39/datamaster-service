@@ -66,7 +66,7 @@ export default class DiagnosisRepository {
   static async findDiagnosis(uuid) {
     const diagnosis = await Diagnosis.findOne({ where: { uuid } });
     if (!diagnosis) {
-      throw new NotFoundException(`Diagnosis with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return diagnosis;
   }
@@ -86,7 +86,9 @@ export default class DiagnosisRepository {
     const result = await db.transaction(async (tr) => {
       const diagnosis = await this.findDiagnosis(uuid);
       if (data.code) {
-        await this.findDiagnosisByCode(data.code);
+        if (data.code != diagnosis.code) {
+          await this.findDiagnosisByCode(data.code);
+        }
       }
       const updatedDiagnosis = await diagnosis.update(
         data,

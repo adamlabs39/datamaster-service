@@ -44,7 +44,7 @@ export default class ICD9Repository {
   static async findICD9(uuid) {
     const icd9 = await ICD9.findOne({ where: { uuid } });
     if (!icd9) {
-      throw new NotFoundException(`ICD9 with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return icd9;
   }
@@ -53,19 +53,23 @@ export default class ICD9Repository {
   static async findICD9ByCode(code) {
     const icd9 = await ICD9.findOne({ where: { code: code } });
     if (icd9) {
-      throw new DatabaseException(`Code ICD9 sudah terdaftar`, 409);
+      throw new DatabaseException(
+        `Data sudah ada atau konflik dengan aturan unik`,
+        409
+      );
     }
 
     return !ICD9;
   }
 
-  // Update a ICD9 by UUID
   static async updateICD9(uuid, data) {
     const result = await db.transaction(async (tr) => {
       const icd9 = await this.findICD9(uuid);
 
       if (data.code) {
-        await this.findICD9ByCode(data.code);
+        if (data.code != icd9.code) {
+          await this.findICD9ByCode(data.code);
+        }
       }
 
       const updatedIcd9 = await icd9.update(

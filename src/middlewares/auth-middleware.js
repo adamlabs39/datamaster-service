@@ -23,7 +23,7 @@ const authorizationMiddleware = async (request, response, nextFunction) => {
       if (!user)
         response
           .status(401)
-          .json({ message: `token tidak valid, silakan login kembali` });
+          .json({ message: `tokenn tidak valid, silakan login kembali` });
 
       response.locals.jwtData = isTokenValid;
       nextFunction();

@@ -6,6 +6,7 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import SatuSehatId from "../helpers/axios-instance.js";
 
 export default class OrganizationService {
   // Create a new Organization
@@ -24,9 +25,12 @@ export default class OrganizationService {
     }
 
     try {
+      // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
+      await NakesRepository.addNakes({ ...data, satu_sehat_id: null });
       // Create a new Organization
       await OrganizationRepository.addOrganization(data);
-      return successResponse("Organization berhasil dibuat!");
+
+      return successResponse("Data berhasil dibuat!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -181,7 +185,7 @@ export default class OrganizationService {
       // Update the existing Organization
       await OrganizationRepository.updateOrganization(uuid, data);
 
-      return successResponse("Organization berhasil diubah!");
+      return successResponse("Data berhasil diubah!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -195,7 +199,7 @@ export default class OrganizationService {
         pageSize
       );
       return successResponse(
-        "Organization berhasil didapatkan!",
+        "Data berhasil didapatkan!",
         result.organizationList,
         {
           currentPage: result.paginationInfo.currentPage,
@@ -212,7 +216,7 @@ export default class OrganizationService {
   static async getAllOrganizationAktif() {
     try {
       const result = await OrganizationRepository.getAllOrganizationAktif();
-      return successResponse("Organization berhasil didapatkan!", result);
+      return successResponse("Data berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -225,7 +229,7 @@ export default class OrganizationService {
 
       // console.log(result);
 
-      return successResponse("Organization berhasil didapatkan!", result);
+      return successResponse("Data berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -235,7 +239,7 @@ export default class OrganizationService {
   static async getOrganizationById(uuid) {
     try {
       const organization = await OrganizationRepository.findOrganization(uuid);
-      return successResponse("Organization berhasil didapatkan!", organization);
+      return successResponse("Data berhasil didapatkan!", organization);
     } catch (error) {
       console.log(error);
       throw new DatabaseException(error.message, error.statusCode);
@@ -252,7 +256,7 @@ export default class OrganizationService {
       );
 
       return successResponse(
-        "Organization berhasil didapatkan!",
+        "Data berhasil didapatkan!",
         result.organizationList,
         {
           currentPage: result.paginationInfo.currentPage,
@@ -271,7 +275,7 @@ export default class OrganizationService {
   static async deleteOrganization(uuid) {
     try {
       await OrganizationRepository.deleteOrganization(uuid);
-      return successResponse("Organization berhasil dihapus!");
+      return successResponse("Data berhasil dihapus!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

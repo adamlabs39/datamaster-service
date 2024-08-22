@@ -61,7 +61,7 @@ export default class SuratRepository {
   static async findSurat(uuid) {
     const surat = await Surat.findOne({ where: { uuid } });
     if (!surat) {
-      throw new NotFoundException(`Surat with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return surat;
   }
@@ -71,7 +71,9 @@ export default class SuratRepository {
     const result = await db.transaction(async (tr) => {
       const surat = await this.findSurat(uuid);
       if (data.code) {
-        await this.findSuratByCode(data.code);
+        if (data.code != surat.code) {
+          await this.findSuratByCode(data.code);
+        }
       }
       const updatedSurat = await surat.update(
         data,

@@ -78,10 +78,7 @@ export default class OrganizationRepository {
   static async findOrganization(uuid) {
     const organization = await Organization.findOne({ where: { uuid } });
     if (!organization) {
-      throw new NotFoundException(
-        `Organization with UUID ${uuid} not found`,
-        404
-      );
+      throw new NotFoundException();
     }
     return organization;
   }
@@ -91,11 +88,15 @@ export default class OrganizationRepository {
     const result = await db.transaction(async (tr) => {
       const organization = await this.findOrganization(uuid);
       if (data.code) {
-        await this.findOrganizationByCode(data.code);
+        if (data.code != organization.code) {
+          await this.findOrganizationByCode(data.code);
+        }
       }
 
       if (data.satu_sehat_id) {
-        await this.findOrganizationBySatuSehatID(data.satu_sehat_id);
+        if (data.satu_sehat_id != organization.satu_sehat_id) {
+          await this.findOrganizationBySatuSehatID(data.satu_sehat_id);
+        }
       }
 
       const updatedOrganization = await organization.update(

@@ -48,7 +48,7 @@ const Diagnosis = db.define(
     tableName: "diagnosis",
     indexes: [
       {
-        fields: ["name", "code"],
+        fields: ["name"],
       },
     ],
     underscored: true,

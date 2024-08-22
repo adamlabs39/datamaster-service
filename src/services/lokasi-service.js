@@ -23,9 +23,11 @@ export default class LokasiService {
     }
 
     try {
+      // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
+      await LokasiRepository.addNakes({ ...data, satu_sehat_id: null });
       // Create a new Lokasi
       await LokasiRepository.addLokasi(data);
-      return successResponse("Lokasi berhasil dibuat!");
+      return successResponse("Data berhasil disimpan!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -49,7 +51,7 @@ export default class LokasiService {
     try {
       // Update the existing Lokasi
       await LokasiRepository.updateLokasi(uuid, data);
-      return successResponse("Lokasi berhasil diubah!");
+      return successResponse("Data berhasil diubah!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -59,7 +61,7 @@ export default class LokasiService {
   static async getAllLokasi(page, pageSize) {
     try {
       const result = await LokasiRepository.getAllLokasi(page, pageSize);
-      return successResponse("Lokasi berhasil didapatkan!", result.lokasiList, {
+      return successResponse("Data berhasil ditampilkan", result.lokasiList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
         limit: result.paginationInfo.limit,
@@ -73,7 +75,7 @@ export default class LokasiService {
   static async getAllLokasiAktif() {
     try {
       const result = await LokasiRepository.getAllLokasiAktif();
-      return successResponse("Lokasi berhasil didapatkan!", result);
+      return successResponse("Data berhasil ditampilkan", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -83,7 +85,7 @@ export default class LokasiService {
   static async getLokasiById(uuid) {
     try {
       const lokasi = await LokasiRepository.findLokasi(uuid);
-      return successResponse("Lokasi berhasil didapatkan!", lokasi);
+      return successResponse("Data berhasil ditampilkan", lokasi);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
@@ -234,7 +236,7 @@ export default class LokasiService {
   static async searchLokasi(query, page, pageSize) {
     try {
       const result = await LokasiRepository.searchLokasi(query, page, pageSize);
-      return successResponse("Lokasi berhasil didapatkan!", result.lokasiList, {
+      return successResponse("Data berhasil ditampilkan", result.lokasiList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
         limit: result.paginationInfo.limit,
@@ -249,7 +251,7 @@ export default class LokasiService {
   static async deleteLokasi(uuid) {
     try {
       await LokasiRepository.deleteLokasi(uuid);
-      return successResponse("Lokasi berhasil dihapus!");
+      return successResponse("Data berhasil dihapus!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

@@ -52,7 +52,7 @@ export default class RuanganRepository {
   static async findRuangan(uuid) {
     const ruangan = await Ruangan.findOne({ where: { uuid } });
     if (!ruangan) {
-      throw new NotFoundException(`Ruangan with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return ruangan;
   }
@@ -72,7 +72,9 @@ export default class RuanganRepository {
     const result = await db.transaction(async (tr) => {
       const ruangan = await this.findRuangan(uuid);
       if (data.code) {
-        await this.findRuanganByCode(data.code);
+        if (data.code != ruangan.code) {
+          await this.findRuanganByCode(data.code);
+        }
       }
       const updatedRuangan = await ruangan.update(
         data,

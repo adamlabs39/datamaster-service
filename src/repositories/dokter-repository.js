@@ -46,7 +46,7 @@ export default class DokterRepository {
   static async findDokter(uuid) {
     const dokter = await Dokter.findOne({ where: { uuid } });
     if (!dokter) {
-      throw new NotFoundException(`Dokter with UUID ${uuid} not found`, 404);
+      throw new NotFoundException(`ID yang diminta tidak ditemukan`, 404);
     }
     return dokter;
   }

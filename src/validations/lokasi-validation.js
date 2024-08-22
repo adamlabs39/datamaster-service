@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   codeRequired,
-  codeSatuSehatRequired,
   descriptionRequired,
   emailInvalid,
   emailRequired,
@@ -28,7 +27,6 @@ export default class LokasiValidation {
     url: z.string().min(1).url(urlInvalid).optional().nullable(),
     status_oprasional: z.string().min(1).max(255).optional().nullable(),
     organization_uuid: z.string().uuid("Organization UUID required"),
-    satu_sehat_id: z.string().min(1, codeSatuSehatRequired).max(255),
     location_type: z
       .string()
       .min(1, "location_type required")
@@ -77,11 +75,6 @@ export default class LokasiValidation {
     url: z.string().min(1).url(urlInvalid).optional().nullable(),
     status_oprasional: z.string().min(1).max(255).optional().nullable(),
     organization_uuid: z.string().uuid("Organization UUID required").optional(),
-    satu_sehat_id: z
-      .string()
-      .min(1, "satu_sehat_id required")
-      .max(255)
-      .optional(),
     location_type: z
       .string()
       .min(1, "location_type required")

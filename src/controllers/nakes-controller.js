@@ -11,7 +11,6 @@ export default class NakesController {
       const newNakes = await NakesService.createNakes(body);
       res.status(201).json(newNakes);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

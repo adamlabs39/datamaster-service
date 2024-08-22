@@ -2,8 +2,8 @@ import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
 
-const Dokter = db.define(
-  "Dokter",
+const Practitioner = db.define(
+  "Practitioner",
   {
     id: {
       type: DataTypes.INTEGER,
@@ -22,25 +22,6 @@ const Dokter = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
-    // kode HFIS
-    code_bpjs: {
-      type: DataTypes.STRING(255),
-      unique: true,
-      allowNull: false,
-    },
-    code_antrian: {
-      type: DataTypes.STRING(255),
-      unique: true,
-      allowNull: false,
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
-    title: {
-      type: DataTypes.STRING(25),
-      allowNull: true,
-    },
     sip: {
       type: DataTypes.STRING(255),
       allowNull: false,
@@ -49,28 +30,49 @@ const Dokter = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    lokasi_uuid: {
-      type: DataTypes.UUID,
+    // kode HFIS
+    code_bpjs: {
+      type: DataTypes.STRING(255),
+      unique: true,
       allowNull: false,
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
-      unique: true,
-      allowNull: false,
+      allowNull: true,
     },
-    nik: {
-      type: DataTypes.STRING(255),
-      unique: true,
-      allowNull: false,
-    },
-    tanggal_lahir: {
-      type: DataTypes.DATEONLY,
-      allowNull: false,
-    },
-    gender: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
+
+    // code_antrian: {
+    //   type: DataTypes.STRING(255),
+    //   unique: true,
+    //   allowNull: false,
+    // },
+    // name: {
+    //   type: DataTypes.STRING(255),
+    //   allowNull: false,
+    // },
+    // title: {
+    //   type: DataTypes.STRING(25),
+    //   allowNull: true,
+    // },
+
+    // lokasi_uuid: {
+    //   type: DataTypes.UUID,
+    //   allowNull: false,
+    // },
+
+    // nik: {
+    //   type: DataTypes.STRING(255),
+    //   unique: true,
+    //   allowNull: false,
+    // },
+    // tanggal_lahir: {
+    //   type: DataTypes.DATEONLY,
+    //   allowNull: false,
+    // },
+    // gender: {
+    //   type: DataTypes.STRING(100),
+    //   allowNull: false,
+    // },
     status: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
@@ -89,14 +91,9 @@ const Dokter = db.define(
     },
   },
   {
-    tableName: "dokter",
-    indexes: [
-      {
-        fields: ["name"],
-      },
-    ],
+    tableName: "practitioner",
     underscored: true,
   }
 );
 
-export default Dokter;
+export default Practitioner;

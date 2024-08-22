@@ -57,8 +57,7 @@ const Organization = db.define(
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
-      unique: true,
-      allowNull: false,
+      allowNull: true,
     },
     status: {
       type: DataTypes.BOOLEAN,

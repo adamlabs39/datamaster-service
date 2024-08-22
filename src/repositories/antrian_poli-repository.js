@@ -82,10 +82,7 @@ export default class AntrianPoliRepository {
   static async findAntrianPoli(uuid) {
     const antrianPoli = await AntrianPoli.findOne({ where: { uuid } });
     if (!antrianPoli) {
-      throw new NotFoundException(
-        `Antrian Poli with UUID ${uuid} not found`,
-        404
-      );
+      throw new NotFoundException();
     }
     return antrianPoli;
   }
@@ -95,7 +92,9 @@ export default class AntrianPoliRepository {
     const result = await db.transaction(async (tr) => {
       const antrianPoli = await this.findAntrianPoli(uuid);
       if (data.lokasi_uuid) {
-        await this.findAntrianPoliByLokasiUuid(data.lokasi_uuid);
+        if (data.lokasi_uuid != antrianPoli.lokasi_uuid) {
+          await this.findAntrianPoliByLokasiUuid(data.lokasi_uuid);
+        }
       }
       const updatedAntrianPoli = await antrianPoli.update(
         data,

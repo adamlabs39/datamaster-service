@@ -5,7 +5,6 @@ import ICD9 from "../models/icd9-model.js";
 import Organization from "../models/organization-model.js";
 import Lokasi from "../models/lokasi-model.js";
 import Penjamin from "../models/penjamin-model.js";
-import Dokter from "../models/dokter-model.js";
 import Diagnosis from "../models/diagnosis-model.js";
 import Tindakan from "../models/tindakan-model.js";
 import Tarif from "../models/tarif-model.js";
@@ -13,12 +12,20 @@ import KategoriRuangan from "../models/kategori_ruangan-model.js";
 import Ruangan from "../models/ruangan-model.js";
 import Surat from "../models/surat-model.js";
 import User from "../models/user-model.js";
-import Nakes from "../models/nakes-model.js";
 import AntrianPoli from "../models/antrian_poli-model.js";
 import Bed from "../models/bed-model.js";
 import db from "./database.js";
 import { Op, where } from "sequelize";
 import bcrypt from "bcrypt";
+import MainMenu from "../models/main_menu-model.js";
+import SubMenu from "../models/sub_menu-model.js";
+import Practitioner from "../models/dokter-model.js";
+import ActionMenu from "../models/action_menu-model.js";
+import TindakanTarif from "../models/tindakan_tarif-model.js";
+import TarifRuangan from "../models/tarif_ruangan-model.js";
+import TarifPenjamin from "../models/tarif_penjamin-model.js";
+import TarifKomponenTindakan from "../models/tarif_komponen_tindakan-model.js";
+import Pegawai from "../models/nakes-model.js";
 
 export default async function syncDB() {
   try {
@@ -33,7 +40,6 @@ export default async function syncDB() {
       Organization,
       Lokasi,
       Penjamin,
-      Dokter,
       Diagnosis,
       Tindakan,
       Tarif,
@@ -41,10 +47,18 @@ export default async function syncDB() {
       Ruangan,
       Surat,
       User,
-      Nakes,
+      Pegawai,
       AntrianPoli,
       Bed,
       User,
+      MainMenu,
+      SubMenu,
+      Practitioner,
+      ActionMenu,
+      TindakanTarif,
+      TarifRuangan,
+      TarifPenjamin,
+      TarifKomponenTindakan,
     ];
 
     await db.transaction(async (tr) => {
@@ -53,8 +67,8 @@ export default async function syncDB() {
         where: {
           [Op.and]: [
             {
-              email: "alliano@gmail.com",
-              username: "alliano-dev",
+              email: "habib@gmail.com",
+              username: "habib-dev",
             },
           ],
         },
@@ -62,15 +76,15 @@ export default async function syncDB() {
           faskes_uuid: "01916de0-795c-7450-a68f-17f8bc5642fc",
           role_uuid: "9d403ufjh43ufh3uf8430ihf",
           // dokter_uuid: "coijr0i3nh0uc30hfjij3ci",
-          name: "alliano",
+          name: "habib",
           phone: "0811341082934",
-          email: "alliano@gmail.com",
-          username: "alliano-dev",
+          email: "habib@gmail.com",
+          username: "habib-dev",
           password: await bcrypt.hash("secreet_pass", 10),
           inventory_medis: true,
           inventory_non_medis: true,
           token:
-            "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlVXVpZCI6IjAxOTE1YTI2LWI0MjAtN2VjOC1hYzc4LWJiZjgwYTMxMjU2ZiIsInVzZXJuYW1lIjoiYWxsaWFuby1kZXYiLCJmYXNrZXNVdWlkIjoiOWQ0MDN1ZmpoNDN1ZmgzdWY4NDMwaWhmIiwidXNlclV1aWQiOiIwMTkxNWEyNi1iNDJlLTcyODAtOTc1ZC0yMGEwNjNjZDI1NDEiLCJpYXQiOjE3MjQxMzQ3NjMsImV4cCI6MTcyNDE0NTU2MywiaXNzIjoiYXV0aGVudGljYXRpb24tc2VyaXZpY2UifQ.VtxG20POdBL-EO9ImszuvQUFwbivLGd-SZfDD1Zjsg8vw5_LJkEmPFO5Kp9Re6nL3OCGpCl0UjjPYi2Wa4vtHaYZsoP_aS7ThImeg8KS920QqMc4u8Yzhj5IzNwEkON2tUEhugEeCghJgyq4fftMB89DsXwhwtkPSpRXXqG4Yh8O8k2-Mxittu_r_UkzZOZz9T0G7q3XmBaUSyAtr9SlSz7QuLIrhRfLBSKNQXf0GBKyIdTySbSU60Pg9T3Mrk1AzgNqCOOJryMGZUiKPZ05Sp4OgQT0qTo7Znr1wEV6if79CKt8kdG60v4DnkUzfWoVhOF3gRaSg7qMC-F4SOeb_g",
+            "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlVXVpZCI6IjAxOTE3OTU5LWY5ZDktNzk5Zi1hOGE3LWFlZjk2YmM3YzdhMyIsInVzZXJuYW1lIjoiaGFiaWItZGV2IiwiZmFza2VzVXVpZCI6IjlkNDAzdWZqaDQzdWZoM3VmODQzMGloZiIsInVzZXJVdWlkIjoiMDE5MTc5NTktZmM5MS03Y2EwLTlkNGYtN2U3N2M3M2Y4MGU3IiwiaWF0IjoxNzI0MzE3ODQwLCJleHAiOjE3MjY5MDk4NDAsImlzcyI6ImF1dGhlbnRpY2F0aW9uLXNlcml2aWNlIn0.f1lUymDMagYxbNI-IbZoB9uiKiltrigarFg4cZXcbDggAIiTuiV4X0rg1pHisyBS86fE_gLN4nhrfpTCCYGyfg-r3DCKW1mxqVqsLdb5bFVhlobP_YENmwkJ0rGjIjKj7El15KxwOrVea2hRdlvwSd6Q7VFkOafsO7W-Rgl8mTVpS1qFmlSLCu6u_sfTm4l4TUZppm8-42w4IYrMfINBw6zm2sb2TiCFCGyHDgzcCvnHniK3xnegJdkmnlzhJvR9MAzrVUL6yvYDGS2VS5pEcGOFfdoVtOMG-lLvHWrhnz1Mnt-J4sH9IwCYrYEa3k4koBSQ4xJ7QS_zcjWyD6VO-A",
           status: true,
         },
       });

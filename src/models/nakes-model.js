@@ -2,8 +2,8 @@ import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
 
-const Nakes = db.define(
-  "Nakes",
+const Pegawai = db.define(
+  "Pegawai",
   {
     id: {
       type: DataTypes.INTEGER,
@@ -26,26 +26,25 @@ const Nakes = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    satu_sehat_id: {
-      type: DataTypes.STRING(255),
-      unique: true,
-      allowNull: false,
-    },
     nik: {
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+    },
+    tipe: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    title: {
+      type: DataTypes.STRING(25),
+      allowNull: true,
     },
     tanggal_lahir: {
       type: DataTypes.DATEONLY,
       allowNull: false,
     },
     gender: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
-    str: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.STRING(15),
       allowNull: false,
     },
     status: {
@@ -66,10 +65,10 @@ const Nakes = db.define(
     },
   },
   {
-    tableName: "nakes",
+    tableName: "pegawai",
     indexes: [{ fields: ["name"] }],
     underscored: true,
   }
 );
 
-export default Nakes;
+export default Pegawai;

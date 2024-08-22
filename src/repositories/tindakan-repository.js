@@ -63,7 +63,7 @@ export default class TindakanRepository {
   static async findTindakan(uuid) {
     const tindakan = await Tindakan.findOne({ where: { uuid } });
     if (!tindakan) {
-      throw new NotFoundException(`Tindakan with UUID ${uuid} not found`, 404);
+      throw new NotFoundException();
     }
     return tindakan;
   }

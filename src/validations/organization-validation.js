@@ -1,17 +1,13 @@
 import { z } from "zod";
 import {
-  addressCityRequired,
   addressRequired,
   codeMaxLength,
   codeRequired,
   emailInvalid,
   emailRequired,
   faskesUuidRequired,
-  nameMaxLength,
   nameRequired,
-  phoneMaxLength,
   phoneRequired,
-  postalCodeRequired,
   statusRequired,
   urlInvalid,
 } from "./message-validation-error.js";
@@ -28,7 +24,6 @@ export default class OrganizationValidation {
     status: z.boolean(statusRequired),
     part_of_name: z.string().min(1).max(255).optional().nullable(),
     part_of: z.string().min(1).max(255).optional().nullable(),
-    satu_sehat_id: z.string().min(1).max(255),
   });
 
   static UPDATE = z.object({
@@ -51,6 +46,5 @@ export default class OrganizationValidation {
     status: z.boolean(statusRequired).optional(),
     part_of_name: z.string().min(1).max(255).optional().nullable(),
     part_of: z.string().min(1).max(255).optional().nullable(),
-    satu_sehat_id: z.string().min(1).max(255).optional(),
   });
 }
