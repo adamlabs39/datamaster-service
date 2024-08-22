@@ -30,7 +30,6 @@ const Practitioner = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    // kode HFIS
     code_bpjs: {
       type: DataTypes.STRING(255),
       unique: true,
@@ -40,39 +39,6 @@ const Practitioner = db.define(
       type: DataTypes.STRING(255),
       allowNull: true,
     },
-
-    // code_antrian: {
-    //   type: DataTypes.STRING(255),
-    //   unique: true,
-    //   allowNull: false,
-    // },
-    // name: {
-    //   type: DataTypes.STRING(255),
-    //   allowNull: false,
-    // },
-    // title: {
-    //   type: DataTypes.STRING(25),
-    //   allowNull: true,
-    // },
-
-    // lokasi_uuid: {
-    //   type: DataTypes.UUID,
-    //   allowNull: false,
-    // },
-
-    // nik: {
-    //   type: DataTypes.STRING(255),
-    //   unique: true,
-    //   allowNull: false,
-    // },
-    // tanggal_lahir: {
-    //   type: DataTypes.DATEONLY,
-    //   allowNull: false,
-    // },
-    // gender: {
-    //   type: DataTypes.STRING(100),
-    //   allowNull: false,
-    // },
     status: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

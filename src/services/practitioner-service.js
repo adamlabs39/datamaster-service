@@ -1,6 +1,5 @@
-import DokterRepository from "../repositories/dokter-repository.js";
 import { parseData } from "../helpers/date-parsing.js";
-import DokterValidation from "../validations/dokter-validation.js";
+import PractitionerValidation from "../validations/practitioner-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import DatabaseException from "../errors/database-exception.js";
@@ -8,16 +7,14 @@ import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
 import SatuSehatId from "../helpers/axios-instance.js";
+import PractitionerRepository from "../repositories/practitioner-repository.js";
 
-export default class DokterService {
-  // Create a new Dokter
-  static async createDokter(data) {
-    // // Fungsi untuk mengonversi data sesuai schema
+export default class PractitionerService {
+  static async createPractitioner(data) {
     const resultParsing = parseData(data);
 
-    // // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
-      DokterValidation.CREATE,
+      PractitionerValidation.CREATE,
       resultParsing
     );
 
@@ -30,23 +27,22 @@ export default class DokterService {
 
     try {
       const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
-      console.log(satu_sehat_id);
       await NakesRepository.addNakes({ ...data, satu_sehat_id });
-      // Create a new Dokter
-      await DokterRepository.addDokter(data);
-      return successResponse("Dokter berhasil dibuat!");
+
+      await PractitionerRepository.addPractitioner(data);
+      return successResponse("Data berhasil disimpan!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Update a Dokter by UUID
-  static async updateDokter(uuid, data) {
+  // Update a Practitioner by UUID
+  static async updatePractitioner(uuid, data) {
     // const resultParsing = parseData(data);
 
     // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
-      DokterValidation.UPDATE,
+      PractitionerValidation.UPDATE,
       data
     );
 
@@ -58,40 +54,47 @@ export default class DokterService {
     }
 
     try {
-      await DokterRepository.updateDokter(uuid, data);
-      return successResponse("Dokter berhasil diubah!");
+      await PractitionerRepository.updatePractitioner(uuid, data);
+      return successResponse("Data berhasil diubah!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Get all Dokter
-  static async getAllDokter(page, pageSize) {
+  // Get all Practitioner
+  static async getAllPractitioner(page, pageSize) {
     try {
-      const result = await DokterRepository.getAllDokter(page, pageSize);
-      return successResponse("Dokter berhasil didapatkan!", result.dokterList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
+      const result = await PractitionerRepository.getAllPractitioner(
+        page,
+        pageSize
+      );
+      return successResponse(
+        "Practitioner berhasil didapatkan!",
+        result.practitionerList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Export all Dokter
-  static async exportDokter() {
+  // Export all Practitioner
+  static async exportPractitioner() {
     try {
-      const result = await DokterRepository.exportDokter();
+      const result = await PractitionerRepository.exportPractitioner();
       return successResponse("Export data berhasil", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Import all Dokter
-  static async importDokter(filePath) {
+  // Import all Practitioner
+  static async importPractitioner(filePath) {
     let dataValid = [];
     let error = [];
 
@@ -135,15 +138,15 @@ export default class DokterService {
           continue;
         }
         if (!name || name == undefined) {
-          error.push("Name Dokter Pada Baris " + (no + 1) + " Kosong ");
+          error.push("Name Practitioner Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!sip || sip == undefined) {
-          error.push("SIP Dokter Pada Baris " + (no + 1) + " Kosong ");
+          error.push("SIP Practitioner Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!str || str == undefined) {
-          error.push("SIP Dokter Pada Baris " + (no + 1) + " Kosong ");
+          error.push("SIP Practitioner Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!lokasi_uuid || lokasi_uuid == undefined) {
@@ -155,21 +158,21 @@ export default class DokterService {
           continue;
         }
         if (!NIK || NIK == undefined) {
-          error.push("NIK Dokter Pada Baris " + (no + 1) + " Kosong ");
+          error.push("NIK Practitioner Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!tanggal_lahir || tanggal_lahir == undefined) {
           error.push(
-            "Tanggal Lahir Dokter Pada Baris " + (no + 1) + " Kosong "
+            "Tanggal Lahir Practitioner Pada Baris " + (no + 1) + " Kosong "
           );
           continue;
         }
         if (!gender || gender == undefined) {
-          error.push("Gender Dokter Pada Baris " + (no + 1) + " Kosong ");
+          error.push("Gender Practitioner Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (status == undefined) {
-          error.push("Status Dokter Pada Baris " + (no + 1) + " Kosong ");
+          error.push("Status Practitioner Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
 
@@ -209,7 +212,7 @@ export default class DokterService {
       const resultParsing = parseData(dataValid[i]);
 
       const validationResult = ZodValidator.validate(
-        DokterValidation.CREATE,
+        PractitionerValidation.CREATE,
         resultParsing
       );
 
@@ -220,8 +223,10 @@ export default class DokterService {
       let messageInsert = [];
       // Proses data yang valid
       for (let i = 0; i < dataValidZod.length; i++) {
-        await DokterRepository.addDokter(dataValidZod[i]);
-        messageInsert.push("Dokter Baris " + (i + 1) + " Berhasil Diimport");
+        await PractitionerRepository.addPractitioner(dataValidZod[i]);
+        messageInsert.push(
+          "Practitioner Baris " + (i + 1) + " Berhasil Diimport"
+        );
       }
 
       // Mengembalikan respons dengan informasi sukses dan error
@@ -231,47 +236,55 @@ export default class DokterService {
     }
   }
 
-  // Get all Dokter aktif
-  static async getAllDokterAktif() {
+  // Get all Practitioner aktif
+  static async getAllPractitionerAktif() {
     try {
-      const result = await DokterRepository.getAllDokterAktif();
-      return successResponse("Dokter berhasil didapatkan!", result);
+      const result = await PractitionerRepository.getAllPractitionerAktif();
+      return successResponse("Practitioner berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Find a Dokter by UUID
-  static async getDokterById(uuid) {
+  // Find a Practitioner by UUID
+  static async getPractitionerById(uuid) {
     try {
-      const dokter = await DokterRepository.findDokter(uuid);
-      return successResponse("Dokter berhasil didapatkan!", dokter);
+      const practitioner = await PractitionerRepository.findPractitioner(uuid);
+      return successResponse("Practitioner berhasil didapatkan!", practitioner);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Delete a Dokter by UUID
-  static async searchDokter(query, page, pageSize) {
+  // Delete a Practitioner by UUID
+  static async searchPractitioner(query, page, pageSize) {
     try {
-      const result = await DokterRepository.searchDokter(query, page, pageSize);
+      const result = await PractitionerRepository.searchPractitioner(
+        query,
+        page,
+        pageSize
+      );
 
-      return successResponse("Dokter berhasil didapatkan!", result.dokterList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
+      return successResponse(
+        "Practitioner berhasil didapatkan!",
+        result.practitionerList,
+        {
+          currentPage: result.paginationInfo.currentPage,
+          totalPages: result.paginationInfo.totalPages,
+          limit: result.paginationInfo.limit,
+          totalItems: result.totalItems,
+        }
+      );
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Delete a Dokter by UUID
-  static async deleteDokter(uuid) {
+  // Delete a Practitioner by UUID
+  static async deletePractitioner(uuid) {
     try {
-      await DokterRepository.deleteDokter(uuid);
-      return successResponse("Dokter berhasil dihapus!");
+      await PractitionerRepository.deletePractitioner(uuid);
+      return successResponse("Practitioner berhasil dihapus!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
