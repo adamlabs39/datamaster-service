@@ -54,11 +54,6 @@ export default class TindakanRepository {
     });
   }
 
-  static async importTindakan(data) {
-    // proses input to db
-    return true;
-  }
-
   // Find a Tindakan by UUID
   static async findTindakan(uuid) {
     const tindakan = await Tindakan.findOne({ where: { uuid } });

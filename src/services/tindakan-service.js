@@ -17,19 +17,11 @@ export default class TindakanService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // Create a new Tindakan
-      await TindakanRepository.addTindakan(data);
-      return successResponse("Tindakan berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await TindakanRepository.addTindakan(data);
+    return successResponse("Data berhasil disimpan");
   }
 
   // Update a Tindakan by UUID
@@ -41,29 +33,16 @@ export default class TindakanService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-
-    try {
-      // Update the existing Tindakan
-      await TindakanRepository.updateTindakan(uuid, data);
-      return successResponse("Tindakan berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await TindakanRepository.updateTindakan(uuid, data);
+    return successResponse("Data berhasil diedit");
   }
 
   // Export all Tindakan
   static async exportTindakan() {
-    try {
-      const result = await TindakanRepository.exportTindakan();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await TindakanRepository.exportTindakan();
+    return successResponse("Data berhasil di export", result);
   }
 
   // Import all Tindakan
@@ -165,72 +144,42 @@ export default class TindakanService {
 
   // Get all Tindakan
   static async getAllTindakan(page, pageSize) {
-    try {
-      const result = await TindakanRepository.getAllTindakan(page, pageSize);
-      return successResponse(
-        "Tindakan berhasil didapatkan!",
-        result.tindakanList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await TindakanRepository.getAllTindakan(page, pageSize);
+    return successResponse("Data berhasil ditampilkan", result.tindakanList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Get all Tindakan
   static async getAllTindakanAktif() {
-    try {
-      const result = await TindakanRepository.getAllTindakanAktif();
-      return successResponse("Tindakan berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await TindakanRepository.getAllTindakanAktif();
+    return successResponse("Data berhasil ditampilkan", result);
   }
 
   // Find a Tindakan by UUID
   static async getTindakanById(uuid) {
-    try {
-      const tindakan = await TindakanRepository.findTindakan(uuid);
-      return successResponse("Tindakan berhasil didapatkan!", tindakan);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const tindakan = await TindakanRepository.findTindakan(uuid);
+    return successResponse("Data berhasil ditampilkan", tindakan);
   }
 
   static async searchTindakan(query, page, pageSize) {
-    try {
-      const result = await TindakanRepository.searchTindakan(
-        query,
-        page,
-        pageSize
-      );
-      return successResponse(
-        "Tindakan berhasil didapatkan!",
-        result.tindakanList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await TindakanRepository.searchTindakan(
+      query,
+      page,
+      pageSize
+    );
+    return successResponse("Data berhasil ditampilkan!", result.tindakanList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Delete a Tindakan by UUID
   static async deleteTindakan(uuid) {
-    try {
-      await TindakanRepository.deleteTindakan(uuid);
-      return successResponse("Tindakan berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await TindakanRepository.deleteTindakan(uuid);
+    return successResponse("Data berhasil dihapus!");
   }
 }
