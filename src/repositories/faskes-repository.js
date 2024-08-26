@@ -2,7 +2,7 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Faskes from "../models/faskes-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import DatabaseException from "../errors/database-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class FaskesRepository {
   // Create a new Faskes
@@ -20,12 +20,10 @@ export default class FaskesRepository {
   static async findFaskesByCode(code) {
     const faskes = await Faskes.findOne({ where: { code: code } });
     if (faskes) {
-      throw new DatabaseException(`Code Faskes sudah terdaftar`, 409);
+      throw new ConflictException();
     }
 
     return !faskes;
-
-    // return organization;
   }
 
   static async getAllFaskesAktif() {
@@ -44,21 +42,6 @@ export default class FaskesRepository {
       },
     });
   }
-
-  static async importFaskes(data) {
-    // proses input to db
-    return true;
-  }
-
-  // // Get all Faskes
-  // static async getAllFaskes() {
-  //   const faskesList = await Faskes.findAll({
-  //     where: {
-  //       deletedAt: null,
-  //     },
-  //   });
-  //   return faskesList;
-  // }
 
   static async getAllFaskes(page, limit) {
     const offset = (page - 1) * limit;

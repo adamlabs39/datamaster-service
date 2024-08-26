@@ -2,7 +2,6 @@ import FaskesValidation from "../validations/faskes-validation.js";
 import FaskesRepository from "../repositories/faskes-repository.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -16,18 +15,10 @@ export default class FaskesService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ error: validationResult.errors });
     }
-
-    try {
-      await FaskesRepository.addFaskes(data);
-      return successResponse("Faskes berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await FaskesRepository.addFaskes(data);
+    return successResponse("Data berhasil disimpan");
   }
 
   // Update a Faskes by UUID
@@ -37,65 +28,39 @@ export default class FaskesService {
       data
     );
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ error: validationResult.errors });
     }
-
-    try {
-      await FaskesRepository.updateFaskes(uuid, data);
-      return successResponse("Faskes berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await FaskesRepository.updateFaskes(uuid, data);
+    return successResponse("Data berhasil diedit");
   }
 
   // Get all Faskes
   static async getAllFaskes(page, pageSize) {
-    try {
-      const pages = Number(page) || 1;
-      const limit = Number(pageSize) || 10;
-      const result = await FaskesRepository.getAllFaskes(pages, limit);
-      return successResponse("Faskes berhasil didapatkan!", result.faskesList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const pages = Number(page) || 1;
+    const limit = Number(pageSize) || 10;
+    const result = await FaskesRepository.getAllFaskes(pages, limit);
+    return successResponse("Data berhasil ditampilkan", result.faskesList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
   // Get all Faskes
   static async getAllFaskesAktif() {
-    try {
-      const result = await FaskesRepository.getAllFaskesAktif();
-      return successResponse("Faskes berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await FaskesRepository.getAllFaskesAktif();
+    return successResponse("Data berhasil ditampilkan", result);
   }
 
   // Find a Faskes by UUID
   static async getFaskesById(uuid) {
-    try {
-      const faskes = await FaskesRepository.findFaskes(uuid);
-
-      return successResponse("Faskes ditemukan!", faskes);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const faskes = await FaskesRepository.findFaskes(uuid);
+    return successResponse("Data berhasil ditampilkan", faskes);
   }
 
   // Export all Faskes
   static async exportFaskes() {
-    try {
-      const result = await FaskesRepository.exportFaskes();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await FaskesRepository.exportFaskes();
+    return successResponse("Data berhasil di export", result);
   }
 
   static async importFaskes(filePath) {
@@ -138,14 +103,13 @@ export default class FaskesService {
 
       if (error.length > 0) {
         return {
-          success: false,
           message: "Import data gagal",
           total_error: error.length,
           errors: error,
         };
       }
     } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
+      throw new Error(`Error: ${error.message}`);
     }
 
     let dataValidZod = [];
@@ -158,55 +122,36 @@ export default class FaskesService {
 
       dataValidZod.push(validationResult);
     }
-
-    try {
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await FaskesRepository.addFaskes(dataValidZod[i]);
-      }
-
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse("Data berhasil diimport!");
-    } catch (error) {
-      // console.log(error);
-      throw new DatabaseException(error.message, error.statusCode);
+    // Proses data yang valid
+    for (let i = 0; i < dataValidZod.length; i++) {
+      await FaskesRepository.addFaskes(dataValidZod[i]);
     }
+
+    // Mengembalikan respons dengan informasi sukses dan error
+    return successResponse("Data berhasil di import");
   }
 
   // Search a Faskes by Name
   static async searchFaskes(query, page, pageSize) {
-    try {
-      const pages = Number(page) || 1;
-      const limit = Number(pageSize) || 10;
-      const result = await FaskesRepository.searchFaskes(query, pages, limit);
+    const pages = Number(page) || 1;
+    const limit = Number(pageSize) || 10;
+    const result = await FaskesRepository.searchFaskes(query, pages, limit);
 
-      return successResponse("Faskes berhasil didapatkan!", result.faskesList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    return successResponse("Data berhasil ditampilkan", result.faskesList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Delete a Faskes by UUID
   static async deleteFaskes(uuid) {
-    try {
-      await FaskesRepository.deleteFaskes(uuid);
-      return successResponse("Faskes berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await FaskesRepository.deleteFaskes(uuid);
+    return successResponse("Data berhasil dihapus");
   }
 
   static async restoreFaskes(uuid) {
-    try {
-      const result = await FaskesRepository.restoreFaskes(uuid);
-      return result;
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await FaskesRepository.restoreFaskes(uuid);
+    return result;
   }
 }

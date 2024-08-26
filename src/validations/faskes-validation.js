@@ -15,12 +15,20 @@ export default class FaskesValidation {
       .string({ required_error: nameRequired })
       .min(1, nameRequired)
       .max(255),
-    status: z.boolean(statusRequired),
+    status: z.boolean({ required_error: statusRequired }),
   });
 
   static UPDATE = z.object({
-    code: z.string().min(1, codeRequired).max(255).optional(),
-    name: z.string().min(1, nameRequired).max(255).optional(),
-    status: z.boolean(statusRequired).optional(),
+    code: z
+      .string({ required_error: codeRequired })
+      .min(1, codeRequired)
+      .max(255)
+      .optional(),
+    name: z
+      .string({ required_error: nameRequired })
+      .min(1, nameRequired)
+      .max(255)
+      .optional(),
+    status: z.boolean({ required_error: statusRequired }).optional(),
   });
 }
