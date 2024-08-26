@@ -8,7 +8,6 @@ import xlsx from "node-xlsx";
 import fs from "fs/promises";
 
 export default class SuratService {
-  // Create a new Surat
   static async createSurat(data) {
     // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
@@ -17,19 +16,10 @@ export default class SuratService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-
-    try {
-      // Create a new Surat
-      await SuratRepository.addSurat(data);
-      return successResponse("General Consent berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await SuratRepository.addSurat(data);
+    return successResponse("Data berhasil disimpan");
   }
 
   // Update a Surat by UUID
@@ -40,48 +30,26 @@ export default class SuratService {
       data
     );
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // Update the existing Surat
-      await SuratRepository.updateSurat(uuid, data);
-
-      return successResponse("General Consent berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await SuratRepository.updateSurat(uuid, data);
+    return successResponse("Data berhasil diedit!");
   }
 
   // Get all Surat
   static async getAllSurat(page, pageSize) {
-    try {
-      const result = await SuratRepository.getAllSurat(page, pageSize);
-      return successResponse(
-        "General Consent berhasil didapatkan!",
-        result.suratList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await SuratRepository.getAllSurat(page, pageSize);
+    return successResponse("Data berhasil ditampilkan", result.suratList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
   // Get all Surat
   static async getAllSuratAktif() {
-    try {
-      const result = await SuratRepository.getAllSuratAktif();
-      return successResponse("General Consent berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await SuratRepository.getAllSuratAktif();
+    return successResponse("Data berhasil ditampilkan", result);
   }
 
   // Export all Surat
@@ -201,35 +169,22 @@ export default class SuratService {
 
   // Find a Surat by UUID
   static async getSuratById(uuid) {
-    try {
-      const surat = await SuratRepository.findSurat(uuid);
-      return successResponse("Surat berhasil didapatkan!", surat);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const surat = await SuratRepository.findSurat(uuid);
+    return successResponse("Data berhasil ditampilkan", surat);
   }
 
   static async searchSurat(query, page, pageSize) {
-    try {
-      const result = await SuratRepository.searchSurat(query, page, pageSize);
-      return successResponse("Surat berhasil didapatkan!", result.suratList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await SuratRepository.searchSurat(query, page, pageSize);
+    return successResponse("Data berhasil ditampilkan", result.suratList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Delete a Surat by UUID
   static async deleteSurat(uuid) {
-    try {
-      await SuratRepository.deleteSurat(uuid);
-      return successResponse("Surat berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await SuratRepository.deleteSurat(uuid);
+    return successResponse("Data berhasil dihapus");
   }
 }

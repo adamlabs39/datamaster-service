@@ -2,6 +2,7 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Surat from "../models/surat-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class SuratRepository {
   // Create a new Surat
@@ -18,7 +19,7 @@ export default class SuratRepository {
   static async findSuratByCode(code) {
     const surat = await Surat.findOne({ where: { code: code } });
     if (surat) {
-      throw new DatabaseException(`Code Surat sudah terdaftar`, 409);
+      throw new ConflictException();
     }
 
     return !surat;
@@ -120,11 +121,6 @@ export default class SuratRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async importSurat(data) {
-    // proses input to db
-    return true;
   }
 
   // Delete a Surat by UUID

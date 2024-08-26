@@ -32,16 +32,8 @@ const Surat = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    kategori_surat: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
-    },
     isi_surat: {
       type: DataTypes.TEXT,
-      allowNull: false,
-    },
-    organization_uuid: {
-      type: DataTypes.UUID,
       allowNull: false,
     },
     status: {
