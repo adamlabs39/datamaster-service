@@ -17,19 +17,10 @@ export default class DiagnosisService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-
-    try {
-      // Create a new Diagnosis
-      await DiagnosisRepository.addDiagnosis(data);
-      return successResponse("Diagnosis berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await DiagnosisRepository.addDiagnosis(data);
+    return successResponse("Data berhasil disimpan!");
   }
 
   // Update a Diagnosis by UUID
@@ -41,57 +32,31 @@ export default class DiagnosisService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-
-    try {
-      // Update the existing Diagnosis
-      await DiagnosisRepository.updateDiagnosis(uuid, data);
-      return successResponse("Diagnosis berhasil diupdate!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await DiagnosisRepository.updateDiagnosis(uuid, data);
+    return successResponse("Data berhasil diedit");
   }
 
   // Get all Diagnosis
   static async getAllDiagnosis(page, pageSize) {
-    try {
-      const result = await DiagnosisRepository.getAllDiagnosis(page, pageSize);
-      return successResponse(
-        "Diagnosis berhasil didapatkan!",
-        result.diagnosisList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await DiagnosisRepository.getAllDiagnosis(page, pageSize);
+    return successResponse("Data berhasil ditampilkan", result.diagnosisList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
   // Get all Diagnosis
   static async getAllDiagnosisAktif() {
-    try {
-      const result = await DiagnosisRepository.getAllDiagnosisAktif();
-      return successResponse("Diagnosis berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await DiagnosisRepository.getAllDiagnosisAktif();
+    return successResponse("Data berhasil ditampilkan", result);
   }
 
   // Export all Diagnosis
   static async exportDiagnosis() {
-    try {
-      const result = await DiagnosisRepository.exportDiagnosis();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await DiagnosisRepository.exportDiagnosis();
+    return successResponse("Data berhasil di export", result);
   }
 
   // Import all Diagnosis
@@ -141,7 +106,6 @@ export default class DiagnosisService {
 
       if (error.length > 0) {
         return {
-          success: false,
           message: "Import data gagal",
           total_error: error.length,
           errors: error,
@@ -182,44 +146,27 @@ export default class DiagnosisService {
 
   // Find a Diagnosis by UUID
   static async getDiagnosisById(uuid) {
-    try {
-      const diagnosis = await DiagnosisRepository.findDiagnosis(uuid);
-      return successResponse("Diagnosis berhasil didapatkan!", diagnosis);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const diagnosis = await DiagnosisRepository.findDiagnosis(uuid);
+    return successResponse("Data berhasil ditampilkan", diagnosis);
   }
 
   // Delete a Diagnosis by UUID
   static async searchDiagnosis(query, page, pageSize) {
-    try {
-      const result = await DiagnosisRepository.searchDiagnosis(
-        query,
-        page,
-        pageSize
-      );
-      return successResponse(
-        "Diagnosis berhasil didapatkan!",
-        result.diagnosisList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await DiagnosisRepository.searchDiagnosis(
+      query,
+      page,
+      pageSize
+    );
+    return successResponse("Data berhasil ditampilkan!", result.diagnosisList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Delete a Diagnosis by UUID
   static async deleteDiagnosis(uuid) {
-    try {
-      await DiagnosisRepository.deleteDiagnosis(uuid);
-      return successResponse("Diagnosis berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await DiagnosisRepository.deleteDiagnosis(uuid);
+    return successResponse("Data berhasil dihapus!");
   }
 }

@@ -2,6 +2,7 @@ import { Sequelize } from "sequelize";
 import Diagnosis from "../models/diagnosis-model.js";
 import db from "../configurations/database.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class DiagnosisRepository {
   // Create a new Diagnosis
@@ -13,7 +14,6 @@ export default class DiagnosisRepository {
     });
 
     return result;
-    d;
   }
 
   static async exportDiagnosis() {
@@ -22,11 +22,6 @@ export default class DiagnosisRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async importDiagnosis(data) {
-    // proses input to db
-    return true;
   }
 
   static async getAllDiagnosisAktif() {
@@ -75,7 +70,7 @@ export default class DiagnosisRepository {
   static async findDiagnosisByCode(code) {
     const diagnosis = await Diagnosis.findOne({ where: { code: code } });
     if (diagnosis) {
-      throw new DatabaseException(`Code Diagnosis sudah terdaftar`, 409);
+      throw new ConflictException();
     }
 
     return !diagnosis;
