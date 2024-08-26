@@ -2,7 +2,7 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import DatabaseException from "../errors/database-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class KategoriRuanganRepository {
   // Create a new KategoriRuangan
@@ -49,11 +49,6 @@ export default class KategoriRuanganRepository {
     });
   }
 
-  static async importKategoriRuangan(data) {
-    // proses input to db
-    return true;
-  }
-
   static async getAllKategoriRuanganAktif() {
     return await KategoriRuangan.findAll({
       where: {
@@ -80,7 +75,7 @@ export default class KategoriRuanganRepository {
       where: { code: code },
     });
     if (kategoriRuangan) {
-      throw new DatabaseException(`Kategori Ruangan sudah terdaftar`, 409);
+      throw new ConflictException();
     }
     return !kategoriRuangan;
   }

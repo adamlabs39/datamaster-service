@@ -29,11 +29,11 @@ const KategoriRuangan = db.define(
     },
     name: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
     },
     status: {
       type: DataTypes.BOOLEAN,
-      allowNull: true,
+      allowNull: false,
     },
     createdAt: {
       type: DataTypes.BIGINT,

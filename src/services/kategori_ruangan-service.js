@@ -17,19 +17,10 @@ export default class KategoriRuanganService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-
-    try {
-      // Create a new KategoriRuangan
-      await KategoriRuanganRepository.addKategoriRuangan(data);
-      return successResponse("Kategori Ruangan berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await KategoriRuanganRepository.addKategoriRuangan(data);
+    return successResponse("Data berhasil disimpan");
   }
 
   // Update a KategoriRuangan by UUID
@@ -40,63 +31,40 @@ export default class KategoriRuanganService {
       data
     );
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // Update the existing KategoriRuangan
-      await KategoriRuanganRepository.updateKategoriRuangan(uuid, data);
-
-      return successResponse("Kategori Ruangan berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await KategoriRuanganRepository.updateKategoriRuangan(uuid, data);
+    return successResponse("Data berhasil diedit");
   }
 
   // Get all KategoriRuangan
   static async getAllKategoriRuangan(page, pageSize) {
-    try {
-      const result = await KategoriRuanganRepository.getAllKategoriRuangan(
-        page,
-        pageSize
-      );
-      return successResponse(
-        "Kategori Ruangan berhasil didapatkan!",
-        result.kategoriRuanganList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await KategoriRuanganRepository.getAllKategoriRuangan(
+      page,
+      pageSize
+    );
+    return successResponse(
+      "Data berhasil ditampilkan",
+      result.kategoriRuanganList,
+      {
+        page: result.paginationInfo.currentPage,
+        page_size: result.paginationInfo.limit,
+        total: result.totalItems,
+      }
+    );
   }
 
   // Get all KategoriRuangan
   static async getAllKategoriRuanganAktif() {
-    try {
-      const result =
-        await KategoriRuanganRepository.getAllKategoriRuanganAktif();
-      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await KategoriRuanganRepository.getAllKategoriRuanganAktif();
+    return successResponse("Data berhasil ditampilkan", result);
   }
 
   // Export all KategoriRuangan
   static async exportKategoriRuangan() {
-    try {
-      const result = await KategoriRuanganRepository.exportKategoriRuangan();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await KategoriRuanganRepository.exportKategoriRuangan();
+    return successResponse("Data berhasil di export", result);
   }
 
   // Import all KategoriRuangan
@@ -199,48 +167,33 @@ export default class KategoriRuanganService {
 
   // Find a KategoriRuangan by UUID
   static async getKategoriRuanganById(uuid) {
-    try {
-      const kategoriRuangan =
-        await KategoriRuanganRepository.findKategoriRuangan(uuid);
-      return successResponse(
-        "Kategori Ruangan berhasil didapatkan!",
-        kategoriRuangan
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const kategoriRuangan = await KategoriRuanganRepository.findKategoriRuangan(
+      uuid
+    );
+    return successResponse("Data berhasil ditampilkan!", kategoriRuangan);
   }
 
   // Search a Faskes by Name
   static async searchKategoriRuangan(query, page, pageSize) {
-    try {
-      const result = await KategoriRuanganRepository.searchKategoriRuangan(
-        query,
-        page,
-        pageSize
-      );
-      return successResponse(
-        "Kategori Ruangan berhasil didapatkan!",
-        result.kategoriRuanganList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await KategoriRuanganRepository.searchKategoriRuangan(
+      query,
+      page,
+      pageSize
+    );
+    return successResponse(
+      "Data berhasil ditampilkan",
+      result.kategoriRuanganList,
+      {
+        page: result.paginationInfo.currentPage,
+        page_size: result.paginationInfo.limit,
+        total: result.totalItems,
+      }
+    );
   }
 
   // Delete a KategoriRuangan by UUID
   static async deleteKategoriRuangan(uuid) {
-    try {
-      await KategoriRuanganRepository.deleteKategoriRuangan(uuid);
-      return successResponse("Kategori Ruangan berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await KategoriRuanganRepository.deleteKategoriRuangan(uuid);
+    return successResponse("Data berhasil dihapus!");
   }
 }
