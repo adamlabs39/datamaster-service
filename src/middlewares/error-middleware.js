@@ -39,7 +39,7 @@ const errorMiddleware = (error, request, response, next) => {
     response.status(404).json({
       // status: false,
       message: error.message,
-      errors: [{ type: "not found", message: error.message }],
+      errors: [{ type: "not found", message: "Data tidak ditemukan" }],
     });
   } else if (error instanceof DatabaseException) {
     response.status(error.statusCode).json({
