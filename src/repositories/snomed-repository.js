@@ -2,7 +2,7 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import SNOMED from "../models/snomed-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import DatabaseException from "../errors/database-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class SNOMEDRepository {
   // Create a new SNOMED
@@ -31,11 +31,6 @@ export default class SNOMEDRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async importSNOMED(data) {
-    // proses input to db
-    return true;
   }
 
   // Get all SNOMED
@@ -75,7 +70,7 @@ export default class SNOMEDRepository {
   static async findSNOMEDByCode(code) {
     const snomed = await SNOMED.findOne({ where: { code: code } });
     if (snomed) {
-      throw new DatabaseException(`Code SNOMED sudah terdaftar`, 409);
+      throw new ConflictException();
     }
 
     return !snomed;

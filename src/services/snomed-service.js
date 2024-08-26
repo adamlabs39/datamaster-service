@@ -17,19 +17,10 @@ export default class SNOMEDService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-
-    try {
-      // Create a new SNOMED
-      await SNOMEDRepository.addSNOMED(data);
-      return successResponse("SNOMED berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await SNOMEDRepository.addSNOMED(data);
+    return successResponse("Data berhasil disimpan");
   }
 
   // Update a SNOMED by UUID
@@ -41,53 +32,30 @@ export default class SNOMEDService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-
-    try {
-      // Update the existing SNOMED
-      await SNOMEDRepository.updateSNOMED(uuid, data);
-      return successResponse("SNOMED berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await SNOMEDRepository.updateSNOMED(uuid, data);
+    return successResponse("Data berhasil diedit");
   }
 
   // Get all SNOMED
   static async getAllSNOMED(page, pageSize) {
-    try {
-      const result = await SNOMEDRepository.getAllSNOMED(page, pageSize);
-      return successResponse("Kategori Ruangan berhasil didapatkan!", {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-        snomedList: result.snomedList,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await SNOMEDRepository.getAllSNOMED(page, pageSize);
+    return successResponse("Data berhasil ditampilkan", result.snomedList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
   // Get all SNOMED
   static async getAllSNOMEDAktif() {
-    try {
-      const result = await SNOMEDRepository.getAllSNOMEDAktif();
-      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await SNOMEDRepository.getAllSNOMEDAktif();
+    return successResponse("Data berhasil ditampilkan", result);
   }
   // Export all SNOMED
   static async exportSNOMED() {
-    try {
-      const result = await SNOMEDRepository.exportSNOMED();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await SNOMEDRepository.exportSNOMED();
+    return successResponse("Data berhasil di export", result);
   }
 
   // Import all SNOMED
@@ -137,7 +105,6 @@ export default class SNOMEDService {
 
       if (error.length > 0) {
         return {
-          success: false,
           message: "Import data gagal",
           total_error: error.length,
           errors: error,
@@ -181,31 +148,25 @@ export default class SNOMEDService {
 
   // Find a SNOMED by UUID
   static async getSNOMEDById(uuid) {
-    try {
-      const snomed = await SNOMEDRepository.findSNOMED(uuid);
-      return successResponse("SNOMED berhasil didapatkan!", snomed);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const snomed = await SNOMEDRepository.findSNOMED(uuid);
+    return successResponse("Data berhasil ditampilkan", snomed);
   }
 
   // Search a SNOMED by Name
-  static async searchSNOMED(query) {
-    try {
-      const snomed = await SNOMEDRepository.searchSNOMED(query);
-      return successResponse("SNOMED berhasil didapatkan!", snomed);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+  static async searchSNOMED(query, page, pageSize) {
+    const pages = Number(page) || 1;
+    const limit = Number(pageSize) || 10;
+    const result = await SNOMEDRepository.searchSNOMED(query, pages, limit);
+    return successResponse("Data berhasil ditampilkan", result.snomedList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Delete a SNOMED by UUID
   static async deleteSNOMED(uuid) {
-    try {
-      await SNOMEDRepository.deleteSNOMED(uuid);
-      return successResponse("SNOMED berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await SNOMEDRepository.deleteSNOMED(uuid);
+    return successResponse("Data berhasil dihapus!");
   }
 }
