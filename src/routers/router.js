@@ -19,6 +19,7 @@ import bedRouter from "./bed-router.js";
 import practitionerRouter from "./practitioner-router.js";
 import pegawaiRouter from "./pegawai-router.js";
 import mainMenuRouter from "./main_menu-router.js";
+import subMenuRouter from "./sub_menu-router.js";
 
 const router = express.Router();
 
@@ -42,5 +43,6 @@ router.use(antrianPoliRouter);
 router.use(pegawaiRouter);
 router.use(bedRouter);
 router.use(mainMenuRouter);
+router.use(subMenuRouter);
 
 export default router;
