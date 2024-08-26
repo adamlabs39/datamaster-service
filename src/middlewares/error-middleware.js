@@ -2,6 +2,7 @@ import { ZodError } from "zod";
 import NotFoundException from "../errors/notfound-exception.js";
 import ForbiddenException from "../errors/forbidden-exception.js";
 import DatabaseException from "../errors/database-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 /**
  * Error middleware ini akan digunakan untuk menangani berbagai error yang
@@ -16,9 +17,9 @@ const errorMiddleware = (error, request, response, next) => {
   // console.error("Error:", error);
 
   if (error instanceof ZodError) {
-    response.status(400).json({
-      status: false,
-      message: "Validation failed",
+    response.status(422).json({
+      // status: false,
+      message: "Data gagal disimpan",
       errors: error.errors.map((err) => ({
         field: err.path.join("."),
         message: err.message,
@@ -29,10 +30,16 @@ const errorMiddleware = (error, request, response, next) => {
       status: false,
       message: error.message,
     });
+  } else if (error instanceof ConflictException) {
+    response.status(error.statusCode).json({
+      message: error.message,
+      errors: [{ type: "conflict", message: "Data sudah ada" }],
+    });
   } else if (error instanceof NotFoundException) {
     response.status(404).json({
-      status: false,
+      // status: false,
       message: error.message,
+      errors: [{ type: "not found", message: error.message }],
     });
   } else if (error instanceof DatabaseException) {
     response.status(error.statusCode).json({
