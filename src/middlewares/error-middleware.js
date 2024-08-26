@@ -49,8 +49,13 @@ const errorMiddleware = (error, request, response, next) => {
   } else {
     // Untuk error yang tidak diketahui, kita kembalikan status 500
     response.status(500).json({
-      status: false,
       message: "Internal Server Error",
+      errors: [
+        {
+          type: "server error",
+          message: "Terjadi kesalahan diserver. Silahkan coba lagi nanti...",
+        },
+      ],
       // Jika dalam mode development, kita bisa menambahkan stack trace
       // ...(process.env.NODE_ENV === 'development' && { stack: error.stack })
     });
