@@ -2,7 +2,7 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import ICD9 from "../models/icd9-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import DatabaseException from "../errors/database-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class ICD9Repository {
   // Create a new ICD9
@@ -53,10 +53,7 @@ export default class ICD9Repository {
   static async findICD9ByCode(code) {
     const icd9 = await ICD9.findOne({ where: { code: code } });
     if (icd9) {
-      throw new DatabaseException(
-        `Data sudah ada atau konflik dengan aturan unik`,
-        409
-      );
+      throw new ConflictException();
     }
 
     return !ICD9;

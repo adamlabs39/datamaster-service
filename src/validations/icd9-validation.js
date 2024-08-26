@@ -7,8 +7,16 @@ import {
 
 export default class ICD9Validation {
   static CREATE = z.object({
-    code: z.string().trim().min(1, codeRequired).max(255),
-    name: z.string().trim().min(1, nameRequired).max(255),
+    code: z
+      .string({ required_error: codeRequired })
+      .trim()
+      .min(1, codeRequired)
+      .max(255),
+    name: z
+      .string({ required_error: nameRequired })
+      .trim()
+      .min(1, nameRequired)
+      .max(255),
     status: z.boolean(statusRequired),
   });
 
