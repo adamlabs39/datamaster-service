@@ -17,19 +17,11 @@ export default class LOINCService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // Create a new LOINC
-      await LOINCRepository.addLOINC(data);
-      return successResponse("LOINC berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await LOINCRepository.addLOINC(data);
+    return successResponse("Data berhasil disimpan");
   }
 
   // Update a LOINC by UUID
@@ -41,44 +33,26 @@ export default class LOINCService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-
-    try {
-      // Update the existing LOINC
-      await LOINCRepository.updateLOINC(uuid, data);
-      return successResponse("LOINC berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await LOINCRepository.updateLOINC(uuid, data);
+    return successResponse("Data berhasil diedit");
   }
 
   // Get all LOINC
   static async getAllLOINC(page, pageSize) {
-    try {
-      const result = await LOINCRepository.getAllLOINC(page, pageSize);
-      return successResponse("LOINC berhasil didapatkan!", result.loincList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await LOINCRepository.getAllLOINC(page, pageSize);
+    return successResponse("Data berhasil ditampilkan!", result.loincList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Export all LOINC
   static async exportLOINC() {
-    try {
-      const result = await LOINCRepository.exportLOINC();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await LOINCRepository.exportLOINC();
+    return successResponse("Data berhasil di export", result);
   }
 
   // Import all LOINC
@@ -172,46 +146,29 @@ export default class LOINCService {
 
   // Get all LOINC
   static async getAllLOINCAktif() {
-    try {
-      const result = await LOINCRepository.getAllLOINCAktif();
-      return successResponse("LOINC berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await LOINCRepository.getAllLOINCAktif();
+    return successResponse("Data berhasil ditampilkan", result);
   }
 
   // Find a LOINC by UUID
   static async getLOINCById(uuid) {
-    try {
-      const loinc = await LOINCRepository.findLOINC(uuid);
-      return successResponse("LOINC berhasil didapatkan!", loinc);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const loinc = await LOINCRepository.findLOINC(uuid);
+    return successResponse("Data berhasil ditampilkan", loinc);
   }
 
   // Search a LOINC by Name
   static async searchLOINC(query, page, pageSize) {
-    try {
-      const result = await LOINCRepository.searchLOINC(query, page, pageSize);
-      return successResponse("LOINC berhasil didapatkan!", result.loincList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await LOINCRepository.searchLOINC(query, page, pageSize);
+    return successResponse("Data berhasil ditampilkan", result.loincList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Delete a LOINC by UUID
   static async deleteLOINC(uuid) {
-    try {
-      await LOINCRepository.deleteLOINC(uuid);
-      return successResponse("LOINC berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await LOINCRepository.deleteLOINC(uuid);
+    return successResponse("Data berhasil dihapus");
   }
 }

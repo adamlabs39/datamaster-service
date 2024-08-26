@@ -2,6 +2,7 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import LOINC from "../models/loinc-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class LOINCRepository {
   // Create a new LOINC
@@ -52,7 +53,7 @@ export default class LOINCRepository {
   static async findLOINCByCode(code) {
     const loinc = await LOINC.findOne({ where: { code: code } });
     if (loinc) {
-      throw new DatabaseException(`Code LOINC sudah terdaftar`, 409);
+      throw new ConflictException();
     }
 
     return !loinc;
