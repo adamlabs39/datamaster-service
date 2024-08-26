@@ -15,9 +15,9 @@ import snomedRouter from "./snomed-router.js";
 import icd9Router from "./icd9-router.js";
 import authorizationMiddleware from "../middlewares/auth-middleware.js";
 import antrianPoliRouter from "./antrian_poli-router.js";
-import nakesRouter from "./nakes-router.js";
 import bedRouter from "./bed-router.js";
 import practitionerRouter from "./practitioner-router.js";
+import pegawaiRouter from "./pegawai-router.js";
 
 const router = express.Router();
 router.use(authorizationMiddleware);
@@ -37,7 +37,7 @@ router.use(loincRouter);
 router.use(snomedRouter);
 router.use(icd9Router);
 router.use(antrianPoliRouter);
-router.use(nakesRouter);
+router.use(pegawaiRouter);
 router.use(bedRouter);
 
 export default router;

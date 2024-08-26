@@ -6,7 +6,7 @@ import {
   titleInvalid,
 } from "./message-validation-error.js";
 
-export default class NakesValidation {
+export default class PegawaiValidation {
   static CREATE = z.object({
     name: z.string().min(1, nameRequired).max(255),
     nik: z.string().min(1, "NIK Required").max(255),

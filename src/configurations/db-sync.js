@@ -24,13 +24,12 @@ import TindakanTarif from "../models/tindakan_tarif-model.js";
 import TarifRuangan from "../models/tarif_ruangan-model.js";
 import TarifPenjamin from "../models/tarif_penjamin-model.js";
 import TarifKomponenTindakan from "../models/tarif_komponen_tindakan-model.js";
-import Pegawai from "../models/nakes-model.js";
 import Practitioner from "../models/practitioner-model.js";
+import Pegawai from "../models/pegawai-model.js";
 
 export default async function syncDB() {
   try {
     await db.authenticate();
-    // console.log("database connect...");
 
     const models = [
       SNOMED,

@@ -1,78 +1,78 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import NakesService from "../services/nakes-service.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import PegawaiService from "../services/pegawai-service.js";
 
-export default class NakesController {
-  static async createNakes(req, res, nextFunction) {
+export default class PegawaiController {
+  static async createPegawai(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-      const newNakes = await NakesService.createNakes(body);
-      res.status(201).json(newNakes);
+      const newPegawai = await PegawaiService.createPegawai(body);
+      res.status(201).json(newPegawai);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async updateNakes(req, res, nextFunction) {
+  static async updatePegawai(req, res, nextFunction) {
     try {
-      const updatedNakes = await NakesService.updateNakes(
+      const updatedPegawai = await PegawaiService.updatePegawai(
         req.params.uuid,
         req.body
       );
-      res.status(200).json(updatedNakes);
+      res.status(200).json(updatedPegawai);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getAllNakes(req, res, nextFunction) {
+  static async getAllPegawai(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
       const query = req.query.name;
 
       if (query) {
-        const nakesList = await NakesService.searchNakes(query, page, pageSize);
-        res.status(200).json(nakesList);
+        const pegawaiList = await PegawaiService.searchPegawai(query, page, pageSize);
+        res.status(200).json(pegawaiList);
       } else {
-        const nakesList = await NakesService.getAllNakes(page, pageSize);
-        res.status(200).json(nakesList);
+        const pegawaiList = await PegawaiService.getAllPegawai(page, pageSize);
+        res.status(200).json(pegawaiList);
       }
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getNakesAktif(req, res, nextFunction) {
+  static async getPegawaiAktif(req, res, nextFunction) {
     try {
-      const nakesList = await NakesService.getAllNakesAktif();
-      res.status(200).json(nakesList);
+      const pegawaiList = await PegawaiService.getAllPegawaiAktif();
+      res.status(200).json(pegawaiList);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getNakesById(req, res, nextFunction) {
+  static async getPegawaiById(req, res, nextFunction) {
     try {
-      const nakes = await NakesService.getNakesById(req.params.uuid);
-      res.status(200).json(nakes);
+      const pegawai = await PegawaiService.getPegawaiById(req.params.uuid);
+      res.status(200).json(pegawai);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async importNakes(req, res, nextFunction) {
+  static async importPegawai(req, res, nextFunction) {
     try {
       // Periksa apakah req.file ada dan memiliki path yang valid
       if (!req.file || !req.file.path) {
         // Kembalikan pesan error jika file tidak ditemukan
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException();
       }
 
       // Proses file dengan layanan
-      const result = await NakesService.importNakes(req.file.path);
+      const result = await PegawaiService.importPegawai(req.file.path);
 
       // Hapus file setelah proses selesai
       await deleteFile(req.file.path);
@@ -88,19 +88,19 @@ export default class NakesController {
     }
   }
 
-  static async exportNakes(req, res, nextFunction) {
+  static async exportPegawai(req, res, nextFunction) {
     try {
-      const data = await NakesService.exportNakes();
+      const data = await PegawaiService.exportPegawai();
       res.status(200).json(data);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async deleteNakes(req, res, nextFunction) {
+  static async deletePegawai(req, res, nextFunction) {
     try {
-      const nakes = await NakesService.deleteNakes(req.params.uuid);
-      res.status(200).send(nakes);
+      const pegawai = await PegawaiService.deletePegawai(req.params.uuid);
+      res.status(200).send(pegawai);
     } catch (error) {
       nextFunction(error);
     }

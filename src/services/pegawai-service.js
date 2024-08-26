@@ -4,19 +4,19 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
-import NakesRepository from "../repositories/nakes-repository.js";
-import NakesValidation from "../validations/nakes-validation.js";
 import { parseData } from "../helpers/date-parsing.js";
 import SatuSehatId from "../helpers/axios-instance.js";
+import PegawaiRepository from "../repositories/pegawai-repository.js";
+import PegawaiValidation from "../validations/pegawai-validation.js";
 
-export default class NakesService {
-  // Create a new Nakes
-  static async createNakes(data) {
+export default class PegawaiService {
+  // Create a new Pegawai
+  static async createPegawai(data) {
     const resultParsing = parseData(data);
 
     // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
-      NakesValidation.CREATE,
+      PegawaiValidation.CREATE,
       resultParsing
     );
 
@@ -30,19 +30,18 @@ export default class NakesService {
     try {
       const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
 
-      await NakesRepository.addNakes({ ...data, satu_sehat_id });
-      return successResponse("Nakes berhasil dibuat!");
+      await PegawaiRepository.addPegawai({ ...data, satu_sehat_id });
+      return successResponse("Data berhasil disimpan!");
     } catch (error) {
-      // console.log(error);
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Update a Nakes by UUID
-  static async updateNakes(uuid, data) {
+  // Update a Pegawai by UUID
+  static async updatePegawai(uuid, data) {
     // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
-      NakesValidation.UPDATE,
+      PegawaiValidation.UPDATE,
       data
     );
     if (validationResult.errors) {
@@ -53,21 +52,21 @@ export default class NakesService {
     }
 
     try {
-      // Update the existing Nakes
-      await NakesRepository.updateNakes(uuid, data);
-      return successResponse("Nakes berhasil diubah!");
+      // Update the existing Pegawai
+      await PegawaiRepository.updatePegawai(uuid, data);
+      return successResponse("Data berhasil diubah!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Get all Nakes
-  static async getAllNakes(page, pageSize) {
+  // Get all Pegawai
+  static async getAllPegawai(page, pageSize) {
     try {
-      const result = await NakesRepository.getAllNakes(page, pageSize);
+      const result = await PegawaiRepository.getAllPegawai(page, pageSize);
       return successResponse(
-        "Kategori Ruangan berhasil didapatkan!",
-        result.nakesList,
+        "Data berhasil didapatkan!",
+        result.pegawaiList,
         {
           currentPage: result.paginationInfo.currentPage,
           totalPages: result.paginationInfo.totalPages,
@@ -79,40 +78,40 @@ export default class NakesService {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
-  // Get all Nakes
-  static async getAllNakesAktif() {
+  // Get all Pegawai
+  static async getAllPegawaiAktif() {
     try {
-      const result = await NakesRepository.getAllNakesAktif();
-      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
+      const result = await PegawaiRepository.getAllPegawaiAktif();
+      return successResponse("Data berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Find a Nakes by UUID
-  static async getNakesById(uuid) {
+  // Find a Pegawai by UUID
+  static async getPegawaiById(uuid) {
     try {
-      const nakes = await NakesRepository.findNakes(uuid);
-      return successResponse("Nakes berhasil didapatkan!", nakes);
+      const pegawai = await PegawaiRepository.findPegawai(uuid);
+      return successResponse("Data berhasil didapatkan!", pegawai);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  static async getAllNakesAktif() {
+  static async getAllPegawaiAktif() {
     try {
-      const nakesList = await NakesRepository.getAllNakesAktif();
-      return successResponse("Nakes berhasil didapatkan!", nakesList);
+      const pegawaiList = await PegawaiRepository.getAllPegawaiAktif();
+      return successResponse("Pegawai berhasil didapatkan!", pegawaiList);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Search a Nakes by Name
-  static async searchNakes(query, page, pageSize) {
+  // Search a Pegawai by Name
+  static async searchPegawai(query, page, pageSize) {
     try {
-      const result = await NakesRepository.searchNakes(query, page, pageSize);
-      return successResponse("Nakes berhasil didapatkan!", result.NakesList, {
+      const result = await PegawaiRepository.searchPegawai(query, page, pageSize);
+      return successResponse("Data berhasil didapatkan!", result.pegawaiList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
         limit: result.paginationInfo.limit,
@@ -123,18 +122,18 @@ export default class NakesService {
     }
   }
 
-  // Export all Nakes
-  static async exportNakes() {
+  // Export all Pegawai
+  static async exportPegawai() {
     try {
-      const result = await NakesRepository.exportNakes();
+      const result = await PegawaiRepository.exportPegawai();
       return successResponse("Export data berhasil", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Import all Nakes
-  static async importNakes(filePath) {
+  // Import all Pegawai
+  static async importPegawai(filePath) {
     let dataValid = [];
     let error = [];
 
@@ -167,29 +166,29 @@ export default class NakesService {
           continue;
         }
         if (!name || name == undefined) {
-          error.push("Name Nakes Pada Baris " + (no + 1) + " Kosong ");
+          error.push("Name Pegawai Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!satu_sehat_id || satu_sehat_id == undefined) {
-          error.push("Satu Sehat ID Nakes Pada Baris " + (no + 1) + " Kosong ");
+          error.push("Satu Sehat ID Pegawai Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!nik || nik == undefined) {
-          error.push("NIK Nakes Pada Baris " + (no + 1) + " Kosong ");
+          error.push("NIK Pegawai Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!str || str == undefined) {
-          error.push("NIK Nakes Pada Baris " + (no + 1) + " Kosong ");
+          error.push("NIK Pegawai Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!tanggal_lahir || tanggal_lahir == undefined) {
           error.push(
-            "Tanggal Lahir Nakes  Pada Baris " + (no + 1) + " Kosong "
+            "Tanggal Lahir Pegawai  Pada Baris " + (no + 1) + " Kosong "
           );
           continue;
         }
         if (!gender || gender == undefined) {
-          error.push("Gender Nakes  Pada Baris " + (no + 1) + " Kosong ");
+          error.push("Gender Pegawai  Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (status == undefined) {
@@ -212,7 +211,6 @@ export default class NakesService {
 
       if (error.length > 0) {
         return {
-          success: false,
           message: "Import data gagal",
           total_error: error.length,
           errors: error,
@@ -228,7 +226,7 @@ export default class NakesService {
       const resultParsing = parseData(dataValid[i]);
 
       const validationResult = ZodValidator.validate(
-        NakesValidation.CREATE,
+        PegawaiValidation.CREATE,
         resultParsing
       );
 
@@ -239,7 +237,7 @@ export default class NakesService {
       let statusImport = [];
       // Proses data yang valid
       for (let i = 0; i < dataValidZod.length; i++) {
-        await NakesRepository.addNakes(dataValidZod[i]);
+        await PegawaiRepository.addPegawai(dataValidZod[i]);
         statusImport.push(
           "Data baris ke-" + (i + 1) + " berhasil ditambahkan."
         );
@@ -252,11 +250,11 @@ export default class NakesService {
     }
   }
 
-  // Delete a Nakes by UUID
-  static async deleteNakes(uuid) {
+  // Delete a Pegawai by UUID
+  static async deletePegawai(uuid) {
     try {
-      await NakesRepository.deleteNakes(uuid);
-      return successResponse("Nakes berhasil dihapus!");
+      await PegawaiRepository.deletePegawai(uuid);
+      return successResponse("Pegawai berhasil dihapus!");
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }

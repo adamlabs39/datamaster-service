@@ -2,45 +2,45 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import DatabaseException from "../errors/database-exception.js";
-import Nakes from "../models/nakes-model.js";
+import Pegawai from "../models/pegawai-model.js";
 
-export default class NakesRepository {
-  // Create a new Nakes
-  static async addNakes(data) {
+export default class PegawaiRepository {
+  // Create a new Pegawai
+  static async addPegawai(data) {
     const result = await db.transaction(async (tr) => {
-      await this.findNakesBySatuSehatId(data.satu_sehat_id);
-      await this.findNakesByNIK(data.nik);
-      const nakes = await Nakes.create(data, { transaction: tr });
-      return nakes;
+      await this.findPegawaiBySatuSehatId(data.satu_sehat_id);
+      await this.findPegawaiByNIK(data.nik);
+      const pegawai = await Pegawai.create(data, { transaction: tr });
+      return pegawai;
     });
     return result;
   }
 
-  // Find a Nakes by code
-  static async findNakesBySatuSehatId(satu_sehat_id) {
-    const nakes = await Nakes.findOne({
+  // Find a Pegawai by code
+  static async findPegawaiBySatuSehatId(satu_sehat_id) {
+    const pegawai = await Pegawai.findOne({
       where: { satu_sehat_id: satu_sehat_id },
     });
-    if (nakes) {
-      throw new DatabaseException(`Satu Sehat ID Nakes sudah terdaftar`, 409);
+    if (pegawai) {
+      throw new DatabaseException(`Satu Sehat ID Pegawai sudah terdaftar`, 409);
     }
 
-    return !nakes;
+    return !pegawai;
   }
-  // Find a Nakes by NIK
-  static async findNakesByNIK(nik) {
-    const nakes = await Nakes.findOne({
+  // Find a Pegawai by NIK
+  static async findPegawaiByNIK(nik) {
+    const pegawai = await Pegawai.findOne({
       where: { nik: nik },
     });
-    if (nakes) {
-      throw new DatabaseException(`NIK Nakes sudah terdaftar`, 409);
+    if (pegawai) {
+      throw new DatabaseException(`NIK Pegawai sudah terdaftar`, 409);
     }
 
-    return !nakes;
+    return !pegawai;
   }
 
-  static async getAllNakesAktif() {
-    return await Nakes.findAll({
+  static async getAllPegawaiAktif() {
+    return await Pegawai.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -48,10 +48,10 @@ export default class NakesRepository {
     });
   }
 
-  // Get all Nakes
-  static async getAllNakes(page = 1, limit = 10) {
+  // Get all Pegawai
+  static async getAllPegawai(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
-    const { count, rows } = await Nakes.findAndCountAll({
+    const { count, rows } = await Pegawai.findAndCountAll({
       where: {
         deletedAt: null,
       },
@@ -62,7 +62,7 @@ export default class NakesRepository {
 
     return {
       totalItems: count,
-      nakesList: rows,
+      pegawaiList: rows,
       currentPage: page,
       paginationInfo: {
         currentPage: page,
@@ -72,56 +72,51 @@ export default class NakesRepository {
     };
   }
 
-  // Find a Nakes by UUID
-  static async findNakes(uuid) {
-    const nakes = await Nakes.findOne({ where: { uuid } });
-    if (!nakes) {
+  // Find a Pegawai by UUID
+  static async findPegawai(uuid) {
+    const pegawai = await Pegawai.findOne({ where: { uuid } });
+    if (!pegawai) {
       throw new NotFoundException();
     }
-    return nakes;
+    return pegawai;
   }
 
-  static async exportNakes() {
-    return await Nakes.findAll({
+  static async exportPegawai() {
+    return await Pegawai.findAll({
       where: {
         deletedAt: null,
       },
     });
   }
 
-  static async importNakes(data) {
-    // proses input to db
-    return true;
-  }
-
-  // Update a Nakes by UUID
-  static async updateNakes(uuid, data) {
+  // Update a Pegawai by UUID
+  static async updatePegawai(uuid, data) {
     const result = await db.transaction(async (tr) => {
-      const nakes = await this.findNakes(uuid);
+      const pegawai = await this.findPegawai(uuid);
 
       if (data.code) {
-        await this.findNakesBySatuSehatId(data.satu_sehat_id);
+        await this.findPegawaiBySatuSehatId(data.satu_sehat_id);
       }
 
       if (data.NIK) {
-        await this.findNakesByNIK(data.NIK);
+        await this.findPegawaiByNIK(data.NIK);
       }
 
-      const updatedNakes = await nakes.update(
+      const updatedPegawai = await Pegawai.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
         {
           transaction: tr,
         }
       );
-      return updatedNakes;
+      return updatedPegawai;
     });
     return result;
   }
 
-  static async searchNakes(query, page, limit) {
+  static async searchPegawai(query, page, limit) {
     const offset = (page - 1) * limit;
-    const { count, rows } = await Nakes.findAndCountAll({
+    const { count, rows } = await Pegawai.findAndCountAll({
       where: {
         deletedAt: null,
         name: {
@@ -135,7 +130,7 @@ export default class NakesRepository {
 
     return {
       totalItems: count,
-      NakesList: rows,
+      pegawaiList: rows,
       currentPage: page,
       paginationInfo: {
         currentPage: page,
@@ -145,11 +140,11 @@ export default class NakesRepository {
     };
   }
 
-  // Delete a Nakes by UUID
-  static async deleteNakes(uuid) {
+  // Delete a Pegawai by UUID
+  static async deletePegawai(uuid) {
     const result = await db.transaction(async (tr) => {
-      const nakes = await this.findNakes(uuid);
-      await nakes.update(
+      const pegawai = await this.findPegawai(uuid);
+      await pegawai.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
