@@ -18,8 +18,10 @@ import antrianPoliRouter from "./antrian_poli-router.js";
 import bedRouter from "./bed-router.js";
 import practitionerRouter from "./practitioner-router.js";
 import pegawaiRouter from "./pegawai-router.js";
+import mainMenuRouter from "./main_menu-router.js";
 
 const router = express.Router();
+
 router.use(authorizationMiddleware);
 
 router.use(faskesRouter);
@@ -39,5 +41,6 @@ router.use(icd9Router);
 router.use(antrianPoliRouter);
 router.use(pegawaiRouter);
 router.use(bedRouter);
+router.use(mainMenuRouter);
 
 export default router;
