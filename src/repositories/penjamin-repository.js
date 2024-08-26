@@ -2,7 +2,7 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Penjamin from "../models/penjamin-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import DatabaseException from "../errors/database-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class PenjaminRepository {
   // Create a new Penjamin
@@ -19,7 +19,7 @@ export default class PenjaminRepository {
   static async findPenjaminByCode(code) {
     const penjamin = await Penjamin.findOne({ where: { code: code } });
     if (penjamin) {
-      throw new DatabaseException(`Code Penjamin sudah terdaftar`, 409);
+      throw new ConflictException();
     }
 
     return !Penjamin;

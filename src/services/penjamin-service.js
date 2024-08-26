@@ -17,19 +17,12 @@ export default class PenjaminService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // Create a new Penjamin
-      await PenjaminRepository.addPenjamin(data);
-      return successResponse("Penjamin berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    // Create a new Penjamin
+    await PenjaminRepository.addPenjamin(data);
+    return successResponse("Data berhasil disimpan!");
   }
 
   // Update a Penjamin by UUID
@@ -40,99 +33,58 @@ export default class PenjaminService {
       data
     );
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // Update the existing Penjamin
-      await PenjaminRepository.updatePenjamin(uuid, data);
-      return successResponse("Penjamin berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    // Update the existing Penjamin
+    await PenjaminRepository.updatePenjamin(uuid, data);
+    return successResponse("Data berhasil diedit");
   }
 
   // Get all Penjamin
   static async getAllPenjamin(page, pageSize) {
-    try {
-      const result = await PenjaminRepository.getAllPenjamin(page, pageSize);
-      return successResponse(
-        "Kategori Ruangan berhasil didapatkan!",
-        result.penjaminList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await PenjaminRepository.getAllPenjamin(page, pageSize);
+    return successResponse("Data berhasil ditampilkan", result.penjaminList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
   // Get all Penjamin
   static async getAllPenjaminAktif() {
-    try {
-      const result = await PenjaminRepository.getAllPenjaminAktif();
-      return successResponse("Kategori Ruangan berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await PenjaminRepository.getAllPenjaminAktif();
+    return successResponse("Data berhasil ditampilkan", result);
   }
 
   // Find a Penjamin by UUID
   static async getPenjaminById(uuid) {
-    try {
-      const penjamin = await PenjaminRepository.findPenjamin(uuid);
-      return successResponse("Penjamin berhasil didapatkan!", penjamin);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const penjamin = await PenjaminRepository.findPenjamin(uuid);
+    return successResponse("Data berhasil ditampilkan", penjamin);
   }
 
   static async getAllPenjaminAktif() {
-    try {
-      const penjaminList = await PenjaminRepository.getAllPenjaminAktif();
-      return successResponse("Penjamin berhasil didapatkan!", penjaminList);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const penjaminList = await PenjaminRepository.getAllPenjaminAktif();
+    return successResponse("Data berhasil ditampilkan!", penjaminList);
   }
 
   // Search a Penjamin by Name
   static async searchPenjamin(query, page, pageSize) {
-    try {
-      const result = await PenjaminRepository.searchPenjamin(
-        query,
-        page,
-        pageSize
-      );
-      return successResponse(
-        "Penjamin berhasil didapatkan!",
-        result.penjaminList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await PenjaminRepository.searchPenjamin(
+      query,
+      page,
+      pageSize
+    );
+    return successResponse("Data berhasil ditampilkan!", result.penjaminList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
   // Export all Penjamin
   static async exportPenjamin() {
-    try {
-      const result = await PenjaminRepository.exportPenjamin();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await PenjaminRepository.exportPenjamin();
+    return successResponse("Data berhasil di export", result);
   }
 
   // Import all Penjamin
@@ -197,7 +149,6 @@ export default class PenjaminService {
 
       if (error.length > 0) {
         return {
-          success: false,
           message: "Import data gagal",
           total_error: error.length,
           errors: error,
@@ -218,7 +169,6 @@ export default class PenjaminService {
       dataValidZod.push(validationResult);
     }
 
-    console.log(dataValidZod);
     try {
       // Proses data yang valid
       for (let i = 0; i < dataValidZod.length; i++) {
@@ -234,11 +184,7 @@ export default class PenjaminService {
 
   // Delete a Penjamin by UUID
   static async deletePenjamin(uuid) {
-    try {
-      await PenjaminRepository.deletePenjamin(uuid);
-      return successResponse("Penjamin berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    await PenjaminRepository.deletePenjamin(uuid);
+    return successResponse("Data berhasil dihapus");
   }
 }
