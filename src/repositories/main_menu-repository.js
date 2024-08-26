@@ -7,6 +7,7 @@ import MainMenu from "../models/main_menu-model.js";
 export default class MainMenuRepository {
   static async addMainMenu(data) {
     const result = await db.transaction(async (tr) => {
+      this.findMainMenuByName(data.name);
       const dataMainMenu = await MainMenu.create(data, { transaction: tr });
       return dataMainMenu;
     });
@@ -15,8 +16,8 @@ export default class MainMenuRepository {
   }
 
   // Find a MainMenu by code
-  static async findMainMenuByCode(code) {
-    const data = await MainMenu.findOne({ where: { code: code } });
+  static async findMainMenuByName(name) {
+    const data = await MainMenu.findOne({ where: { name: name } });
     if (data) {
       throw new ConflictException();
     }
@@ -63,6 +64,11 @@ export default class MainMenuRepository {
   static async updateMainMenu(id, data) {
     const result = await db.transaction(async (tr) => {
       const dataMainMenu = await this.findMainMenu(id);
+      if (data.name) {
+        if (data.name != dataMainMenu.name) {
+          this.findMainMenuByName(data.name);
+        }
+      }
       const updatedMainMenu = await dataMainMenu.update(data, {
         transaction: tr,
       });
