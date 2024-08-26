@@ -2,7 +2,7 @@ import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Ruangan from "../models/ruangan-model.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import DatabaseException from "../errors/database-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class RuanganRepository {
   // Create a new Ruangan
@@ -61,7 +61,7 @@ export default class RuanganRepository {
   static async findRuanganByCode(code) {
     const ruangan = await Ruangan.findOne({ where: { code: code } });
     if (ruangan) {
-      throw new DatabaseException(`Code Ruangan sudah terdaftar`, 409);
+      throw new ConflictException();
     }
 
     return !ruangan;
@@ -94,20 +94,34 @@ export default class RuanganRepository {
     });
   }
 
-  static async importRuangan(data) {
-    // proses input to db
-    return true;
-  }
-
-  static async searchRuangan(query, page, limit) {
+  static async searchRuangan(
+    query,
+    page,
+    limit,
+    kategori_ruangan_uuid,
+    kelas_ruangan
+  ) {
     const offset = (page - 1) * limit;
+    const deletedAt = null;
+
+    let condition = {};
+
+    if (query) {
+      condition.name = {
+        [Sequelize.Op.iLike]: `%${query}%`,
+      };
+    }
+
+    if (kategori_ruangan_uuid) {
+      condition.kategori_ruangan_uuid = kategori_ruangan_uuid;
+    }
+
+    if (kelas_ruangan) {
+      condition.kelas_ruangan = kelas_ruangan;
+    }
+
     const { count, rows } = await Ruangan.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
+      where: { ...condition, deletedAt },
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],

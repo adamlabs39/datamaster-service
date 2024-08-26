@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import {
-  faskesUuidInvalid,
   codeRequired,
   nameRequired,
   noRoomRequired,
@@ -11,30 +10,32 @@ import {
   statusRequired,
   codeMaxLength,
   nameMaxLength,
-  kelasRuanganMaxLength,
 } from "./message-validation-error.js";
 
 export default class RuanganValidation {
   static CREATE = z.object({
-    faskes_uuid: z.string().uuid(faskesUuidInvalid),
-    code: z.string().min(1, codeRequired).max(255, codeMaxLength),
+    code: z
+      .string({ required_error: codeRequired })
+      .min(1, codeRequired)
+      .max(255, codeMaxLength),
     name: z
-      .string()
+      .string({ required_error: nameRequired })
       .min(1, nameRequired)
-      .max(255, nameMaxLength)
-      .optional()
-      .nullable(),
-    no_room: z.number().int(noRoomInvalid).min(1, noRoomRequired),
-    kategori_ruangan_uuid: z.string().uuid(kategoriRuanganUuidInvalid),
+      .max(255, nameMaxLength),
+    no_room: z
+      .number({ required_error: noRoomRequired })
+      .int(noRoomInvalid)
+      .min(1, noRoomRequired),
+    kategori_ruangan_uuid: z
+      .string({ required_error: "Kategori ruangan uuid tidak boleh kosong" })
+      .uuid(kategoriRuanganUuidInvalid),
     kelas_ruangan: z
-      .string()
-      .min(1, kelasRuanganRequired)
-      .max(255, kelasRuanganMaxLength),
-    status: z.boolean(statusRequired),
+      .number({ required_error: kelasRuanganRequired })
+      .int(kelasRuanganRequired),
+    status: z.boolean({ required_error: statusRequired }),
   });
 
   static UPDATE = z.object({
-    faskes_uuid: z.string().uuid(faskesUuidInvalid).optional(),
     code: z.string().min(1, codeRequired).max(255, codeMaxLength).optional(),
     name: z.string().min(1, nameRequired).max(255, nameMaxLength).optional(),
     no_room: z.number().int(noRoomInvalid).min(1, noRoomRequired).optional(),
@@ -43,9 +44,8 @@ export default class RuanganValidation {
       .uuid(kategoriRuanganUuidInvalid)
       .optional(),
     kelas_ruangan: z
-      .string()
-      .min(1, kelasRuanganRequired)
-      .max(255, kelasRuanganMaxLength)
+      .number()
+      .int(kelasRuanganRequired)
       .optional(),
     status: z
       .boolean({

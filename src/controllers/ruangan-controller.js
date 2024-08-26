@@ -31,14 +31,19 @@ export default class RuanganController {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const name = req.query.name;
+      const kategori_ruangan_uuid = req.query.kategori_ruangan_uuid;
+      const kelas_ruangan = req.query.kelas_ruangan;
 
-      if (query) {
-        // console.log(page, pageSize, "PGA")
+      console.log(kategori_ruangan_uuid + kelas_ruangan + "TEST")
+
+      if (name || kelas_ruangan || kategori_ruangan_uuid) {
         const ruanganList = await RuanganService.searchRuangan(
-          query,
+          name,
           page,
-          pageSize
+          pageSize,
+          kategori_ruangan_uuid,
+          kelas_ruangan
         );
         res.status(200).json(ruanganList);
       } else {
@@ -54,7 +59,6 @@ export default class RuanganController {
   static async importRuangan(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        // Kembalikan pesan error jika file tidak ditemukan
         throw new NotFoundException("File tidak ditemukan dalam request.", 404);
       }
 
