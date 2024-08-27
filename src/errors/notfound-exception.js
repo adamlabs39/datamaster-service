@@ -1,7 +1,7 @@
 export default class NotFoundException extends Error {
-  constructor(message, statusCode) {
+  constructor(message = "Data gagal ditampilkan", statusCode = 404) {
     super(message);
-    this.message = "Data gagal ditampilkan";
-    this.statusCode = 404;
+    this.message = message;
+    this.statusCode = statusCode;
   }
 }

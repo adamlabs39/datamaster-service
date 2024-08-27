@@ -37,7 +37,6 @@ const errorMiddleware = (error, request, response, next) => {
     });
   } else if (error instanceof NotFoundException) {
     response.status(404).json({
-      // status: false,
       message: error.message,
       errors: [{ type: "not found", message: "Data tidak ditemukan" }],
     });
@@ -47,7 +46,6 @@ const errorMiddleware = (error, request, response, next) => {
       message: error.message,
     });
   } else {
-    // Untuk error yang tidak diketahui, kita kembalikan status 500
     response.status(500).json({
       message: "Internal Server Error",
       errors: [
@@ -56,8 +54,6 @@ const errorMiddleware = (error, request, response, next) => {
           message: "Terjadi kesalahan diserver. Silahkan coba lagi nanti...",
         },
       ],
-      // Jika dalam mode development, kita bisa menambahkan stack trace
-      // ...(process.env.NODE_ENV === 'development' && { stack: error.stack })
     });
   }
 };
