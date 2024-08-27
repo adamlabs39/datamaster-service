@@ -3,6 +3,7 @@ import NotFoundException from "../errors/notfound-exception.js";
 import ForbiddenException from "../errors/forbidden-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 /**
  * Error middleware ini akan digunakan untuk menangani berbagai error yang
@@ -14,7 +15,7 @@ import ConflictException from "../errors/conflict-exception.js";
  * @param {import('express').NextFunction} next - Express NextFunction
  */
 const errorMiddleware = (error, request, response, next) => {
-  // console.error("Error:", error);
+  console.error("Error middleware:", error);
 
   if (error instanceof ZodError) {
     response.status(422).json({
@@ -30,15 +31,20 @@ const errorMiddleware = (error, request, response, next) => {
       status: false,
       message: error.message,
     });
+  } else if (error instanceof BadRequestException) {
+    response.status(error.statusCode).json({
+      message: error.message,
+      errors: [{ type: "bad request", message: error.errorMessage }],
+    });
   } else if (error instanceof ConflictException) {
     response.status(error.statusCode).json({
       message: error.message,
-      errors: [{ type: "conflict", message: "Data sudah ada" }],
+      errors: [{ type: "conflict", message: error.errorMessage }],
     });
   } else if (error instanceof NotFoundException) {
     response.status(404).json({
       message: error.message,
-      errors: [{ type: "not found", message: "Data tidak ditemukan" }],
+      errors: [{ type: "not found", message: error.errorMessage }],
     });
   } else if (error instanceof DatabaseException) {
     response.status(error.statusCode).json({

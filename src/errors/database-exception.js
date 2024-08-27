@@ -1,9 +1,9 @@
 // DatabaseException.js
 export default class DatabaseException extends Error {
-  constructor(message, statusCode = 500) {
+  constructor(message, errorMessage, statusCode = 500) {
     super(message);
-    // this.name = "DatabaseException";
-    this.message = "";
+    this.message = message;
+    this.errorMessage = errorMessage;
     this.statusCode = statusCode;
   }
 }
