@@ -1,5 +1,6 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import SubMenuService from "../services/sub_menu-service.js";
 
 export default class SubMenuController {
   static async createSubMenu(req, res, nextFunction) {
@@ -41,6 +42,7 @@ export default class SubMenuController {
         res.status(200).json(listSubMenu);
       }
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
