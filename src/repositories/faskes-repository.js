@@ -1,14 +1,10 @@
 import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Faskes from "../models/faskes-model.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
 
 export default class FaskesRepository {
-  // Create a new Faskes
   static async addFaskes(data) {
     const result = await db.transaction(async (tr) => {
-      await this.findFaskesByCode(data.code);
       const faskes = await Faskes.create(data, { transaction: tr });
       return faskes;
     });
@@ -16,14 +12,8 @@ export default class FaskesRepository {
     return result;
   }
 
-  // Find a faskes by code
   static async findFaskesByCode(code) {
-    const faskes = await Faskes.findOne({ where: { code: code } });
-    if (faskes) {
-      throw new ConflictException();
-    }
-
-    return !faskes;
+    return await Faskes.findOne({ where: { code: code } });
   }
 
   static async getAllFaskesAktif() {
@@ -66,19 +56,12 @@ export default class FaskesRepository {
     };
   }
 
-  // Find a Faskes by UUID
-  static async findFaskes(uuid) {
-    const faskes = await Faskes.findOne({ where: { uuid } });
-    if (!faskes) {
-      throw new NotFoundException();
-    }
-    return faskes;
+  static async findFaskesById(uuid) {
+    return await Faskes.findOne({ where: { uuid } });
   }
 
-  // Update a Faskes by UUID
-  static async updateFaskes(uuid, data) {
+  static async updateFaskes(faskes, data) {
     const result = await db.transaction(async (tr) => {
-      const faskes = await this.findFaskes(uuid);
       const updatedFaskes = await faskes.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -86,21 +69,17 @@ export default class FaskesRepository {
       );
       return updatedFaskes;
     });
-
     return result;
   }
 
-  // Delete a Faskes by UUID
-  static async deleteFaskes(uuid) {
+  static async deleteFaskes(faskes) {
     const result = await db.transaction(async (tr) => {
-      const faskes = await this.findFaskes(uuid);
       await faskes.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
         { transaction: tr }
       );
-
       return true;
     });
 
@@ -109,14 +88,6 @@ export default class FaskesRepository {
 
   static async restoreFaskes(uuid) {
     const result = await db.transaction(async (tr) => {
-      const faskes = await this.findFaskes(uuid);
-      await faskes.update(
-        {
-          deletedAt: null,
-        },
-        { transaction: tr }
-      );
-
       return true;
     });
 

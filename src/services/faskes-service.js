@@ -5,6 +5,23 @@ import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import ConflictException from "../errors/conflict-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorSave,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
 
 export default class FaskesService {
   // Create a new Faskes
@@ -15,23 +32,58 @@ export default class FaskesService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException({ error: validationResult.errors });
+      throw new ValidationException({
+        message: messageErrorSave,
+        error: validationResult.errors,
+      });
     }
+
+    const existingCodeFaskes = await FaskesRepository.findFaskesByCode(
+      data.code
+    );
+
+    if (existingCodeFaskes) {
+      throw new ConflictException();
+    }
+
     await FaskesRepository.addFaskes(data);
-    return successResponse("Data berhasil disimpan");
+    return successResponse(messageSuccessSave);
   }
 
   // Update a Faskes by UUID
   static async updateFaskes(uuid, data) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit);
+    }
+
     const validationResult = ZodValidator.validate(
       FaskesValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
       throw new ValidationException({ error: validationResult.errors });
     }
-    await FaskesRepository.updateFaskes(uuid, data);
-    return successResponse("Data berhasil diedit");
+
+    const existingFaskes = await FaskesRepository.findFaskesById(uuid);
+    if (!existingFaskes) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingFaskes.code) {
+        const existingCodeFaskes = await FaskesRepository.findFaskesByCode(
+          data.code
+        );
+        if (existingCodeFaskes) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await FaskesRepository.updateFaskes(existingFaskes, data);
+    return successResponse(messageErrorEdit);
   }
 
   // Get all Faskes
@@ -39,7 +91,7 @@ export default class FaskesService {
     const pages = Number(page) || 1;
     const limit = Number(pageSize) || 10;
     const result = await FaskesRepository.getAllFaskes(pages, limit);
-    return successResponse("Data berhasil ditampilkan", result.faskesList, {
+    return successResponse(messageSuccessShow, result.faskesList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
@@ -48,19 +100,23 @@ export default class FaskesService {
   // Get all Faskes
   static async getAllFaskesAktif() {
     const result = await FaskesRepository.getAllFaskesAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
   // Find a Faskes by UUID
   static async getFaskesById(uuid) {
-    const faskes = await FaskesRepository.findFaskes(uuid);
-    return successResponse("Data berhasil ditampilkan", faskes);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow, messageErrorUuidNotValid);
+    }
+    const faskes = await FaskesRepository.findFaskesById(uuid);
+    return successResponse(messageSuccessShow, faskes);
   }
 
   // Export all Faskes
   static async exportFaskes() {
     const result = await FaskesRepository.exportFaskes();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
   static async importFaskes(filePath) {
@@ -137,7 +193,7 @@ export default class FaskesService {
     const limit = Number(pageSize) || 10;
     const result = await FaskesRepository.searchFaskes(query, pages, limit);
 
-    return successResponse("Data berhasil ditampilkan", result.faskesList, {
+    return successResponse(messageSuccessShow, result.faskesList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
@@ -146,12 +202,26 @@ export default class FaskesService {
 
   // Delete a Faskes by UUID
   static async deleteFaskes(uuid) {
-    await FaskesRepository.deleteFaskes(uuid);
-    return successResponse("Data berhasil dihapus");
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
+    }
+
+    const dataFaskes = await FaskesRepository.findFaskesById(uuid);
+
+    if (!dataFaskes) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await FaskesRepository.deleteFaskes(dataFaskes);
+    return successResponse(messageSuccessDelete);
   }
 
   static async restoreFaskes(uuid) {
-    const result = await FaskesRepository.restoreFaskes(uuid);
-    return result;
+    // const result = await FaskesRepository.restoreFaskes(uuid);
+    return "Ongoing...";
   }
 }
