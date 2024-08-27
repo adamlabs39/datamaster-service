@@ -15,12 +15,10 @@ import BadRequestException from "../errors/bad_request-exception.js";
  * @param {import('express').NextFunction} next - Express NextFunction
  */
 const errorMiddleware = (error, request, response, next) => {
-  console.error("Error middleware:", error);
-
   if (error instanceof ZodError) {
     response.status(422).json({
       // status: false,
-      message: "Data gagal disimpan",
+      message: error.message,
       errors: error.errors.map((err) => ({
         field: err.path.join("."),
         message: err.message,
