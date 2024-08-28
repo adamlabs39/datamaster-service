@@ -18,13 +18,13 @@ import {
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
+  messageSuccessEdit,
   messageSuccessExport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
 
 export default class FaskesService {
-  // Create a new Faskes
   static async createFaskes(data) {
     const validationResult = ZodValidator.validate(
       FaskesValidation.CREATE,
@@ -50,7 +50,6 @@ export default class FaskesService {
     return successResponse(messageSuccessSave);
   }
 
-  // Update a Faskes by UUID
   static async updateFaskes(uuid, data) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
@@ -83,10 +82,9 @@ export default class FaskesService {
     }
 
     await FaskesRepository.updateFaskes(existingFaskes, data);
-    return successResponse(messageErrorEdit);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all Faskes
   static async getAllFaskes(page, pageSize) {
     const pages = Number(page) || 1;
     const limit = Number(pageSize) || 10;
@@ -97,23 +95,21 @@ export default class FaskesService {
       total: result.totalItems,
     });
   }
-  // Get all Faskes
+
   static async getAllFaskesAktif() {
     const result = await FaskesRepository.getAllFaskesAktif();
     return successResponse(messageSuccessShow, result);
   }
 
-  // Find a Faskes by UUID
   static async getFaskesById(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
-      throw new BadRequestException(messageErrorShow, messageErrorUuidNotValid);
+      throw new BadRequestException(messageErrorShow);
     }
     const faskes = await FaskesRepository.findFaskesById(uuid);
     return successResponse(messageSuccessShow, faskes);
   }
 
-  // Export all Faskes
   static async exportFaskes() {
     const result = await FaskesRepository.exportFaskes();
     return successResponse(messageSuccessExport, result);
@@ -187,7 +183,6 @@ export default class FaskesService {
     return successResponse("Data berhasil di import");
   }
 
-  // Search a Faskes by Name
   static async searchFaskes(query, page, pageSize) {
     const pages = Number(page) || 1;
     const limit = Number(pageSize) || 10;
@@ -200,7 +195,6 @@ export default class FaskesService {
     });
   }
 
-  // Delete a Faskes by UUID
   static async deleteFaskes(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
