@@ -102,13 +102,4 @@ export default class SubMenuController {
       nextFunction(error);
     }
   }
-
-  static async restoreSubMenu(req, res, nextFunction) {
-    try {
-      await SubMenuService.restoreSubMenu(req.params.uuid);
-      res.status(204).send();
-    } catch (error) {
-      nextFunction(error);
-    }
-  }
 }

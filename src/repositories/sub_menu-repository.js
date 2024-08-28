@@ -1,7 +1,5 @@
 import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
 import SubMenu from "../models/sub_menu-model.js";
 
 export default class SubMenuRepository {
@@ -14,13 +12,8 @@ export default class SubMenuRepository {
     return result;
   }
 
-  // Find a SubMenu by code
   static async findSubMenuByCode(code) {
-    const data = await SubMenu.findOne({ where: { code: code } });
-    if (data) {
-      throw new ConflictException();
-    }
-    return !data;
+    return await SubMenu.findOne({ where: { code: code } });
   }
 
   static async getAllSubMenuAktif() {
@@ -50,20 +43,13 @@ export default class SubMenuRepository {
     };
   }
 
-  // Find a SubMenu by UUID
-  static async findSubMenu(id) {
-    const data = await SubMenu.findOne({ where: { id } });
-    if (!data) {
-      throw new NotFoundException();
-    }
-    return data;
+  static async findSubMenuById(id) {
+    return await SubMenu.findOne({ where: { id } });
   }
 
-  // Update a SubMenu by UUID
-  static async updateSubMenu(id, data) {
+  static async updateSubMenu(subMenu, data) {
     const result = await db.transaction(async (tr) => {
-      const dataSubMenu = await this.findSubMenu(id);
-      const updatedSubMenu = await dataSubMenu.update(data, {
+      const updatedSubMenu = await subMenu.update(data, {
         transaction: tr,
       });
       return updatedSubMenu;
@@ -72,23 +58,9 @@ export default class SubMenuRepository {
     return result;
   }
 
-  // Delete a SubMenu by UUID
-  static async deleteSubMenu(id) {
+  static async deleteSubMenu(subMenu) {
     const result = await db.transaction(async (tr) => {
-      const dataSubMenu = await this.findSubMenu(id);
-      await dataSubMenu.update({ transaction: tr });
-
-      return true;
-    });
-
-    return result;
-  }
-
-  static async restoreSubMenu(id) {
-    const result = await db.transaction(async (tr) => {
-      const dataSubMenu = await this.findSubMenu(id);
-      await dataSubMenu.update({ transaction: tr });
-
+      await subMenu.destory({ transaction: tr });
       return true;
     });
 

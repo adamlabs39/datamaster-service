@@ -5,9 +5,22 @@ import xlsx from "node-xlsx";
 import fs from "fs/promises";
 import SubMenuValidation from "../validations/sub_menu-validation.js";
 import SubMenuRepository from "../repositories/sub_menu-repository.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import {
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorIdNotFound,
+  messageErrorSave,
+  messageErrorShow,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
 
 export default class SubMenuService {
-  // Create a new SubMenu
   static async createSubMenu(data) {
     const validationResult = ZodValidator.validate(
       SubMenuValidation.CREATE,
@@ -15,52 +28,62 @@ export default class SubMenuService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException({ error: validationResult.errors });
+      throw new ValidationException({
+        message: messageErrorSave,
+        error: validationResult.errors,
+      });
     }
     await SubMenuRepository.addSubMenu(data);
-    return successResponse("Data berhasil disimpan");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a SubMenu by UUID
   static async updateSubMenu(uuid, data) {
     const validationResult = ZodValidator.validate(
       SubMenuValidation.UPDATE,
       data
     );
     if (validationResult.errors) {
-      throw new ValidationException({ error: validationResult.errors });
+      throw new ValidationException({
+        message: messageErrorSave,
+        error: validationResult.errors,
+      });
     }
-    await SubMenuRepository.updateSubMenu(uuid, data);
-    return successResponse("Data berhasil diedit");
+    const existingSubMenu = await SubMenuRepository.findSubMenuById(uuid);
+    if (!existingSubMenu) {
+      throw new NotFoundException(messageErrorEdit, messageErrorIdNotFound);
+    }
+
+    await SubMenuRepository.updateSubMenu(existingSubMenu, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all SubMenu
   static async getAllSubMenu(page, pageSize) {
     const pages = Number(page) || 1;
     const limit = Number(pageSize) || 10;
     const result = await SubMenuRepository.getAllSubMenu(pages, limit);
-    return successResponse("Data berhasil ditampilkan", result.subMenuList, {
+    return successResponse(messageSuccessShow, result.subMenuList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
-  // Get all SubMenu
+
   static async getAllSubMenuAktif() {
     const result = await SubMenuRepository.getAllSubMenuAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Find a SubMenu by UUID
   static async getSubMenuById(uuid) {
-    const result = await SubMenuRepository.findSubMenu(uuid);
-    return successResponse("Data berhasil ditampilkan", result);
+    const result = await SubMenuRepository.findSubMenuById(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Export all SubMenu
   static async exportSubMenu() {
     const result = await SubMenuRepository.exportSubMenu();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
   static async importSubMenu(filePath) {
@@ -137,7 +160,7 @@ export default class SubMenuService {
     const limit = Number(pageSize) || 10;
     const result = await SubMenuRepository.searchSubMenu(query, pages, limit);
 
-    return successResponse("Data berhasil ditampilkan", result.subMenuList, {
+    return successResponse(messageSuccessShow, result.subMenuList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
@@ -146,12 +169,11 @@ export default class SubMenuService {
 
   // Delete a SubMenu by UUID
   static async deleteSubMenu(uuid) {
-    await SubMenuRepository.deleteSubMenu(uuid);
-    return successResponse("Data berhasil dihapus");
-  }
-
-  static async restoreSubMenu(uuid) {
-    const result = await SubMenuRepository.restoreSubMenu(uuid);
-    return result;
+    const existingSubMenu = await SubMenuRepository.findSubMenuById(uuid);
+    if (!existingSubMenu) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+    await SubMenuRepository.deleteSubMenu(existingSubMenu);
+    return successResponse(messageSuccessDelete);
   }
 }
