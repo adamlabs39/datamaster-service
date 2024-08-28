@@ -5,9 +5,23 @@ import xlsx from "node-xlsx";
 import fs from "fs/promises";
 import MainMenuRepository from "../repositories/main_menu-repository.js";
 import MainMenuValidation from "../validations/main_menu-validation.js";
+import ConflictException from "../errors/conflict-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorIdNotFound,
+  messageErrorSave,
+  messageErrorShow,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
 
 export default class MainMenuService {
-  // Create a new MainMenu
   static async createMainMenu(data) {
     const validationResult = ZodValidator.validate(
       MainMenuValidation.CREATE,
@@ -15,52 +29,83 @@ export default class MainMenuService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException({ error: validationResult.errors });
+      throw new ValidationException({
+        message: messageErrorSave,
+        error: validationResult.errors,
+      });
     }
+
+    const existingCodeMainMenu = await MainMenuRepository.findMainMenuByName(
+      data.name
+    );
+
+    if (existingCodeMainMenu) {
+      throw new ConflictException();
+    }
+
     await MainMenuRepository.addMainMenu(data);
-    return successResponse("Data berhasil disimpan");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a MainMenu by UUID
   static async updateMainMenu(uuid, data) {
     const validationResult = ZodValidator.validate(
       MainMenuValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new ValidationException({ error: validationResult.errors });
+      throw new ValidationException({
+        message: messageErrorSave,
+        error: validationResult.errors,
+      });
     }
+
+    const existingMainMenu = await MainMenuRepository.findMainMenuById(uuid);
+    if (!existingMainMenu) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.name) {
+      if (data.name != existingMainMenu.name) {
+        const existingNameMainMenu =
+          await MainMenuRepository.findMainMenuByName(data.name);
+        if (existingNameMainMenu) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
     await MainMenuRepository.updateMainMenu(uuid, data);
-    return successResponse("Data berhasil diedit");
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all MainMenu
   static async getAllMainMenu(page, pageSize) {
     const pages = Number(page) || 1;
     const limit = Number(pageSize) || 10;
     const result = await MainMenuRepository.getAllMainMenu(pages, limit);
-    return successResponse("Data berhasil ditampilkan", result.mainMenuList, {
+    return successResponse(messageSuccessShow, result.mainMenuList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
-  // Get all MainMenu
+
   static async getAllMainMenuAktif() {
     const result = await MainMenuRepository.getAllMainMenuAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Find a MainMenu by UUID
   static async getMainMenuById(uuid) {
-    const result = await MainMenuRepository.findMainMenu(uuid);
-    return successResponse("Data berhasil ditampilkan", result);
+    const result = await MainMenuRepository.findMainMenuById(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorShow, messageErrorIdNotFound);
+    }
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Export all MainMenu
   static async exportMainMenu() {
     const result = await MainMenuRepository.exportMainMenu();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessShow, result);
   }
 
   static async importMainMenu(filePath) {
@@ -131,27 +176,25 @@ export default class MainMenuService {
     return successResponse("Data berhasil di import");
   }
 
-  // Search a MainMenu by Name
   static async searchMainMenu(query, page, pageSize) {
     const pages = Number(page) || 1;
     const limit = Number(pageSize) || 10;
     const result = await MainMenuRepository.searchMainMenu(query, pages, limit);
 
-    return successResponse("Data berhasil ditampilkan", result.mainMenuList, {
+    return successResponse(messageSuccessShow, result.mainMenuList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Delete a MainMenu by UUID
   static async deleteMainMenu(uuid) {
+    const result = await MainMenuRepository.findMainMenuById(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorDelete, messageErrorIdNotFound);
+    }
     await MainMenuRepository.deleteMainMenu(uuid);
-    return successResponse("Data berhasil dihapus");
-  }
 
-  static async restoreMainMenu(uuid) {
-    const result = await MainMenuRepository.restoreMainMenu(uuid);
-    return result;
+    return successResponse(messageSuccessDelete);
   }
 }
