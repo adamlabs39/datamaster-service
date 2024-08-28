@@ -1,7 +1,5 @@
 import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
 import MainMenu from "../models/main_menu-model.js";
 
 export default class MainMenuRepository {
@@ -15,13 +13,8 @@ export default class MainMenuRepository {
     return result;
   }
 
-  // Find a MainMenu by code
   static async findMainMenuByName(name) {
-    const data = await MainMenu.findOne({ where: { name: name } });
-    if (data) {
-      throw new ConflictException();
-    }
-    return !data;
+    return await MainMenu.findOne({ where: { name: name } });
   }
 
   static async getAllMainMenuAktif() {
@@ -51,25 +44,13 @@ export default class MainMenuRepository {
     };
   }
 
-  // Find a MainMenu by UUID
-  static async findMainMenu(id) {
-    const data = await MainMenu.findOne({ where: { id } });
-    if (!data) {
-      throw new NotFoundException();
-    }
-    return data;
+  static async findMainMenuById(id) {
+    return await MainMenu.findOne({ where: { id } });
   }
 
-  // Update a MainMenu by UUID
-  static async updateMainMenu(id, data) {
+  static async updateMainMenu(mainMenu, data) {
     const result = await db.transaction(async (tr) => {
-      const dataMainMenu = await this.findMainMenu(id);
-      if (data.name) {
-        if (data.name != dataMainMenu.name) {
-          this.findMainMenuByName(data.name);
-        }
-      }
-      const updatedMainMenu = await dataMainMenu.update(data, {
+      const updatedMainMenu = await mainMenu.update(data, {
         transaction: tr,
       });
       return updatedMainMenu;
@@ -78,23 +59,9 @@ export default class MainMenuRepository {
     return result;
   }
 
-  // Delete a MainMenu by UUID
-  static async deleteMainMenu(id) {
+  static async deleteMainMenu(mainMenu) {
     const result = await db.transaction(async (tr) => {
-      const dataMainMenu = await this.findMainMenu(id);
-      await dataMainMenu.update({ transaction: tr });
-
-      return true;
-    });
-
-    return result;
-  }
-
-  static async restoreMainMenu(id) {
-    const result = await db.transaction(async (tr) => {
-      const dataMainMenu = await this.findMainMenu(id);
-      await dataMainMenu.update({ transaction: tr });
-
+      await mainMenu.destroy({ transaction: tr });
       return true;
     });
 

@@ -75,7 +75,7 @@ export default class MainMenuService {
       }
     }
 
-    await MainMenuRepository.updateMainMenu(uuid, data);
+    await MainMenuRepository.updateMainMenu(existingMainMenu, data);
     return successResponse(messageSuccessEdit);
   }
 
@@ -193,7 +193,7 @@ export default class MainMenuService {
     if (!result) {
       throw new NotFoundException(messageErrorDelete, messageErrorIdNotFound);
     }
-    await MainMenuRepository.deleteMainMenu(uuid);
+    await MainMenuRepository.deleteMainMenu(result);
 
     return successResponse(messageSuccessDelete);
   }
