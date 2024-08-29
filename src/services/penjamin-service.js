@@ -6,85 +6,133 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorSave,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class PenjaminService {
-  // Create a new Penjamin
   static async createPenjamin(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       PenjaminValidation.CREATE,
       data
     );
 
     if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
+      throw new ValidationException({
+        message: messageErrorSave,
+        errors: validationResult.errors,
+      });
     }
 
-    // Create a new Penjamin
+    const existingCodePenjamin = await PenjaminRepository.findPenjaminByCode(
+      data.code
+    );
+
+    if (existingCodePenjamin) {
+      throw new ConflictException();
+    }
+
     await PenjaminRepository.addPenjamin(data);
-    return successResponse("Data berhasil disimpan!");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a Penjamin by UUID
   static async updatePenjamin(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit);
+    }
+
     const validationResult = ZodValidator.validate(
       PenjaminValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
+      throw new ValidationException({
+        message: messageErrorSave,
+        errors: validationResult.errors,
+      });
     }
 
-    // Update the existing Penjamin
-    await PenjaminRepository.updatePenjamin(uuid, data);
-    return successResponse("Data berhasil diedit");
+    const existingPenjamin = await PenjaminRepository.findPenjaminById(uuid);
+    if (!existingPenjamin) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingPenjamin.code) {
+        const existingCodePenjamin =
+          await PenjaminRepository.findPenjaminByCode(data.code);
+        if (existingCodePenjamin) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await PenjaminRepository.updatePenjamin(existingPenjamin, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all Penjamin
   static async getAllPenjamin(page, pageSize) {
     const result = await PenjaminRepository.getAllPenjamin(page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.penjaminList, {
+    return successResponse(messageSuccessShow, result.penjaminList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
-  // Get all Penjamin
+
   static async getAllPenjaminAktif() {
     const result = await PenjaminRepository.getAllPenjaminAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Find a Penjamin by UUID
   static async getPenjaminById(uuid) {
-    const penjamin = await PenjaminRepository.findPenjamin(uuid);
-    return successResponse("Data berhasil ditampilkan", penjamin);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const result = await PenjaminRepository.findPenjaminById(uuid);
+    return successResponse(messageSuccessShow, result);
   }
 
   static async getAllPenjaminAktif() {
     const penjaminList = await PenjaminRepository.getAllPenjaminAktif();
-    return successResponse("Data berhasil ditampilkan!", penjaminList);
+    return successResponse(messageSuccessShow, penjaminList);
   }
 
-  // Search a Penjamin by Name
   static async searchPenjamin(query, page, pageSize) {
     const result = await PenjaminRepository.searchPenjamin(
       query,
       page,
       pageSize
     );
-    return successResponse("Data berhasil ditampilkan!", result.penjaminList, {
+    return successResponse(messageSuccessShow, result.penjaminList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Export all Penjamin
   static async exportPenjamin() {
     const result = await PenjaminRepository.exportPenjamin();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all Penjamin
@@ -103,10 +151,10 @@ export default class PenjaminService {
       // for (let s = 0; s < data.length; s++) {
       // check data sheet 0
       for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
+        // no	Penjamin_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
 
         const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
+        const Penjamin_uuid = data[0].data[i][1];
         const kode = data[0].data[i][2];
         const name = data[0].data[i][3];
         let phone = data[0].data[i][4];
@@ -114,8 +162,8 @@ export default class PenjaminService {
         const status = data[0].data[i][6];
 
         // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
+        if (!Penjamin_uuid || Penjamin_uuid == undefined) {
+          error.push("Penjamin UUID Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!kode || kode == undefined) {
@@ -137,7 +185,7 @@ export default class PenjaminService {
         }
 
         dataValid.push({
-          faskes_uuid: faskes_uuid,
+          Penjamin_uuid: Penjamin_uuid,
           code: kode,
           name: name,
           phone: phone,
@@ -182,9 +230,20 @@ export default class PenjaminService {
     }
   }
 
-  // Delete a Penjamin by UUID
   static async deletePenjamin(uuid) {
-    await PenjaminRepository.deletePenjamin(uuid);
-    return successResponse("Data berhasil dihapus");
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
+    }
+
+    const dataPenjamin = await PenjaminRepository.findPenjaminById(uuid);
+    if (!dataPenjamin) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+    await PenjaminRepository.deletePenjamin(dataPenjamin);
+    return successResponse(messageSuccessDelete);
   }
 }

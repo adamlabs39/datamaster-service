@@ -1,28 +1,17 @@
 import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Penjamin from "../models/penjamin-model.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
 
 export default class PenjaminRepository {
-  // Create a new Penjamin
   static async addPenjamin(data) {
     const result = await db.transaction(async (tr) => {
-      await this.findPenjaminByCode(data.code);
-      const penjamin = await Penjamin.create(data, { transaction: tr });
-      return penjamin;
+      return await Penjamin.create(data, { transaction: tr });
     });
     return result;
   }
 
-  // Find a Penjamin by code
   static async findPenjaminByCode(code) {
-    const penjamin = await Penjamin.findOne({ where: { code: code } });
-    if (penjamin) {
-      throw new ConflictException();
-    }
-
-    return !Penjamin;
+    return await Penjamin.findOne({ where: { code: code } });
   }
 
   static async getAllPenjaminAktif() {
@@ -34,7 +23,6 @@ export default class PenjaminRepository {
     });
   }
 
-  // Get all Penjamin
   static async getAllPenjamin(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Penjamin.findAndCountAll({
@@ -58,13 +46,8 @@ export default class PenjaminRepository {
     };
   }
 
-  // Find a Penjamin by UUID
-  static async findPenjamin(uuid) {
-    const penjamin = await Penjamin.findOne({ where: { uuid } });
-    if (!penjamin) {
-      throw new NotFoundException();
-    }
-    return penjamin;
+  static async findPenjaminById(uuid) {
+    return await Penjamin.findOne({ where: { uuid } });
   }
 
   static async exportPenjamin() {
@@ -75,22 +58,8 @@ export default class PenjaminRepository {
     });
   }
 
-  static async importPenjamin(data) {
-    // proses input to db
-    return true;
-  }
-
-  // Update a Penjamin by UUID
-  static async updatePenjamin(uuid, data) {
+  static async updatePenjamin(penjamin, data) {
     const result = await db.transaction(async (tr) => {
-      const penjamin = await this.findPenjamin(uuid);
-
-      if (data.code) {
-        if (data.code != penjamin.code) {
-          await this.findPenjaminByCode(data.code);
-        }
-      }
-
       const updatedPenjamin = await penjamin.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -129,10 +98,8 @@ export default class PenjaminRepository {
     };
   }
 
-  // Delete a Penjamin by UUID
-  static async deletePenjamin(uuid) {
+  static async deletePenjamin(penjamin) {
     const result = await db.transaction(async (tr) => {
-      const penjamin = await this.findPenjamin(uuid);
       await penjamin.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
