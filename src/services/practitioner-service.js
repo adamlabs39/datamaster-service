@@ -1,4 +1,3 @@
-import { parseData } from "../helpers/date-parsing.js";
 import PractitionerValidation from "../validations/practitioner-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
@@ -8,89 +7,114 @@ import xlsx from "node-xlsx";
 import fs from "fs/promises";
 import SatuSehatId from "../helpers/axios-instance.js";
 import PractitionerRepository from "../repositories/practitioner-repository.js";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorSave,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import PegawaiRepository from "../repositories/pegawai-repository.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
-    const resultParsing = parseData(data);
-
     const validationResult = ZodValidator.validate(
       PractitionerValidation.CREATE,
-      resultParsing
+      data
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({
+        message: messageErrorSave,
+        errors: validationResult.errors,
+      });
     }
 
-    try {
-      const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
-      await NakesRepository.addNakes({ ...data, satu_sehat_id });
+    const existingCodePractitioner =
+      await PractitionerRepository.findPractitionerByCodeBpjs(data.code);
 
-      await PractitionerRepository.addPractitioner(data);
-      return successResponse("Data berhasil disimpan!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    if (existingCodePractitioner) {
+      throw new ConflictException();
     }
+
+    const pegawai = PegawaiRepository.findPegawaiById(data.pegawai_uuid);
+    if (!pegawai) {
+      throw new NotFoundException(messageErrorSave, messageErrorDataNotFound);
+    }
+
+    // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(pegawai.nik);
+    await PractitionerRepository.addPractitioner({
+      ...data,
+      satu_sehat_id: null,
+    });
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a Practitioner by UUID
   static async updatePractitioner(uuid, data) {
-    // const resultParsing = parseData(data);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
 
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       PractitionerValidation.UPDATE,
       data
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({
+        message: messageErrorSave,
+        errors: validationResult.errors,
+      });
     }
 
-    try {
-      await PractitionerRepository.updatePractitioner(uuid, data);
-      return successResponse("Data berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const existingPractitioner =
+      await PractitionerRepository.findPractitionerById(uuid);
+    if (!existingPractitioner) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
-  }
 
-  // Get all Practitioner
-  static async getAllPractitioner(page, pageSize) {
-    try {
-      const result = await PractitionerRepository.getAllPractitioner(
-        page,
-        pageSize
-      );
-      return successResponse(
-        "Practitioner berhasil didapatkan!",
-        result.practitionerList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
+    if (data.code_bpjs) {
+      if (data.code_bpjs != existingPractitioner.code_bpjs) {
+        const existingCodeBpjsPractitioner =
+          await PractitionerRepository.findPractitionerByCodeBpjs(
+            data.code_bpjs
+          );
+        if (existingCodeBpjsPractitioner) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+      }
     }
+    await PractitionerRepository.updatePractitioner(existingPractitioner, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Export all Practitioner
+  static async getAllPractitioner(page, pageSize) {
+    const result = await PractitionerRepository.getAllPractitioner(
+      page,
+      pageSize
+    );
+    return successResponse(messageSuccessShow, result.practitionerList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
+  }
+
   static async exportPractitioner() {
-    try {
-      const result = await PractitionerRepository.exportPractitioner();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await PractitionerRepository.exportPractitioner();
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all Practitioner
@@ -110,7 +134,7 @@ export default class PractitionerService {
       // check data sheet 0
       for (let i = 1; i < data[0].data.length; i++) {
         const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
+        const Practitioner_uuid = data[0].data[i][1];
         const code_bpjs = data[0].data[i][2];
         const code_antrian = data[0].data[i][3];
         const name = data[0].data[i][4];
@@ -125,8 +149,8 @@ export default class PractitionerService {
         const status = data[0].data[i][13];
 
         // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
+        if (!Practitioner_uuid || Practitioner_uuid == undefined) {
+          error.push("Practitioner UUID Pada Baris " + (no + 1) + " Kosong ");
           continue;
         }
         if (!code_bpjs || code_bpjs == undefined) {
@@ -177,7 +201,7 @@ export default class PractitionerService {
         }
 
         dataValid.push({
-          faskes_uuid: faskes_uuid,
+          Practitioner_uuid: Practitioner_uuid,
           code_bpjs: code_bpjs,
           code_antrian: code_antrian,
           name: name,
@@ -209,11 +233,9 @@ export default class PractitionerService {
     let dataValidZod = [];
 
     for (let i = 0; i < dataValid.length; i++) {
-      const resultParsing = parseData(dataValid[i]);
-
       const validationResult = ZodValidator.validate(
         PractitionerValidation.CREATE,
-        resultParsing
+        dataValid[i]
       );
 
       dataValidZod.push(validationResult);
@@ -236,27 +258,22 @@ export default class PractitionerService {
     }
   }
 
-  // Get all Practitioner aktif
   static async getAllPractitionerAktif() {
-    try {
-      const result = await PractitionerRepository.getAllPractitionerAktif();
-      return successResponse("Practitioner berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await PractitionerRepository.getAllPractitionerAktif();
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Find a Practitioner by UUID
   static async getPractitionerById(uuid) {
-    try {
-      const practitioner = await PractitionerRepository.findPractitioner(uuid);
-      return successResponse("Practitioner berhasil didapatkan!", practitioner);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
     }
+    const practitioner = await PractitionerRepository.findPractitionerById(
+      uuid
+    );
+    return successResponse(messageSuccessShow, practitioner);
   }
 
-  // Delete a Practitioner by UUID
   static async searchPractitioner(query, page, pageSize) {
     try {
       const result = await PractitionerRepository.searchPractitioner(
@@ -265,28 +282,29 @@ export default class PractitionerService {
         pageSize
       );
 
-      return successResponse(
-        "Practitioner berhasil didapatkan!",
-        result.practitionerList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
+      return successResponse(messageSuccessShow, result.practitionerList, {
+        page: result.paginationInfo.currentPage,
+        page_size: result.paginationInfo.limit,
+        total: result.totalItems,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Delete a Practitioner by UUID
   static async deletePractitioner(uuid) {
-    try {
-      await PractitionerRepository.deletePractitioner(uuid);
-      return successResponse("Practitioner berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorDelete);
     }
+
+    const existingPractitioner =
+      await PractitionerRepository.findPractitionerById(uuid);
+    if (!existingPractitioner) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await PractitionerRepository.deletePractitioner(existingPractitioner);
+    return successResponse(messageSuccessDelete);
   }
 }

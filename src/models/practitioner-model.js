@@ -22,6 +22,10 @@ const Practitioner = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
+    pegawai_uuid: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
     sip: {
       type: DataTypes.STRING(255),
       allowNull: false,
