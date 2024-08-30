@@ -21,6 +21,7 @@ import pegawaiRouter from "./pegawai-router.js";
 import mainMenuRouter from "./main_menu-router.js";
 import subMenuRouter from "./sub_menu-router.js";
 import actionMenuRouter from "./action_menu-router.js";
+import practitionerPoliRouter from "./practitioner_poli-router.js";
 
 const router = express.Router();
 
@@ -46,5 +47,6 @@ router.use(bedRouter);
 router.use(mainMenuRouter);
 router.use(subMenuRouter);
 router.use(actionMenuRouter);
+router.use(practitionerPoliRouter);
 
 export default router;
