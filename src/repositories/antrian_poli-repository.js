@@ -1,36 +1,32 @@
 import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import AntrianPoli from "../models/antrian_poli-model.js";
 
 export default class AntrianPoliRepository {
-  // Create a new AntrianPoli
   static async addAntrianPoli(data) {
     const result = await db.transaction(async (tr) => {
-      if (data.lokasi_uuid) {
-        await this.findAntrianPoliByLokasiUuid(data.lokasi_uuid);
-      }
-      const antrianPoli = await AntrianPoli.create(data, { transaction: tr });
-      return antrianPoli;
+      return await AntrianPoli.create(data, { transaction: tr });
     });
 
     return result;
   }
 
-  // Find a AntrianPoli by code
+  static async findAntrianPoliByCode(code_antrian_poli) {
+    return await AntrianPoli.findOne({
+      where: { code_antrian_poli: code_antrian_poli },
+    });
+  }
+
+  static async findAntrianPoliByCodeDokter(code_antrian_dokter) {
+    return await AntrianPoli.findOne({
+      where: { code_antrian_dokter: code_antrian_dokter },
+    });
+  }
+
   static async findAntrianPoliByLokasiUuid(lokasi_uuid) {
-    const antrianPoli = await AntrianPoli.findOne({
+    return await AntrianPoli.findOne({
       where: { lokasi_uuid: lokasi_uuid },
     });
-    if (antrianPoli) {
-      throw new DatabaseException(
-        `Lokasi UUID Antrian Poli sudah terdaftar`,
-        409
-      );
-    }
-
-    return !antrianPoli;
   }
 
   static async getAllAntrianPoliAktif() {
@@ -48,11 +44,6 @@ export default class AntrianPoliRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async importAntrianPoli(data) {
-    // proses input to db
-    return true;
   }
 
   static async getAllAntrianPoli(page, limit) {
@@ -78,65 +69,31 @@ export default class AntrianPoliRepository {
     };
   }
 
-  // Find a AntrianPoli by UUID
-  static async findAntrianPoli(uuid) {
-    const antrianPoli = await AntrianPoli.findOne({ where: { uuid } });
-    if (!antrianPoli) {
-      throw new NotFoundException();
-    }
-    return antrianPoli;
+  static async findAntrianPoliById(uuid) {
+    return await AntrianPoli.findOne({ where: { uuid: uuid } });
   }
 
-  // Update a AntrianPoli by UUID
-  static async updateAntrianPoli(uuid, data) {
+  static async updateAntrianPoli(antrianPoli, data) {
     const result = await db.transaction(async (tr) => {
-      const antrianPoli = await this.findAntrianPoli(uuid);
-      if (data.lokasi_uuid) {
-        if (data.lokasi_uuid != antrianPoli.lokasi_uuid) {
-          await this.findAntrianPoliByLokasiUuid(data.lokasi_uuid);
-        }
-      }
-      const updatedAntrianPoli = await antrianPoli.update(
+      return await antrianPoli.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
         { transaction: tr }
       );
-      return updatedAntrianPoli;
     });
 
     return result;
   }
 
-  // Delete a AntrianPoli by UUID
-  static async deleteAntrianPoli(uuid) {
+  static async deleteAntrianPoli(antrianPoli) {
     const result = await db.transaction(async (tr) => {
-      const antrianPoli = await this.findAntrianPoli(uuid);
-      await antrianPoli.update(
+      return await antrianPoli.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
         { transaction: tr }
       );
-
-      return true;
     });
-
-    return result;
-  }
-
-  static async restoreAntrianPoli(uuid) {
-    const result = await db.transaction(async (tr) => {
-      const AntrianPoli = await this.findAntrianPoli(uuid);
-      await AntrianPoli.update(
-        {
-          deletedAt: null,
-        },
-        { transaction: tr }
-      );
-
-      return true;
-    });
-
     return result;
   }
 

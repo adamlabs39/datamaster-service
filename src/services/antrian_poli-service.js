@@ -6,9 +6,26 @@ import xlsx from "node-xlsx";
 import fs from "fs/promises";
 import AntrianPoliValidation from "../validations/antrian_poli-validation.js";
 import AntrianPoliRepository from "../repositories/antrian_poli-repository.js";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorIdNotFound,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class AntrianPoliService {
-  // Create a new AntrianPoli
   static async createAntrianPoli(data) {
     const validationResult = ZodValidator.validate(
       AntrianPoliValidation.CREATE,
@@ -16,94 +33,110 @@ export default class AntrianPoliService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({
+        errors: validationResult.errors,
+      });
     }
 
-    try {
-      await AntrianPoliRepository.addAntrianPoli(data);
-      return successResponse("Data berhasil dibuat");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const codeAntrianPoli = AntrianPoliRepository.findAntrianPoliByCode(
+      data.code_antrian_poli
+    );
+    const codeAntrianDokter = AntrianPoliRepository.findAntrianPoliByCodeDokter(
+      data.code_antrian_dokter
+    );
+
+    if (codeAntrianPoli || codeAntrianDokter) {
+      throw new ConflictException();
     }
+
+    await AntrianPoliRepository.addAntrianPoli(data);
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a AntrianPoli by UUID
   static async updateAntrianPoli(uuid, data) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
     const validationResult = ZodValidator.validate(
       AntrianPoliValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      await AntrianPoliRepository.updateAntrianPoli(uuid, data);
-      return successResponse("Data berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const existingAntrianPoli = await AntrianPoliRepository.findAntrianPoliById(
+      uuid
+    );
+
+    if (!existingAntrianPoli) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
-  }
 
-  // Get all AntrianPoli
-  static async getAllAntrianPoli(page, pageSize) {
-    try {
-      const pages = Number(page) || 1;
-      const limit = Number(pageSize) || 10;
-
-      const result = await AntrianPoliRepository.getAllAntrianPoli(
-        pages,
-        limit
-      );
-      return successResponse(
-        "Data berhasil ditampilkan",
-        result.AntrianPoliList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
+    if (data.code_antrian_poli) {
+      if (data.code_antrian_poli != existingAntrianPoli.code_antrian_poli) {
+        const codeAntrianPoli =
+          await AntrianPoliRepository.findAntrianPoliByCode(
+            data.code_antrian_poli
+          );
+        if (codeAntrianPoli) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+      }
     }
+
+    if (data.code_antrian_dokter) {
+      if (data.code_antrian_dokter != existingAntrianPoli.code_antrian_dokter) {
+        const codeAntrianPoli =
+          await AntrianPoliRepository.findAntrianPoliByCodeDokter(
+            data.code_antrian_dokter
+          );
+        if (codeAntrianPoli) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await AntrianPoliRepository.updateAntrianPoli(existingAntrianPoli, data);
+    return successResponse(messageSuccessEdit);
   }
-  // Get all AntrianPoli
+
+  static async getAllAntrianPoli(page, pageSize) {
+    const pages = Number(page) || 1;
+    const limit = Number(pageSize) || 10;
+
+    const result = await AntrianPoliRepository.getAllAntrianPoli(pages, limit);
+    return successResponse(messageSuccessShow, result.AntrianPoliList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
+  }
+
   static async getAllAntrianPoliAktif() {
-    try {
-      const result = await AntrianPoliRepository.getAllAntrianPoliAktif();
-      return successResponse("Data berhasil ditampilkan", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await AntrianPoliRepository.getAllAntrianPoliAktif();
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Find a AntrianPoli by UUID
   static async getAntrianPoliById(uuid) {
-    try {
-      const AntrianPoli = await AntrianPoliRepository.findAntrianPoli(uuid);
-
-      return successResponse("Data berhasil ditampilkan", AntrianPoli);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow, messageErrorUuidNotValid);
     }
+
+    const result = await AntrianPoliRepository.findAntrianPoliById(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorDelete, messageErrorIdNotFound);
+    }
+
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Export all AntrianPoli
   static async exportAntrianPoli() {
-    try {
-      const result = await AntrianPoliRepository.exportAntrianPoli();
-      return successResponse("Data berhasil diexport", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await AntrianPoliRepository.exportAntrianPoli();
+    return successResponse(messageSuccessExport, result);
   }
 
   static async importAntrianPoli(filePath) {
@@ -209,7 +242,6 @@ export default class AntrianPoliService {
     }
   }
 
-  // Search a AntrianPoli by Name
   static async searchAntrianPoli(query, page, pageSize) {
     try {
       const pages = Number(page) || 1;
@@ -220,37 +252,26 @@ export default class AntrianPoliService {
         limit
       );
 
-      return successResponse(
-        "Data berhasil ditampilkan",
-        result.antrianPoliList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
+      return successResponse(messageSuccessShow, result.antrianPoliList, {
+        page: result.paginationInfo.currentPage,
+        page_size: result.paginationInfo.limit,
+        total: result.totalItems,
+      });
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Delete a AntrianPoli by UUID
   static async deleteAntrianPoli(uuid) {
-    try {
-      await AntrianPoliRepository.deleteAntrianPoli(uuid);
-      return successResponse("Data berhasil dihapus");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
-  }
+    const existingAntrianPoli = await AntrianPoliRepository.findAntrianPoliById(
+      uuid
+    );
 
-  static async restoreAntrianPoli(uuid) {
-    try {
-      const result = await AntrianPoliRepository.restoreAntrianPoli(uuid);
-      return result;
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    if (!existingAntrianPoli) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
+
+    await AntrianPoliRepository.deleteAntrianPoli(existingAntrianPoli);
+    return successResponse(messageSuccessDelete);
   }
 }
