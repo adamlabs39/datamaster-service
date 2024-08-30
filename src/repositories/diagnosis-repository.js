@@ -1,16 +1,11 @@
 import { Sequelize } from "sequelize";
 import Diagnosis from "../models/diagnosis-model.js";
 import db from "../configurations/database.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
 
 export default class DiagnosisRepository {
-  // Create a new Diagnosis
   static async addDiagnosis(data) {
     const result = await db.transaction(async (tr) => {
-      await this.findDiagnosisByCode(data.code);
-      const diagnosis = await Diagnosis.create(data, { transaction: tr });
-      return diagnosis;
+      return await Diagnosis.create(data, { transaction: tr });
     });
 
     return result;
@@ -33,7 +28,6 @@ export default class DiagnosisRepository {
     });
   }
 
-  // Get all Diagnosis
   static async getAllDiagnosis(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Diagnosis.findAndCountAll({
@@ -57,62 +51,37 @@ export default class DiagnosisRepository {
     };
   }
 
-  // Find a Diagnosis by UUID
-  static async findDiagnosis(uuid) {
-    const diagnosis = await Diagnosis.findOne({ where: { uuid } });
-    if (!diagnosis) {
-      throw new NotFoundException();
-    }
-    return diagnosis;
+  static async findDiagnosisById(uuid) {
+    return await Diagnosis.findOne({ where: { uuid } });
   }
 
-  // Find a Diagnosis by code
   static async findDiagnosisByCode(code) {
-    const diagnosis = await Diagnosis.findOne({ where: { code: code } });
-    if (diagnosis) {
-      throw new ConflictException();
-    }
-
-    return !diagnosis;
+    return await Diagnosis.findOne({ where: { code: code } });
   }
 
-  // Update a Diagnosis by UUID
-  static async updateDiagnosis(uuid, data) {
+  static async updateDiagnosis(diagnosis, data) {
     const result = await db.transaction(async (tr) => {
-      const diagnosis = await this.findDiagnosis(uuid);
-      if (data.code) {
-        if (data.code != diagnosis.code) {
-          await this.findDiagnosisByCode(data.code);
-        }
-      }
-      const updatedDiagnosis = await diagnosis.update(
+      return await diagnosis.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
         {
           transaction: tr,
         }
       );
-      return updatedDiagnosis;
     });
 
     return result;
   }
 
-  // Delete a Diagnosis by UUID
-  static async deleteDiagnosis(uuid) {
+  static async deleteDiagnosis(diagnosis) {
     const result = await db.transaction(async (tr) => {
-      const diagnosis = await this.findDiagnosis(uuid);
-
-      await diagnosis.update(
+      return await diagnosis.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
         { transaction: tr }
       );
-
-      return true;
     });
-
     return result;
   }
 

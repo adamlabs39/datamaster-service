@@ -6,11 +6,25 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import ConflictException from "../errors/conflict-exception.js";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class DiagnosisService {
-  // Create a new Diagnosis
   static async createDiagnosis(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       DiagnosisValidation.CREATE,
       data
@@ -19,13 +33,25 @@ export default class DiagnosisService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
+
+    const existingCodeDiagnosis = await DiagnosisRepository.findDiagnosisByCode(
+      data.code
+    );
+
+    if (existingCodeDiagnosis) {
+      throw new ConflictException();
+    }
+
     await DiagnosisRepository.addDiagnosis(data);
-    return successResponse("Data berhasil disimpan!");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a Diagnosis by UUID
   static async updateDiagnosis(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
       DiagnosisValidation.UPDATE,
       data
@@ -34,32 +60,45 @@ export default class DiagnosisService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
-    await DiagnosisRepository.updateDiagnosis(uuid, data);
-    return successResponse("Data berhasil diedit");
+
+    const existingDiagnosis = await DiagnosisRepository.findDiagnosisById(uuid);
+    if (!existingDiagnosis) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingDiagnosis.code) {
+        const existingCodeDiagnosis =
+          await DiagnosisRepository.findDiagnosisByCode(data.code);
+        if (existingCodeDiagnosis) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await DiagnosisRepository.updateDiagnosis(existingDiagnosis, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all Diagnosis
   static async getAllDiagnosis(page, pageSize) {
     const result = await DiagnosisRepository.getAllDiagnosis(page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.diagnosisList, {
+    return successResponse(messageSuccessShow, result.diagnosisList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
-  // Get all Diagnosis
+
   static async getAllDiagnosisAktif() {
     const result = await DiagnosisRepository.getAllDiagnosisAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Export all Diagnosis
   static async exportDiagnosis() {
     const result = await DiagnosisRepository.exportDiagnosis();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
-  // Import all Diagnosis
   static async importDiagnosis(filePath) {
     let dataValid = [];
     let error = [];
@@ -144,29 +183,44 @@ export default class DiagnosisService {
     }
   }
 
-  // Find a Diagnosis by UUID
   static async getDiagnosisById(uuid) {
-    const diagnosis = await DiagnosisRepository.findDiagnosis(uuid);
-    return successResponse("Data berhasil ditampilkan", diagnosis);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+    const diagnosis = await DiagnosisRepository.findDiagnosisById(uuid);
+
+    if (!diagnosis) {
+      throw new NotFoundException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+    return successResponse(messageSuccessShow, diagnosis);
   }
 
-  // Delete a Diagnosis by UUID
   static async searchDiagnosis(query, page, pageSize) {
     const result = await DiagnosisRepository.searchDiagnosis(
       query,
       page,
       pageSize
     );
-    return successResponse("Data berhasil ditampilkan!", result.diagnosisList, {
+    return successResponse(messageSuccessShow, result.diagnosisList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Delete a Diagnosis by UUID
   static async deleteDiagnosis(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorDelete);
+    }
+
+    const existingDiagnosis = await DiagnosisRepository.findDiagnosisById(uuid);
+    if (!existingDiagnosis) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
     await DiagnosisRepository.deleteDiagnosis(uuid);
-    return successResponse("Data berhasil dihapus!");
+    return successResponse(messageErrorDelete);
   }
 }
