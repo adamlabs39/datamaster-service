@@ -6,11 +6,25 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class LOINCService {
-  // Create a new LOINC
   static async createLOINC(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       LOINCValidation.CREATE,
       data
@@ -20,13 +34,21 @@ export default class LOINCService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
+    const existingCodeLoinc = await LOINCRepository.findLOINCByCode(data.code);
+
+    if (existingCodeLoinc) {
+      throw new ConflictException();
+    }
+
     await LOINCRepository.addLOINC(data);
-    return successResponse("Data berhasil disimpan");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a LOINC by UUID
   static async updateLOINC(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
     const validationResult = ZodValidator.validate(
       LOINCValidation.UPDATE,
       data
@@ -35,11 +57,27 @@ export default class LOINCService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
-    await LOINCRepository.updateLOINC(uuid, data);
-    return successResponse("Data berhasil diedit");
+
+    const existingLoinc = await LOINCRepository.findLOINCById(uuid);
+    if (!existingLoinc) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingLoinc.code) {
+        const existingCodeLoinc = await LOINCRepository.findLOINCByCode(
+          data.code
+        );
+        if (existingCodeLoinc) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await LOINCRepository.updateLOINC(existingLoinc, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all LOINC
   static async getAllLOINC(page, pageSize) {
     const result = await LOINCRepository.getAllLOINC(page, pageSize);
     return successResponse("Data berhasil ditampilkan!", result.loincList, {
@@ -49,7 +87,6 @@ export default class LOINCService {
     });
   }
 
-  // Export all LOINC
   static async exportLOINC() {
     const result = await LOINCRepository.exportLOINC();
     return successResponse("Data berhasil di export", result);
@@ -144,31 +181,46 @@ export default class LOINCService {
     }
   }
 
-  // Get all LOINC
   static async getAllLOINCAktif() {
     const result = await LOINCRepository.getAllLOINCAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Find a LOINC by UUID
   static async getLOINCById(uuid) {
-    const loinc = await LOINCRepository.findLOINC(uuid);
-    return successResponse("Data berhasil ditampilkan", loinc);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const loinc = await LOINCRepository.findLOINCById(uuid);
+    if (!loinc) {
+      throw new NotFoundException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
+    return successResponse(messageSuccessShow, loinc);
   }
 
-  // Search a LOINC by Name
   static async searchLOINC(query, page, pageSize) {
     const result = await LOINCRepository.searchLOINC(query, page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.loincList, {
+    return successResponse(messageSuccessShow, result.loincList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Delete a LOINC by UUID
   static async deleteLOINC(uuid) {
-    await LOINCRepository.deleteLOINC(uuid);
-    return successResponse("Data berhasil dihapus");
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorDelete);
+    }
+
+    const loinc = await LOINCRepository.findLOINCById(uuid);
+    if (!loinc) {
+      throw new NotFoundException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
+    await LOINCRepository.deleteLOINC(loinc);
+    return successResponse(messageSuccessDelete);
   }
 }
