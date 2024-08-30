@@ -6,47 +6,83 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import Utils from "../helpers/utils.js";
 
 export default class ICD9Service {
-  // Create a new ICD9
   static async createICD9(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(ICD9Validation.CREATE, data);
 
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
+    const existingCodeIcd9 = await ICD9Repository.findICD9ByCode(data.code);
+
+    if (existingCodeIcd9) {
+      throw new ConflictException();
+    }
+
     await ICD9Repository.addICD9(data);
-    return successResponse("Data berhasil disimpan!");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a ICD9 by UUID
   static async updateICD9(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(ICD9Validation.UPDATE, data);
 
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
-    await ICD9Repository.updateICD9(uuid, data);
-    return successResponse("Data berhasil diedit");
+
+    const existingIcd9 = await ICD9Repository.findICD9ById(uuid);
+    if (!existingIcd9) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingIcd9.code) {
+        const existingCodeIcd9 = await ICD9Repository.findICD9ByCode(data.code);
+        if (existingCodeIcd9) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+    await ICD9Repository.updateICD9(existingIcd9, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all ICD9
   static async getAllICD9(page, pageSize) {
     const result = await ICD9Repository.getAllICD9(page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.icd9List, {
+    return successResponse(messageSuccessShow, result.icd9List, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Export all ICD9
   static async exportICD9() {
     const result = await ICD9Repository.exportICD9();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all ICD9
@@ -137,32 +173,46 @@ export default class ICD9Service {
     }
   }
 
-  // Get all ICD9
   static async getAllICD9Aktif() {
     const result = await ICD9Repository.getAllICD9Aktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Find a ICD9 by UUID
   static async getICD9ById(uuid) {
-    const icd9 = await ICD9Repository.findICD9(uuid);
-    return successResponse("Data berhasil ditampilkan", icd9);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const existingIcd9 = await ICD9Repository.findICD9ById(uuid);
+    if (!existingIcd9) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+    return successResponse(messageSuccessShow, existingIcd9);
   }
 
-  // Search a ICD9 by Name
   static async searchICD9(query, page, pageSize) {
     const result = await ICD9Repository.searchICD9(query, page, pageSize);
 
-    return successResponse("Data berhasil ditampilkan!", result.icd9List, {
+    return successResponse(messageSuccessShow, result.icd9List, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Delete a ICD9 by UUID
   static async deleteICD9(uuid) {
-    await ICD9Repository.deleteICD9(uuid);
-    return successResponse("Data berhasil dihapus!");
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorDelete);
+    }
+
+    const existingIcd9 = await ICD9Repository.findICD9ById(uuid);
+    if (!existingIcd9) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await ICD9Repository.deleteICD9(existingIcd9);
+    return successResponse(messageSuccessDelete);
   }
 }
