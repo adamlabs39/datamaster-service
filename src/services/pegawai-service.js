@@ -8,128 +8,129 @@ import { parseData } from "../helpers/date-parsing.js";
 import SatuSehatId from "../helpers/axios-instance.js";
 import PegawaiRepository from "../repositories/pegawai-repository.js";
 import PegawaiValidation from "../validations/pegawai-validation.js";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorIdNotFound,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import Utils from "../helpers/utils.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import ConflictException from "../errors/conflict-exception.js";
 
 export default class PegawaiService {
-  // Create a new Pegawai
   static async createPegawai(data) {
     const resultParsing = parseData(data);
-
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       PegawaiValidation.CREATE,
       resultParsing
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
+    const existingNikPegawai = await PegawaiRepository.findPegawaiByNIK(
+      data.nik
+    );
 
-      await PegawaiRepository.addPegawai({ ...data, satu_sehat_id });
-      return successResponse("Data berhasil disimpan!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    if (existingNikPegawai) {
+      throw new ConflictException();
     }
+
+    const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
+    await PegawaiRepository.addPegawai({ ...resultParsing, satu_sehat_id });
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a Pegawai by UUID
   static async updatePegawai(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
       PegawaiValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // Update the existing Pegawai
-      await PegawaiRepository.updatePegawai(uuid, data);
-      return successResponse("Data berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const existingPegawai = await PegawaiRepository.findPegawaiById(uuid);
+    if (!existingPegawai) {
+      throw new NotFoundException(messageErrorEdit, messageErrorIdNotFound);
     }
-  }
 
-  // Get all Pegawai
-  static async getAllPegawai(page, pageSize) {
-    try {
-      const result = await PegawaiRepository.getAllPegawai(page, pageSize);
-      return successResponse(
-        "Data berhasil didapatkan!",
-        result.pegawaiList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
+    if (data.nik) {
+      if (data.nik != existingPegawai.nik) {
+        const existingNikPegawai = await PegawaiRepository.findPegawaiByNIK(
+          data.nik
+        );
+        if (existingNikPegawai) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+      }
     }
-  }
-  // Get all Pegawai
-  static async getAllPegawaiAktif() {
-    try {
-      const result = await PegawaiRepository.getAllPegawaiAktif();
-      return successResponse("Data berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+
+    await PegawaiRepository.updatePegawai(existingPegawai, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Find a Pegawai by UUID
+  static async getAllPegawai(page, pageSize) {
+    const result = await PegawaiRepository.getAllPegawai(page, pageSize);
+    return successResponse(messageSuccessShow, result.pegawaiList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
+  }
+
+  static async getAllPegawaiAktif() {
+    const result = await PegawaiRepository.getAllPegawaiAktif();
+    return successResponse(messageSuccessShow, result);
+  }
+
   static async getPegawaiById(uuid) {
-    try {
-      const pegawai = await PegawaiRepository.findPegawai(uuid);
-      return successResponse("Data berhasil didapatkan!", pegawai);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
     }
+    const pegawai = await PegawaiRepository.findPegawaiById(uuid);
+    if (!pegawai) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+
+    return successResponse(messageSuccessShow, pegawai);
   }
 
   static async getAllPegawaiAktif() {
-    try {
-      const pegawaiList = await PegawaiRepository.getAllPegawaiAktif();
-      return successResponse("Pegawai berhasil didapatkan!", pegawaiList);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const pegawaiList = await PegawaiRepository.getAllPegawaiAktif();
+    return successResponse(messageSuccessShow, pegawaiList);
   }
 
-  // Search a Pegawai by Name
   static async searchPegawai(query, page, pageSize) {
-    try {
-      const result = await PegawaiRepository.searchPegawai(query, page, pageSize);
-      return successResponse("Data berhasil didapatkan!", result.pegawaiList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await PegawaiRepository.searchPegawai(query, page, pageSize);
+    return successResponse(messageSuccessShow, result.pegawaiList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
-  // Export all Pegawai
   static async exportPegawai() {
-    try {
-      const result = await PegawaiRepository.exportPegawai();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await PegawaiRepository.exportPegawai();
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all Pegawai
@@ -170,7 +171,9 @@ export default class PegawaiService {
           continue;
         }
         if (!satu_sehat_id || satu_sehat_id == undefined) {
-          error.push("Satu Sehat ID Pegawai Pada Baris " + (no + 1) + " Kosong ");
+          error.push(
+            "Satu Sehat ID Pegawai Pada Baris " + (no + 1) + " Kosong "
+          );
           continue;
         }
         if (!nik || nik == undefined) {
@@ -250,13 +253,18 @@ export default class PegawaiService {
     }
   }
 
-  // Delete a Pegawai by UUID
   static async deletePegawai(uuid) {
-    try {
-      await PegawaiRepository.deletePegawai(uuid);
-      return successResponse("Pegawai berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorDelete);
     }
+
+    const existingPegawai = await PegawaiRepository.findPegawaiById(uuid);
+    if (!existingPegawai) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await PegawaiRepository.deletePegawai(uuid);
+    return successResponse(messageSuccessDelete);
   }
 }
