@@ -15,6 +15,7 @@ import {
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
+  messageSuccessExport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -80,7 +81,7 @@ export default class LOINCService {
 
   static async getAllLOINC(page, pageSize) {
     const result = await LOINCRepository.getAllLOINC(page, pageSize);
-    return successResponse("Data berhasil ditampilkan!", result.loincList, {
+    return successResponse(messageSuccessShow, result.loincList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
@@ -89,7 +90,7 @@ export default class LOINCService {
 
   static async exportLOINC() {
     const result = await LOINCRepository.exportLOINC();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all LOINC
@@ -194,7 +195,7 @@ export default class LOINCService {
 
     const loinc = await LOINCRepository.findLOINCById(uuid);
     if (!loinc) {
-      throw new NotFoundException(messageErrorEdit, messageErrorUuidNotValid);
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
 
     return successResponse(messageSuccessShow, loinc);
@@ -212,12 +213,15 @@ export default class LOINCService {
   static async deleteLOINC(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
-      throw new BadRequestException(messageErrorDelete);
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
     }
 
     const loinc = await LOINCRepository.findLOINCById(uuid);
     if (!loinc) {
-      throw new NotFoundException(messageErrorEdit, messageErrorUuidNotValid);
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
     await LOINCRepository.deleteLOINC(loinc);
