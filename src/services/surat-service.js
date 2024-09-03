@@ -6,10 +6,26 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class SuratService {
   static async createSurat(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       SuratValidation.CREATE,
       data
@@ -18,48 +34,68 @@ export default class SuratService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
+
+    const existingCodeSurat = await SuratRepository.findSuratByCode(data.code);
+    if (existingCodeSurat) {
+      throw new ConflictException();
+    }
+
     await SuratRepository.addSurat(data);
-    return successResponse("Data berhasil disimpan");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a Surat by UUID
   static async updateSurat(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
       SuratValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    await SuratRepository.updateSurat(uuid, data);
-    return successResponse("Data berhasil diedit!");
+    const existingSurat = await SuratRepository.findSuratById(uuid);
+    if (!existingSurat) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingSurat.code) {
+        const existingCodeSurat = await SuratRepository.findSuratByCode(
+          data.code
+        );
+        if (existingCodeSurat) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await SuratRepository.updateSurat(existingSurat, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all Surat
   static async getAllSurat(page, pageSize) {
     const result = await SuratRepository.getAllSurat(page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.suratList, {
+    return successResponse(messageSuccessShow, result.suratList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
-  // Get all Surat
+
   static async getAllSuratAktif() {
     const result = await SuratRepository.getAllSuratAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Export all Surat
   static async exportSurat() {
-    try {
-      const result = await SuratRepository.exportSurat();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await SuratRepository.exportSurat();
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all Surat
@@ -167,24 +203,45 @@ export default class SuratService {
     }
   }
 
-  // Find a Surat by UUID
   static async getSuratById(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const existingSurat = await SuratRepository.findSuratById(uuid);
+    if (!existingSurat) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+
     const surat = await SuratRepository.findSurat(uuid);
-    return successResponse("Data berhasil ditampilkan", surat);
+    return successResponse(messageSuccessShow, surat);
   }
 
   static async searchSurat(query, page, pageSize) {
     const result = await SuratRepository.searchSurat(query, page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.suratList, {
+    return successResponse(messageSuccessShow, result.suratList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Delete a Surat by UUID
   static async deleteSurat(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
+    }
+
+    const existingSurat = await SuratRepository.findSuratById(uuid);
+    if (!existingSurat) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
     await SuratRepository.deleteSurat(uuid);
-    return successResponse("Data berhasil dihapus");
+    return successResponse(messageSuccessDelete);
   }
 }

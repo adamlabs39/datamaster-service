@@ -5,27 +5,17 @@ import NotFoundException from "../errors/notfound-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 
 export default class SuratRepository {
-  // Create a new Surat
   static async addSurat(data) {
     const result = await db.transaction(async (tr) => {
-      await this.findSuratByCode(data.code);
-      const surat = await Surat.create(data, { transaction: tr });
-      return surat;
+      return await Surat.create(data, { transaction: tr });
     });
     return result;
   }
 
-  // Find a Surat by code
   static async findSuratByCode(code) {
-    const surat = await Surat.findOne({ where: { code: code } });
-    if (surat) {
-      throw new ConflictException();
-    }
-
-    return !surat;
+    return await Surat.findOne({ where: { code: code } });
   }
 
-  // Get all Surat
   static async getAllSurat(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Surat.findAndCountAll({
@@ -58,32 +48,19 @@ export default class SuratRepository {
     });
   }
 
-  // Find a Surat by UUID
-  static async findSurat(uuid) {
-    const surat = await Surat.findOne({ where: { uuid } });
-    if (!surat) {
-      throw new NotFoundException();
-    }
-    return surat;
+  static async findSuratById(uuid) {
+    return await Surat.findOne({ where: { uuid } });
   }
 
-  // Update a Surat by UUID
-  static async updateSurat(uuid, data) {
+  static async updateSurat(surat, data) {
     const result = await db.transaction(async (tr) => {
-      const surat = await this.findSurat(uuid);
-      if (data.code) {
-        if (data.code != surat.code) {
-          await this.findSuratByCode(data.code);
-        }
-      }
-      const updatedSurat = await surat.update(
+      return await surat.update(
         data,
         {
           updatedAt: Math.floor(Date.now() / 1000),
         },
         { transaction: tr }
       );
-      return updatedSurat;
     });
 
     return result;
@@ -123,19 +100,15 @@ export default class SuratRepository {
     });
   }
 
-  // Delete a Surat by UUID
-  static async deleteSurat(uuid) {
+  static async deleteSurat(surat) {
     const result = await db.transaction(async (tr) => {
-      const surat = await this.findSurat(uuid);
-      await surat.update(
+      return await surat.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
         { transaction: tr }
       );
-      return true;
     });
-
     return result;
   }
 }
