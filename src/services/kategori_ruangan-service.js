@@ -6,11 +6,26 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class KategoriRuanganService {
-  // Create a new KategoriRuangan
   static async createKategoriRuangan(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       KategoriRuanganValidation.CREATE,
       data
@@ -19,52 +34,74 @@ export default class KategoriRuanganService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
+
+    const existingCodeKR =
+      await KategoriRuanganRepository.findKategoriRuanganByCode(data.code);
+
+    if (existingCodeKR) {
+      ConflictException();
+    }
+
     await KategoriRuanganRepository.addKategoriRuangan(data);
-    return successResponse("Data berhasil disimpan");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a KategoriRuangan by UUID
   static async updateKategoriRuangan(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
       KategoriRuanganValidation.UPDATE,
       data
     );
+
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    await KategoriRuanganRepository.updateKategoriRuangan(uuid, data);
-    return successResponse("Data berhasil diedit");
+    const existingKR = await KategoriRuanganRepository.findKategoriRuanganById(
+      uuid
+    );
+    if (!existingKR) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingKR.code) {
+        const existingCodeKR =
+          await KategoriRuanganRepository.findKategoriRuanganByCode(data.code);
+        if (existingCodeKR) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await KategoriRuanganRepository.updateKategoriRuangan(existingKR, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all KategoriRuangan
   static async getAllKategoriRuangan(page, pageSize) {
     const result = await KategoriRuanganRepository.getAllKategoriRuangan(
       page,
       pageSize
     );
-    return successResponse(
-      "Data berhasil ditampilkan",
-      result.kategoriRuanganList,
-      {
-        page: result.paginationInfo.currentPage,
-        page_size: result.paginationInfo.limit,
-        total: result.totalItems,
-      }
-    );
+    return successResponse(messageSuccessShow, result.kategoriRuanganList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
-  // Get all KategoriRuangan
   static async getAllKategoriRuanganAktif() {
     const result = await KategoriRuanganRepository.getAllKategoriRuanganAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Export all KategoriRuangan
   static async exportKategoriRuangan() {
     const result = await KategoriRuanganRepository.exportKategoriRuangan();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all KategoriRuangan
@@ -165,35 +202,52 @@ export default class KategoriRuanganService {
     }
   }
 
-  // Find a KategoriRuangan by UUID
   static async getKategoriRuanganById(uuid) {
-    const kategoriRuangan = await KategoriRuanganRepository.findKategoriRuangan(
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow, messageErrorUuidNotValid);
+    }
+
+    const existingKR = await KategoriRuanganRepository.findKategoriRuanganById(
       uuid
     );
-    return successResponse("Data berhasil ditampilkan!", kategoriRuangan);
+
+    if (!existingKR) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+    return successResponse(messageSuccessShow, kategoriRuangan);
   }
 
-  // Search a Faskes by Name
   static async searchKategoriRuangan(query, page, pageSize) {
     const result = await KategoriRuanganRepository.searchKategoriRuangan(
       query,
       page,
       pageSize
     );
-    return successResponse(
-      "Data berhasil ditampilkan",
-      result.kategoriRuanganList,
-      {
-        page: result.paginationInfo.currentPage,
-        page_size: result.paginationInfo.limit,
-        total: result.totalItems,
-      }
-    );
+    return successResponse(messageSuccessShow, result.kategoriRuanganList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
-  // Delete a KategoriRuangan by UUID
   static async deleteKategoriRuangan(uuid) {
-    await KategoriRuanganRepository.deleteKategoriRuangan(uuid);
-    return successResponse("Data berhasil dihapus!");
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
+    }
+
+    const existingKR = await KategoriRuanganRepository.findKategoriRuanganById(
+      uuid
+    );
+    if (!existingKR) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await KategoriRuanganRepository.deleteKategoriRuangan(existingKR);
+    return successResponse(messageSuccessDelete);
   }
 }

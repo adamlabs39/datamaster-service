@@ -5,19 +5,15 @@ import NotFoundException from "../errors/notfound-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 
 export default class KategoriRuanganRepository {
-  // Create a new KategoriRuangan
   static async addKategoriRuangan(data) {
     const result = await db.transaction(async (tr) => {
-      await this.findKategoriRuanganByCode(data.code);
-      const kategoriRuangan = await KategoriRuangan.create(data, {
+      return await KategoriRuangan.create(data, {
         transaction: tr,
       });
-      return kategoriRuangan;
     });
     return result;
   }
 
-  // Get all KategoriRuangan
   static async getAllKategoriRuangan(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await KategoriRuangan.findAndCountAll({
@@ -58,45 +54,27 @@ export default class KategoriRuanganRepository {
     });
   }
 
-  // Find a KategoriRuangan by UUID
-  static async findKategoriRuangan(uuid) {
-    const kategoriRuangan = await KategoriRuangan.findOne({
+  static async findKategoriRuanganById(uuid) {
+    return await KategoriRuangan.findOne({
       where: { uuid },
     });
-    if (!kategoriRuangan) {
-      throw new NotFoundException();
-    }
-    return kategoriRuangan;
   }
 
-  // Find a KategoriRuangan by code
   static async findKategoriRuanganByCode(code) {
-    const kategoriRuangan = await KategoriRuangan.findOne({
+    return await KategoriRuangan.findOne({
       where: { code: code },
     });
-    if (kategoriRuangan) {
-      throw new ConflictException();
-    }
-    return !kategoriRuangan;
   }
 
-  // Update a KategoriRuangan by UUID
-  static async updateKategoriRuangan(uuid, data) {
+  static async updateKategoriRuangan(kategoriRuangan, data) {
     const result = await db.transaction(async (tr) => {
-      const kategoriRuangan = await this.findKategoriRuangan(uuid);
-      if (data.code) {
-        if (data.code != kategoriRuangan.code) {
-          await this.findKategoriRuanganByCode(data.code);
-        }
-      }
-      const updatedKategoriRuangan = await kategoriRuangan.update(
+      return await kategoriRuangan.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
         {
           transaction: tr,
         }
       );
-      return updatedKategoriRuangan;
     });
     return result;
   }
@@ -127,19 +105,15 @@ export default class KategoriRuanganRepository {
     };
   }
 
-  // Delete a KategoriRuangan by UUID
-  static async deleteKategoriRuangan(uuid) {
+  static async deleteKategoriRuangan(kategoriRuangan) {
     const result = await db.transaction(async (tr) => {
-      const kategoriRuangan = await this.findKategoriRuangan(uuid);
-      await kategoriRuangan.update(
+      return await kategoriRuangan.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
         { transaction: tr }
       );
-      return true;
     });
-
     return result;
   }
 }
