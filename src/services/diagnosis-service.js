@@ -220,7 +220,7 @@ export default class DiagnosisService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await DiagnosisRepository.deleteDiagnosis(uuid);
+    await DiagnosisRepository.deleteDiagnosis(existingDiagnosis);
     return successResponse(messageErrorDelete);
   }
 }
