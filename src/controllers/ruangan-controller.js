@@ -35,8 +35,6 @@ export default class RuanganController {
       const kategori_ruangan_uuid = req.query.kategori_ruangan_uuid;
       const kelas_ruangan = req.query.kelas_ruangan;
 
-      console.log(kategori_ruangan_uuid + kelas_ruangan + "TEST")
-
       if (name || kelas_ruangan || kategori_ruangan_uuid) {
         const ruanganList = await RuanganService.searchRuangan(
           name,
@@ -51,7 +49,6 @@ export default class RuanganController {
         res.status(200).json(ruanganList);
       }
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

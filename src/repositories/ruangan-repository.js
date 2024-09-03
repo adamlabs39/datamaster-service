@@ -5,17 +5,13 @@ import NotFoundException from "../errors/notfound-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 
 export default class RuanganRepository {
-  // Create a new Ruangan
   static async addRuangan(data) {
     const result = await db.transaction(async (tr) => {
-      await this.findRuanganByCode(data.code);
-      const ruangan = await Ruangan.create(data, { transaction: tr });
-      return ruangan;
+      return await Ruangan.create(data, { transaction: tr });
     });
     return result;
   }
 
-  // Get all Ruangan
   static async getAllRuangan(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Ruangan.findAndCountAll({
@@ -48,40 +44,21 @@ export default class RuanganRepository {
     });
   }
 
-  // Find a Ruangan by UUID
-  static async findRuangan(uuid) {
-    const ruangan = await Ruangan.findOne({ where: { uuid } });
-    if (!ruangan) {
-      throw new NotFoundException();
-    }
-    return ruangan;
+  static async findRuanganById(uuid) {
+    return await Ruangan.findOne({ where: { uuid } });
   }
 
-  // Find a Ruangan by code
   static async findRuanganByCode(code) {
-    const ruangan = await Ruangan.findOne({ where: { code: code } });
-    if (ruangan) {
-      throw new ConflictException();
-    }
-
-    return !ruangan;
+    return await Ruangan.findOne({ where: { code: code } });
   }
 
-  // Update a Ruangan by UUID
-  static async updateRuangan(uuid, data) {
+  static async updateRuangan(ruangan, data) {
     const result = await db.transaction(async (tr) => {
-      const ruangan = await this.findRuangan(uuid);
-      if (data.code) {
-        if (data.code != ruangan.code) {
-          await this.findRuanganByCode(data.code);
-        }
-      }
-      const updatedRuangan = await ruangan.update(
+      return await ruangan.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
         { transaction: tr }
       );
-      return updatedRuangan;
     });
     return result;
   }
@@ -139,15 +116,12 @@ export default class RuanganRepository {
     };
   }
 
-  // Delete a Ruangan by UUID
-  static async deleteRuangan(uuid) {
-    const ruangan = await this.findRuangan(uuid);
-    await ruangan.update(
+  static async deleteRuangan(ruangan) {
+    return await ruangan.update(
       {
         deletedAt: Math.floor(Date.now() / 1000),
       },
       { transaction: tr }
     );
-    return true;
   }
 }

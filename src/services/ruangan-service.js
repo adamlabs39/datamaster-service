@@ -6,6 +6,23 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class RuanganService {
   static async createRuangan(data) {
@@ -17,13 +34,24 @@ export default class RuanganService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
+
+    const existingCodeRuangan = await RuanganRepository.findRuanganByCode(
+      data.code
+    );
+    if (existingCodeRuangan) {
+      throw new ConflictException();
+    }
+
     await RuanganRepository.addRuangan(data);
-    return successResponse("Data berhasil disimpan");
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a Ruangan by UUID
   static async updateRuangan(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
       RuanganValidation.UPDATE,
       data
@@ -33,30 +61,43 @@ export default class RuanganService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    await RuanganRepository.updateRuangan(uuid, data);
-    return successResponse("Data berhasil diubah");
+    const existingRuangan = await RuanganRepository.findRuanganById(uuid);
+    if (!existingRuangan) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingRuangan.code) {
+        const existingCodeRuangan = await RuanganRepository.findRuanganByCode(
+          data.code
+        );
+        if (existingCodeRuangan) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await RuanganRepository.updateRuangan(existingRuangan, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all Ruangan
   static async getAllRuangan(page, pageSize) {
     const result = await RuanganRepository.getAllRuangan(page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.ruanganList, {
+    return successResponse(messageSuccessShow, result.ruanganList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Get all Ruangan
   static async getAllRuanganAktif() {
     const result = await RuanganRepository.getAllRuanganAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Export all Ruangan
   static async exportRuangan() {
     const result = await RuanganRepository.exportRuangan();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all Ruangan
@@ -166,13 +207,20 @@ export default class RuanganService {
     }
   }
 
-  // Find a Ruangan by UUID
   static async getRuanganById(uuid) {
-    const ruangan = await RuanganRepository.findRuangan(uuid);
-    return successResponse("Data berhasil ditampilkan", ruangan);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const existingRuangan = await RuanganRepository.findRuanganById(uuid);
+    if (!existingRuangan) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+
+    return successResponse(messageSuccessShow, existingRuangan);
   }
 
-  // Search a Ruangan by Name
   static async searchRuangan(
     name,
     page,
@@ -187,16 +235,28 @@ export default class RuanganService {
       kategori_ruangan_uuid,
       kelas_ruangan
     );
-    return successResponse("Data berhasil ditampilkan", result.ruanganList, {
+    return successResponse(messageSuccessShow, result.ruanganList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Delete a Ruangan by UUID
   static async deleteRuangan(uuid) {
-    await RuanganRepository.deleteRuangan(uuid);
-    return successResponse("Data berhasil dihapus");
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
+    }
+
+    const existingRuangan = await RuanganRepository.findRuanganById(uuid);
+    if (!existingRuangan) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await RuanganRepository.deleteRuangan(existingRuangan);
+    return successResponse(messageSuccessDelete);
   }
 }
