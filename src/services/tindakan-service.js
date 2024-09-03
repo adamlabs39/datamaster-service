@@ -6,11 +6,26 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import ConflictException from "../errors/conflict-exception.js";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import Utils from "../helpers/utils.js";
+import { error } from "console";
 
 export default class TindakanService {
-  // Create a new Tindakan
   static async createTindakan(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       TindakanValidation.CREATE,
       data
@@ -20,13 +35,24 @@ export default class TindakanService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
+    const existingCodeTindakan = TindakanRepository.findTindakanByCode(
+      data.code
+    );
+
+    if (existingCodeTindakan) {
+      throw new ConflictException();
+    }
+
     await TindakanRepository.addTindakan(data);
     return successResponse("Data berhasil disimpan");
   }
 
-  // Update a Tindakan by UUID
   static async updateTindakan(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
       TindakanValidation.UPDATE,
       data
@@ -35,14 +61,29 @@ export default class TindakanService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
-    await TindakanRepository.updateTindakan(uuid, data);
-    return successResponse("Data berhasil diedit");
+
+    const existingTindakan = await TindakanRepository.findTindakanById(uuid);
+    if (!existingTindakan) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingTindakan.code) {
+        const existingCodeTindakan =
+          await TindakanRepository.findTindakanByCode(data.code);
+        if (existingCodeTindakan) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await TindakanRepository.updateTindakan(existingTindakan, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Export all Tindakan
   static async exportTindakan() {
     const result = await TindakanRepository.exportTindakan();
-    return successResponse("Data berhasil di export", result);
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all Tindakan
@@ -142,26 +183,32 @@ export default class TindakanService {
     }
   }
 
-  // Get all Tindakan
   static async getAllTindakan(page, pageSize) {
     const result = await TindakanRepository.getAllTindakan(page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.tindakanList, {
+    return successResponse(messageSuccessShow, result.tindakanList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Get all Tindakan
   static async getAllTindakanAktif() {
     const result = await TindakanRepository.getAllTindakanAktif();
-    return successResponse("Data berhasil ditampilkan", result);
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Find a Tindakan by UUID
   static async getTindakanById(uuid) {
-    const tindakan = await TindakanRepository.findTindakan(uuid);
-    return successResponse("Data berhasil ditampilkan", tindakan);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const existingTindakan = await TindakanRepository.findTindakanById(uuid);
+    if (!existingTindakan) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    return successResponse(messageSuccessShow, existingTindakan);
   }
 
   static async searchTindakan(query, page, pageSize) {
@@ -170,16 +217,28 @@ export default class TindakanService {
       page,
       pageSize
     );
-    return successResponse("Data berhasil ditampilkan!", result.tindakanList, {
+    return successResponse(messageSuccessShow, result.tindakanList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Delete a Tindakan by UUID
   static async deleteTindakan(uuid) {
-    await TindakanRepository.deleteTindakan(uuid);
-    return successResponse("Data berhasil dihapus!");
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
+    }
+
+    const existingTindakan = await TindakanRepository.findTindakanById(uuid);
+    if (!existingTindakan) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await TindakanRepository.deleteTindakan(existingTindakan);
+    return successResponse(messageSuccessDelete);
   }
 }

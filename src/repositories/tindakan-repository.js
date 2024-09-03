@@ -1,10 +1,8 @@
 import { Sequelize } from "sequelize";
 import Tindakan from "../models/tindakan-model.js";
 import db from "../configurations/database.js";
-import NotFoundException from "../errors/notfound-exception.js";
 
 export default class TindakanRepository {
-  // Create a new Tindakan
   static async addTindakan(data) {
     const result = await db.transaction(async (tr) => {
       const tindakan = await Tindakan.create(data, { transaction: tr });
@@ -13,7 +11,6 @@ export default class TindakanRepository {
     return result;
   }
 
-  // Get all Tindakan
   static async getAllTindakan(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Tindakan.findAndCountAll({
@@ -54,19 +51,16 @@ export default class TindakanRepository {
     });
   }
 
-  // Find a Tindakan by UUID
-  static async findTindakan(uuid) {
-    const tindakan = await Tindakan.findOne({ where: { uuid } });
-    if (!tindakan) {
-      throw new NotFoundException();
-    }
-    return tindakan;
+  static async findTindakanById(uuid) {
+    return await Tindakan.findOne({ where: { uuid } });
   }
 
-  // Update a Tindakan by UUID
-  static async updateTindakan(uuid, data) {
+  static async findTindakanByCode(code) {
+    return await Tindakan.findOne({ where: { code } });
+  }
+
+  static async updateTindakan(tindakan, data) {
     const result = await db.transaction(async (tr) => {
-      const tindakan = await this.findTindakan(uuid);
       const updatedTindakan = await tindakan.update(
         data,
         {
@@ -107,17 +101,14 @@ export default class TindakanRepository {
     };
   }
 
-  // Delete a Tindakan by UUID
-  static async deleteTindakan(uuid) {
+  static async deleteTindakan(tindakan) {
     const result = await db.transaction(async (tr) => {
-      const tindakan = await this.findTindakan(uuid);
-      await tindakan.update(
+      return await tindakan.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
         { transaction: tr }
       );
-      return true;
     });
     return result;
   }

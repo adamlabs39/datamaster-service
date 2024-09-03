@@ -6,7 +6,6 @@ import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 export default class TindakanController {
   static async createTindakan(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
       const newTindakan = await TindakanService.createTindakan(body);
       res.status(201).json(newTindakan);
