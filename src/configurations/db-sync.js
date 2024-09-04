@@ -20,13 +20,14 @@ import bcrypt from "bcrypt";
 import MainMenu from "../models/main_menu-model.js";
 import SubMenu from "../models/sub_menu-model.js";
 import ActionMenu from "../models/action_menu-model.js";
-import TindakanTarif from "../models/tindakan_tarif-model.js";
 import TarifRuangan from "../models/tarif_ruangan-model.js";
 import TarifPenjamin from "../models/tarif_penjamin-model.js";
 import TarifKomponenTindakan from "../models/tarif_komponen_tindakan-model.js";
 import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
 import Voucher from "../models/voucher-model.js";
+import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
+import TarifPelayanan from "../models/tarif_pelayanan-model.js";
 
 export default async function syncDB() {
   try {
@@ -55,9 +56,10 @@ export default async function syncDB() {
       SubMenu,
       Practitioner,
       ActionMenu,
-      TindakanTarif,
+      NameTarifKomponen,
       TarifRuangan,
       TarifPenjamin,
+      TarifPelayanan,
       TarifKomponenTindakan,
       Voucher,
     ];

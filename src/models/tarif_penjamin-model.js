@@ -22,13 +22,17 @@ const TarifPenjamin = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
-    ruangan_uuid: {
-      type: DataTypes.UUID,
-      allowNull: false,
-    },
     tarif_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+    },
+    penjamin_uuid: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+    harga: {
+      type: DataTypes.DOUBLE,
+      allowNull: true,
     },
     createdAt: {
       type: DataTypes.BIGINT,

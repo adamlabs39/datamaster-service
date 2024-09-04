@@ -22,11 +22,11 @@ const TarifRuangan = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
-    ruangan_uuid: {
+    tarif_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
     },
-    tarif_uuid: {
+    ruangan_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
     },

@@ -22,12 +22,15 @@ const TarifKomponenTindakan = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
+    tarif_uuid: {
+      type: DataTypes.UUID,
+    },
     tindakan_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
     },
-    name: {
-      type: DataTypes.STRING(255),
+    tarif_komponen_uuid: {
+      type: DataTypes.UUID,
       allowNull: false,
     },
     tarif_per_komponen: {
@@ -49,7 +52,6 @@ const TarifKomponenTindakan = db.define(
   },
   {
     tableName: "tarif_komponen_tindakan",
-    indexes: [{ fields: ["name"] }],
     underscored: true,
   }
 );

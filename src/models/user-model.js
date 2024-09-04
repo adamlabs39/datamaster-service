@@ -82,10 +82,6 @@ const User = db.define(
       type: DataTypes.BOOLEAN,
       allowNull: false,
     },
-    status: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-    },
     createdAt: {
       type: DataTypes.BIGINT,
       allowNull: false,

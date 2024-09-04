@@ -2,8 +2,8 @@ import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
 
-const TindakanTarif = db.define(
-  "TindakanTarif",
+const NameTarifKomponen = db.define(
+  "NameTarifKomponen",
   {
     id: {
       type: DataTypes.INTEGER,
@@ -22,8 +22,13 @@ const TindakanTarif = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
-    tarif_komponen_tindakan_uuid: {
-      type: DataTypes.UUID,
+    code: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+      unique: true,
+    },
+    name: {
+      type: DataTypes.STRING(255),
       allowNull: false,
     },
     createdAt: {
@@ -40,9 +45,10 @@ const TindakanTarif = db.define(
     },
   },
   {
-    tableName: "tindakan_tarif",
+    tableName: "name_tarif_komponen",
+    indexes: [{ fields: ["name"] }],
     underscored: true,
   }
 );
 
-export default TindakanTarif;
+export default NameTarifKomponen;
