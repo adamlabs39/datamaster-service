@@ -26,6 +26,7 @@ import TarifPenjamin from "../models/tarif_penjamin-model.js";
 import TarifKomponenTindakan from "../models/tarif_komponen_tindakan-model.js";
 import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
+import Voucher from "../models/voucher-model.js";
 
 export default async function syncDB() {
   try {
@@ -58,6 +59,7 @@ export default async function syncDB() {
       TarifRuangan,
       TarifPenjamin,
       TarifKomponenTindakan,
+      Voucher,
     ];
 
     await db.transaction(async (tr) => {

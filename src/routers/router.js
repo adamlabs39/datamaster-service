@@ -22,6 +22,7 @@ import mainMenuRouter from "./main_menu-router.js";
 import subMenuRouter from "./sub_menu-router.js";
 import actionMenuRouter from "./action_menu-router.js";
 import practitionerPoliRouter from "./practitioner_poli-router.js";
+import voucherRouter from "./voucher-router.js";
 
 const router = express.Router();
 
@@ -48,5 +49,6 @@ router.use(mainMenuRouter);
 router.use(subMenuRouter);
 router.use(actionMenuRouter);
 router.use(practitionerPoliRouter);
+router.use(voucherRouter);
 
 export default router;
