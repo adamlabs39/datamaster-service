@@ -75,6 +75,7 @@ const AntrianPoli = db.define(
   {
     tableName: "antrian_poli",
     underscored: true,
+    timestamps: false,
   }
 );
 

@@ -1,0 +1,50 @@
+import db from "../configurations/database.js";
+import TarifKomponenTindakanLabKelompok from "../models/tarif_komponen_tindakan_lab_kelompok-model.js";
+
+export default class TarifKomponenTindakanLabKelompokRepository {
+  static async addTarifKomponenTindakanLabKelompok(data, transaction) {
+    return await TarifKomponenTindakanLabKelompok.create(data, { transaction });
+  }
+
+  static async getAllTarifKomponenTindakanLabKelompok() {
+    return await TarifKomponenTindakanLabKelompok.findAll();
+  }
+
+  static async findTarifKomponenTindakanLabKelompokByTarifId(tarif_uuid) {
+    return await TarifKomponenTindakanLabKelompok.findAll({
+      where: { tarif_uuid },
+    });
+  }
+
+  static async findTarifKomponenTindakanLabKelompokById(uuid) {
+    return await TarifKomponenTindakanLabKelompok.findOne({ where: { uuid } });
+  }
+
+  static async updateTarifKomponenTindakanLabKelompok(
+    tarifKomponenTindakanLabKelompok,
+    data
+  ) {
+    const result = await db.transaction(async (tr) => {
+      return await tarifKomponenTindakanLabKelompok.update(data, {
+        transaction: tr,
+      });
+    });
+
+    return result;
+  }
+
+  static async exportTarifKomponenTindakanLabKelompok() {
+    return await TarifKomponenTindakanLabKelompok.findAll();
+  }
+
+  static async deleteTarifKomponenTindakanLabKelompok(
+    tarifKomponenTindakanLabKelompok
+  ) {
+    const result = await db.transaction(async (tr) => {
+      return await tarifKomponenTindakanLabKelompok.destroy({
+        transaction: tr,
+      });
+    });
+    return result;
+  }
+}

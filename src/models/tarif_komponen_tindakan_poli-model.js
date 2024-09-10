@@ -2,8 +2,8 @@ import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
 
-const TarifKomponenTindakan = db.define(
-  "TarifKomponenTindakan",
+const TarifKomponenTindakanPoli = db.define(
+  "TarifKomponenTindakanPoli",
   {
     id: {
       type: DataTypes.INTEGER,
@@ -37,23 +37,12 @@ const TarifKomponenTindakan = db.define(
       type: DataTypes.DOUBLE,
       allowNull: false,
     },
-    createdAt: {
-      type: DataTypes.BIGINT,
-      defaultValue: Math.floor(Date.now() / 1000),
-    },
-    updatedAt: {
-      type: DataTypes.BIGINT,
-      defaultValue: Math.floor(Date.now() / 1000),
-    },
-    deletedAt: {
-      type: DataTypes.BIGINT,
-      allowNull: true,
-    },
   },
   {
-    tableName: "tarif_komponen_tindakan",
+    tableName: "tarif_komponen_tindakan_poli",
     underscored: true,
+    timestamps: false,
   }
 );
 
-export default TarifKomponenTindakan;
+export default TarifKomponenTindakanPoli;

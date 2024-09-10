@@ -56,6 +56,8 @@ const Surat = db.define(
   {
     tableName: "general_consent",
     indexes: [{ fields: ["name"] }],
+    timestamps: false,
+    underscored: true,
   }
 );
 

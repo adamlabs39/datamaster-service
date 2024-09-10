@@ -1,7 +1,6 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
-import { boolean } from "zod";
 
 const NameTarifKomponen = db.define(
   "NameTarifKomponen",

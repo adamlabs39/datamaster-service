@@ -23,7 +23,7 @@ const Tarif = db.define(
       allowNull: false,
     },
     jenis_tarif: {
-      type: DataTypes.ENUM(["Tindakan", "Ruangan"]),
+      type: DataTypes.ENUM("Tindakan", "Ruangan"),
       allowNull: false,
     },
     code: {
@@ -42,6 +42,11 @@ const Tarif = db.define(
     mode: {
       type: DataTypes.ENUM(["Single", "Multiple"]),
       allowNull: true,
+    },
+    is_mcu: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: false,
     },
     status: {
       type: DataTypes.BOOLEAN,
@@ -64,6 +69,7 @@ const Tarif = db.define(
     tableName: "tarif",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    timestamps: false,
   }
 );
 

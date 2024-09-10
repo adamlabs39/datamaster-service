@@ -48,6 +48,7 @@ const SNOMED = db.define(
     tableName: "snomed",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    timestamps: false,
   }
 );
 

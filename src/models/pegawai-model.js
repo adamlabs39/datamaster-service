@@ -68,6 +68,7 @@ const Pegawai = db.define(
     tableName: "pegawai",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    timestamps: false,
   }
 );
 

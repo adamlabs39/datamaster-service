@@ -35,6 +35,13 @@ export default class RuanganRepository {
     };
   }
 
+  static async getAllRuanganByUuids(allRuanganUuids) {
+    return await Ruangan.findAll({
+      where: { uuid: Array.from(allRuanganUuids) },
+      attributes: ["uuid", "name", "kelas_ruangan", "kategori_ruangan_uuid"],
+    });
+  }
+
   static async getAllRuanganAktif() {
     return await Ruangan.findAll({
       where: {

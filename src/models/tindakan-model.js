@@ -60,6 +60,7 @@ const Tindakan = db.define(
     tableName: "tindakan",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    timestamps: false,
   }
 );
 

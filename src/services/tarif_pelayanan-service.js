@@ -1,0 +1,112 @@
+import successResponse from "../response/result-response.js";
+import {
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import Utils from "../helpers/utils.js";
+import TarifPelayananRepository from "../repositories/tarif_pelayanan-repository.js";
+
+export default class TarifPelayananService {
+  static async createTarifPelayanan(data, transaction) {
+    return await TarifPelayananRepository.addTarifPelayanan(data, transaction);
+  }
+
+  static async updateTarifPelayanan(uuid, data) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
+    const existingTarifPelayanan =
+      await TarifPelayananRepository.findTarifPelayananById(uuid);
+    if (!existingTarifPelayanan) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    await TarifPelayananRepository.updateTarifPelayanan(
+      existingTarifPelayanan,
+      data
+    );
+    return successResponse(messageSuccessEdit);
+  }
+
+  static async exportTarifPelayanan() {
+    const result = await TarifPelayananRepository.exportTarifPelayanan();
+    return successResponse(messageSuccessExport, result);
+  }
+
+  static async getTarifPelayananByTarifUuids(tarifUuids) {
+    const result = await TarifPelayananRepository.getTarifPelayananByTarifUuids(
+      tarifUuids
+    );
+
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getAllTarifPelayanan() {
+    const result = await TarifPelayananRepository.getAllTarifPelayanan();
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getAllTarifPelayananAktif() {
+    const result = await TarifPelayananRepository.getAllTarifPelayananAktif();
+    return successResponse(messageSuccessShow, result);
+  }
+
+  static async getTarifPelayananById(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const existingTarifPelayanan =
+      await TarifPelayananRepository.findTarifPelayananById(uuid);
+    if (!existingTarifPelayanan) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    return successResponse(messageSuccessShow, existingTarifPelayanan);
+  }
+
+  static async searchTarifPelayanan(query, page, pageSize) {
+    const result = await TarifPelayananRepository.searchTarifPelayanan(
+      query,
+      page,
+      pageSize
+    );
+    return successResponse(messageSuccessShow, result.TarifPelayananList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
+  }
+
+  static async deleteTarifPelayanan(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
+    }
+
+    const existingTarifPelayanan =
+      await TarifPelayananRepository.findTarifPelayananById(uuid);
+    if (!existingTarifPelayanan) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await TarifPelayananRepository.deleteTarifPelayanan(existingTarifPelayanan);
+    return successResponse(messageSuccessDelete);
+  }
+}

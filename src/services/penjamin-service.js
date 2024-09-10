@@ -88,6 +88,11 @@ export default class PenjaminService {
     return successResponse(messageSuccessEdit);
   }
 
+  static async getAllPenjaminByUuids(allPenjaminUuids) {
+    const result = await PenjaminRepository.getAllPenjaminByUuids(allPenjaminUuids);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getAllPenjamin(page, pageSize) {
     const result = await PenjaminRepository.getAllPenjamin(page, pageSize);
     return successResponse(messageSuccessShow, result.penjaminList, {

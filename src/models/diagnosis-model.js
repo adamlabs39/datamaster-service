@@ -52,6 +52,7 @@ const Diagnosis = db.define(
       },
     ],
     underscored: true,
+    timestamps: false,
   }
 );
 

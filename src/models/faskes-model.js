@@ -52,6 +52,7 @@ const Faskes = db.define(
       },
     ],
     underscored: true,
+    timestamps: false,
   }
 );
 

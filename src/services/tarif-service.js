@@ -2,264 +2,418 @@ import TarifRepository from "../repositories/tarif-repository.js";
 import TarifValidation from "../validations/tarif-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
-import xlsx from "node-xlsx";
-import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import TarifPelayananService from "./tarif_pelayanan-service.js";
+import TarifPenjaminService from "./tarif_penjamin-service.js";
+import TarifKomponenTindakanPoliService from "./tarif_komponen_tindakan_poli-service.js";
+import db from "../configurations/database.js";
+import TarifLabService from "./tarif_lab-service.js";
+import TarifRuanganService from "./tarif_ruangan-service.js";
+import PenjaminService from "./penjamin-service.js";
+import RuanganService from "./ruangan-service.js";
+import KategoriRuanganService from "./kategori_ruangan-service.js";
+import Result from "../response/result.js";
 
 export default class TarifService {
-  // Create a new Tarif
-  static async createTarif(data) {
-    // Validate the data using Zod schema
-    const validationResult = ZodValidator.validate(
-      TarifValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
+  static async createTarifTindakan(data) {
+    return db.transaction(async (transaction) => {
+      const validationResult = ZodValidator.validate(
+        TarifValidation.CREATE_TINDAKAN,
+        data
       );
-    }
+      if (validationResult.errors) {
+        throw new ValidationException({ errors: validationResult.errors });
+      }
 
-    try {
-      // Create a new Tarif
-      await TarifRepository.addTarif(data);
-      return successResponse("Tarif berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message);
-    }
+      const existingCodeTarif = await TarifRepository.findTarifByCode(
+        data.code
+      );
+      if (existingCodeTarif) {
+        throw new ConflictException();
+      }
+
+      const tarif = {
+        faskes_uuid: data.faskes_uuid,
+        jenis_tarif: data.jenis_tarif,
+        code: data.code,
+        name: data.name,
+        grand_total: data.grand_total,
+        mode: data.mode,
+        status: data.status ?? true,
+        is_mcu: data.is_mcu ?? false,
+      };
+
+      const {
+        faskes_uuid,
+        unit_pelayanan,
+        penjamin,
+        tindakan_poli,
+        tarif_lab,
+      } = data;
+
+      const { uuid: tarif_uuid } = await TarifRepository.addTarif(
+        tarif,
+        transaction
+      );
+
+      const unitPelayanan = unit_pelayanan.map((pelayanan) => ({
+        ...pelayanan,
+        faskes_uuid,
+        tarif_uuid,
+      }));
+      const tarifPenjamin = penjamin.map((penjamin) => ({
+        ...penjamin,
+        faskes_uuid,
+        tarif_uuid,
+      }));
+      const tindakanPoli = tindakan_poli.flatMap((tPoli) =>
+        tPoli.list_komponen_tarif.map((komponen) => ({
+          tindakan_uuid: tPoli.tindakan_uuid,
+          ...komponen,
+          faskes_uuid,
+          tarif_uuid,
+        }))
+      );
+
+      const tarifLab =
+        tarif_lab && tarif.is_mcu
+          ? tarif_lab.map((tLab) => ({
+              ...tLab,
+              faskes_uuid,
+              tarif_uuid,
+            }))
+          : [];
+      await Promise.all([
+        ...unitPelayanan.map((pelayanan) =>
+          TarifPelayananService.createTarifPelayanan(pelayanan, transaction)
+        ),
+        ...tarifPenjamin.map((penjamin) =>
+          TarifPenjaminService.createTarifPenjamin(penjamin, transaction)
+        ),
+        ...tindakanPoli.map((poli) =>
+          TarifKomponenTindakanPoliService.createTarifKomponenTindakanPoli(
+            poli,
+            transaction
+          )
+        ),
+        ...tarifLab.map((lab) =>
+          TarifLabService.createTarifLab(lab, transaction)
+        ),
+      ]);
+
+      return successResponse(messageSuccessSave);
+    });
   }
 
-  // Update a Tarif by UUID
+  static async createTarifRuangan(data) {
+    return db.transaction(async (transaction) => {
+      const validationResult = ZodValidator.validate(
+        TarifValidation.CREATE_RUANGAN,
+        data
+      );
+      if (validationResult.errors) {
+        throw new ValidationException({ errors: validationResult.errors });
+      }
+      const existingCodeTarif = await TarifRepository.findTarifByCode(
+        data.code
+      );
+      if (existingCodeTarif) {
+        throw new ConflictException();
+      }
+
+      const tarif = {
+        faskes_uuid: data.faskes_uuid,
+        jenis_tarif: data.jenis_tarif,
+        code: data.code,
+        unit_pelayanan: data.unit_pelayanan,
+        ruangan_uuid: data.ruangan_uuid,
+        status: data.status ?? true,
+        tarif_penjamin: data.tarif_penjamin ?? [],
+      };
+
+      const { uuid: tarif_uuid, faskes_uuid } = await TarifRepository.addTarif(
+        tarif,
+        transaction
+      );
+
+      const tarifPenjamin = tarif.tarif_penjamin.map((tPenjamin) => ({
+        ...tPenjamin,
+        faskes_uuid,
+        tarif_uuid,
+      }));
+
+      const tarifRuangan = {
+        ruangan_uuid: tarif.ruangan_uuid,
+        faskes_uuid,
+        tarif_uuid,
+      };
+      const tarifPelayanan = {
+        unit_pelayanan: tarif.unit_pelayanan,
+        faskes_uuid,
+        tarif_uuid,
+      };
+
+      await Promise.all([
+        ...tarifPenjamin.map((penjamin) =>
+          TarifPenjaminService.createTarifPenjamin(penjamin, transaction)
+        ),
+        TarifRuanganService.createTarifRuangan(tarifRuangan, transaction),
+        TarifPelayananService.createTarifPelayanan(tarifPelayanan, transaction),
+      ]);
+
+      return successResponse(messageSuccessSave);
+    });
+  }
+
   static async updateTarif(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
       TarifValidation.UPDATE,
       data
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
+      throw new ValidationException({ errors: validationResult.errors });
+    }
+
+    const existingTarif = await TarifRepository.findTarifById(uuid);
+    if (!existingTarif) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    if (data.code) {
+      if (data.code != existingTarif.code) {
+        const existingCodeTarif = await TarifRepository.findTarifByCode(
+          data.code
+        );
+        if (existingCodeTarif) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await TarifRepository.updateTarif(existingTarif, data);
+    return successResponse(messageSuccessEdit);
+  }
+
+  static async getAllTarif(page, pageSize, jenis) {
+    let result = null;
+
+    if (jenis == "tindakan") {
+      result = await this.getAllGroupedTarifData(jenis);
+    } else if (jenis == "ruangan") {
+      result = await this.getAllGroupedTarifData(jenis);
+    } else {
+      result = await this.getAllGroupedTarifData(jenis);
+    }
+
+    const totalItems = result.length;
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = page * pageSize;
+    const paginatedResult = result.slice(startIndex, endIndex);
+    const paginationInfo = {
+      page: page,
+      page_size: pageSize,
+      total: totalItems,
+    };
+
+    return Result.responseWithPaginate(
+      messageSuccessShow,
+      paginationInfo,
+      paginatedResult
+    );
+  }
+
+  static async groupTarifData(
+    tarifList = [],
+    pelayananList = [],
+    penjaminList = [],
+    ruanganList = [],
+    labList = []
+  ) {
+    const name_pelayanan = ["IGD", "Rawat Jalan", "Rawat Inap"];
+    const kelas_ruangan = ["kelas 1", "kelas 2", "kelas 3", "VIP", "VVIP"];
+
+    const allPenjaminUuids = new Set(penjaminList.map((p) => p.penjamin_uuid));
+    const allPenjaminModels = await PenjaminService.getAllPenjaminByUuids(
+      allPenjaminUuids
+    );
+    const penjaminNameLookup = new Map(
+      allPenjaminModels.map((p) => [p.uuid, p.name])
+    );
+
+    const allRuanganUuids = new Set(ruanganList.map((r) => r.ruangan_uuid));
+    const allRuanganModels = await RuanganService.getAllRuanganByUuids(
+      allRuanganUuids
+    );
+    const ruanganNameLookup = new Map(
+      allRuanganModels.map((r) => [r.uuid, r.name])
+    );
+
+    const allKategoriRuanganUuids = new Set(
+      allRuanganModels.map((r) => r.kategori_ruangan_uuid)
+    );
+    const allKategoriRuanganModels =
+      await KategoriRuanganService.getAllKategoriRuanganByUuids(
+        allKategoriRuanganUuids
       );
-    }
+    const kategoriRuanganNameLookup = new Map(
+      allKategoriRuanganModels.map((kr) => [kr.uuid, kr.name])
+    );
 
-    try {
-      // Update the existing Tarif
-      await TarifRepository.updateTarif(uuid, data);
+    const groupedData = tarifList.map((tarif) => {
+      const relatedPelayanan = pelayananList
+        .filter((pelayanan) => pelayanan.tarif_uuid === tarif.uuid)
+        .map((p) => ({
+          unit_pelayanan_name:
+            name_pelayanan[p.unit_pelayanan - 1] || "Unknown",
+        }));
 
-      return successResponse("Tarif berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message);
-    }
-  }
+      const relatedPenjamin = penjaminList
+        .filter((penjamin) => penjamin.tarif_uuid === tarif.uuid)
+        .map((p) => ({
+          penjamin_name: penjaminNameLookup.get(p.penjamin_uuid),
+          harga: p.harga,
+        }));
 
-  // Get all Tarif
-  static async getAllTarif(page, pageSize) {
-    try {
-      const result = await TarifRepository.getAllTarif(page, pageSize);
-      return successResponse("Tarif berhasil didapatkan!", result.tarifList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
-  }
-  // Get all Tarif
-  static async getAllTarifAktif() {
-    try {
-      const result = await TarifRepository.getAllTarifAktif();
-      return successResponse("Tarif berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
-  }
-
-  // Export all Tarif
-  static async exportTarif() {
-    try {
-      const result = await TarifRepository.exportTarif();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
-  }
-
-  // Import all Tarif
-  static async importTarif(filePath) {
-    let dataValid = [];
-    let error = [];
-
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
-
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
-
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
-
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const tindakan_uuid = data[0].data[i][2];
-        const jenis_tarif = data[0].data[i][3];
-        const name = data[0].data[i][4];
-        const organization_uuid = data[0].data[i][5];
-        const penjamin_uuid = data[0].data[i][6];
-        const komponen_tarif = data[0].data[i][7];
-        const tarif_komponen = data[0].data[i][8];
-        const grand_total = data[0].data[i][9];
-        const mode = data[0].data[i][10];
-        const ruangan_uuid = data[0].data[i][11];
-        const harga_bed = data[0].data[i][12];
-        const status = data[0].data[i][13];
-
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!tindakan_uuid || tindakan_uuid == undefined) {
-          error.push("Tindakan UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!jenis_tarif || jenis_tarif == undefined) {
-          error.push("Jenis Tarif Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!organization_uuid || organization_uuid == undefined) {
-          error.push("Organization UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!penjamin_uuid || penjamin_uuid == undefined) {
-          error.push("Penjamin UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!komponen_tarif || komponen_tarif == undefined) {
-          error.push("Komponen Tarif Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!tarif_komponen || tarif_komponen == undefined) {
-          error.push("Tarif Komponen Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!grand_total || grand_total == undefined) {
-          error.push("Grand Total Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!mode || mode == undefined) {
-          error.push("Mode Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!ruangan_uuid || ruangan_uuid == undefined) {
-          error.push("Ruangan UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!harga_bed || harga_bed == undefined) {
-          error.push("Harga Bed Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Lokasi Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
-          tindakan_uuid: tindakan_uuid,
-          jenis_tarif: jenis_tarif,
-          name: name,
-          organization_uuid: organization_uuid,
-          penjamin_uuid: penjamin_uuid,
-          komponen_tarif: komponen_tarif,
-          tarif_komponen: +tarif_komponen,
-          grand_total: +grand_total,
-          mode: mode,
-          ruangan_uuid: ruangan_uuid,
-          harga_bed: +harga_bed,
-          status: status,
+      const relatedRuangan = ruanganList
+        .filter((ruangan) => ruangan.tarif_uuid === tarif.uuid)
+        .map((r) => {
+          const ruanganModel = allRuanganModels.find(
+            (rm) => rm.uuid === r.ruangan_uuid
+          );
+          return {
+            ruangan_name: ruanganNameLookup.get(r.ruangan_uuid),
+            kelas_ruangan: ruanganModel
+              ? kelas_ruangan[ruanganModel.kelas_ruangan]
+              : null,
+            kategori_ruangan_name: ruanganModel
+              ? kategoriRuanganNameLookup.get(
+                  ruanganModel.kategori_ruangan_uuid
+                )
+              : null,
+            harga: r.harga,
+          };
         });
-      }
-      // }
 
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
-    }
+      const relatedLab = labList
+        .filter((lab) => lab.tarif_uuid === tarif.uuid)
+        .map((p) => ({
+          tarif_lab_uuid: p.tarif_lab_uuid,
+        }));
 
-    let dataValidZod = [];
+      return {
+        ...tarif,
+        pelayanan: relatedPelayanan ? relatedPelayanan : null,
+        penjamin: relatedPenjamin ? relatedPenjamin : null,
+        ruangan: relatedRuangan ? relatedRuangan : null,
+        lab: relatedLab ? relatedLab : null,
+      };
+    });
 
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        TarifValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await TarifRepository.addTarif(dataValidZod[i]);
-      }
-      return successResponse("Data berhasil diimport!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    return groupedData;
   }
 
-  // Find a Tarif by UUID
-  static async getTarifById(uuid) {
-    try {
-      const tarif = await TarifRepository.findTarif(uuid);
-      return successResponse("Tarif berhasil didapatkan!", tarif);
-    } catch (error) {
-      throw new DatabaseException(error.message);
+  static async getAllGroupedTarifData(jenis, tarifIds = null) {
+    let resultTarif = null;
+    if (jenis == "tindakan") {
+      resultTarif = await TarifRepository.getAllTarifTindakan(tarifIds);
+    } else if (jenis == "ruangan") {
+      resultTarif = await TarifRepository.getAllTarifRuangan(tarifIds);
+    } else {
+      resultTarif = await TarifRepository.getAllTarif(tarifIds);
     }
+
+    const tarifList = Utils.convertSequelizeResultToSnakeCase(resultTarif);
+    const tarifUuids = resultTarif.map((tarif) => tarif.uuid);
+
+    const resultUnitPelayanan =
+      await TarifPelayananService.getTarifPelayananByTarifUuids(tarifUuids);
+    const resultPenjamin =
+      await TarifPenjaminService.getTarifPenjaminByTarifUuids(tarifUuids);
+    const resultTarifRuangan =
+      await TarifRuanganService.getTarifRuanganByTarifUuids(tarifUuids);
+    const tarifLab = await TarifLabService.getTarifLabByTarifUuids(tarifUuids);
+
+    const groupedData = await this.groupTarifData(
+      tarifList,
+      resultUnitPelayanan,
+      resultPenjamin,
+      resultTarifRuangan,
+      tarifLab
+    );
+
+    return groupedData;
+  }
+
+  static async getAllTarifAktif() {
+    const result = await TarifRepository.getAllTarifAktif();
+    return successResponse(messageSuccessShow, result);
+  }
+
+  static async exportTarif() {
+    const result = await TarifRepository.exportTarif();
+    return successResponse(messageSuccessExport, result);
+  }
+
+  static async getTarifById(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const tarif = await TarifRepository.findTarifById(uuid);
+    if (!tarif) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+
+    return successResponse(messageSuccessShow, tarif);
   }
 
   static async searchTarif(query, page, pageSize) {
-    try {
-      const result = await TarifRepository.searchTarif(query, page, pageSize);
-      return successResponse("Tarif berhasil didapatkan!", result.tarifList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message);
-    }
+    const result = await TarifRepository.searchTarif(query, page, pageSize);
+    return successResponse(messageSuccessShow, result.tarifList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
 
-  // Delete a Tarif by UUID
   static async deleteTarif(uuid) {
-    try {
-      await TarifRepository.deleteTarif(uuid);
-      return successResponse("Tarif berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
     }
+    const existingTarif = await TarifRepository.findTarifById(uuid);
+    if (!existingTarif) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await TarifRepository.deleteTarif(existingTarif);
+    return successResponse(messageSuccessDelete);
   }
 }

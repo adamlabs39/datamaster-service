@@ -8,9 +8,15 @@ export default class TarifController {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-      const newTarif = await TarifService.createTarif(body);
-      res.status(201).json(newTarif);
+      let result = null;
+      if (body.jenis_tarif == "Tindakan") {
+        result = await TarifService.createTarifTindakan(body);
+      } else {
+        result = await TarifService.createTarifRuangan(body);
+      }
+      res.status(201).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
@@ -32,15 +38,17 @@ export default class TarifController {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
       const query = req.query.name;
+      const jenis = req.query.jenis;
 
       if (query) {
         const tarifList = await TarifService.searchTarif(query, page, pageSize);
         res.status(200).json(tarifList);
       } else {
-        const tarifList = await TarifService.getAllTarif(page, pageSize);
+        const tarifList = await TarifService.getAllTarif(page, pageSize, jenis);
         res.status(200).json(tarifList);
       }
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }

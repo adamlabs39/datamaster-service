@@ -37,6 +37,13 @@ export default class KategoriRuanganRepository {
     };
   }
 
+  static async getAllKategoriRuanganByUuids(uuids) {
+    return await KategoriRuangan.findAll({
+      where: { uuid: Array.from(uuids) },
+      attributes: ["uuid", "name"],
+    });
+  }
+
   static async exportKategoriRuangan() {
     return await KategoriRuangan.findAll({
       where: {

@@ -82,6 +82,13 @@ export default class KategoriRuanganService {
     return successResponse(messageSuccessEdit);
   }
 
+  static async getAllKategoriRuanganByUuids(uuids) {
+    const result = await KategoriRuanganRepository.getAllKategoriRuanganByUuids(
+      uuids
+    );
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getAllKategoriRuangan(page, pageSize) {
     const result = await KategoriRuanganRepository.getAllKategoriRuangan(
       page,

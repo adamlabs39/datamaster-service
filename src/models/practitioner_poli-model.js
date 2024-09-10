@@ -50,6 +50,7 @@ const PractitionerPoli = db.define(
   {
     tableName: "practitioner_poli",
     underscored: true,
+    timestamps: false,
   }
 );
 

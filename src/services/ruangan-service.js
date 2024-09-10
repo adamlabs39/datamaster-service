@@ -81,6 +81,11 @@ export default class RuanganService {
     return successResponse(messageSuccessEdit);
   }
 
+  static async getAllRuanganByUuids(uuids) {
+    const result = await RuanganRepository.getAllRuanganByUuids(uuids);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getAllRuangan(page, pageSize) {
     const result = await RuanganRepository.getAllRuangan(page, pageSize);
     return successResponse(messageSuccessShow, result.ruanganList, {

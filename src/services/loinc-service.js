@@ -93,7 +93,6 @@ export default class LOINCService {
     return successResponse(messageSuccessExport, result);
   }
 
-  // Import all LOINC
   static async importLOINC(filePath) {
     let dataValid = [];
     let error = [];

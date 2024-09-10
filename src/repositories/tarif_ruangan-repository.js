@@ -1,0 +1,58 @@
+import { Op } from "sequelize";
+import db from "../configurations/database.js";
+import TarifRuangan from "../models/tarif_ruangan-model.js";
+
+export default class TarifRuanganRepository {
+  static async addTarifRuangan(data, transaction) {
+    return await TarifRuangan.create(data, { transaction });
+  }
+
+  static async getAllTarifRuangan() {
+    return await TarifRuangan.findAll();
+  }
+
+  static async findTarifRuanganRuanganId(tarif_uuid, ruangan_uuid) {
+    return await TarifRuangan.findOne({
+      where: { tarif_uuid, ruangan_uuid },
+    });
+  }
+
+  static async findTarifRuanganByTarifId(tarif_uuid) {
+    return await TarifRuangan.findAll({
+      where: { tarif_uuid },
+    });
+  }
+
+  static async getTarifRuanganByTarifUuids(tarifUuids) {
+    return await TarifRuangan.findAll({
+      where: {
+        tarif_uuid: {
+          [Op.in]: tarifUuids,
+        },
+      },
+    });
+  }
+
+  static async findTarifRuanganById(uuid) {
+    return await TarifRuangan.findOne({ where: { uuid } });
+  }
+
+  static async updateTarifRuangan(tarifRuangan, data) {
+    const result = await db.transaction(async (tr) => {
+      return await tarifRuangan.update(data, { transaction: tr });
+    });
+
+    return result;
+  }
+
+  static async exportTarifRuangan() {
+    return await TarifRuangan.findAll();
+  }
+
+  static async deleteTarifRuangan(tarifRuangan) {
+    const result = await db.transaction(async (tr) => {
+      return await tarifRuangan.destroy({ transaction: tr });
+    });
+    return result;
+  }
+}

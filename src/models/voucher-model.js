@@ -73,6 +73,7 @@ const Voucher = db.define(
     tableName: "voucher",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    timestamps: false,
   }
 );
 

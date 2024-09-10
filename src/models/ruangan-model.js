@@ -64,6 +64,7 @@ const Ruangan = db.define(
     tableName: "ruangan",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    timestamps: false,
   }
 );
 

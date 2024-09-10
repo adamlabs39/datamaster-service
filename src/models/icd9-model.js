@@ -48,6 +48,7 @@ const ICD9 = db.define(
     tableName: "icd9",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    timestamps: false,
   }
 );
 

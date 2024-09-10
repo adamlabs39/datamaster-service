@@ -1,0 +1,41 @@
+import { DataTypes } from "sequelize";
+import db from "../configurations/database.js";
+import { uuidv7 } from "uuidv7";
+
+const TarifLab = db.define(
+  "TarifLab",
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      unique: true,
+      allowNull: false,
+    },
+    uuid: {
+      type: DataTypes.UUID,
+      defaultValue: () => uuidv7(),
+      unique: true,
+      primaryKey: true,
+      allowNull: false,
+    },
+    faskes_uuid: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    tarif_uuid: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    tarif_lab_uuid: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+  },
+  {
+    tableName: "tarif_lab",
+    underscored: true,
+    timestamps: false,
+  }
+);
+
+export default TarifLab;

@@ -62,7 +62,6 @@ export default class NameTarifKomponenController {
         await NameTarifKomponenService.getAllNameTarifKomponenAktif();
       res.status(200).json(nameTarifKomponenList);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

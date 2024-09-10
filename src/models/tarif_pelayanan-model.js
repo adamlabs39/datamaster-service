@@ -34,6 +34,7 @@ const TarifPelayanan = db.define(
   {
     tableName: "tarif_pelayanan",
     underscored: true,
+    timestamps: false,
   }
 );
 

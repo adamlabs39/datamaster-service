@@ -51,6 +51,7 @@ const Role = db.define(
     tableName: "role",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    timestamps: false,
   }
 );
 

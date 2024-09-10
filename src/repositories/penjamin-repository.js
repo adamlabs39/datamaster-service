@@ -23,6 +23,13 @@ export default class PenjaminRepository {
     });
   }
 
+  static async getAllPenjaminByUuids(allPenjaminUuids) {
+    return await Penjamin.findAll({
+      where: { uuid: Array.from(allPenjaminUuids) },
+      attributes: ["uuid", "name"],
+    });
+  }
+
   static async getAllPenjamin(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Penjamin.findAndCountAll({

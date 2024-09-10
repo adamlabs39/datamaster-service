@@ -34,22 +34,11 @@ const TarifPenjamin = db.define(
       type: DataTypes.DOUBLE,
       allowNull: true,
     },
-    createdAt: {
-      type: DataTypes.BIGINT,
-      defaultValue: Math.floor(Date.now() / 1000),
-    },
-    updatedAt: {
-      type: DataTypes.BIGINT,
-      defaultValue: Math.floor(Date.now() / 1000),
-    },
-    deletedAt: {
-      type: DataTypes.BIGINT,
-      allowNull: true,
-    },
   },
   {
     tableName: "tarif_penjamin",
     underscored: true,
+    timestamps: false,
   }
 );
 

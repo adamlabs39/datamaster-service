@@ -63,6 +63,7 @@ const Practitioner = db.define(
   {
     tableName: "practitioner",
     underscored: true,
+    timestamps: false,
   }
 );
 

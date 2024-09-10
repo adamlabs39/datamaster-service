@@ -45,6 +45,8 @@ const Bed = db.define(
   },
   {
     tableName: "bed",
+    underscored: true,
+    timestamps: false,
   }
 );
 

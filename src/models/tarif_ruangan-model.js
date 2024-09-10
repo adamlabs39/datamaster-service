@@ -30,22 +30,11 @@ const TarifRuangan = db.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
-    createdAt: {
-      type: DataTypes.BIGINT,
-      defaultValue: Math.floor(Date.now() / 1000),
-    },
-    updatedAt: {
-      type: DataTypes.BIGINT,
-      defaultValue: Math.floor(Date.now() / 1000),
-    },
-    deletedAt: {
-      type: DataTypes.BIGINT,
-      allowNull: true,
-    },
   },
   {
     tableName: "tarif_ruangan",
     underscored: true,
+    timestamps: false,
   }
 );
 

@@ -1,0 +1,101 @@
+import successResponse from "../response/result-response.js";
+import {
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import Utils from "../helpers/utils.js";
+import TarifLabRepository from "../repositories/tarif_lab-repository.js";
+
+export default class TarifLabService {
+  static async createTarifLab(data, transaction) {
+    return await TarifLabRepository.addTarifLab(data, transaction);
+  }
+
+  static async updateTarifLab(uuid, data) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
+    const existingTarifLab = await TarifLabRepository.findTarifLabById(uuid);
+    if (!existingTarifLab) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    await TarifLabRepository.updateTarifLab(existingTarifLab, data);
+    return successResponse(messageSuccessEdit);
+  }
+
+  static async exportTarifLab() {
+    const result = await TarifLabRepository.exportTarifLab();
+    return successResponse(messageSuccessExport, result);
+  }
+
+  static async getAllTarifLab() {
+    const result = await TarifLabRepository.getAllTarifLab();
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+  static async getTarifLabByTarifUuids(tarifUuids) {
+    const result = await TarifLabRepository.getTarifLabByTarifUuids(tarifUuids);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getAllTarifLabAktif() {
+    // const result = await TarifLabRepository.getAllTarifLabAktif();
+    return successResponse(messageSuccessShow);
+  }
+
+  static async getTarifLabById(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const existingTarifLab = await TarifLabRepository.findTarifLabById(uuid);
+    if (!existingTarifLab) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    return successResponse(messageSuccessShow, existingTarifLab);
+  }
+
+  static async searchTarifLab(query, page, pageSize) {
+    const result = await TarifLabRepository.searchTarifLab(
+      query,
+      page,
+      pageSize
+    );
+    return successResponse(messageSuccessShow, result.TarifLabList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
+  }
+
+  static async deleteTarifLab(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
+    }
+
+    const existingTarifLab = await TarifLabRepository.findTarifLabById(uuid);
+    if (!existingTarifLab) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await TarifLabRepository.deleteTarifLab(existingTarifLab);
+    return successResponse(messageSuccessDelete);
+  }
+}
