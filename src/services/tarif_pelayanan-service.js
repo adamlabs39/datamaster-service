@@ -45,11 +45,11 @@ export default class TarifPelayananService {
     return successResponse(messageSuccessExport, result);
   }
 
-  static async getTarifPelayananByTarifUuids(tarifUuids) {
+  static async getTarifPelayananByTarifUuids(tarifUuids, unit) {
     const result = await TarifPelayananRepository.getTarifPelayananByTarifUuids(
-      tarifUuids
+      tarifUuids,
+      unit
     );
-
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 

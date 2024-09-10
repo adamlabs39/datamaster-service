@@ -217,15 +217,31 @@ export default class TarifService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllTarif(page, pageSize, jenis) {
-    let result = null;
+  static async getAllTarif(page, pageSize, name, jenis, unit, penjamin) {
+    const filters = { name, unit, penjamin };
+    let result = await this.getAllGroupedTarifData(jenis, filters);
 
-    if (jenis == "tindakan") {
-      result = await this.getAllGroupedTarifData(jenis);
-    } else if (jenis == "ruangan") {
-      result = await this.getAllGroupedTarifData(jenis);
-    } else {
-      result = await this.getAllGroupedTarifData(jenis);
+    // Apply additional filtering here if needed
+    if (name) {
+      result = result.filter((tarif) =>
+        tarif.name.toLowerCase().includes(name.toLowerCase())
+      );
+    }
+
+    if (unit) {
+      result = result.filter((tarif) =>
+        tarif.pelayanan.some(
+          (p) => p.unit_pelayanan === parseInt(unit) // Filter berdasarkan unit_pelayanan yang berupa angka
+        )
+      );
+    }
+
+    if (penjamin) {
+      result = result.filter((tarif) =>
+        tarif.penjamin.some(
+          (p) => p.penjamin_uuid === penjamin // Bandingkan langsung dengan penjamin_uuid
+        )
+      );
     }
 
     const totalItems = result.length;
@@ -288,12 +304,14 @@ export default class TarifService {
         .map((p) => ({
           unit_pelayanan_name:
             name_pelayanan[p.unit_pelayanan - 1] || "Unknown",
+          unit_pelayanan: p.unit_pelayanan, // Tambahkan ini untuk menyimpan unit_pelayanan sebagai angka
         }));
 
       const relatedPenjamin = penjaminList
         .filter((penjamin) => penjamin.tarif_uuid === tarif.uuid)
         .map((p) => ({
           penjamin_name: penjaminNameLookup.get(p.penjamin_uuid),
+          penjamin_uuid: p.penjamin_uuid,
           harga: p.harga,
         }));
 
@@ -335,23 +353,25 @@ export default class TarifService {
     return groupedData;
   }
 
-  static async getAllGroupedTarifData(jenis, tarifIds = null) {
-    let resultTarif = null;
-    if (jenis == "tindakan") {
-      resultTarif = await TarifRepository.getAllTarifTindakan(tarifIds);
-    } else if (jenis == "ruangan") {
-      resultTarif = await TarifRepository.getAllTarifRuangan(tarifIds);
-    } else {
-      resultTarif = await TarifRepository.getAllTarif(tarifIds);
-    }
+  static async getAllGroupedTarifData(jenis, filters = {}) {
+    const { name, unit, penjamin } = filters;
+
+    let resultTarif = await TarifRepository.getAllTarif(jenis, name);
 
     const tarifList = Utils.convertSequelizeResultToSnakeCase(resultTarif);
     const tarifUuids = resultTarif.map((tarif) => tarif.uuid);
 
     const resultUnitPelayanan =
-      await TarifPelayananService.getTarifPelayananByTarifUuids(tarifUuids);
+      await TarifPelayananService.getTarifPelayananByTarifUuids(
+        tarifUuids,
+        unit
+      );
+
     const resultPenjamin =
-      await TarifPenjaminService.getTarifPenjaminByTarifUuids(tarifUuids);
+      await TarifPenjaminService.getTarifPenjaminByTarifUuids(
+        tarifUuids,
+        penjamin
+      );
     const resultTarifRuangan =
       await TarifRuanganService.getTarifRuanganByTarifUuids(tarifUuids);
     const tarifLab = await TarifLabService.getTarifLabByTarifUuids(tarifUuids);
@@ -366,6 +386,73 @@ export default class TarifService {
 
     return groupedData;
   }
+
+  // static async getAllGroupedTarifData(jenis, filters = {}) {
+  //   let resultTarif = null;
+  //   resultTarif = await TarifRepository.getAllTarif(jenis);
+
+  //   const tarifList = Utils.convertSequelizeResultToSnakeCase(resultTarif);
+  //   const tarifUuids = resultTarif.map((tarif) => tarif.uuid);
+
+  //   const resultUnitPelayanan =
+  //     await TarifPelayananService.getTarifPelayananByTarifUuids(tarifUuids);
+  //   const resultPenjamin =
+  //     await TarifPenjaminService.getTarifPenjaminByTarifUuids(tarifUuids);
+  //   const resultTarifRuangan =
+  //     await TarifRuanganService.getTarifRuanganByTarifUuids(tarifUuids);
+  //   const tarifLab = await TarifLabService.getTarifLabByTarifUuids(tarifUuids);
+
+  //   const groupedData = await this.groupTarifData(
+  //     tarifList,
+  //     resultUnitPelayanan,
+  //     resultPenjamin,
+  //     resultTarifRuangan,
+  //     tarifLab
+  //   );
+
+  //   return groupedData;
+  // }
+
+  // static async getAllGroupedTarifData(jenis, filters = {}) {
+  //   let resultTarif = null;
+  //   const { name, unit, penjamin, tarifIds } = filters;
+
+  //   if (jenis == "tindakan") {
+  //     resultTarif = await TarifRepository.getAllTarifTindakan(name);
+  //   } else if (jenis == "ruangan") {
+  //     resultTarif = await TarifRepository.getAllTarifRuangan(name);
+  //   } else {
+  //     resultTarif = await TarifRepository.getAllTarif(name);
+  //   }
+
+  //   const tarifUuids = resultTarif.map((tarif) => tarif.uuid);
+
+  //   const resultUnitPelayanan =
+  //     await TarifPelayananService.getTarifPelayananByTarifUuids(
+  //       tarifUuids,
+  //       unit
+  //     );
+  //   const resultPenjamin =
+  //     await TarifPenjaminService.getTarifPenjaminByTarifUuids(
+  //       tarifUuids,
+  //       penjamin
+  //     );
+  //   const resultTarifRuangan =
+  //     await TarifRuanganService.getTarifRuanganByTarifUuids(tarifUuids);
+  //   const tarifLab = await TarifLabService.getTarifLabByTarifUuids(tarifUuids);
+
+  //   const tarifList = Utils.convertSequelizeResultToSnakeCase(resultTarif);
+
+  //   const groupedData = await this.groupTarifData(
+  //     tarifList,
+  //     resultUnitPelayanan,
+  //     resultPenjamin,
+  //     resultTarifRuangan,
+  //     tarifLab
+  //   );
+
+  //   return groupedData;
+  // }
 
   static async getAllTarifAktif() {
     const result = await TarifRepository.getAllTarifAktif();

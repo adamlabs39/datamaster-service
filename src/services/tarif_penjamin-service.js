@@ -54,9 +54,10 @@ export default class TarifPenjaminService {
     return successResponse(messageSuccessShow, result);
   }
 
-  static async getTarifPenjaminByTarifUuids(tarifUuids) {
+  static async getTarifPenjaminByTarifUuids(tarifUuids, penjamin) {
     const result = await TarifPenjaminRepository.getTarifPenjaminByTarifUuids(
-      tarifUuids
+      tarifUuids,
+      penjamin
     );
     return Utils.convertSequelizeResultToSnakeCase(result);
   }

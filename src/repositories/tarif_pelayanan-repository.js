@@ -3,13 +3,6 @@ import db from "../configurations/database.js";
 import TarifPelayanan from "../models/tarif_pelayanan-model.js";
 
 export default class TarifPelayananRepository {
-  // static async addTarifPelayanan(data) {
-  //   const result = await db.transaction(async (tr) => {
-  //     return await TarifPelayanan.create(data, { transaction: tr });
-  //   });
-  //   return result;
-  // }
-
   static async addTarifPelayanan(data, transaction) {
     return await TarifPelayanan.create(data, { transaction });
   }
@@ -42,14 +35,10 @@ export default class TarifPelayananRepository {
     return result;
   }
 
-  static async getTarifPelayananByTarifUuids(tarifUuids) {
-    return await TarifPelayanan.findAll({
-      where: {
-        tarif_uuid: {
-          [Op.in]: tarifUuids,
-        },
-      },
-    });
+  static async getTarifPelayananByTarifUuids(tarifUuids, unit) {
+    const whereClause = { tarif_uuid: { [Op.in]: tarifUuids } };
+    if (unit) whereClause.unit_pelayanan = unit;
+    return await TarifPelayanan.findAll({ where: whereClause });
   }
 
   static async exportTarifPelayanan() {

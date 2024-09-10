@@ -37,18 +37,21 @@ export default class TarifController {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const name = req.query.name;
       const jenis = req.query.jenis;
+      const unit = req.query.unit;
+      const penjamin = req.query.penjamin;
 
-      if (query) {
-        const tarifList = await TarifService.searchTarif(query, page, pageSize);
-        res.status(200).json(tarifList);
-      } else {
-        const tarifList = await TarifService.getAllTarif(page, pageSize, jenis);
-        res.status(200).json(tarifList);
-      }
+      const tarifList = await TarifService.getAllTarif(
+        page,
+        pageSize,
+        name,
+        jenis,
+        unit,
+        penjamin
+      );
+      res.status(200).json(tarifList);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

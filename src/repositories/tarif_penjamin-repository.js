@@ -2,7 +2,6 @@ import db from "../configurations/database.js";
 import TarifPenjamin from "../models/tarif_penjamin-model.js";
 import { Op } from "sequelize";
 
-
 export default class TarifPenjaminRepository {
   static async addTarifPenjamin(data, transaction) {
     return await TarifPenjamin.create(data, { transaction });
@@ -12,14 +11,12 @@ export default class TarifPenjaminRepository {
     return await TarifPenjamin.findAll();
   }
 
-  static async getTarifPenjaminByTarifUuids(tarifUuids) {
-    return await TarifPenjamin.findAll({
-      where: {
-        tarif_uuid: {
-          [Op.in]: tarifUuids,
-        },
-      },
-    });
+  static async getTarifPenjaminByTarifUuids(tarifUuids, penjamin_uuid) {
+    const whereClause = { tarif_uuid: { [Op.in]: tarifUuids } };
+    if (penjamin_uuid) {
+      whereClause.penjamin_uuid = penjamin_uuid; // Tambahkan kondisi untuk penjamin_uuid
+    }
+    return await TarifPenjamin.findAll({ where: whereClause });
   }
 
   static async findTarifPenjaminByPenjaminId(tarif_uuid, penjamin_uuid) {
