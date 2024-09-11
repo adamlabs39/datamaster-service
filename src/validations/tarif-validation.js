@@ -125,20 +125,97 @@ export default class TarifValidation {
       .min(1, penjaminRequired),
   });
 
-  static UPDATE = z.object({
-    jenis_tarif: z
-      .string({ required_error: jenisTarifRequired })
-      .min(1, jenisTarifRequired)
-      .max(255)
-      .optional(),
-    code: z
-      .string({ required_error: codeRequired })
-      .min(1, codeRequired)
-      .max(255)
-      .optional(),
-    name: z.string().min(1, nameRequired).max(255).nullable().optional(),
-    mode: z.string().min(1, "Mode required").max(255).nullable().optional(),
-    grand_total: z.number("Grand total required").nullable().optional(),
-    status: z.boolean(statusRequired).optional(),
-  });
+  static UPDATE_TINDAKAN = z
+    .object({
+      jenis_tarif: z
+        .string({ required_error: jenisTarifRequired })
+        .min(1, jenisTarifRequired)
+        .max(255)
+        .optional(),
+      code: z
+        .string({ required_error: codeRequired })
+        .min(1, codeRequired)
+        .max(255)
+        .optional(),
+      name: z.string().min(1, nameRequired).max(255).optional(),
+      mode: z.string().min(1, "Mode required").max(255).optional(),
+      grand_total: z.number("Grand total required").optional(),
+      is_mcu: z.boolean().optional(),
+      status: z.boolean(statusRequired).optional(),
+      unit_pelayanan: z
+        .array(
+          z.object({
+            unit_pelayanan: z.number().int(unitPelayananRequired).optional(),
+            name: z
+              .string(unitPelayananRequired)
+              .min(1)
+              .max(255)
+              .nullable()
+              .optional(),
+          })
+        )
+        .min(1, unitPelayananRequired)
+        .optional(),
+      penjamin: z
+        .array(
+          z.object({
+            penjamin_uuid: z
+              .string()
+              .uuid({ required_error: penjaminRequired }),
+            harga: z.number().nullable().optional(),
+            name: z
+              .string({ required_error: penjaminRequired })
+              .min(1)
+              .max(255)
+              .nullable()
+              .optional(),
+          })
+        )
+        .min(1, penjaminRequired)
+        .optional(),
+      tindakan_poli: z
+        .array(
+          z.object({
+            tindakan_uuid: z.string(tindakanRequired).uuid().optional(),
+            list_komponen_tarif: z
+              .array(
+                z.object({
+                  tarif_komponen_uuid: z
+                    .string()
+                    .uuid(nameTarifKomponenUidRequired)
+                    .optional(),
+                  tarif_per_komponen: z
+                    .number(tarifPerKomponenRequired)
+                    .optional(),
+                })
+              )
+              .min(1, listKomponenTarifRequired)
+              .optional(),
+          })
+        )
+        .min(1, tindakanRequired)
+        .optional(),
+      tarif_lab: z
+        .array(
+          z.object({
+            tarif_lab_uuid: z
+              .string()
+              .uuid("Tarif lab UUID is required")
+              .optional(),
+          })
+        )
+        .optional(),
+    })
+    .refine(
+      (data) => {
+        if (data.is_mcu === true) {
+          return data.tarif_lab && data.tarif_lab.length > 0;
+        }
+        return true;
+      },
+      {
+        message: "Tarif lab is required",
+        path: ["tarif_lab"],
+      }
+    );
 }

@@ -33,6 +33,13 @@ export default class NameTarifKomponenRepository {
     };
   }
 
+  static async getAllTarifKomponenByUuids(tarifKomponenUuids) {
+    return await NameTarifKomponen.findAll({
+      where: { uuid: Array.from(tarifKomponenUuids) },
+      attributes: ["uuid", "name"],
+    });
+  }
+
   static async findNameTarifKomponenByCode(code) {
     return await NameTarifKomponen.findOne({ where: { code } });
   }

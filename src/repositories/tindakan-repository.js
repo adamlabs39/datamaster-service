@@ -43,6 +43,13 @@ export default class TindakanRepository {
     });
   }
 
+  static async getAllTindakanByUuids(tindakanUuids) {
+    return await Tindakan.findAll({
+      where: { uuid: Array.from(tindakanUuids) },
+      attributes: ["uuid", "name"],
+    });
+  }
+
   static async exportTindakan() {
     return await Tindakan.findAll({
       where: {

@@ -22,7 +22,6 @@ import {
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
-import { error } from "console";
 
 export default class TindakanService {
   static async createTindakan(data) {
@@ -35,7 +34,7 @@ export default class TindakanService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    const existingCodeTindakan = TindakanRepository.findTindakanByCode(
+    const existingCodeTindakan = await TindakanRepository.findTindakanByCode(
       data.code
     );
 
@@ -79,6 +78,11 @@ export default class TindakanService {
 
     await TindakanRepository.updateTindakan(existingTindakan, data);
     return successResponse(messageSuccessEdit);
+  }
+
+  static async getAllTindakanByUuids(uuids) {
+    const result = await TindakanRepository.getAllTindakanByUuids(uuids);
+    return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
   static async exportTindakan() {

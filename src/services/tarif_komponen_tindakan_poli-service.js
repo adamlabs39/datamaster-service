@@ -18,7 +18,6 @@ import TarifKomponenTindakanPoliRepository from "../repositories/tarif_komponen_
 
 export default class TarifKomponenTindakanPoliService {
   static async createTarifKomponenTindakanPoli(data, transaction) {
-    console.log("Data Poli : ", data);
     return await TarifKomponenTindakanPoliRepository.addTarifKomponenTindakanPoli(
       data,
       transaction
@@ -50,6 +49,22 @@ export default class TarifKomponenTindakanPoliService {
     const result =
       await TarifKomponenTindakanPoliRepository.exportTarifKomponenTindakanPoli();
     return successResponse(messageSuccessExport, result);
+  }
+
+  static async getTarifTindakanPoliByTarifUuids(tarifUuids) {
+    const result =
+      await TarifKomponenTindakanPoliRepository.getTarifTindakanPoliByTarifUuids(
+        tarifUuids
+      );
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getTarifTindakanPoliByTarifUuid(tarifUuid) {
+    const result =
+      await TarifKomponenTindakanPoliRepository.getTarifTindakanPoliByTarifUuid(
+        tarifUuid
+      );
+    return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
   static async getAllTarifKomponenTindakanPoli(page, pageSize) {

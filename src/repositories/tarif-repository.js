@@ -13,7 +13,7 @@ export default class TarifRepository {
     if (name) whereClause.name = { [Op.iLike]: `%${name}%` };
     return await Tarif.findAll({ where: whereClause });
   }
-  
+
   static async findTarifByCode(code) {
     return await Tarif.findOne({ where: { code } });
   }
@@ -31,18 +31,14 @@ export default class TarifRepository {
     return await Tarif.findOne({ where: { uuid } });
   }
 
-  static async updateTarif(tarif, data) {
-    const result = await db.transaction(async (tr) => {
-      return await tarif.update(
-        data,
-        {
-          updatedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
-    });
-
-    return result;
+  static async updateTarif(tarif, data, transaction) {
+    return await tarif.update(
+      data,
+      {
+        updatedAt: Math.floor(Date.now() / 1000),
+      },
+      { transaction }
+    );
   }
 
   static async searchTarif(query, page = 1, limit = 10) {

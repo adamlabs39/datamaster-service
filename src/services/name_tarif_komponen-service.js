@@ -118,6 +118,13 @@ export default class NameTarifKomponenService {
     return successResponse(messageSuccessShow, result);
   }
 
+  static async getAllTarifKomponenByUuids(uuids) {
+    const result = await NameTarifKomponenRepository.getAllTarifKomponenByUuids(
+      uuids
+    );
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async exportNameTarifKomponen() {
     const result = await NameTarifKomponenRepository.exportNameTarifKomponen();
     return successResponse(messageSuccessExport, result);

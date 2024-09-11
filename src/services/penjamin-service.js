@@ -89,7 +89,10 @@ export default class PenjaminService {
   }
 
   static async getAllPenjaminByUuids(allPenjaminUuids) {
-    const result = await PenjaminRepository.getAllPenjaminByUuids(allPenjaminUuids);
+    const result = await PenjaminRepository.getAllPenjaminByUuids(
+      allPenjaminUuids
+    );
+    // console.log(allPenjaminUuids);
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 

@@ -2,14 +2,25 @@ import db from "../configurations/database.js";
 import TarifKomponenTindakanPoli from "../models/tarif_komponen_tindakan_poli-model.js";
 import { Op } from "sequelize";
 
-
 export default class TarifKomponenTindakanPoliRepository {
   static async addTarifKomponenTindakanPoli(data, transaction) {
-    // const result = await db.transaction(async (tr) => {
-    //   return await TarifKomponenTindakanPoli.create(data, { transaction: tr });
-    // });
-    // return result;
     return await TarifKomponenTindakanPoli.create(data, { transaction });
+  }
+
+  static async getTarifTindakanPoliByTarifUuids(tarifUuids) {
+    return await TarifKomponenTindakanPoli.findAll({
+      where: {
+        tarif_uuid: {
+          [Op.in]: tarifUuids,
+        },
+      },
+    });
+  }
+
+  static async getTarifTindakanPoliByTarifUuid(tarifUuid) {
+    return await TarifKomponenTindakanPoli.findAll({
+      where: { tarif_uuid: tarifUuid },
+    });
   }
 
   static async getAllTarifKomponenTindakanPoli() {
