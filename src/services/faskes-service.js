@@ -107,6 +107,10 @@ export default class FaskesService {
       throw new BadRequestException(messageErrorShow);
     }
     const faskes = await FaskesRepository.findFaskesById(uuid);
+    if (!faskes) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+
     return successResponse(messageSuccessShow, faskes);
   }
 
