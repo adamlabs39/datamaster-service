@@ -17,9 +17,9 @@ export default class TarifPelayananRepository {
     });
   }
 
-  static async findTarifPelayananByTarifId(tarif_uuid) {
+  static async getTarifPelayananByTarifId(tarifUuid) {
     return await TarifPelayanan.findAll({
-      where: { tarif_uuid },
+      where: { tarif_uuid: tarifUuid }, // Tidak perlu Op.in jika hanya satu UUID
     });
   }
 

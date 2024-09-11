@@ -220,39 +220,12 @@ export default class TarifService {
   static async getAllTarif(page, pageSize, name, jenis, unit, penjamin) {
     const filters = { name, unit, penjamin };
     let result = await this.getAllGroupedTarifData(jenis, filters);
-
-    // Apply additional filtering here if needed
-    if (name) {
-      result = result.filter((tarif) =>
-        tarif.name.toLowerCase().includes(name.toLowerCase())
-      );
-    }
-
-    if (unit) {
-      result = result.filter((tarif) =>
-        tarif.pelayanan.some(
-          (p) => p.unit_pelayanan === parseInt(unit) // Filter berdasarkan unit_pelayanan yang berupa angka
-        )
-      );
-    }
-
-    if (penjamin) {
-      result = result.filter((tarif) =>
-        tarif.penjamin.some(
-          (p) => p.penjamin_uuid === penjamin // Bandingkan langsung dengan penjamin_uuid
-        )
-      );
-    }
-
-    const totalItems = result.length;
-    const startIndex = (page - 1) * pageSize;
-    const endIndex = page * pageSize;
-    const paginatedResult = result.slice(startIndex, endIndex);
-    const paginationInfo = {
-      page: page,
-      page_size: pageSize,
-      total: totalItems,
-    };
+    result = this.applyFilters(result, { name, unit, penjamin });
+    const { paginatedResult, paginationInfo } = this.paginateResults(
+      result,
+      page,
+      pageSize
+    );
 
     return Result.responseWithPaginate(
       messageSuccessShow,
@@ -261,6 +234,102 @@ export default class TarifService {
     );
   }
 
+  // static async groupTarifData(
+  //   tarifList = [],
+  //   pelayananList = [],
+  //   penjaminList = [],
+  //   ruanganList = [],
+  //   labList = []
+  // ) {
+  //   const name_pelayanan = ["IGD", "Rawat Jalan", "Rawat Inap"];
+  //   const kelas_ruangan = ["kelas 1", "kelas 2", "kelas 3", "VIP", "VVIP"];
+
+  //   const allPenjaminUuids = new Set(penjaminList.map((p) => p.penjamin_uuid));
+  //   const allPenjaminModels = await PenjaminService.getAllPenjaminByUuids(
+  //     allPenjaminUuids
+  //   );
+  //   const penjaminNameLookup = new Map(
+  //     allPenjaminModels.map((p) => [p.uuid, p.name])
+  //   );
+
+  //   const allRuanganUuids = new Set(ruanganList.map((r) => r.ruangan_uuid));
+  //   const allRuanganModels = await RuanganService.getAllRuanganByUuids(
+  //     allRuanganUuids
+  //   );
+  //   const ruanganNameLookup = new Map(
+  //     allRuanganModels.map((r) => [r.uuid, r.name])
+  //   );
+
+  //   const allKategoriRuanganUuids = new Set(
+  //     allRuanganModels.map((r) => r.kategori_ruangan_uuid)
+  //   );
+  //   const allKategoriRuanganModels =
+  //     await KategoriRuanganService.getAllKategoriRuanganByUuids(
+  //       allKategoriRuanganUuids
+  //     );
+  //   const kategoriRuanganNameLookup = new Map(
+  //     allKategoriRuanganModels.map((kr) => [kr.uuid, kr.name])
+  //   );
+
+  //   const groupedData = tarifList.map((tarif) => {
+  //     const relatedPelayanan = pelayananList
+  //       .filter((pelayanan) => pelayanan.tarif_uuid === tarif.uuid)
+  //       .map((p) => ({
+  //         uuid: p.uuid,
+  //         unit_pelayanan_name:
+  //           name_pelayanan[p.unit_pelayanan - 1] || "Unknown",
+  //         unit_pelayanan: p.unit_pelayanan,
+  //       }));
+
+  //     const relatedPenjamin = penjaminList
+  //       .filter((penjamin) => penjamin.tarif_uuid === tarif.uuid)
+  //       .map((p) => ({
+  //         uuid: p.uuid,
+  //         penjamin_name: penjaminNameLookup.get(p.penjamin_uuid),
+  //         penjamin_uuid: p.penjamin_uuid,
+  //         harga: p.harga,
+  //       }));
+
+  //     const relatedRuangan = ruanganList
+  //       .filter((ruangan) => ruangan.tarif_uuid === tarif.uuid)
+  //       .map((r) => {
+  //         const ruanganModel = allRuanganModels.find(
+  //           (rm) => rm.uuid === r.ruangan_uuid
+  //         );
+  //         return {
+  //           uuid: r.uuid,
+  //           ruangan_name: ruanganNameLookup.get(r.ruangan_uuid),
+  //           kelas_ruangan: ruanganModel
+  //             ? kelas_ruangan[ruanganModel.kelas_ruangan]
+  //             : null,
+  //           kategori_ruangan_name: ruanganModel
+  //             ? kategoriRuanganNameLookup.get(
+  //                 ruanganModel.kategori_ruangan_uuid
+  //               )
+  //             : null,
+  //           harga: r.harga,
+  //         };
+  //       });
+
+  //     const relatedLab = labList
+  //       .filter((lab) => lab.tarif_uuid === tarif.uuid)
+  //       .map((p) => ({
+  //         uuid: p.uuid,
+  //         tarif_lab_uuid: p.tarif_lab_uuid,
+  //       }));
+
+  //     return {
+  //       ...tarif,
+  //       pelayanan: relatedPelayanan ? relatedPelayanan : null,
+  //       penjamin: relatedPenjamin ? relatedPenjamin : null,
+  //       ruangan: relatedRuangan ? relatedRuangan : null,
+  //       lab: relatedLab ? relatedLab : null,
+  //     };
+  //   });
+
+  //   return groupedData;
+  // }
+
   static async groupTarifData(
     tarifList = [],
     pelayananList = [],
@@ -268,191 +337,113 @@ export default class TarifService {
     ruanganList = [],
     labList = []
   ) {
-    const name_pelayanan = ["IGD", "Rawat Jalan", "Rawat Inap"];
-    const kelas_ruangan = ["kelas 1", "kelas 2", "kelas 3", "VIP", "VVIP"];
+    // Extract unique UUIDs
+    const penjaminUuids = [
+      ...new Set(penjaminList.map((p) => p.penjamin_uuid)),
+    ];
+    const ruanganUuids = [...new Set(ruanganList.map((r) => r.ruangan_uuid))];
 
-    const allPenjaminUuids = new Set(penjaminList.map((p) => p.penjamin_uuid));
-    const allPenjaminModels = await PenjaminService.getAllPenjaminByUuids(
-      allPenjaminUuids
-    );
-    const penjaminNameLookup = new Map(
-      allPenjaminModels.map((p) => [p.uuid, p.name])
-    );
+    // Fetch additional data
+    const {
+      penjaminNameLookup,
+      ruanganNameLookup,
+      kategoriRuanganNameLookup,
+      allRuanganModels,
+    } = await this.fetchAdditionalData(penjaminUuids, ruanganUuids);
 
-    const allRuanganUuids = new Set(ruanganList.map((r) => r.ruangan_uuid));
-    const allRuanganModels = await RuanganService.getAllRuanganByUuids(
-      allRuanganUuids
-    );
-    const ruanganNameLookup = new Map(
-      allRuanganModels.map((r) => [r.uuid, r.name])
-    );
-
-    const allKategoriRuanganUuids = new Set(
-      allRuanganModels.map((r) => r.kategori_ruangan_uuid)
-    );
-    const allKategoriRuanganModels =
-      await KategoriRuanganService.getAllKategoriRuanganByUuids(
-        allKategoriRuanganUuids
+    // Group the data
+    return tarifList.map((tarif) => {
+      const relatedPelayanan = this.mapPelayanan(
+        pelayananList.filter((pelayanan) => pelayanan.tarif_uuid === tarif.uuid)
       );
-    const kategoriRuanganNameLookup = new Map(
-      allKategoriRuanganModels.map((kr) => [kr.uuid, kr.name])
-    );
 
-    const groupedData = tarifList.map((tarif) => {
-      const relatedPelayanan = pelayananList
-        .filter((pelayanan) => pelayanan.tarif_uuid === tarif.uuid)
-        .map((p) => ({
-          unit_pelayanan_name:
-            name_pelayanan[p.unit_pelayanan - 1] || "Unknown",
-          unit_pelayanan: p.unit_pelayanan, // Tambahkan ini untuk menyimpan unit_pelayanan sebagai angka
-        }));
+      const relatedPenjamin = this.mapPenjamin(
+        penjaminList.filter((penjamin) => penjamin.tarif_uuid === tarif.uuid),
+        penjaminNameLookup
+      );
 
-      const relatedPenjamin = penjaminList
-        .filter((penjamin) => penjamin.tarif_uuid === tarif.uuid)
-        .map((p) => ({
-          penjamin_name: penjaminNameLookup.get(p.penjamin_uuid),
-          penjamin_uuid: p.penjamin_uuid,
-          harga: p.harga,
-        }));
+      const relatedRuangan = this.mapRuangan(
+        ruanganList.filter((ruangan) => ruangan.tarif_uuid === tarif.uuid),
+        ruanganNameLookup,
+        kategoriRuanganNameLookup,
+        allRuanganModels
+      );
 
-      const relatedRuangan = ruanganList
-        .filter((ruangan) => ruangan.tarif_uuid === tarif.uuid)
-        .map((r) => {
-          const ruanganModel = allRuanganModels.find(
-            (rm) => rm.uuid === r.ruangan_uuid
-          );
-          return {
-            ruangan_name: ruanganNameLookup.get(r.ruangan_uuid),
-            kelas_ruangan: ruanganModel
-              ? kelas_ruangan[ruanganModel.kelas_ruangan]
-              : null,
-            kategori_ruangan_name: ruanganModel
-              ? kategoriRuanganNameLookup.get(
-                  ruanganModel.kategori_ruangan_uuid
-                )
-              : null,
-            harga: r.harga,
-          };
-        });
-
-      const relatedLab = labList
-        .filter((lab) => lab.tarif_uuid === tarif.uuid)
-        .map((p) => ({
-          tarif_lab_uuid: p.tarif_lab_uuid,
-        }));
+      const relatedLab = this.mapLab(
+        labList.filter((lab) => lab.tarif_uuid === tarif.uuid)
+      );
 
       return {
         ...tarif,
-        pelayanan: relatedPelayanan ? relatedPelayanan : null,
-        penjamin: relatedPenjamin ? relatedPenjamin : null,
-        ruangan: relatedRuangan ? relatedRuangan : null,
-        lab: relatedLab ? relatedLab : null,
+        pelayanan: relatedPelayanan.length > 0 ? relatedPelayanan : null,
+        penjamin: relatedPenjamin.length > 0 ? relatedPenjamin : null,
+        ruangan: relatedRuangan.length > 0 ? relatedRuangan : null,
+        lab: relatedLab.length > 0 ? relatedLab : null,
       };
     });
-
-    return groupedData;
   }
 
   static async getAllGroupedTarifData(jenis, filters = {}) {
     const { name, unit, penjamin } = filters;
 
-    let resultTarif = await TarifRepository.getAllTarif(jenis, name);
-
+    // Fetch tarif data
+    const resultTarif = await TarifRepository.getAllTarif(jenis, name);
     const tarifList = Utils.convertSequelizeResultToSnakeCase(resultTarif);
     const tarifUuids = resultTarif.map((tarif) => tarif.uuid);
 
-    const resultUnitPelayanan =
-      await TarifPelayananService.getTarifPelayananByTarifUuids(
-        tarifUuids,
-        unit
-      );
+    // Fetch related data in parallel
+    const [resultUnitPelayanan, resultPenjamin, resultTarifRuangan, tarifLab] =
+      await Promise.all([
+        TarifPelayananService.getTarifPelayananByTarifUuids(tarifUuids, unit),
+        TarifPenjaminService.getTarifPenjaminByTarifUuids(tarifUuids, penjamin),
+        TarifRuanganService.getTarifRuanganByTarifUuids(tarifUuids),
+        TarifLabService.getTarifLabByTarifUuids(tarifUuids),
+      ]);
 
-    const resultPenjamin =
-      await TarifPenjaminService.getTarifPenjaminByTarifUuids(
-        tarifUuids,
-        penjamin
-      );
-    const resultTarifRuangan =
-      await TarifRuanganService.getTarifRuanganByTarifUuids(tarifUuids);
-    const tarifLab = await TarifLabService.getTarifLabByTarifUuids(tarifUuids);
-
-    const groupedData = await this.groupTarifData(
+    // Group the data
+    return this.groupTarifData(
       tarifList,
       resultUnitPelayanan,
       resultPenjamin,
       resultTarifRuangan,
       tarifLab
     );
-
-    return groupedData;
   }
 
-  // static async getAllGroupedTarifData(jenis, filters = {}) {
-  //   let resultTarif = null;
-  //   resultTarif = await TarifRepository.getAllTarif(jenis);
+  static applyFilters(result, { name, unit, penjamin }) {
+    if (name) {
+      result = result.filter((tarif) =>
+        tarif.name.toLowerCase().includes(name.toLowerCase())
+      );
+    }
 
-  //   const tarifList = Utils.convertSequelizeResultToSnakeCase(resultTarif);
-  //   const tarifUuids = resultTarif.map((tarif) => tarif.uuid);
+    if (unit) {
+      result = result.filter(
+        (tarif) =>
+          tarif.pelayanan?.some((p) => p.unit_pelayanan === parseInt(unit)) ??
+          false
+      );
+    }
 
-  //   const resultUnitPelayanan =
-  //     await TarifPelayananService.getTarifPelayananByTarifUuids(tarifUuids);
-  //   const resultPenjamin =
-  //     await TarifPenjaminService.getTarifPenjaminByTarifUuids(tarifUuids);
-  //   const resultTarifRuangan =
-  //     await TarifRuanganService.getTarifRuanganByTarifUuids(tarifUuids);
-  //   const tarifLab = await TarifLabService.getTarifLabByTarifUuids(tarifUuids);
+    if (penjamin) {
+      result = result.filter(
+        (tarif) =>
+          tarif.penjamin?.some((p) => p.penjamin_uuid === penjamin) ?? false
+      );
+    }
 
-  //   const groupedData = await this.groupTarifData(
-  //     tarifList,
-  //     resultUnitPelayanan,
-  //     resultPenjamin,
-  //     resultTarifRuangan,
-  //     tarifLab
-  //   );
+    return result;
+  }
 
-  //   return groupedData;
-  // }
+  static paginateResults(result, page, pageSize) {
+    const totalItems = result.length;
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = page * pageSize;
+    const paginatedResult = result.slice(startIndex, endIndex);
+    const paginationInfo = { page, page_size: pageSize, total: totalItems };
 
-  // static async getAllGroupedTarifData(jenis, filters = {}) {
-  //   let resultTarif = null;
-  //   const { name, unit, penjamin, tarifIds } = filters;
-
-  //   if (jenis == "tindakan") {
-  //     resultTarif = await TarifRepository.getAllTarifTindakan(name);
-  //   } else if (jenis == "ruangan") {
-  //     resultTarif = await TarifRepository.getAllTarifRuangan(name);
-  //   } else {
-  //     resultTarif = await TarifRepository.getAllTarif(name);
-  //   }
-
-  //   const tarifUuids = resultTarif.map((tarif) => tarif.uuid);
-
-  //   const resultUnitPelayanan =
-  //     await TarifPelayananService.getTarifPelayananByTarifUuids(
-  //       tarifUuids,
-  //       unit
-  //     );
-  //   const resultPenjamin =
-  //     await TarifPenjaminService.getTarifPenjaminByTarifUuids(
-  //       tarifUuids,
-  //       penjamin
-  //     );
-  //   const resultTarifRuangan =
-  //     await TarifRuanganService.getTarifRuanganByTarifUuids(tarifUuids);
-  //   const tarifLab = await TarifLabService.getTarifLabByTarifUuids(tarifUuids);
-
-  //   const tarifList = Utils.convertSequelizeResultToSnakeCase(resultTarif);
-
-  //   const groupedData = await this.groupTarifData(
-  //     tarifList,
-  //     resultUnitPelayanan,
-  //     resultPenjamin,
-  //     resultTarifRuangan,
-  //     tarifLab
-  //   );
-
-  //   return groupedData;
-  // }
+    return { paginatedResult, paginationInfo };
+  }
 
   static async getAllTarifAktif() {
     const result = await TarifRepository.getAllTarifAktif();
@@ -464,7 +455,149 @@ export default class TarifService {
     return successResponse(messageSuccessExport, result);
   }
 
-  static async getTarifById(uuid) {
+  // static async getTarifById(uuid) {
+  //   const checkUUID = Utils.validateUUID(uuid);
+  //   if (!checkUUID) {
+  //     throw new BadRequestException(messageErrorShow);
+  //   }
+
+  //   const tarif = await TarifRepository.findTarifById(uuid);
+  //   if (!tarif) {
+  //     throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+  //   }
+
+  //   const resultTarif = Utils.convertSequelizeResultToSnakeCase(tarif);
+
+  //   const tarifUuid = resultTarif.uuid;
+
+  //   // Parallel fetching of related data
+  //   const [
+  //     resultTarifPelayanan,
+  //     resultTarifPenjamin,
+  //     resultTarifRuangan,
+  //     resultTarifLab,
+  //   ] = await Promise.all([
+  //     TarifPelayananService.getAllTarifPelayananByTarifUuid(tarifUuid),
+  //     TarifPenjaminService.getTarifPenjaminByTarifId(tarifUuid),
+  //     TarifRuanganService.getTarifRuanganByTarifUuid(tarifUuid),
+  //     TarifLabService.getTarifLabByTarifUuid(tarifUuid),
+  //   ]);
+
+  //   const allPenjaminUuids = new Set(
+  //     resultTarifPenjamin.map((p) => p.penjamin_uuid)
+  //   );
+  //   const allPenjaminModels = await PenjaminService.getAllPenjaminByUuids(
+  //     allPenjaminUuids
+  //   );
+  //   const penjaminNameLookup = new Map(
+  //     allPenjaminModels.map((p) => [p.uuid, p.name])
+  //   );
+
+  //   const allRuanganUuids = new Set(
+  //     resultTarifRuangan.map((r) => r.ruangan_uuid)
+  //   );
+  //   const allRuanganModels = await RuanganService.getAllRuanganByUuids(
+  //     allRuanganUuids
+  //   );
+  //   const ruanganNameLookup = new Map(
+  //     allRuanganModels.map((r) => [r.uuid, r.name])
+  //   );
+
+  //   const allKategoriRuanganUuids = new Set(
+  //     allRuanganModels.map((r) => r.kategori_ruangan_uuid)
+  //   );
+  //   const allKategoriRuanganModels =
+  //     await KategoriRuanganService.getAllKategoriRuanganByUuids(
+  //       allKategoriRuanganUuids
+  //     );
+  //   const kategoriRuanganNameLookup = new Map(
+  //     allKategoriRuanganModels.map((kr) => [kr.uuid, kr.name])
+  //   );
+
+  //   const name_pelayanan = ["IGD", "Rawat Jalan", "Rawat Inap"];
+  //   const kelas_ruangan = ["kelas 1", "kelas 2", "kelas 3", "VIP", "VVIP"];
+
+  //   const relatedPelayanan = resultTarifPelayanan.map((p) => ({
+  //     unit_pelayanan_name: name_pelayanan[p.unit_pelayanan - 1] || "Unknown",
+  //     unit_pelayanan: p.unit_pelayanan,
+  //   }));
+
+  //   const relatedPenjamin = resultTarifPenjamin.map((p) => ({
+  //     penjamin_name: penjaminNameLookup.get(p.penjamin_uuid),
+  //     penjamin_uuid: p.penjamin_uuid,
+  //     harga: p.harga,
+  //   }));
+
+  //   const relatedRuangan = resultTarifRuangan.map((r) => {
+  //     const ruanganModel = allRuanganModels.find(
+  //       (rm) => rm.uuid === r.ruangan_uuid
+  //     );
+  //     return {
+  //       ruangan_name: ruanganNameLookup.get(r.ruangan_uuid),
+  //       kelas_ruangan: ruanganModel
+  //         ? kelas_ruangan[ruanganModel.kelas_ruangan]
+  //         : null,
+  //       kategori_ruangan_name: ruanganModel
+  //         ? kategoriRuanganNameLookup.get(ruanganModel.kategori_ruangan_uuid)
+  //         : null,
+  //       harga: r.harga,
+  //     };
+  //   });
+
+  //   const relatedLab = resultTarifLab.map((p) => ({
+  //     tarif_lab_uuid: p.tarif_lab_uuid,
+  //   }));
+
+  //   const data = {
+  //     ...resultTarif,
+  //     pelayanan: relatedPelayanan ? relatedPelayanan : null,
+  //     penjamin: relatedPenjamin ? relatedPenjamin : null,
+  //     ruangan: relatedRuangan ? relatedRuangan : null,
+  //     lab: relatedLab ? relatedLab : null,
+  //   };
+
+  //   return Result.responseMessagePayload(messageSuccessShow, data);
+  // }
+
+  // Create lookup maps for penjamin and ruangan
+  // static async createPenjaminLookup(penjaminList) {
+  //   const penjaminUuids = [
+  //     ...new Set(penjaminList.map((p) => p.penjamin_uuid)),
+  //   ];
+  //   const penjaminModels = await PenjaminService.getAllPenjaminByUuids(
+  //     penjaminUuids
+  //   );
+  //   return new Map(penjaminModels.map((p) => [p.uuid, p.name]));
+  // }
+
+  // static async createRuanganLookup(ruanganList) {
+  //   const ruanganUuids = [...new Set(ruanganList.map((r) => r.ruangan_uuid))];
+  //   const ruanganModels = await RuanganService.getAllRuanganByUuids(
+  //     ruanganUuids
+  //   );
+
+  //   const ruanganNameLookup = new Map(
+  //     ruanganModels.map((r) => [r.uuid, r.name])
+  //   );
+  //   const kategoriRuanganNameLookup = await this.createKategoriRuanganLookup(
+  //     ruanganModels
+  //   );
+
+  //   return { ruanganNameLookup, kategoriRuanganNameLookup };
+  // }
+
+  // static async createKategoriRuanganLookup(ruanganModels) {
+  //   const kategoriRuanganUuids = [
+  //     ...new Set(ruanganModels.map((r) => r.kategori_ruangan_uuid)),
+  //   ];
+  //   const kategoriRuanganModels =
+  //     await KategoriRuanganService.getAllKategoriRuanganByUuids(
+  //       kategoriRuanganUuids
+  //     );
+  //   return new Map(kategoriRuanganModels.map((kr) => [kr.uuid, kr.name]));
+  // }
+
+  static getTarifById = async (uuid) => {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(messageErrorShow);
@@ -475,8 +608,132 @@ export default class TarifService {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
 
-    return successResponse(messageSuccessShow, tarif);
-  }
+    const resultTarif = Utils.convertSequelizeResultToSnakeCase(tarif);
+
+    const [
+      resultTarifPelayanan,
+      resultTarifPenjamin,
+      resultTarifRuangan,
+      resultTarifLab,
+    ] = await this.fetchRelatedData(resultTarif.uuid);
+
+    const penjaminUuids = resultTarifPenjamin.map((p) => p.penjamin_uuid);
+    const ruanganUuids = resultTarifRuangan.map((r) => r.ruangan_uuid);
+    const {
+      penjaminNameLookup,
+      ruanganNameLookup,
+      kategoriRuanganNameLookup,
+      allRuanganModels,
+    } = await this.fetchAdditionalData(penjaminUuids, ruanganUuids);
+
+    const data = {
+      ...resultTarif,
+      pelayanan: this.mapPelayanan(resultTarifPelayanan),
+      penjamin: this.mapPenjamin(resultTarifPenjamin, penjaminNameLookup),
+      ruangan: this.mapRuangan(
+        resultTarifRuangan,
+        ruanganNameLookup,
+        kategoriRuanganNameLookup,
+        allRuanganModels
+      ),
+      lab: this.mapLab(resultTarifLab),
+    };
+
+    return Result.responseMessagePayload(messageSuccessShow, data);
+  };
+
+  static fetchRelatedData = async (tarifUuid) => {
+    return Promise.all([
+      TarifPelayananService.getAllTarifPelayananByTarifUuid(tarifUuid),
+      TarifPenjaminService.getTarifPenjaminByTarifId(tarifUuid),
+      TarifRuanganService.getTarifRuanganByTarifUuid(tarifUuid),
+      TarifLabService.getTarifLabByTarifUuid(tarifUuid),
+    ]);
+  };
+
+  static createLookupMap = (models, keyProp, valueProp) => {
+    return new Map(models.map((model) => [model[keyProp], model[valueProp]]));
+  };
+
+  static fetchAdditionalData = async (penjaminUuids, ruanganUuids) => {
+    const [allPenjaminModels, allRuanganModels] = await Promise.all([
+      PenjaminService.getAllPenjaminByUuids(new Set(penjaminUuids)),
+      RuanganService.getAllRuanganByUuids(new Set(ruanganUuids)),
+    ]);
+
+    const kategoriRuanganUuids = new Set(
+      allRuanganModels.map((r) => r.kategori_ruangan_uuid)
+    );
+    const allKategoriRuanganModels =
+      await KategoriRuanganService.getAllKategoriRuanganByUuids(
+        kategoriRuanganUuids
+      );
+
+    return {
+      penjaminNameLookup: this.createLookupMap(
+        allPenjaminModels,
+        "uuid",
+        "name"
+      ),
+      ruanganNameLookup: this.createLookupMap(allRuanganModels, "uuid", "name"),
+      kategoriRuanganNameLookup: this.createLookupMap(
+        allKategoriRuanganModels,
+        "uuid",
+        "name"
+      ),
+      allRuanganModels,
+    };
+  };
+
+  static mapPelayanan = (resultTarifPelayanan) => {
+    const name_pelayanan = ["IGD", "Rawat Jalan", "Rawat Inap"];
+    return resultTarifPelayanan.map((p) => ({
+      uuid: p.uuid,
+      unit_pelayanan_name: name_pelayanan[p.unit_pelayanan - 1] || "Unknown",
+      unit_pelayanan: p.unit_pelayanan,
+    }));
+  };
+
+  static mapPenjamin = (resultTarifPenjamin, penjaminNameLookup) => {
+    return resultTarifPenjamin.map((p) => ({
+      uuid: p.uuid,
+      penjamin_name: penjaminNameLookup.get(p.penjamin_uuid),
+      penjamin_uuid: p.penjamin_uuid,
+      harga: p.harga,
+    }));
+  };
+
+  static mapRuangan = (
+    resultTarifRuangan,
+    ruanganNameLookup,
+    kategoriRuanganNameLookup,
+    allRuanganModels
+  ) => {
+    const kelas_ruangan = ["kelas 1", "kelas 2", "kelas 3", "VIP", "VVIP"];
+    return resultTarifRuangan.map((r) => {
+      const ruanganModel = allRuanganModels.find(
+        (rm) => rm.uuid === r.ruangan_uuid
+      );
+      return {
+        uuid: r.uuid,
+        ruangan_name: ruanganNameLookup.get(r.ruangan_uuid),
+        kelas_ruangan: ruanganModel
+          ? kelas_ruangan[ruanganModel.kelas_ruangan]
+          : null,
+        kategori_ruangan_name: ruanganModel
+          ? kategoriRuanganNameLookup.get(ruanganModel.kategori_ruangan_uuid)
+          : null,
+        harga: r.harga,
+      };
+    });
+  };
+
+  static mapLab = (resultTarifLab) => {
+    return resultTarifLab.map((p) => ({
+      uuid: p.uuid,
+      tarif_lab_uuid: p.tarif_lab_uuid,
+    }));
+  };
 
   static async searchTarif(query, page, pageSize) {
     const result = await TarifRepository.searchTarif(query, page, pageSize);

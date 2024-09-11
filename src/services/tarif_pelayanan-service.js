@@ -58,6 +58,13 @@ export default class TarifPelayananService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getAllTarifPelayananByTarifUuid(tarifUuid) {
+    const result = await TarifPelayananRepository.getTarifPelayananByTarifId(
+      tarifUuid
+    );
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getAllTarifPelayananAktif() {
     const result = await TarifPelayananRepository.getAllTarifPelayananAktif();
     return successResponse(messageSuccessShow, result);

@@ -62,6 +62,14 @@ export default class TarifRuanganService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getTarifRuanganByTarifUuid(tarifUuid) {
+    const result = await TarifRuanganRepository.getTarifRuanganByTarifUuid(
+      tarifUuid
+    );
+
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getTarifRuanganById(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {

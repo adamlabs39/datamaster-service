@@ -17,9 +17,9 @@ export default class TarifRuanganRepository {
     });
   }
 
-  static async findTarifRuanganByTarifId(tarif_uuid) {
+  static async getTarifRuanganByTarifUuid(tarifUuid) {
     return await TarifRuangan.findAll({
-      where: { tarif_uuid },
+      where: { tarif_uuid: tarifUuid },
     });
   }
 

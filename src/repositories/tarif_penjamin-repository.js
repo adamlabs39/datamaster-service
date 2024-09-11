@@ -25,9 +25,9 @@ export default class TarifPenjaminRepository {
     });
   }
 
-  static async findTarifPenjaminByTarifId(tarif_uuid) {
+  static async getTarifPenjaminByTarifId(tarifId) {
     return await TarifPenjamin.findAll({
-      where: { tarif_uuid },
+      where: { tarif_uuid: tarifId },
     });
   }
 

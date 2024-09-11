@@ -2,7 +2,6 @@ import db from "../configurations/database.js";
 import TarifLab from "../models/tarif_lab-model.js";
 import { Op } from "sequelize";
 
-
 export default class TarifLabRepository {
   static async addTarifLab(data, transaction) {
     return await TarifLab.create(data, { transaction });
@@ -12,9 +11,9 @@ export default class TarifLabRepository {
     return await TarifLab.findAll();
   }
 
-  static async findTarifLabByTarifId(tarif_uuid) {
+  static async getTarifLabByTarifUuid(tarifUuid) {
     return await TarifLab.findAll({
-      where: { tarif_uuid },
+      where: { tarif_uuid: tarifUuid },
     });
   }
 
@@ -22,9 +21,9 @@ export default class TarifLabRepository {
     return await TarifLab.findAll({
       where: {
         tarif_uuid: {
-          [Op.in]: tarifUuids
-        }
-      }
+          [Op.in]: tarifUuids,
+        },
+      },
     });
   }
 

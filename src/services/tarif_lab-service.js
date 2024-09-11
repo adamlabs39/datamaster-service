@@ -49,6 +49,11 @@ export default class TarifLabService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getTarifLabByTarifUuid(tarifUuid) {
+    const result = await TarifLabRepository.getTarifLabByTarifUuid(tarifUuid);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getAllTarifLabAktif() {
     // const result = await TarifLabRepository.getAllTarifLabAktif();
     return successResponse(messageSuccessShow);

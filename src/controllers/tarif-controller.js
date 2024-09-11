@@ -52,6 +52,7 @@ export default class TarifController {
       );
       res.status(200).json(tarifList);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
@@ -96,6 +97,7 @@ export default class TarifController {
       const tarif = await TarifService.getTarifById(req.params.uuid);
       res.status(200).json(tarif);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }

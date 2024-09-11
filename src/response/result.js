@@ -6,4 +6,10 @@ export default class Result {
       payload: data,
     };
   }
+  static responseMessagePayload(message, data) {
+    return {
+      message: message,
+      payload: data,
+    };
+  }
 }
