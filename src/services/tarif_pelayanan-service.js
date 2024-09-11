@@ -18,10 +18,18 @@ import TarifPelayananRepository from "../repositories/tarif_pelayanan-repository
 
 export default class TarifPelayananService {
   static async createTarifPelayanan(data, transaction) {
+    console.log(data);
     return await TarifPelayananRepository.addTarifPelayanan(data, transaction);
   }
 
-  static async updateTarifPelayanan(uuid, data) {
+  static async deleteTarifPelayananByTarifUuid(tarifUuid, transaction) {
+    return await TarifPelayananRepository.deleteTarifPelayananByTarifUuid(
+      tarifUuid,
+      transaction
+    );
+  }
+
+  static async updateTarifPelayanan(uuid, data, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
@@ -29,15 +37,16 @@ export default class TarifPelayananService {
 
     const existingTarifPelayanan =
       await TarifPelayananRepository.findTarifPelayananById(uuid);
+    // console.log("PP", existingTarifPelayanan);
     if (!existingTarifPelayanan) {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    await TarifPelayananRepository.updateTarifPelayanan(
+    return await TarifPelayananRepository.updateTarifPelayanan(
       existingTarifPelayanan,
-      data
+      data,
+      transaction
     );
-    return successResponse(messageSuccessEdit);
   }
 
   static async exportTarifPelayanan() {
@@ -98,7 +107,7 @@ export default class TarifPelayananService {
     });
   }
 
-  static async deleteTarifPelayanan(uuid) {
+  static async deleteTarifPelayanan(uuid, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(
@@ -113,7 +122,9 @@ export default class TarifPelayananService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await TarifPelayananRepository.deleteTarifPelayanan(existingTarifPelayanan);
-    return successResponse(messageSuccessDelete);
+    return await TarifPelayananRepository.deleteTarifPelayanan(
+      existingTarifPelayanan,
+      transaction
+    );
   }
 }

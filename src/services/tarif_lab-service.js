@@ -20,7 +20,7 @@ export default class TarifLabService {
     return await TarifLabRepository.addTarifLab(data, transaction);
   }
 
-  static async updateTarifLab(uuid, data) {
+  static async updateTarifLab(uuid, data, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
@@ -31,8 +31,11 @@ export default class TarifLabService {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    await TarifLabRepository.updateTarifLab(existingTarifLab, data);
-    return successResponse(messageSuccessEdit);
+    return await TarifLabRepository.updateTarifLab(
+      existingTarifLab,
+      data,
+      transaction
+    );
   }
 
   static async exportTarifLab() {
@@ -86,7 +89,7 @@ export default class TarifLabService {
     });
   }
 
-  static async deleteTarifLab(uuid) {
+  static async deleteTarifLab(uuid, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(
@@ -100,7 +103,9 @@ export default class TarifLabService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await TarifLabRepository.deleteTarifLab(existingTarifLab);
-    return successResponse(messageSuccessDelete);
+    return await TarifLabRepository.deleteTarifLab(
+      existingTarifLab,
+      transaction
+    );
   }
 }

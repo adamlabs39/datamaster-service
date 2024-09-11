@@ -31,17 +31,11 @@ export default class TarifLabRepository {
     return await TarifLab.findOne({ where: { uuid } });
   }
 
-  static async updateTarifLab(tarifLab, data) {
-    const result = await db.transaction(async (tr) => {
-      return await tarifLab.update(data, { transaction: tr });
-    });
-
-    return result;
+  static async updateTarifLab(tarifLab, data, transaction) {
+    return await tarifLab.update(data, { transaction });
   }
 
-  static async deleteTarifLab(TarifLab) {
-    return await db.transaction(async (tr) => {
-      return await TarifLab.destroy({ transaction: tr });
-    });
+  static async deleteTarifLab(tarifLab, transaction) {
+    return await tarifLab.destroy({ transaction });
   }
 }

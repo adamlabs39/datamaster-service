@@ -20,7 +20,14 @@ export default class TarifPenjaminService {
     return await TarifPenjaminRepository.addTarifPenjamin(data, transaction);
   }
 
-  static async updateTarifPenjamin(uuid, data) {
+  static async deleteTarifPenjaminByTarifUuid(tarifUuid, transaction) {
+    return await TarifPenjaminRepository.deleteTarifPenjaminByTarifUuid(
+      tarifUuid,
+      transaction
+    );
+  }
+
+  static async updateTarifPenjamin(uuid, data, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
@@ -32,11 +39,12 @@ export default class TarifPenjaminService {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    await TarifPenjaminRepository.updateTarifPenjamin(
+    console.log("data", data);
+    return await TarifPenjaminRepository.updateTarifPenjamin(
       existingTarifPenjamin,
-      data
+      data,
+      transaction
     );
-    return successResponse(messageSuccessEdit);
   }
 
   static async exportTarifPenjamin() {
@@ -97,7 +105,7 @@ export default class TarifPenjaminService {
     });
   }
 
-  static async deleteTarifPenjamin(uuid) {
+  static async deleteTarifPenjamin(uuid, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(
@@ -112,7 +120,9 @@ export default class TarifPenjaminService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await TarifPenjaminRepository.deleteTarifPenjamin(existingTarifPenjamin);
-    return successResponse(messageSuccessDelete);
+    return await TarifPenjaminRepository.deleteTarifPenjamin(
+      existingTarifPenjamin,
+      transaction
+    );
   }
 }

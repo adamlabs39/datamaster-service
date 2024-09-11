@@ -39,23 +39,20 @@ export default class TarifKomponenTindakanPoliRepository {
 
   static async updateTarifKomponenTindakanPoli(
     tarifKomponenTindakanPoli,
-    data
+    data,
+    transaction
   ) {
-    const result = await db.transaction(async (tr) => {
-      return await tarifKomponenTindakanPoli.update(data, { transaction: tr });
-    });
-
-    return result;
+    return await tarifKomponenTindakanPoli.update(data, { transaction });
   }
 
   static async exportTarifKomponenTindakanPoli() {
     return await TarifKomponenTindakanPoli.findAll();
   }
 
-  static async deleteTarifKomponenTindakanPoli(tarifKomponenTindakanPoli) {
-    const result = await db.transaction(async (tr) => {
-      return await tarifKomponenTindakanPoli.destroy({ transaction: tr });
-    });
-    return result;
+  static async deleteTarifKomponenTindakanPoli(
+    tarifKomponenTindakanPoli,
+    transaction
+  ) {
+    return await tarifKomponenTindakanPoli.destroy({ transaction });
   }
 }

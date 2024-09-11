@@ -219,6 +219,8 @@ export default class TarifService {
         }
       }
 
+      const { faskes_uuid } = existingTarif;
+
       // 4. Update Data Tarif Utama
       const tarif = {
         code: data.code ?? existingTarif.code,
@@ -229,28 +231,56 @@ export default class TarifService {
         is_mcu: data.is_mcu ?? existingTarif.is_mcu,
       };
 
-      await TarifRepository.updateTarif(existingTarif.uuid, tarif, transaction);
+      await TarifRepository.updateTarif(existingTarif, tarif, transaction);
 
       // 5. Update Data Relasi: unit_pelayanan, penjamin, tindakan_poli, tarif_lab
       const { unit_pelayanan, penjamin, tindakan_poli, tarif_lab } = data;
 
       if (unit_pelayanan) {
-        await TarifPelayananService.updateTarifPelayanan(
-          unit_pelayanan.map((pelayanan) => ({
-            ...pelayanan,
-            tarif_uuid: uuid,
-          })),
-          transaction
+        await Promise.all(
+          unit_pelayanan.map((pelayanan) => {
+            if (pelayanan.is_delete) {
+              return TarifPelayananService.deleteTarifPelayanan(
+                pelayanan.uuid,
+                transaction
+              );
+            } else if (pelayanan.uuid) {
+              return TarifPelayananService.updateTarifPelayanan(
+                pelayanan.uuid,
+                { unit_pelayanan: pelayanan.unit_pelayanan },
+                transaction
+              );
+            } else {
+              return TarifPelayananService.createTarifPelayanan(
+                { ...pelayanan, faskes_uuid, tarif_uuid: uuid },
+                transaction
+              );
+            }
+          })
         );
       }
 
       if (penjamin) {
-        await TarifPenjaminService.updateTarifPenjamin(
-          penjamin.map((penjamin) => ({
-            ...penjamin,
-            tarif_uuid: uuid,
-          })),
-          transaction
+        await Promise.all(
+          penjamin.map((p) => {
+            if (p.is_deleted) {
+              return TarifPenjaminService.deleteTarifPenjamin(
+                p.uuid,
+                transaction
+              );
+            } else if (p.uuid) {
+              return TarifPenjaminService.updateTarifPenjamin(
+                p.uuid,
+                { penjamin_uuid: p.penjamin_uuid },
+                transaction
+              );
+            } else {
+              return TarifPenjaminService.createTarifPenjamin(
+                { ...p, faskes_uuid, tarif_uuid: uuid },
+                transaction
+              );
+            }
+          })
         );
       }
 
@@ -262,19 +292,58 @@ export default class TarifService {
             tarif_uuid: uuid,
           }))
         );
-        await TarifKomponenTindakanPoliService.updateTarifKomponenTindakanPoli(
-          tindakanPoli,
-          transaction
+
+        console.log(tindakanPoli);
+
+        await Promise.all(
+          tindakanPoli.map((tp) => {
+            if (tp.is_deleted) {
+              return TarifKomponenTindakanPoliService.deleteTarifKomponenTindakanPoli(
+                tp.uuid,
+                transaction
+              );
+            } else if (tp.uuid) {
+              return TarifKomponenTindakanPoliService.updateTarifKomponenTindakanPoli(
+                tp.uuid,
+                {
+                  tarif_komponen_uuid: tp.tarif_komponen_uuid,
+                  tarif_per_komponen: tp.tarif_per_komponen,
+                },
+                transaction
+              );
+            } else {
+              return TarifKomponenTindakanPoliService.createTarifKomponenTindakanPoli(
+                { ...tp, faskes_uuid, tarif_uuid: uuid },
+                transaction
+              );
+            }
+          })
         );
+
+        // await TarifKomponenTindakanPoliService.updateTarifKomponenTindakanPoli(
+        //   tindakanPoli,
+        //   transaction
+        // );
       }
 
       if (tarif_lab && tarif.is_mcu) {
-        await TarifLabService.updateTarifLab(
-          tarif_lab.map((lab) => ({
-            ...lab,
-            tarif_uuid: uuid,
-          })),
-          transaction
+        await Promise.all(
+          tarif_lab.map((t) => {
+            if (t.is_deleted) {
+              return TarifLabService.deleteTarifLab(t.uuid, transaction);
+            } else if (t.uuid) {
+              return TarifLabService.updateTarifLab(
+                t.uuid,
+                { tarif_lab_uuid: t.tarif_lab_uuid },
+                transaction
+              );
+            } else {
+              return TarifLabService.createTarifLab(
+                { ...t, faskes_uuid, tarif_uuid: uuid },
+                transaction
+              );
+            }
+          })
         );
       }
 
@@ -508,7 +577,6 @@ export default class TarifService {
       tarifKomponenUuids
     );
 
-    console.log();
     // Group the data
     return tarifList.map((tarif) => {
       const relatedPelayanan = this.mapPelayanan(
@@ -932,6 +1000,7 @@ export default class TarifService {
       const tindakanUuid = current.tindakan_uuid;
       const listKomponenTarif = [
         {
+          uuid: current.uuid,
           tarif_komponen_uuid: current.tarif_komponen_uuid,
           tarif_per_komponen_name: tarifKomponenNameLookup.get(
             current.tarif_komponen_uuid

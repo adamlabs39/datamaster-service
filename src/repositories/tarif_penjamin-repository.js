@@ -35,22 +35,24 @@ export default class TarifPenjaminRepository {
     return await TarifPenjamin.findOne({ where: { uuid } });
   }
 
-  static async updateTarifPenjamin(tarifPenjamin, data) {
-    const result = await db.transaction(async (tr) => {
-      return await tarifPenjamin.update(data, { transaction: tr });
-    });
-
-    return result;
+  static async updateTarifPenjamin(tarifPenjamin, data, transaction) {
+    return await tarifPenjamin.update(data, { transaction });
   }
 
   static async exportTarifPenjamin() {
     return await TarifPenjamin.findAll();
   }
 
-  static async deleteTarifPenjamin(tarifPenjamin) {
-    const result = await db.transaction(async (tr) => {
-      return await tarifPenjamin.destroy({ transaction: tr });
+  static async deleteTarifPenjamin(tarifPenjamin, transaction) {
+    return await tarifPenjamin.destroy({ transaction });
+  }
+
+  static async deleteTarifPenjaminByTarifUuid(tarifUuid, transaction) {
+    return await TarifPenjamin.destroy({
+      where: {
+        tarif_uuid: tarifUuid,
+      },
+      transaction: transaction,
     });
-    return result;
   }
 }

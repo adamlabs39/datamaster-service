@@ -27,12 +27,8 @@ export default class TarifPelayananRepository {
     return await TarifPelayanan.findOne({ where: { uuid } });
   }
 
-  static async updateTarifPelayanan(tarifPelayanan, data) {
-    const result = await db.transaction(async (tr) => {
-      return await tarifPelayanan.update(data, { transaction: tr });
-    });
-
-    return result;
+  static async updateTarifPelayanan(tarifPelayanan, data, transaction) {
+    return await tarifPelayanan.update(data, { transaction });
   }
 
   static async getTarifPelayananByTarifUuids(tarifUuids, unit) {
@@ -45,10 +41,16 @@ export default class TarifPelayananRepository {
     return await TarifPelayanan.findAll();
   }
 
-  static async deleteTarifPelayanan(tarifPelayanan) {
-    const result = await db.transaction(async (tr) => {
-      return await tarifPelayanan.destroy({ transaction: tr });
+  static async deleteTarifPelayananByTarifUuid(tarifUuid, transaction) {
+    return await TarifPelayanan.destroy({
+      where: {
+        tarif_uuid: tarifUuid,
+      },
+      transaction: transaction,
     });
-    return result;
+  }
+
+  static async deleteTarifPelayanan(tarifPelayanan, transaction) {
+    return await tarifPelayanan.destroy({ transaction });
   }
 }

@@ -24,7 +24,7 @@ export default class TarifKomponenTindakanPoliService {
     );
   }
 
-  static async updateTarifKomponenTindakanPoli(uuid, data) {
+  static async updateTarifKomponenTindakanPoli(uuid, data, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
@@ -38,11 +38,11 @@ export default class TarifKomponenTindakanPoliService {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    await TarifKomponenTindakanPoliRepository.updateTarifKomponenTindakanPoli(
+    return await TarifKomponenTindakanPoliRepository.updateTarifKomponenTindakanPoli(
       existingTarifKomponenTindakanPoli,
-      data
+      data,
+      transaction
     );
-    return successResponse(messageSuccessEdit);
   }
 
   static async exportTarifKomponenTindakanPoli() {
@@ -128,7 +128,7 @@ export default class TarifKomponenTindakanPoliService {
     );
   }
 
-  static async deleteTarifKomponenTindakanPoli(uuid) {
+  static async deleteTarifKomponenTindakanPoli(uuid, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(
@@ -145,9 +145,9 @@ export default class TarifKomponenTindakanPoliService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await TarifKomponenTindakanPoliRepository.deleteTarifKomponenTindakanPoli(
-      existingTarifKomponenTindakanPoli
+    return await TarifKomponenTindakanPoliRepository.deleteTarifKomponenTindakanPoli(
+      existingTarifKomponenTindakanPoli,
+      transaction
     );
-    return successResponse(messageSuccessDelete);
   }
 }
