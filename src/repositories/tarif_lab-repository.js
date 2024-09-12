@@ -38,4 +38,13 @@ export default class TarifLabRepository {
   static async deleteTarifLab(tarifLab, transaction) {
     return await tarifLab.destroy({ transaction });
   }
+
+  static async deleteTarifLabByTarifUuid(tarifUuid, transaction) {
+    return await TarifLab.destroy({
+      where: {
+        tarif_uuid: tarifUuid,
+      },
+      transaction: transaction,
+    });
+  }
 }

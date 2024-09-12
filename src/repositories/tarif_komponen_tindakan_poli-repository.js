@@ -55,4 +55,16 @@ export default class TarifKomponenTindakanPoliRepository {
   ) {
     return await tarifKomponenTindakanPoli.destroy({ transaction });
   }
+
+  static async deleteTarifKomponenTindakanPoliByTarifUuid(
+    tarifUuid,
+    transaction
+  ) {
+    return await TarifKomponenTindakanPoli.destroy({
+      where: {
+        tarif_uuid: tarifUuid,
+      },
+      transaction: transaction,
+    });
+  }
 }

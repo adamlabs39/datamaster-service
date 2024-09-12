@@ -75,15 +75,7 @@ export default class TarifRepository {
     });
   }
 
-  static async deleteTarif(tarif) {
-    const result = await db.transaction(async (tr) => {
-      return await tarif.update(
-        {
-          deletedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
-    });
-    return result;
+  static async deleteTarif(tarif, transaction) {
+    return await tarif.destroy({ transaction });
   }
 }

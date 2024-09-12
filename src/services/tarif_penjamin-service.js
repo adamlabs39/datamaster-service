@@ -27,6 +27,13 @@ export default class TarifPenjaminService {
     );
   }
 
+  static async deleteTarifPenjaminByTarifUuid(tarifUuid, transaction) {
+    return await TarifPenjaminRepository.deleteTarifPenjaminByTarifUuid(
+      tarifUuid,
+      transaction
+    );
+  }
+
   static async updateTarifPenjamin(uuid, data, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {

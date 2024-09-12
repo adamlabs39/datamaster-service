@@ -1164,19 +1164,52 @@ export default class TarifService {
   }
 
   static async deleteTarif(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
-    }
-    const existingTarif = await TarifRepository.findTarifById(uuid);
-    if (!existingTarif) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
+    return db.transaction(async (transaction) => {
+      const checkUUID = Utils.validateUUID(uuid);
+      if (!checkUUID) {
+        throw new BadRequestException(
+          messageErrorDelete,
+          messageErrorUuidNotValid
+        );
+      }
+      const existingTarif = await TarifRepository.findTarifById(uuid);
+      if (!existingTarif) {
+        throw new NotFoundException(
+          messageErrorDelete,
+          messageErrorDataNotFound
+        );
+      }
 
-    await TarifRepository.deleteTarif(existingTarif);
-    return successResponse(messageSuccessDelete);
+      const jenis = existingTarif.jenis_tarif;
+
+      await Promise.all([
+        TarifRepository.deleteTarif(existingTarif, transaction),
+        TarifPelayananService.deleteTarifPelayananByTarifUuid(
+          uuid,
+          transaction
+        ),
+        await TarifPenjaminService.deleteTarifPenjaminByTarifUuid(
+          uuid,
+          transaction
+        ),
+      ]);
+
+      if (jenis == "Tindakan") {
+        await Promise.all([
+          TarifKomponenTindakanPoliService.deleteTarifKomponenTindakanPoliByTarifUuid(
+            uuid,
+            transaction
+          ),
+          TarifLabService.deleteTarifLabByTarifUuid(uuid, transaction),
+        ]);
+      } else {
+        await TarifRuanganService.deleteTarifRuanganByTarifUuid(
+          uuid,
+          transaction
+        );
+      }
+
+      return successResponse(messageSuccessDelete);
+    });
   }
 }

@@ -108,4 +108,11 @@ export default class TarifLabService {
       transaction
     );
   }
+
+  static async deleteTarifLabByTarifUuid(tarifUuid, transaction) {
+    return await TarifLabRepository.deleteTarifLabByTarifUuid(
+      tarifUuid,
+      transaction
+    );
+  }
 }

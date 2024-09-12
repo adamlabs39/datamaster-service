@@ -150,4 +150,14 @@ export default class TarifKomponenTindakanPoliService {
       transaction
     );
   }
+
+  static async deleteTarifKomponenTindakanPoliByTarifUuid(
+    tarifUuid,
+    transaction
+  ) {
+    return await TarifKomponenTindakanPoliRepository.deleteTarifKomponenTindakanPoliByTarifUuid(
+      tarifUuid,
+      transaction
+    );
+  }
 }

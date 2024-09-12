@@ -55,4 +55,13 @@ export default class TarifRuanganRepository {
     });
     return result;
   }
+
+  static async deleteTariRuanganByTarifUuid(tarifUuid, transaction) {
+    return await TarifRuangan.destroy({
+      where: {
+        tarif_uuid: tarifUuid,
+      },
+      transaction: transaction,
+    });
+  }
 }

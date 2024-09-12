@@ -140,4 +140,11 @@ export default class TarifRuanganService {
     await TarifRuanganRepository.deleteTarifRuangan(existingTarifRuangan);
     return successResponse(messageSuccessDelete);
   }
+
+  static async deleteTarifRuanganByTarifUuid(tarifUuid, transaction) {
+    return await TarifRuanganRepository.deleteTariRuanganByTarifUuid(
+      tarifUuid,
+      transaction
+    );
+  }
 }
