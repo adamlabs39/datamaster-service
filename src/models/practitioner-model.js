@@ -43,6 +43,19 @@ const Practitioner = db.define(
       type: DataTypes.STRING(255),
       allowNull: true,
     },
+    file_sign: {
+      type: DataTypes.BLOB,
+      allowNull: true,
+    },
+    is_doctor: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: false,
+    },
+    code_antrian_dokter: {
+      type: DataTypes.STRING(15),
+      allowNull: false,
+    },
     status: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

@@ -8,6 +8,7 @@ const upload = multer({ dest: "src/uploads/" });
 // Practitioner
 practitionerRouter.post(
   "/practitioner",
+  upload.single("file_sign"),
   PractitionerController.createPractitioner
 );
 practitionerRouter.put(

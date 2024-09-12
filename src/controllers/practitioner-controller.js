@@ -2,18 +2,36 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import PractitionerService from "../services/practitioner-service.js";
+import fs from "fs/promises";
 
 export default class PractitionerController {
   static async createPractitioner(req, res, nextFunction) {
     try {
+      let fileBuffer = null;
+      if (req.file || req.file.path) {
+        fileBuffer = await fs.readFile(req.file.path);
+      }
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
 
+      const body = {
+        ...req.body,
+        file_sign: fileBuffer,
+        faskes_uuid: faskes_uuid_dummy,
+      };
+      // console.log(body.file_sign);
       const newPractitioner = await PractitionerService.createPractitioner(
         body
       );
+
+      if (req.file || req.file.path) {
+        await deleteFile(req.file.path);
+      }
       res.status(201).json(newPractitioner);
     } catch (error) {
+      console.log(error);
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
       nextFunction(error);
     }
   }

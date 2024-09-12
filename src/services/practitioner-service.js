@@ -29,9 +29,34 @@ import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
+    const {
+      name,
+      code_bpjs,
+      is_doctor,
+      status,
+      str,
+      sip,
+      pegawai_uuid,
+      code_antrian_dokter,
+    } = data;
+
+    // Validasi dan konversi tipe data
+    const validatedData = {
+      name,
+      code_bpjs,
+      is_doctor: is_doctor === "true",
+      status: status === "true",
+      str,
+      sip,
+      pegawai_uuid,
+      code_antrian_dokter,
+    };
+
+    console.log(validatedData);
+
     const validationResult = ZodValidator.validate(
       PractitionerValidation.CREATE,
-      data
+      validatedData
     );
 
     if (validationResult.errors) {
@@ -42,16 +67,16 @@ export default class PractitionerService {
     }
 
     const existingCodePractitioner =
-      await PractitionerRepository.findPractitionerByCodeBpjs(data.code);
+      await PractitionerRepository.findPractitionerByCodeBpjs(data.code_bpjs);
 
     if (existingCodePractitioner) {
       throw new ConflictException();
     }
 
-    const pegawai = PegawaiRepository.findPegawaiById(data.pegawai_uuid);
-    if (!pegawai) {
-      throw new NotFoundException(messageErrorSave, messageErrorDataNotFound);
-    }
+    // const pegawai = PegawaiRepository.findPegawaiById(data.pegawai_uuid);
+    // if (!pegawai) {
+    //   throw new NotFoundException(messageErrorSave, messageErrorDataNotFound);
+    // }
 
     // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(pegawai.nik);
     await PractitionerRepository.addPractitioner({
