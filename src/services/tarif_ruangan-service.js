@@ -23,7 +23,7 @@ export default class TarifRuanganService {
     return await TarifRuanganRepository.addTarifRuangan(data, transaction);
   }
 
-  static async updateTarifRuangan(uuid, data) {
+  static async updateTarifRuangan(uuid, data, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
@@ -35,7 +35,31 @@ export default class TarifRuanganService {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    await TarifRuanganRepository.updateTarifRuangan(existingTarifRuangan, data);
+    await TarifRuanganRepository.updateTarifRuangan(
+      existingTarifRuangan,
+      data,
+      transaction
+    );
+    return successResponse(messageSuccessEdit);
+  }
+
+  static async updateTarifRuanganByTarifUuid(tarifUuid, data, transaction) {
+    const checkUUID = Utils.validateUUID(tarifUuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
+    const existingTarifRuangan =
+      await TarifRuanganRepository.findTarifRuanganByTarifUuid(tarifUuid);
+    if (!existingTarifRuangan) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    await TarifRuanganRepository.updateTarifRuangan(
+      existingTarifRuangan,
+      data,
+      transaction
+    );
     return successResponse(messageSuccessEdit);
   }
 

@@ -31,7 +31,7 @@ export default class TarifController {
           req.body
         );
       } else {
-        result = await TarifService.updateTarifTindakan(
+        result = await TarifService.updateTarifRuangan(
           req.params.uuid,
           req.body
         );

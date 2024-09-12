@@ -166,6 +166,7 @@ export default class TarifService {
         faskes_uuid,
         tarif_uuid,
       };
+
       const tarifPelayanan = {
         unit_pelayanan: tarif.unit_pelayanan,
         faskes_uuid,
@@ -344,6 +345,101 @@ export default class TarifService {
               );
             }
           })
+        );
+      }
+
+      return successResponse(messageSuccessEdit);
+    });
+  }
+
+  static async updateTarifRuangan(uuid, data) {
+    return db.transaction(async (transaction) => {
+      // 1. Validasi UUID
+      const checkUUID = Utils.validateUUID(uuid);
+      if (!checkUUID) {
+        throw new BadRequestException(
+          messageErrorEdit,
+          messageErrorUuidNotValid
+        );
+      }
+
+      // 2. Validasi Data
+      const validationResult = ZodValidator.validate(
+        TarifValidation.UPDATE_RUANGAN,
+        data
+      );
+      if (validationResult.errors) {
+        throw new ValidationException({ errors: validationResult.errors });
+      }
+
+      // 3. Cek Existing Tarif
+      const existingTarif = await TarifRepository.findTarifById(uuid);
+      if (!existingTarif) {
+        throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+      }
+
+      if (data.code && data.code != existingTarif.code) {
+        const existingCodeTarif = await TarifRepository.findTarifByCode(
+          data.code
+        );
+        if (existingCodeTarif) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+
+      const { faskes_uuid } = existingTarif;
+
+      // 4. Update Data Tarif Utama
+      const tarif = {
+        code: data.code ?? existingTarif.code,
+        name: data.name ?? existingTarif.name,
+        status: data.status ?? existingTarif.status,
+        unit_pelayanan: data.unit_pelayanan,
+        ruangan: data.ruangan_uuid,
+      };
+
+      await TarifRepository.updateTarif(existingTarif, tarif, transaction);
+
+      // 5. Update Data Relasi: unit_pelayanan, penjamin, tindakan_poli, tarif_lab
+      const { tarif_penjamin } = data;
+
+      if (tarif_penjamin) {
+        await Promise.all(
+          tarif_penjamin.map((p) => {
+            if (p.is_deleted) {
+              return TarifPenjaminService.deleteTarifPenjamin(
+                p.uuid,
+                transaction
+              );
+            } else if (p.uuid) {
+              return TarifPenjaminService.updateTarifPenjamin(
+                p.uuid,
+                { penjamin_uuid: p.penjamin_uuid, harga: p.harga },
+                transaction
+              );
+            } else {
+              return TarifPenjaminService.createTarifPenjamin(
+                { ...p, faskes_uuid, tarif_uuid: uuid },
+                transaction
+              );
+            }
+          })
+        );
+      }
+
+      if (tarif.unit_pelayanan) {
+        await TarifPelayananService.updateTarifPelayananByTarifUuid(
+          uuid,
+          { unit_pelayanan: tarif.unit_pelayanan },
+          transaction
+        );
+      }
+
+      if (tarif.ruangan) {
+        await TarifRuanganService.updateTarifRuanganByTarifUuid(
+          uuid,
+          { ruangan_uuid: tarif.ruangan },
+          transaction
         );
       }
 

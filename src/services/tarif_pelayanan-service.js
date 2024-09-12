@@ -49,6 +49,25 @@ export default class TarifPelayananService {
     );
   }
 
+  static async updateTarifPelayananByTarifUuid(tarifUuid, data, transaction) {
+    const checkUUID = Utils.validateUUID(tarifUuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
+    const existingTarifPelayanan =
+      await TarifPelayananRepository.findTarifPelayananByTarifUuid(tarifUuid);
+    if (!existingTarifPelayanan) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+
+    return await TarifPelayananRepository.updateTarifPelayanan(
+      existingTarifPelayanan,
+      data,
+      transaction
+    );
+  }
+
   static async exportTarifPelayanan() {
     const result = await TarifPelayananRepository.exportTarifPelayanan();
     return successResponse(messageSuccessExport, result);

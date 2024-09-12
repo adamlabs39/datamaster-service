@@ -37,12 +37,12 @@ export default class TarifRuanganRepository {
     return await TarifRuangan.findOne({ where: { uuid } });
   }
 
-  static async updateTarifRuangan(tarifRuangan, data) {
-    const result = await db.transaction(async (tr) => {
-      return await tarifRuangan.update(data, { transaction: tr });
-    });
+  static async findTarifRuanganByTarifUuid(tarifUuid) {
+    return await TarifRuangan.findOne({ where: { tarif_uuid: tarifUuid } });
+  }
 
-    return result;
+  static async updateTarifRuangan(tarifRuangan, data, transaction) {
+    return await tarifRuangan.update(data, { transaction });
   }
 
   static async exportTarifRuangan() {

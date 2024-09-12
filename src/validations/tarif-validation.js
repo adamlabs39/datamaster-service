@@ -218,4 +218,47 @@ export default class TarifValidation {
         path: ["tarif_lab"],
       }
     );
+
+  static UPDATE_RUANGAN = z.object({
+    jenis_tarif: z
+      .string({ required_error: jenisTarifRequired })
+      .min(1, jenisTarifRequired)
+      .max(255)
+      .optional(),
+    code: z
+      .string({ required_error: codeRequired })
+      .min(1, codeRequired)
+      .max(255)
+      .optional(),
+    unit_pelayanan: z
+      .number({ required_error: unitPelayananRequired })
+      .int()
+      .optional(),
+    ruangan_uuid: z
+      .string({ required_error: "Ruangan tidak boleh kosong" })
+      .uuid()
+      .optional(),
+    tarif_penjamin: z
+      .array(
+        z.object({
+          penjamin_uuid: z
+            .string()
+            .uuid({ required_error: penjaminRequired })
+            .optional(),
+          harga: z
+            .number({
+              required_error: "Harga tarif penjamin tidak boleh kosong..",
+            })
+            .optional(),
+          name: z
+            .string({ required_error: penjaminRequired })
+            .min(1)
+            .max(255)
+            .nullable()
+            .optional(),
+        })
+      )
+      .min(1, penjaminRequired)
+      .optional(),
+  });
 }
