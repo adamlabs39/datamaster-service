@@ -136,6 +136,13 @@ export default class KategoriGigiService {
     return successResponse(messageSuccessShow, existingKategoriGigi);
   }
 
+  static async getKategoriGigiNameByUuid(uuid) {
+    const existingKategoriGigi =
+      await KategoriGigiRepository.findKategoriGigiNameByUuid(uuid);
+
+    return Utils.convertSequelizeResultToSnakeCase(existingKategoriGigi).name;
+  }
+
   static async getAllKategoriGigiAktif() {
     const result = await KategoriGigiRepository.getAllKategoriGigiAktif();
     return successResponse(messageSuccessShow, result);
