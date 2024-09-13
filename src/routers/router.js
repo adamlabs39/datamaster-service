@@ -25,6 +25,7 @@ import practitionerPoliRouter from "./practitioner_poli-router.js";
 import voucherRouter from "./voucher-router.js";
 import nameTarifKomponenRouter from "./name_tarif_komponen-router.js";
 import gigiRouter from "./gigi-router.js";
+import kategoriGigiRouter from "./kategori_gigi-router.js";
 
 const router = express.Router();
 
@@ -54,5 +55,6 @@ router.use(practitionerPoliRouter);
 router.use(voucherRouter);
 router.use(nameTarifKomponenRouter);
 router.use(gigiRouter);
+router.use(kategoriGigiRouter);
 
 export default router;
