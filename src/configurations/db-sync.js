@@ -29,6 +29,10 @@ import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
 import TarifPelayanan from "../models/tarif_pelayanan-model.js";
 import TarifKomponenTindakanPoli from "../models/tarif_komponen_tindakan_poli-model.js";
 import TarifLab from "../models/tarif_lab-model.js";
+import Gigi from "../models/gigi-model.js";
+import ItemGigi from "../models/item_gigi-model.js";
+import KategoriGigi from "../models/kategori_gigi-model.js";
+import OklusiGigi from "../models/oklusi_gigi-model.js";
 
 export default async function syncDB() {
   try {
@@ -64,6 +68,10 @@ export default async function syncDB() {
       TarifKomponenTindakanPoli,
       TarifLab,
       Voucher,
+      Gigi,
+      ItemGigi,
+      KategoriGigi,
+      OklusiGigi,
     ];
 
     await db.transaction(async (tr) => {
