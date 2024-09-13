@@ -27,6 +27,7 @@ import nameTarifKomponenRouter from "./name_tarif_komponen-router.js";
 import gigiRouter from "./gigi-router.js";
 import kategoriGigiRouter from "./kategori_gigi-router.js";
 import oklusiGigiRouter from "./oklusi_gigi-router.js";
+import itemGigiRouter from "./item_gigi-router.js";
 
 const router = express.Router();
 
@@ -57,6 +58,7 @@ router.use(voucherRouter);
 router.use(nameTarifKomponenRouter);
 router.use(gigiRouter);
 router.use(kategoriGigiRouter);
+router.use(itemGigiRouter);
 router.use(oklusiGigiRouter);
 
 export default router;

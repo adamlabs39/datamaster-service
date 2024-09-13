@@ -41,7 +41,7 @@ const ItemGigi = db.define(
       allowNull: false,
     },
     name: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
     },
