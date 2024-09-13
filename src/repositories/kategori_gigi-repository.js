@@ -34,6 +34,13 @@ export default class KategoriGigiRepository {
     };
   }
 
+  static async findKategoriGigiNameByUuid(uuid) {
+    return await KategoriGigi.findOne({
+      where: { uuid },
+      attributes: ["name"],
+    });
+  }
+
   static async findKategoriGigiByUuid(uuid) {
     return await KategoriGigi.findOne({ where: { uuid } });
   }
