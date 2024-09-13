@@ -21,8 +21,8 @@ import {
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
-import VoucherValidation from "../validations/Voucher-validation.js";
 import VoucherRepository from "../repositories/voucher-repository.js";
+import VoucherValidation from "../validations/voucher-validation.js";
 
 export default class VoucherService {
   static async createVoucher(data) {
@@ -35,7 +35,7 @@ export default class VoucherService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    const existingCodeVoucher = VoucherRepository.findVoucherByCode(data.code);
+    const existingCodeVoucher = await VoucherRepository.findVoucherByCode(data.code);
     if (existingCodeVoucher) {
       throw new ConflictException();
     }

@@ -16,6 +16,7 @@ export default class VoucherValidation {
       .min(1, nameRequired)
       .max(255),
     qty: z.number().int(),
+    using: z.number().int().nullable().optional(),
     start_date: z
       .number({ required_error: "Start date tidak boleh kosong" })
       .int(),
@@ -24,7 +25,6 @@ export default class VoucherValidation {
       .string({ required_error: "Type tidak boleh kosong" })
       .min(1)
       .max(255),
-
     value: z.number({ required_error: "Value tidak boleh kosong" }),
     status: z.boolean({ required_error: statusRequired }),
   });
@@ -54,6 +54,7 @@ export default class VoucherValidation {
       .min(1)
       .max(255)
       .optional(),
+    using: z.number().int().nullable().optional(),
     value: z.number({ required_error: "Value tidak boleh kosong" }).optional(),
     status: z.boolean({ required_error: statusRequired }).optional(),
   });

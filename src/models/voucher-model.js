@@ -52,6 +52,11 @@ const Voucher = db.define(
       allowNull: true,
       defaultValue: 0,
     },
+    using: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: 0,
+    },
     status: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
