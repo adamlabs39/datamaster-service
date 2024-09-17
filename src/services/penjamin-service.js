@@ -117,6 +117,9 @@ export default class PenjaminService {
     }
 
     const result = await PenjaminRepository.findPenjaminById(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorShow);
+    }
     return successResponse(messageSuccessShow, result);
   }
 
