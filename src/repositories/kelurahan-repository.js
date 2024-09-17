@@ -1,0 +1,69 @@
+import { Op } from "sequelize";
+import db from "../configurations/database.js";
+import Kelurahan from "../models/kelurahan-model.js";
+
+export default class KelurahanRepository {
+  static async addKelurahan(data) {
+    const result = await db.transaction(async (tr) => {
+      return await Kelurahan.create(data, { transaction: tr });
+    });
+    return result;
+  }
+
+  static async getAllKelurahan(name = null, page = 1, limit = 10) {
+    let whereClause = {};
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${query}%`,
+      };
+    }
+
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Kelurahan.findAndCountAll({
+      where: whereClause,
+      limit: limit,
+      offset: offset,
+    });
+
+    return {
+      totalItems: count,
+      kelurahanList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
+  }
+
+  static async findKelurahanById(id) {
+    return await Kelurahan.findOne({ where: { id } });
+  }
+
+  static async findKelurahanByCode(code) {
+    return await Kelurahan.findOne({ where: { code } });
+  }
+
+  static async getKelurahanByKecamatanCode(kecamatanCode) {
+    return await Kelurahan.findAll({
+      where: { kecamatan_code: kecamatanCode },
+    });
+  }
+
+  static async updateKelurahan(Kelurahan, data) {
+    const result = await db.transaction(async (tr) => {
+      return await Kelurahan.update(data, { transaction: tr });
+    });
+    return result;
+  }
+
+  static async deleteKelurahan(Kelurahan) {
+    const result = await db.transaction(async (tr) => {
+      return await Kelurahan.destory({ transaction: tr });
+    });
+
+    return result;
+  }
+}
