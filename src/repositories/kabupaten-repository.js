@@ -1,0 +1,69 @@
+import { Op } from "sequelize";
+import db from "../configurations/database.js";
+import Kabupaten from "../models/kabupaten-model.js";
+
+export default class KabupatenRepository {
+  static async addKabupaten(data) {
+    const result = await db.transaction(async (tr) => {
+      return await Kabupaten.create(data, { transaction: tr });
+    });
+    return result;
+  }
+
+  static async getAllKabupaten(name = null, page = 1, limit = 10) {
+    let whereClause = {};
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${query}%`,
+      };
+    }
+
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Kabupaten.findAndCountAll({
+      where: whereClause,
+      limit: limit,
+      offset: offset,
+    });
+
+    return {
+      totalItems: count,
+      kabupatenList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
+  }
+
+  static async findKabupatenById(id) {
+    return await Kabupaten.findOne({ where: { id } });
+  }
+
+  static async findKabupatenByCode(code) {
+    return await Kabupaten.findOne({ where: { code } });
+  }
+
+  static async getKabupatenByProvinceCode(provinsiCode) {
+    return await Kabupaten.findAll({
+      where: { provinsi_code: provinsiCode },
+    });
+  }
+
+  static async updateKabupaten(kabupaten, data) {
+    const result = await db.transaction(async (tr) => {
+      return await kabupaten.update(data, { transaction: tr });
+    });
+    return result;
+  }
+
+  static async deleteKabupaten(kabupaten) {
+    const result = await db.transaction(async (tr) => {
+      return await kabupaten.destory({ transaction: tr });
+    });
+
+    return result;
+  }
+}
