@@ -1,0 +1,69 @@
+import { Op } from "sequelize";
+import db from "../configurations/database.js";
+import Kecamatan from "../models/kecamatan-model.js";
+
+export default class KecamatanRepository {
+  static async addKecamatan(data) {
+    const result = await db.transaction(async (tr) => {
+      return await Kecamatan.create(data, { transaction: tr });
+    });
+    return result;
+  }
+
+  static async getAllKecamatan(name = null, page = 1, limit = 10) {
+    let whereClause = {};
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${query}%`,
+      };
+    }
+
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Kecamatan.findAndCountAll({
+      where: whereClause,
+      limit: limit,
+      offset: offset,
+    });
+
+    return {
+      totalItems: count,
+      kecamatanList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
+  }
+
+  static async findKecamatanById(id) {
+    return await Kecamatan.findOne({ where: { id } });
+  }
+
+  static async findKecamatanByCode(code) {
+    return await Kecamatan.findOne({ where: { code } });
+  }
+
+  static async getKecamatanByKabupatenCode(kabupatenCode) {
+    return await Kecamatan.findAll({
+      where: { kabupaten_code: kabupatenCode },
+    });
+  }
+
+  static async updateKecamatan(Kecamatan, data) {
+    const result = await db.transaction(async (tr) => {
+      return await Kecamatan.update(data, { transaction: tr });
+    });
+    return result;
+  }
+
+  static async deleteKecamatan(Kecamatan) {
+    const result = await db.transaction(async (tr) => {
+      return await Kecamatan.destory({ transaction: tr });
+    });
+
+    return result;
+  }
+}
