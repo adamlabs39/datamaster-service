@@ -7,24 +7,20 @@ export default class OrganizationController {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-
-      const newOrganization = await OrganizationService.createOrganization(
-        body
-      );
-      res.status(201).json(newOrganization);
+      const result = await OrganizationService.createOrganization(body);
+      res.status(201).json(result);
     } catch (error) {
-      // console.log(res.locals);
       nextFunction(error);
     }
   }
 
   static async updateOrganization(req, res, nextFunction) {
     try {
-      const updatedOrganization = await OrganizationService.updateOrganization(
+      const result = await OrganizationService.updateOrganization(
         req.params.uuid,
         req.body
       );
-      res.status(200).json(updatedOrganization);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -34,32 +30,24 @@ export default class OrganizationController {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const name = req.query.name;
 
-      // if (query) {
-      //   const organizationList = await OrganizationService.searchOrganization(
-      //     query,
-      //     page,
-      //     pageSize
-      //   );
-      //   res.status(200).json(organizationList);
-      // } else {
       const organizationList = await OrganizationService.getAllOrganization(
+        name,
         page,
         pageSize
       );
       res.status(200).json(organizationList);
-      // }
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
 
   static async getAllOrganizationAktif(req, res, nextFunction) {
     try {
-      const organizationList =
-        await OrganizationService.getAllOrganizationAktif();
-      res.status(200).json(organizationList);
+      const result = await OrganizationService.getAllOrganizationAktif();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -96,10 +84,10 @@ export default class OrganizationController {
 
   static async getOrganizationById(req, res, nextFunction) {
     try {
-      const organization = await OrganizationService.getOrganizationById(
+      const result = await OrganizationService.getOrganizationById(
         req.params.uuid
       );
-      res.status(200).json(organization);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -107,10 +95,10 @@ export default class OrganizationController {
 
   static async deleteOrganization(req, res, nextFunction) {
     try {
-      const organization = await OrganizationService.deleteOrganization(
+      const result = await OrganizationService.deleteOrganization(
         req.params.uuid
       );
-      res.status(200).send(organization);
+      res.status(200).send(result);
     } catch (error) {
       nextFunction(error);
     }

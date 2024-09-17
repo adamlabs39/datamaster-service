@@ -7,43 +7,54 @@ import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
 import SatuSehatId from "../helpers/axios-instance.js";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class OrganizationService {
-  // Create a new Organization
   static async createOrganization(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       OrganizationValidation.CREATE,
       data
     );
-
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
-      await NakesRepository.addNakes({ ...data, satu_sehat_id: null });
-      // Create a new Organization
-      await OrganizationRepository.addOrganization(data);
-
-      return successResponse("Data berhasil dibuat!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const existingCode = await OrganizationRepository.findOrganizationByCode(
+      data.code
+    );
+    if (existingCode) {
+      throw new ConflictException();
     }
+
+    // const existingSatuSehatId =
+    //   await OrganizationRepository.findOrganizationBySatuSehatID(data.code);
+    await OrganizationRepository.addOrganization({
+      ...data,
+      satu_sehat_id: null,
+      address_uuid: "0191ff17-524c-74c0-b24d-98c8b3b01f01",
+    });
+    return successResponse(messageSuccessSave);
   }
 
-  // Export all Organization
   static async exportOrganization() {
-    try {
-      const result = await OrganizationRepository.exportOrganization();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await OrganizationRepository.exportOrganization();
+    return successResponse(messageSuccessExport, result);
   }
 
   // Import all Organization
@@ -167,117 +178,86 @@ export default class OrganizationService {
     }
   }
 
-  // Update a Organization by UUID
   static async updateOrganization(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit);
+    }
+
     const validationResult = ZodValidator.validate(
       OrganizationValidation.UPDATE,
       data
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
-    try {
-      // Update the existing Organization
-      await OrganizationRepository.updateOrganization(uuid, data);
 
-      return successResponse("Data berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const existingOrganization =
+      await OrganizationRepository.findOrganizationByUuid(uuid);
+    if (!existingOrganization) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
-  }
 
-  // Get all Organization
-  static async getAllOrganization(page, pageSize) {
-    try {
-      const result = await OrganizationRepository.getAllOrganization(
-        page,
-        pageSize
-      );
-      return successResponse(
-        "Data berhasil didapatkan!",
-        result.organizationList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
+    if (data.code) {
+      if (data.code != existingOrganization.code) {
+        const existingCode =
+          await OrganizationRepository.findOrganizationByCode(data.code);
+        if (existingCode) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
-      );
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+      }
     }
+
+    await OrganizationRepository.updateOrganization(existingOrganization, data);
+    return successResponse(messageSuccessEdit);
   }
-  // Get all Organization
+
+  static async getAllOrganization(name, page, pageSize) {
+    const result = await OrganizationRepository.getAllOrganization(
+      name,
+      page,
+      pageSize
+    );
+    return successResponse(messageSuccessShow, result.organizationList, {
+      page: result.paginationInfo.totalPages,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
+  }
+
   static async getAllOrganizationAktif() {
-    try {
-      const result = await OrganizationRepository.getAllOrganizationAktif();
-      return successResponse("Data berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await OrganizationRepository.getAllOrganizationAktif();
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Get all Organization
-  static async getAllOrganizationAktif() {
-    try {
-      const result = await OrganizationRepository.getAllOrganizationAktif();
-
-      // console.log(result);
-
-      return successResponse("Data berhasil didapatkan!", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
-  }
-
-  // Find a Organization by UUID
   static async getOrganizationById(uuid) {
-    try {
-      const organization = await OrganizationRepository.findOrganization(uuid);
-      return successResponse("Data berhasil didapatkan!", organization);
-    } catch (error) {
-      console.log(error);
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
     }
+
+    const result = await OrganizationRepository.findOrganizationByUuid(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+    return successResponse(messageSuccessShow, result);
   }
 
-  // Search a Organization by Name
-  static async searchOrganization(query, page, pageSize) {
-    try {
-      const result = await OrganizationRepository.searchOrganization(
-        query,
-        page,
-        pageSize
-      );
-
-      return successResponse(
-        "Data berhasil didapatkan!",
-        result.organizationList,
-        {
-          currentPage: result.paginationInfo.currentPage,
-          totalPages: result.paginationInfo.totalPages,
-          limit: result.paginationInfo.limit,
-          totalItems: result.totalItems,
-        }
-      );
-    } catch (error) {
-      console.log(error);
-      throw new DatabaseException(error.message, error.statusCode);
-    }
-  }
-
-  // Delete a Organization by UUID
   static async deleteOrganization(uuid) {
-    try {
-      await OrganizationRepository.deleteOrganization(uuid);
-      return successResponse("Data berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
     }
+
+    const result = await PenjaminRepository.findPenjaminById(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+    }
+    await OrganizationRepository.deleteOrganization(result);
+    return successResponse(messageSuccessDelete);
   }
 }

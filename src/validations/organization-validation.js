@@ -5,7 +5,6 @@ import {
   codeRequired,
   emailInvalid,
   emailRequired,
-  faskesUuidRequired,
   nameRequired,
   phoneRequired,
   statusRequired,
@@ -14,37 +13,59 @@ import {
 
 export default class OrganizationValidation {
   static CREATE = z.object({
-    faskes_uuid: z.string().uuid(faskesUuidRequired),
-    code: z.string().min(1, codeRequired).max(255, codeMaxLength),
-    name: z.string().min(1, nameRequired).max(255),
-    email: z.string().min(1, emailRequired).email(emailInvalid).max(255),
-    phone: z.string().min(1, phoneRequired).max(255),
-    url: z.string().url(urlInvalid).max(255),
-    address_uuid: z.string().min(1, addressRequired).uuid(addressRequired),
-    status: z.boolean(statusRequired),
-    part_of_name: z.string().min(1).max(255).optional().nullable(),
+    code: z
+      .string({ required_error: codeRequired })
+      .min(1, codeRequired)
+      .max(255, codeMaxLength),
+    name: z
+      .string({ required_error: nameRequired })
+      .min(1, nameRequired)
+      .max(255),
+    email: z
+      .string({ required_error: emailRequired })
+      .min(1, emailRequired)
+      .email(emailInvalid)
+      .max(255),
+    phone: z
+      .string({ required_error: phoneRequired })
+      .min(1, phoneRequired)
+      .max(255),
+    url: z
+      .string({ required_error: "URL tidak boleh kosong" })
+      .url(urlInvalid)
+      .max(255),
+    status: z.boolean({ required_error: statusRequired }),
     part_of: z.string().min(1).max(255).optional().nullable(),
   });
 
   static UPDATE = z.object({
-    faskes_uuid: z.string().uuid(faskesUuidRequired).optional(),
-    code: z.string().min(1, codeRequired).max(255, codeMaxLength).optional(),
-    name: z.string().min(1, nameRequired).max(255).optional(),
+    code: z
+      .string({ required_error: codeRequired })
+      .min(1, codeRequired)
+      .max(255, codeMaxLength)
+      .optional(),
+    name: z
+      .string({ required_error: nameRequired })
+      .min(1, nameRequired)
+      .max(255)
+      .optional(),
     email: z
-      .string()
+      .string({ required_error: emailRequired })
       .min(1, emailRequired)
       .email(emailInvalid)
       .max(255)
       .optional(),
-    phone: z.string().min(1, phoneRequired).max(255).optional(),
-    url: z.string().url(urlInvalid).max(255).optional(),
-    address_uuid: z
-      .string()
-      .min(1, addressRequired)
-      .uuid(addressRequired)
+    phone: z
+      .string({ required_error: phoneRequired })
+      .min(1, phoneRequired)
+      .max(255)
       .optional(),
-    status: z.boolean(statusRequired).optional(),
-    part_of_name: z.string().min(1).max(255).optional().nullable(),
+    url: z
+      .string({ required_error: "URL tidak boleh kosong" })
+      .url(urlInvalid)
+      .max(255)
+      .optional(),
+    status: z.boolean({ required_error: statusRequired }).optional(),
     part_of: z.string().min(1).max(255).optional().nullable(),
   });
 }
