@@ -33,6 +33,10 @@ import Gigi from "../models/gigi-model.js";
 import ItemGigi from "../models/item_gigi-model.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
 import OklusiGigi from "../models/oklusi_gigi-model.js";
+import Province from "../models/province-model.js";
+import Kabupaten from "../models/kabupaten-model.js";
+import Kecamatan from "../models/kecamatan-model.js";
+import Kelurahan from "../models/kelurahan-model.js";
 
 export default async function syncDB() {
   try {
@@ -72,6 +76,10 @@ export default async function syncDB() {
       ItemGigi,
       KategoriGigi,
       OklusiGigi,
+      Province,
+      Kabupaten,
+      Kecamatan,
+      Kelurahan,
     ];
 
     await db.transaction(async (tr) => {

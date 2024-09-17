@@ -28,8 +28,17 @@ import gigiRouter from "./gigi-router.js";
 import kategoriGigiRouter from "./kategori_gigi-router.js";
 import oklusiGigiRouter from "./oklusi_gigi-router.js";
 import itemGigiRouter from "./item_gigi-router.js";
+import provinceRouter from "./province-router.js";
+import kabupatenRouter from "./kabupaten-router.js";
+import kecamatanRouter from "./kecamatan-router.js";
+import kelurahanRouter from "./kelurahan-router.js";
 
 const router = express.Router();
+
+router.use(provinceRouter);
+router.use(kabupatenRouter);
+router.use(kecamatanRouter);
+router.use(kelurahanRouter);
 
 router.use(authorizationMiddleware);
 
