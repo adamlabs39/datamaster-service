@@ -12,6 +12,7 @@ import {
   messageErrorShow,
   messageSuccessDelete,
   messageSuccessEdit,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -19,6 +20,8 @@ import ConflictException from "../errors/conflict-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import KelurahanValidation from "../validations/kelurahan-validation.js";
 import KelurahanRepository from "../repositories/kelurahan-repository.js";
+import { z } from "zod";
+import Result from "../response/result.js";
 
 export default class KelurahanService {
   static async createKelurahan(data) {
@@ -93,107 +96,80 @@ export default class KelurahanService {
 
   // Import all Kelurahan
   static async importKelurahan(filePath) {
-    let dataValid = [];
     let error = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
+    for (let i = 1; i < data[0].data.length; i++) {
+      const code = data[0].data[i][0];
+      const kecamatanCode = data[0].data[i][1];
+      const name = data[0].data[i][2];
 
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const kode = data[0].data[i][2];
-        const name = data[0].data[i][3];
-        const no_room = data[0].data[i][4];
-        const kategoriKelurahan_uuid = data[0].data[i][5];
-        const kelasKelurahan = data[0].data[i][6];
-        const status = data[0].data[i][7];
-
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kode || kode == undefined) {
-          error.push("Kode Kelurahan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Kelurahan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!no_room || no_room == undefined) {
-          error.push("No Room Kelurahan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kategoriKelurahan_uuid || kategoriKelurahan_uuid == undefined) {
-          error.push(
-            "Kategori Kelurahan UUID Pada Baris " + (no + 1) + " Kosong "
-          );
-          continue;
-        }
-        if (!kelasKelurahan || kelasKelurahan == undefined) {
-          error.push("Kelas Kelurahan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Kelurahan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
-          code: kode,
-          name: name,
-          no_room: no_room,
-          kategoriKelurahan_uuid: kategoriKelurahan_uuid,
-          kelasKelurahan: kelasKelurahan, // kelas 1, kelas 2, kelas 3, VIP, VVIP
-          status: status,
+      if (!code) {
+        error.push({ row: i + 1, field: "code", message: "Code kosong" });
+        failed++;
+        continue;
+      }
+      if (!kecamatanCode) {
+        error.push({
+          row: i + 1,
+          field: "Kecamatan code",
+          message: "Kecamatan code kosong",
         });
+        failed++;
+        continue;
       }
-      // }
-
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          totalError: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
-    }
-
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        KelurahanValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await KelurahanRepository.addKelurahan(dataValidZod[i]);
+      if (!name) {
+        error.push({ row: i + 1, field: "name", message: "Name kosong" });
+        failed++;
+        continue;
       }
 
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse("Data berhasil di import");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+      try {
+        const validationResult = ZodValidator.validate(
+          KelurahanValidation.CREATE,
+          {
+            code: String(code),
+            kecamatan_code: String(kecamatanCode),
+            name: name,
+          }
+        );
+
+        await KelurahanRepository.addKelurahan(validationResult);
+        success++;
+      } catch (e) {
+        console.log(e);
+        if (e instanceof z.ZodError) {
+          validationError.errors.forEach((err) => {
+            error.push({
+              row: i + 1,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          error.push({
+            row: i + 1,
+            field: "unknown",
+            message: "Terjadi kesalahan saat menyimpan ke database",
+          });
+        }
+        failed++;
+      }
     }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: error,
+    });
   }
 
   static async getKelurahanById(id) {

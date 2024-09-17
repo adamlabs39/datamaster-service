@@ -67,6 +67,7 @@ export default class KelurahanController {
 
       res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }
