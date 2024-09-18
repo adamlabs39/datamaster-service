@@ -4,7 +4,6 @@ import {
   descriptionRequired,
   emailInvalid,
   emailRequired,
-  faskesUuidRequired,
   nameRequired,
   phoneRequired,
   statusRequired,
@@ -13,7 +12,6 @@ import {
 
 export default class LokasiValidation {
   static CREATE = z.object({
-    faskes_uuid: z.string().uuid(faskesUuidRequired),
     code: z.string().min(1, codeRequired).max(255),
     name: z.string().min(1, nameRequired).max(255),
     description: z.string().min(1, descriptionRequired).max(255),
@@ -26,7 +24,12 @@ export default class LokasiValidation {
       .nullable(),
     url: z.string().min(1).url(urlInvalid).optional().nullable(),
     status_oprasional: z.string().min(1).max(255).optional().nullable(),
-    organization_uuid: z.string().uuid("Organization UUID required"),
+    org_id: z
+      .string("Organization UUID required")
+      .min(1)
+      .max(255)
+      .nullable()
+      .optional(),
     location_type: z
       .string()
       .min(1, "location_type required")
@@ -57,11 +60,17 @@ export default class LokasiValidation {
       .max(255)
       .optional()
       .nullable(),
+    is_poli: z.boolean({ required_error: "Is poli tidak boleh kosong" }),
+    code_antrian_poli: z
+      .string({ required_error: "Code antrian poli tidak boleh kosong" })
+      .min(1)
+      .max(255)
+      .nullable()
+      .optional(),
     status: z.boolean(statusRequired),
   });
 
   static UPDATE = z.object({
-    faskes_uuid: z.string().uuid(faskesUuidRequired).optional(),
     code: z.string().min(1, codeRequired).max(255).optional(),
     name: z.string().min(1, nameRequired).max(255).optional(),
     description: z.string().min(1, descriptionRequired).max(255).optional(),
@@ -74,7 +83,12 @@ export default class LokasiValidation {
       .nullable(),
     url: z.string().min(1).url(urlInvalid).optional().nullable(),
     status_oprasional: z.string().min(1).max(255).optional().nullable(),
-    organization_uuid: z.string().uuid("Organization UUID required").optional(),
+    org_id: z
+      .string("Organization UUID required")
+      .min(1)
+      .max(255)
+      .nullable()
+      .optional(),
     location_type: z
       .string()
       .min(1, "location_type required")
@@ -106,5 +120,14 @@ export default class LokasiValidation {
       .optional()
       .nullable(),
     status: z.boolean(statusRequired).optional(),
+    is_poli: z
+      .boolean({ required_error: "Is poli tidak boleh kosong" })
+      .optional(),
+    code_antrian_poli: z
+      .string({ required_error: "Code antrian poli tidak boleh kosong" })
+      .min(1)
+      .max(255)
+      .nullable()
+      .optional(),
   });
 }

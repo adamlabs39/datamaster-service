@@ -6,102 +6,124 @@ import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import Utils from "../helpers/utils.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class LokasiService {
-  // Create a new Lokasi
   static async createLokasi(data) {
-    // Validate the data using Zod schema
     const validationResult = ZodValidator.validate(
       LokasiValidation.CREATE,
       data
     );
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
-      await LokasiRepository.addNakes({ ...data, satu_sehat_id: null });
-      // Create a new Lokasi
-      await LokasiRepository.addLokasi(data);
-      return successResponse("Data berhasil disimpan!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const existingCode = await LokasiRepository.findLokasiByCode(data.code);
+
+    console.log(existingCode);
+    if (existingCode) {
+      throw new ConflictException();
     }
+
+    await LokasiRepository.addLokasi({ ...data, satu_sehat_id: null });
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a Lokasi by UUID
   static async updateLokasi(uuid, data) {
-    // Validate the data using Zod schema
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
       LokasiValidation.UPDATE,
       data
     );
 
     if (validationResult.errors) {
-      throw new ValidationException(
-        "Validation error",
-        validationResult.errors
-      );
+      throw new ValidationException({ errors: validationResult.errors });
     }
 
-    try {
-      // Update the existing Lokasi
-      await LokasiRepository.updateLokasi(uuid, data);
-      return successResponse("Data berhasil diubah!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const existingLokasi = await LokasiRepository.findLokasiByUuid(uuid);
+    if (!existingLokasi) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
+
+    if (data.code) {
+      if (data.code != existingLokasi.code) {
+        const existingCode = LokasiRepository.findLokasiByCode(data.code);
+        if (existingCode) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    if (data.code_antrian_poli) {
+      if (data.code_antrian_poli != existingLokasi.code_antrian_poli) {
+        const existingCodeAntrianPoli =
+          LokasiRepository.findLokasiByCodeAntrianPoli(data.code_antrian_poli);
+        if (existingCodeAntrianPoli) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
+      }
+    }
+
+    await LokasiRepository.updateLokasi(existingLokasi, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Get all Lokasi
-  static async getAllLokasi(page, pageSize) {
-    try {
-      const result = await LokasiRepository.getAllLokasi(page, pageSize);
-      return successResponse("Data berhasil ditampilkan", result.lokasiList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+  static async getAllLokasi(name, page, pageSize) {
+    const result = await LokasiRepository.getAllLokasi(name, page, pageSize);
+    return successResponse(messageSuccessShow, result.lokasiList, {
+      page: result.paginationInfo.totalPages,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
   }
-  // Get all Lokasi
+
   static async getAllLokasiAktif() {
     try {
       const result = await LokasiRepository.getAllLokasiAktif();
-      return successResponse("Data berhasil ditampilkan", result);
+      return successResponse(messageSuccessShow, result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
     }
   }
 
-  // Find a Lokasi by UUID
   static async getLokasiById(uuid) {
-    try {
-      const lokasi = await LokasiRepository.findLokasi(uuid);
-      return successResponse("Data berhasil ditampilkan", lokasi);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
     }
+    const result = await LokasiRepository.findLokasiByUuid(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+    return successResponse(messageSuccessShow, result);
   }
 
   // Export all Lokasi
   static async exportLokasi() {
-    try {
-      const result = await LokasiRepository.exportLokasi();
-      return successResponse("Export data berhasil", result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    const result = await LokasiRepository.exportLokasi();
+    return successResponse(messageSuccessExport, result);
   }
 
-  // Import all Lokasi
   static async importLokasi(filePath) {
     let dataValid = [];
     let error = [];
@@ -232,28 +254,20 @@ export default class LokasiService {
     }
   }
 
-  // search a Lokasi by name
-  static async searchLokasi(query, page, pageSize) {
-    try {
-      const result = await LokasiRepository.searchLokasi(query, page, pageSize);
-      return successResponse("Data berhasil ditampilkan", result.lokasiList, {
-        currentPage: result.paginationInfo.currentPage,
-        totalPages: result.paginationInfo.totalPages,
-        limit: result.paginationInfo.limit,
-        totalItems: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
-  }
-
   // Delete a Lokasi by UUID
   static async deleteLokasi(uuid) {
-    try {
-      await LokasiRepository.deleteLokasi(uuid);
-      return successResponse("Data berhasil dihapus!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(
+        messageErrorDelete,
+        messageErrorUuidNotValid
+      );
     }
+    const result = await LokasiRepository.findLokasiByUuid(uuid);
+    if (!result) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+    await LokasiRepository.deleteLokasi(result);
+    return successResponse(messageSuccessDelete);
   }
 }

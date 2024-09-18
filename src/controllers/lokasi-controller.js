@@ -8,9 +8,8 @@ export default class LokasiController {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-
-      const newLokasi = await LokasiService.createLokasi(body);
-      res.status(201).json(newLokasi);
+      const result = await LokasiService.createLokasi(body);
+      res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -18,11 +17,11 @@ export default class LokasiController {
 
   static async updateLokasi(req, res, nextFunction) {
     try {
-      const updatedLokasi = await LokasiService.updateLokasi(
+      const result = await LokasiService.updateLokasi(
         req.params.uuid,
         req.body
       );
-      res.status(200).json(updatedLokasi);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -57,19 +56,10 @@ export default class LokasiController {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const name = req.query.name;
 
-      if (query) {
-        const lokasiList = await LokasiService.searchLokasi(
-          query,
-          page,
-          pageSize
-        );
-        res.status(200).json(lokasiList);
-      } else {
-        const lokasiList = await LokasiService.getAllLokasi(page, pageSize);
-        res.status(200).json(lokasiList);
-      }
+      const result = await LokasiService.getAllLokasi(name, page, pageSize);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -77,8 +67,8 @@ export default class LokasiController {
 
   static async getAllLokasiAktif(req, res, nextFunction) {
     try {
-      const lokasiList = await LokasiService.getAllLokasiAktif();
-      res.status(200).json(lokasiList);
+      const result = await LokasiService.getAllLokasiAktif();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -86,8 +76,8 @@ export default class LokasiController {
 
   static async getLokasiById(req, res, nextFunction) {
     try {
-      const lokasi = await LokasiService.getLokasiById(req.params.uuid);
-      res.status(200).json(lokasi);
+      const result = await LokasiService.getLokasiById(req.params.uuid);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -95,8 +85,8 @@ export default class LokasiController {
 
   static async deleteLokasi(req, res, nextFunction) {
     try {
-      const lokasi = await LokasiService.deleteLokasi(req.params.uuid);
-      res.status(200).send(lokasi);
+      const result = await LokasiService.deleteLokasi(req.params.uuid);
+      res.status(200).send(result);
     } catch (error) {
       nextFunction(error);
     }
