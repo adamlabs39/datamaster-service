@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Penjamin from "../models/penjamin-model.js";
 
@@ -30,12 +30,19 @@ export default class PenjaminRepository {
     });
   }
 
-  static async getAllPenjamin(page = 1, limit = 10) {
+  static async getAllPenjamin(name = null, page = 1, limit = 10) {
+    let whereClause = {
+      deletedAt: null,
+    };
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await Penjamin.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -79,37 +86,14 @@ export default class PenjaminRepository {
     return result;
   }
 
-  static async searchPenjamin(query, page, limit) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Penjamin.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      penjaminList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
-  }
-
   static async deletePenjamin(penjamin) {
     const result = await db.transaction(async (tr) => {
+      const date = Math.floor(Date.now() / 1000);
+      const code = penjamin.code + "_" + date;
       await penjamin.update(
         {
-          deletedAt: Math.floor(Date.now() / 1000),
+          deletedAt: date,
+          code: code,
         },
         { transaction: tr }
       );
