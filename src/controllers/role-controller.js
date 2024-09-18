@@ -1,0 +1,95 @@
+import deleteFile from "../helpers/delete-file.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import RoleService from "../services/role-service.js";
+
+export default class RoleController {
+  static async createRole(req, res, nextFunction) {
+    try {
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const result = await RoleService.createRole(body);
+      res.status(201).json(result);
+    } catch (error) {
+      console.log(error);
+      nextFunction(error);
+    }
+  }
+
+  static async updateRole(req, res, nextFunction) {
+    try {
+      const result = await RoleService.updateRole(req.params.uuid, req.body);
+      res.status(200).json(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async getAllRole(req, res, nextFunction) {
+    try {
+      const page = parseInt(req.query.page) || 1;
+      const pageSize = parseInt(req.query.limit) || 10;
+      const name = req.query.name;
+
+      const result = await RoleService.getAllRole(name, page, pageSize);
+      res.status(200).json(result);
+    } catch (error) {
+      console.log(error);
+      nextFunction(error);
+    }
+  }
+
+  static async importRole(req, res, nextFunction) {
+    try {
+      if (!req.file || !req.file.path) {
+        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+      }
+
+      const result = await RoleService.importRole(req.file.path);
+      await deleteFile(req.file.path);
+
+      res.status(200).json(result);
+    } catch (error) {
+      if (req.file && req.file.path) {
+        await deleteFile(req.file.path);
+      }
+      nextFunction(error);
+    }
+  }
+
+  static async exportRole(req, res, nextFunction) {
+    try {
+      const result = await RoleService.exportRole();
+      res.status(200).json(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async getAllRoleAktif(req, res, nextFunction) {
+    try {
+      const result = await RoleService.getAllRoleAktif();
+      res.status(200).json(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async getRoleById(req, res, nextFunction) {
+    try {
+      const result = await RoleService.getRoleById(req.params.uuid);
+      res.status(200).json(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async deleteRole(req, res, nextFunction) {
+    try {
+      const result = await RoleService.deleteRole(req.params.uuid);
+      res.status(200).send(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+}

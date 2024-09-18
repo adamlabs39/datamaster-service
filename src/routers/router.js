@@ -32,6 +32,7 @@ import provinceRouter from "./province-router.js";
 import kabupatenRouter from "./kabupaten-router.js";
 import kecamatanRouter from "./kecamatan-router.js";
 import kelurahanRouter from "./kelurahan-router.js";
+import roleRouter from "./role-router.js";
 
 const router = express.Router();
 
@@ -42,6 +43,7 @@ router.use(kelurahanRouter);
 
 router.use(authorizationMiddleware);
 
+router.use(roleRouter);
 router.use(faskesRouter);
 router.use(organizationRouter);
 router.use(lokasiRouter);

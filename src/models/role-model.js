@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
-import db from "../config/database.js";
+import db from "../configurations/database.js";
+import { uuidv7 } from "uuidv7";
 
 const Role = db.define(
   "Role",
@@ -28,6 +29,10 @@ const Role = db.define(
     },
     name: {
       type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    permissions: {
+      type: DataTypes.JSON,
       allowNull: false,
     },
     status: {

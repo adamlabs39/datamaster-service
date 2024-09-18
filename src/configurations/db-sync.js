@@ -37,6 +37,7 @@ import Province from "../models/province-model.js";
 import Kabupaten from "../models/kabupaten-model.js";
 import Kecamatan from "../models/kecamatan-model.js";
 import Kelurahan from "../models/kelurahan-model.js";
+import Role from "../models/role-model.js";
 
 export default async function syncDB() {
   try {
@@ -57,6 +58,7 @@ export default async function syncDB() {
       Ruangan,
       Surat,
       User,
+      Role,
       Pegawai,
       AntrianPoli,
       Bed,
