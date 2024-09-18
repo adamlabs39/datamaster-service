@@ -79,3 +79,5 @@ export const messageSuccessShow = "Data berhasil ditampilkan";
 export const messageSuccessDelete = "Data berhasil dihapus";
 export const messageSuccessImport = "Data berhasil di import";
 export const messageSuccessExport = "Data berhasil di export";
+
+export const messageErrorFileNotFound = "File tidak ditemukan dalam request.";
