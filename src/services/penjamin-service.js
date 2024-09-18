@@ -176,7 +176,7 @@ export default class PenjaminService {
           {
             code: code,
             name: name,
-            phone: phone ?? null,
+            phone: String(phone) ?? null,
             address: address ?? null,
             status: status ?? true,
           }
