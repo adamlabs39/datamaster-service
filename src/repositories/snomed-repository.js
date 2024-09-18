@@ -1,23 +1,82 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
-import SNOMED from "../models/snomed-model.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
+import Snomed from "../models/snomed-model.js";
 
-export default class SNOMEDRepository {
-  // Create a new SNOMED
-  static async addSNOMED(data) {
+export default class SnomedRepository {
+  static async addSnomed(data) {
     const result = await db.transaction(async (tr) => {
-      await this.findSNOMEDByCode(data.code);
-      const snomed = await SNOMED.create(data, { transaction: tr });
-      return snomed;
+      return await Snomed.create(data, { transaction: tr });
     });
 
     return result;
   }
 
-  static async getAllSNOMEDAktif() {
-    return await SNOMED.findAll({
+  static async getAllSnomed(name = null, page = 1, limit = 10) {
+    let whereClause = {
+      deletedAt: null,
+    };
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
+
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Snomed.findAndCountAll({
+      where: whereClause,
+      limit: limit,
+      offset: offset,
+      order: [["createdAt", "DESC"]],
+    });
+
+    return {
+      totalItems: count,
+      snomedList: rows,
+      currentPage: page,
+      paginationInfo: {
+        currentPage: page,
+        totalPages: Math.ceil(count / limit),
+        limit: limit,
+      },
+    };
+  }
+
+  static async findSnomedById(uuid) {
+    return await Snomed.findOne({ where: { uuid } });
+  }
+
+  static async findSnomedByCode(code) {
+    return await Snomed.findOne({ where: { code: code } });
+  }
+
+  static async updateSnomed(Snomed, data) {
+    const result = await db.transaction(async (tr) => {
+      return await Snomed.update(
+        data,
+        { updatedAt: Math.floor(Date.now() / 1000) },
+        { transaction: tr }
+      );
+    });
+
+    return result;
+  }
+
+  static async deleteSnomed(Snomed) {
+    const result = await db.transaction(async (tr) => {
+      return await Snomed.update(
+        {
+          deletedAt: Math.floor(Date.now() / 1000),
+        },
+        { transaction: tr }
+      );
+    });
+
+    return result;
+  }
+
+  static async getAllSnomedAktif() {
+    return await Snomed.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -25,116 +84,11 @@ export default class SNOMEDRepository {
     });
   }
 
-  static async exportSNOMED() {
-    return await SNOMED.findAll({
+  static async exportSnomed() {
+    return await Snomed.findAll({
       where: {
         deletedAt: null,
       },
     });
-  }
-
-  // Get all SNOMED
-  static async getAllSNOMED(page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await SNOMED.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      snomedList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
-  }
-
-  // Find a SNOMED by UUID
-  static async findSNOMED(uuid) {
-    const snomed = await SNOMED.findOne({ where: { uuid } });
-    if (!snomed) {
-      throw new NotFoundException();
-    }
-    return snomed;
-  }
-
-  // Find a SNOMED by code
-  static async findSNOMEDByCode(code) {
-    const snomed = await SNOMED.findOne({ where: { code: code } });
-    if (snomed) {
-      throw new ConflictException();
-    }
-
-    return !snomed;
-  }
-
-  // Update a SNOMED by UUID
-  static async updateSNOMED(uuid, data) {
-    const result = await db.transaction(async (tr) => {
-      const snomed = await this.findSNOMED(uuid);
-      if (data.code) {
-        if (data.code != snomed.code) {
-          await this.findSNOMEDByCode(data.code);
-        }
-      }
-      const updatedSNOMED = await snomed.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
-      return updatedSNOMED;
-    });
-
-    return result;
-  }
-
-  // Delete a SNOMED by UUID
-  static async deleteSNOMED(uuid) {
-    const result = await db.transaction(async (tr) => {
-      const snomed = await this.findSNOMED(uuid);
-      await snomed.update(
-        {
-          deletedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
-      return true;
-    });
-
-    return result;
-  }
-
-  static async searchSNOMED(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await SNOMED.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      snomedList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }

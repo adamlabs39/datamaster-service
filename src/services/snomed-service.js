@@ -1,172 +1,218 @@
-import SNOMEDRepository from "../repositories/snomed-repository.js";
-import SNOMEDValidation from "../validations/snomed-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
+import {
+  messageErrorConflict,
+  messageErrorDataNotFound,
+  messageErrorDelete,
+  messageErrorEdit,
+  messageErrorSave,
+  messageErrorShow,
+  messageErrorUuidNotValid,
+  messageSuccessDelete,
+  messageSuccessEdit,
+  messageSuccessExport,
+  messageSuccessImport,
+  messageSuccessSave,
+  messageSuccessShow,
+} from "../validations/message-validation-error.js";
+import ConflictException from "../errors/conflict-exception.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import NotFoundException from "../errors/notfound-exception.js";
+import Utils from "../helpers/utils.js";
+import { ZodError } from "zod";
+import Result from "../response/result.js";
+import SnomedValidation from "../validations/snomed-validation.js";
+import SnomedRepository from "../repositories/snomed-repository.js";
 
-export default class SNOMEDService {
-  // Create a new SNOMED
-  static async createSNOMED(data) {
-    // Validate the data using Zod schema
+export default class SnomedService {
+  static async createSnomed(data) {
     const validationResult = ZodValidator.validate(
-      SNOMEDValidation.CREATE,
+      SnomedValidation.CREATE,
       data
     );
 
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
-    await SNOMEDRepository.addSNOMED(data);
-    return successResponse("Data berhasil disimpan");
+
+    const existingCodeSnomed = await SnomedRepository.findSnomedByCode(
+      data.code
+    );
+
+    if (existingCodeSnomed) {
+      throw new ConflictException();
+    }
+
+    await SnomedRepository.addSnomed(data);
+    return successResponse(messageSuccessSave);
   }
 
-  // Update a SNOMED by UUID
-  static async updateSNOMED(uuid, data) {
-    // Validate the data using Zod schema
+  static async updateSnomed(uuid, data) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    }
+
     const validationResult = ZodValidator.validate(
-      SNOMEDValidation.UPDATE,
+      SnomedValidation.UPDATE,
       data
     );
 
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
-    await SNOMEDRepository.updateSNOMED(uuid, data);
-    return successResponse("Data berhasil diedit");
-  }
 
-  // Get all SNOMED
-  static async getAllSNOMED(page, pageSize) {
-    const result = await SNOMEDRepository.getAllSNOMED(page, pageSize);
-    return successResponse("Data berhasil ditampilkan", result.snomedList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
-  }
-  // Get all SNOMED
-  static async getAllSNOMEDAktif() {
-    const result = await SNOMEDRepository.getAllSNOMEDAktif();
-    return successResponse("Data berhasil ditampilkan", result);
-  }
-  // Export all SNOMED
-  static async exportSNOMED() {
-    const result = await SNOMEDRepository.exportSNOMED();
-    return successResponse("Data berhasil di export", result);
-  }
-
-  // Import all SNOMED
-  static async importSNOMED(filePath) {
-    let dataValid = [];
-    let error = [];
-
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
-
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
-
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
-
-        const no = data[0].data[i][0];
-        const kode = data[0].data[i][1];
-        const name = data[0].data[i][2];
-        const status = data[0].data[i][3];
-
-        // validate data
-        if (!kode || kode == undefined) {
-          error.push("Kode SNOMED Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name SNOMED Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status SNOMED Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          code: kode,
-          name: name,
-          status: status,
-        });
-      }
-      // }
-
-      if (error.length > 0) {
-        return {
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
+    const existingSnomed = await SnomedRepository.findSnomedById(uuid);
+    if (!existingSnomed) {
+      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        SNOMEDValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      let statusImport = [];
-
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        const result = await SNOMEDRepository.addSNOMED(dataValidZod[i]);
-        if (!result) {
-          continue;
-        }
-        statusImport.push(
-          "Data baris ke-" + (i + 1) + " berhasil ditambahkan."
+    if (data.code) {
+      if (data.code != existingSnomed.code) {
+        const existingCodeSnomed = await SnomedRepository.findSnomedByCode(
+          data.code
         );
+        if (existingCodeSnomed) {
+          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+        }
       }
-
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse(statusImport);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
     }
+    await SnomedRepository.updateSnomed(existingSnomed, data);
+    return successResponse(messageSuccessEdit);
   }
 
-  // Find a SNOMED by UUID
-  static async getSNOMEDById(uuid) {
-    const snomed = await SNOMEDRepository.findSNOMED(uuid);
-    return successResponse("Data berhasil ditampilkan", snomed);
-  }
-
-  // Search a SNOMED by Name
-  static async searchSNOMED(query, page, pageSize) {
-    const pages = Number(page) || 1;
-    const limit = Number(pageSize) || 10;
-    const result = await SNOMEDRepository.searchSNOMED(query, pages, limit);
-    return successResponse("Data berhasil ditampilkan", result.snomedList, {
+  static async getAllSnomed(name, page, pageSize) {
+    const result = await SnomedRepository.getAllSnomed(name, page, pageSize);
+    return successResponse(messageSuccessShow, result.snomedList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
   }
 
-  // Delete a SNOMED by UUID
-  static async deleteSNOMED(uuid) {
-    await SNOMEDRepository.deleteSNOMED(uuid);
-    return successResponse("Data berhasil dihapus!");
+  static async exportSnomed() {
+    const result = await SnomedRepository.exportSnomed();
+    return successResponse(messageSuccessExport, result);
+  }
+
+  static async importSnomed(filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
+
+    const fileBuffer = await fs.readFile(filePath);
+
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
+
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const status = data[0].data[i][3];
+
+      try {
+        if (!code) {
+          mError.push({ row: no, field: "code", message: "Code kosong" });
+          failed++;
+          continue;
+        }
+        if (!name) {
+          mError.push({ row: no, field: "name", message: "Name kosong" });
+          failed++;
+          continue;
+        }
+        const validationResult = ZodValidator.validate(
+          SnomedValidation.CREATE,
+          {
+            code: code,
+            name: name,
+            status: status ?? true,
+          }
+        );
+
+        await SnomedRepository.addSnomed(validationResult);
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else if (e.name == "SequelizeUniqueConstraintError") {
+          console.log(e);
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path,
+              message: err.message,
+            });
+          });
+        } else {
+          mError.push({
+            row: no,
+            message: messageErrorSave,
+          });
+        }
+        failed++;
+      }
+    }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
+  }
+
+  static async getAllSnomedAktif() {
+    const result = await SnomedRepository.getAllSnomedAktif();
+    return successResponse(messageSuccessShow, result);
+  }
+
+  static async getSnomedById(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorShow);
+    }
+
+    const existingSnomed = await SnomedRepository.findSnomedById(uuid);
+    if (!existingSnomed) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+    return successResponse(messageSuccessShow, existingSnomed);
+  }
+
+  static async searchSnomed(query, page, pageSize) {
+    const result = await SnomedRepository.searchSnomed(query, page, pageSize);
+
+    return successResponse(messageSuccessShow, result.SnomedList, {
+      page: result.paginationInfo.currentPage,
+      page_size: result.paginationInfo.limit,
+      total: result.totalItems,
+    });
+  }
+
+  static async deleteSnomed(uuid) {
+    const checkUUID = Utils.validateUUID(uuid);
+    if (!checkUUID) {
+      throw new BadRequestException(messageErrorDelete);
+    }
+
+    const existingSnomed = await SnomedRepository.findSnomedById(uuid);
+    if (!existingSnomed) {
+      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    }
+
+    await SnomedRepository.deleteSnomed(existingSnomed);
+    return successResponse(messageSuccessDelete);
   }
 }

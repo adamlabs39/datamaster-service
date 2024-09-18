@@ -1,22 +1,22 @@
 import { Router } from "express";
-import SNOMEDController from "../controllers/snomed-controller.js";
 import multer from "multer";
+import SnomedController from "../controllers/snomed-controller.js";
 
 const snomedRouter = Router();
 const upload = multer({ dest: "src/uploads/" });
 
 // SNOMED
-snomedRouter.post("/snomed", SNOMEDController.createSNOMED);
-snomedRouter.put("/snomed/:uuid", SNOMEDController.updateSNOMED);
-snomedRouter.get("/snomed", SNOMEDController.getAllSNOMED);
+snomedRouter.post("/snomed", SnomedController.createSnomed);
+snomedRouter.put("/snomed/:uuid", SnomedController.updateSnomed);
+snomedRouter.get("/snomed", SnomedController.getAllSnomed);
 snomedRouter.post(
   "/snomed/import",
   upload.single("file"),
-  SNOMEDController.importSNOMED
+  SnomedController.importSnomed
 );
-snomedRouter.get("/snomed/export", SNOMEDController.exportSNOMED);
-snomedRouter.get("/snomed/aktif", SNOMEDController.getAllSNOMEDAktif);
-snomedRouter.get("/snomed/:uuid", SNOMEDController.getSNOMEDById);
-snomedRouter.delete("/snomed/:uuid", SNOMEDController.deleteSNOMED);
+snomedRouter.get("/snomed/export", SnomedController.exportSnomed);
+snomedRouter.get("/snomed/aktif", SnomedController.getAllSnomedAktif);
+snomedRouter.get("/snomed/:uuid", SnomedController.getSnomedById);
+snomedRouter.delete("/snomed/:uuid", SnomedController.deleteSnomed);
 
 export default snomedRouter;

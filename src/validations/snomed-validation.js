@@ -5,7 +5,7 @@ import {
   statusRequired,
 } from "./message-validation-error.js";
 
-export default class SNOMEDValidation {
+export default class SnomedValidation {
   static CREATE = z.object({
     code: z
       .string({ required_error: codeRequired })

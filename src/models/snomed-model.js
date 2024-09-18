@@ -2,8 +2,8 @@ import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
 
-const SNOMED = db.define(
-  "SNOMED",
+const Snomed = db.define(
+  "Snomed",
   {
     id: {
       type: DataTypes.INTEGER,
@@ -52,4 +52,4 @@ const SNOMED = db.define(
   }
 );
 
-export default SNOMED;
+export default Snomed;

@@ -1,61 +1,49 @@
-import SNOMEDService from "../services/snomed-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import SnomedService from "../services/snomed-service.js";
 
-export default class SNOMEDController {
-  static async createSNOMED(req, res, nextFunction) {
+export default class SnomedController {
+  static async createSnomed(req, res, nextFunction) {
     try {
-      const newSNOMED = await SNOMEDService.createSNOMED(req.body);
-      res.status(201).json(newSNOMED);
+      const result = await SnomedService.createSnomed(req.body);
+      res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async updateSNOMED(req, res, nextFunction) {
+  static async updateSnomed(req, res, nextFunction) {
     try {
-      const updatedSNOMED = await SNOMEDService.updateSNOMED(
+      const result = await SnomedService.updateSnomed(
         req.params.uuid,
         req.body
       );
-      res.status(200).json(updatedSNOMED);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getAllSNOMED(req, res, nextFunction) {
+  static async getAllSnomed(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const name = req.query.name;
 
-      if (query) {
-        const snomedList = await SNOMEDService.searchSNOMED(query);
-        res.status(200).json(snomedList);
-      } else {
-        const snomedList = await SNOMEDService.getAllSNOMED(page, pageSize);
-        res.status(200).json(snomedList);
-      }
-    } catch (error) {
-      nextFunction(error);
-    }
-  }
-  static async getAllSNOMEDAktif(req, res, nextFunction) {
-    try {
-      const snomedList = await SNOMEDService.getAllSNOMEDAktif();
-      res.status(200).json(snomedList);
+      const result = await SnomedService.getAllSnomed(name, page, pageSize);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async importSNOMED(req, res, nextFunction) {
+  static async importSnomed(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(messageErrorFileNotFound, 404);
       }
-      const result = await SNOMEDService.importSNOMED(req.file.path);
+      const result = await SnomedService.importSnomed(req.file.path);
       await deleteFile(req.file.path);
 
       res.status(200).json(result);
@@ -67,28 +55,37 @@ export default class SNOMEDController {
     }
   }
 
-  static async exportSNOMED(req, res, nextFunction) {
+  static async exportSnomed(req, res, nextFunction) {
     try {
-      const data = await SNOMEDService.exportSNOMED();
-      res.status(200).json(data);
+      const result = await SnomedService.exportSnomed();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getSNOMEDById(req, res, nextFunction) {
+  static async getAllSnomedAktif(req, res, nextFunction) {
     try {
-      const snomed = await SNOMEDService.getSNOMEDById(req.params.uuid);
-      res.status(200).json(snomed);
+      const result = await SnomedService.getAllSnomedAktif();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async deleteSNOMED(req, res, nextFunction) {
+  static async getSnomedById(req, res, nextFunction) {
     try {
-      const snomed = await SNOMEDService.deleteSNOMED(req.params.uuid);
-      res.status(200).send(snomed);
+      const result = await SnomedService.getSnomedById(req.params.uuid);
+      res.status(200).json(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  static async deleteSnomed(req, res, nextFunction) {
+    try {
+      const result = await SnomedService.deleteSnomed(req.params.uuid);
+      res.status(204).send(result);
     } catch (error) {
       nextFunction(error);
     }
