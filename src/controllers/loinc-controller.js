@@ -1,53 +1,46 @@
-import LOINCService from "../services/loinc-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import LoincService from "../services/loinc-service.js";
 
-export default class LOINCController {
-  static async createLOINC(req, res, nextFunction) {
+export default class LoincController {
+  static async createLoinc(req, res, nextFunction) {
     try {
-      const newLOINC = await LOINCService.createLOINC(req.body);
-      res.status(201).json(newLOINC);
+      const result = await LoincService.createLoinc(req.body);
+      res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async updateLOINC(req, res, nextFunction) {
+  static async updateLoinc(req, res, nextFunction) {
     try {
-      const updatedLOINC = await LOINCService.updateLOINC(
-        req.params.uuid,
-        req.body
-      );
-      res.status(200).json(updatedLOINC);
+      const result = await LoincService.updateLoinc(req.params.uuid, req.body);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getAllLOINC(req, res, nextFunction) {
+  static async getAllLoinc(req, res, nextFunction) {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const name = req.query.name;
 
-      if (query) {
-        const loincList = await LOINCService.searchLOINC(query, page, pageSize);
-        res.status(200).json(loincList);
-      } else {
-        const loincList = await LOINCService.getAllLOINC(page, pageSize);
-        res.status(200).json(loincList);
-      }
+      const result = await LoincService.getAllLoinc(name, page, pageSize);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async importLOINC(req, res, nextFunction) {
+  static async importLoinc(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(messageErrorFileNotFound, 404);
       }
-      const result = await LOINCService.importLOINC(req.file.path);
+      const result = await LoincService.importLoinc(req.file.path);
       await deleteFile(req.file.path);
 
       res.status(200).json(result);
@@ -59,37 +52,37 @@ export default class LOINCController {
     }
   }
 
-  static async exportLOINC(req, res, nextFunction) {
+  static async exportLoinc(req, res, nextFunction) {
     try {
-      const data = await LOINCService.exportLOINC();
-      res.status(200).json(data);
+      const result = await LoincService.exportLoinc();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getAllLOINCAktif(req, res, nextFunction) {
+  static async getAllLoincAktif(req, res, nextFunction) {
     try {
-      const loincList = await LOINCService.getAllLOINCAktif();
-      res.status(200).json(loincList);
+      const result = await LoincService.getAllLoincAktif();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getLOINCById(req, res, nextFunction) {
+  static async getLoincById(req, res, nextFunction) {
     try {
-      const loinc = await LOINCService.getLOINCById(req.params.uuid);
-      res.status(200).json(loinc);
+      const result = await LoincService.getLoincById(req.params.uuid);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async deleteLOINC(req, res, nextFunction) {
+  static async deleteLoinc(req, res, nextFunction) {
     try {
-      const loinc = await LOINCService.deleteLOINC(req.params.uuid);
-      res.status(200).send(loinc);
+      const result = await LoincService.deleteLoinc(req.params.uuid);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }

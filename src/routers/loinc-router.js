@@ -1,22 +1,22 @@
 import { Router } from "express";
-import LOINCController from "../controllers/loinc-controller.js";
 import multer from "multer";
+import LoincController from "../controllers/loinc-controller.js";
 
 const loincRouter = Router();
 const upload = multer({ dest: "src/uploads/" });
 
 // LOINC
-loincRouter.post("/loinc", LOINCController.createLOINC);
-loincRouter.put("/loinc/:uuid", LOINCController.updateLOINC);
-loincRouter.get("/loinc", LOINCController.getAllLOINC);
-loincRouter.get("/loinc/export", LOINCController.exportLOINC);
+loincRouter.post("/loinc", LoincController.createLoinc);
+loincRouter.put("/loinc/:uuid", LoincController.updateLoinc);
+loincRouter.get("/loinc", LoincController.getAllLoinc);
+loincRouter.get("/loinc/export", LoincController.exportLoinc);
 loincRouter.post(
   "/loinc/import",
   upload.single("file"),
-  LOINCController.importLOINC
+  LoincController.importLoinc
 );
-loincRouter.get("/loinc/aktif", LOINCController.getAllLOINCAktif);
-loincRouter.get("/loinc/:uuid", LOINCController.getLOINCById);
-loincRouter.delete("/loinc/:uuid", LOINCController.deleteLOINC);
+loincRouter.get("/loinc/aktif", LoincController.getAllLoincAktif);
+loincRouter.get("/loinc/:uuid", LoincController.getLoincById);
+loincRouter.delete("/loinc/:uuid", LoincController.deleteLoinc);
 
 export default loincRouter;

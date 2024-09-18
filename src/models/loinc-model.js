@@ -2,8 +2,8 @@ import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
 
-const LOINC = db.define(
-  "LOINC",
+const Loinc = db.define(
+  "Loinc",
   {
     id: {
       type: DataTypes.INTEGER,
@@ -52,4 +52,4 @@ const LOINC = db.define(
   }
 );
 
-export default LOINC;
+export default Loinc;

@@ -1,22 +1,30 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
-import LOINC from "../models/loinc-model.js";
+import Loinc from "../models/loinc-model.js";
 
-export default class LOINCRepository {
-  static async addLOINC(data) {
+export default class LoincRepository {
+  static async addLoinc(data) {
     const result = await db.transaction(async (tr) => {
-      return await LOINC.create(data, { transaction: tr });
+      return await Loinc.create(data, { transaction: tr });
     });
 
     return result;
   }
 
-  static async getAllLOINC(page = 1, limit = 10) {
+  static async getAllLoinc(name = null, page = 1, limit = 10) {
+    let whereClause = {
+      deletedAt: null,
+    };
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
+
     const offset = (page - 1) * limit;
-    const { count, rows } = await LOINC.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+    const { count, rows } = await Loinc.findAndCountAll({
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -34,32 +42,34 @@ export default class LOINCRepository {
     };
   }
 
-  static async findLOINCById(uuid) {
-    return await LOINC.findOne({ where: { uuid } });
+  static async findLoincById(uuid) {
+    return await Loinc.findOne({ where: { uuid } });
   }
 
-  static async findLOINCByCode(code) {
-    return await LOINC.findOne({ where: { code: code } });
+  static async findLoincByCode(code) {
+    return await Loinc.findOne({ where: { code: code } });
   }
 
-  static async updateLOINC(loinc, data) {
+  static async updateLoinc(loinc, data) {
     const result = await db.transaction(async (tr) => {
-      const updatedLOINC = await loinc.update(
+      return await loinc.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
         { transaction: tr }
       );
-      return updatedLOINC;
     });
 
     return result;
   }
 
-  static async deleteLOINC(loinc) {
+  static async deleteLoinc(loinc) {
     const result = await db.transaction(async (tr) => {
+      const date = Math.floor(Date.now() / 1000);
+      const code = loinc.code + "_" + date;
       return await loinc.update(
         {
-          deletedAt: Math.floor(Date.now() / 1000),
+          deletedAt: date,
+          code: code,
         },
         { transaction: tr }
       );
@@ -68,16 +78,8 @@ export default class LOINCRepository {
     return result;
   }
 
-  static async exportLOINC() {
-    return await LOINC.findAll({
-      where: {
-        deletedAt: null,
-      },
-    });
-  }
-
-  static async getAllLOINCAktif() {
-    return await LOINC.findAll({
+  static async getAllLoincAktif() {
+    return await Loinc.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -85,29 +87,11 @@ export default class LOINCRepository {
     });
   }
 
-  static async searchLOINC(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await LOINC.findAndCountAll({
+  static async exportLoinc() {
+    return await Loinc.findAll({
       where: {
         deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
       },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
     });
-
-    return {
-      totalItems: count,
-      loincList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }

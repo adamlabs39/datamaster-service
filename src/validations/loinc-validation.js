@@ -5,7 +5,7 @@ import {
   statusRequired,
 } from "./message-validation-error.js";
 
-export default class LOINCValidation {
+export default class LoincValidation {
   static CREATE = z.object({
     code: z
       .string({ required_error: codeRequired })
