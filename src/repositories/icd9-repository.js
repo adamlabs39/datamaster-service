@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import ICD9 from "../models/icd9-model.js";
 
@@ -11,12 +11,20 @@ export default class ICD9Repository {
     return result;
   }
 
-  static async getAllICD9(page = 1, limit = 10) {
+  static async getAllICD9(name = null, page = 1, limit = 10) {
+    let whereClause = {
+      deletedAt: null,
+    };
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
+
     const offset = (page - 1) * limit;
     const { count, rows } = await ICD9.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -82,32 +90,5 @@ export default class ICD9Repository {
         deletedAt: null,
       },
     });
-  }
-
-
-  static async searchICD9(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await ICD9.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      icd9List: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }

@@ -2,7 +2,6 @@ import ICD9Repository from "../repositories/icd9-repository.js";
 import ICD9Validation from "../validations/icd9-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -11,11 +10,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -23,6 +24,8 @@ import ConflictException from "../errors/conflict-exception.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
+import { ZodError } from "zod";
+import Result from "../response/result.js";
 
 export default class ICD9Service {
   static async createICD9(data) {
@@ -71,8 +74,8 @@ export default class ICD9Service {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllICD9(page, pageSize) {
-    const result = await ICD9Repository.getAllICD9(page, pageSize);
+  static async getAllICD9(name, page, pageSize) {
+    const result = await ICD9Repository.getAllICD9(name, page, pageSize);
     return successResponse(messageSuccessShow, result.icd9List, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -85,92 +88,76 @@ export default class ICD9Service {
     return successResponse(messageSuccessExport, result);
   }
 
-  // Import all ICD9
   static async importICD9(filePath) {
-    let dataValid = [];
-    let error = [];
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const status = data[0].data[i][3];
 
-        const no = data[0].data[i][0];
-        const kode = data[0].data[i][1];
-        const name = data[0].data[i][2];
-        const status = data[0].data[i][3];
-
-        // validate data
-        if (!kode || kode == undefined) {
-          error.push("Kode ICD9 Pada Baris " + (no + 1) + " Kosong ");
+      try {
+        if (!code) {
+          mError.push({ row: no, field: "code", message: "Code kosong" });
+          failed++;
           continue;
         }
-        if (!name || name == undefined) {
-          error.push("Name ICD9 Pada Baris " + (no + 1) + " Kosong ");
+        if (!name) {
+          mError.push({ row: no, field: "name", message: "Name kosong" });
+          failed++;
           continue;
         }
-        if (status == undefined) {
-          error.push("Status ICD9 Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          code: kode,
+        const validationResult = ZodValidator.validate(ICD9Validation.CREATE, {
+          code: code,
           name: name,
-          status: status,
+          status: status ?? true,
         });
-      }
-      // }
 
-      if (error.length > 0) {
-        return {
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
-    }
-
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        ICD9Validation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      let statusImport = [];
-
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        const result = await ICD9Repository.addICD9(dataValidZod[i]);
-        if (!result) {
-          continue;
+        await ICD9Repository.addICD9(validationResult);
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else if (e.name == "SequelizeUniqueConstraintError") {
+          console.log(e);
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path,
+              message: err.message,
+            });
+          });
+        } else {
+          mError.push({
+            row: no,
+            message: messageErrorSave,
+          });
         }
-        statusImport.push(
-          "Data baris ke-" + (i + 1) + " berhasil ditambahkan."
-        );
+        failed++;
       }
-
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse(statusImport);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
     }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async getAllICD9Aktif() {
