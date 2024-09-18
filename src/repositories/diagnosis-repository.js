@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op, Sequelize } from "sequelize";
 import Diagnosis from "../models/diagnosis-model.js";
 import db from "../configurations/database.js";
 
@@ -28,12 +28,19 @@ export default class DiagnosisRepository {
     });
   }
 
-  static async getAllDiagnosis(page = 1, limit = 10) {
+  static async getAllDiagnosis(name = null, page = 1, limit = 10) {
+    let whereClause = {
+      deletedAt: null,
+    };
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await Diagnosis.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -83,31 +90,5 @@ export default class DiagnosisRepository {
       );
     });
     return result;
-  }
-
-  static async searchDiagnosis(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Diagnosis.findAndCountAll({
-      where: {
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-        deletedAt: null,
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      diagnosisList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }
