@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Faskes from "../models/faskes-model.js";
 
@@ -33,12 +33,20 @@ export default class FaskesRepository {
     });
   }
 
-  static async getAllFaskes(page, limit) {
+  static async getAllFaskes(name = null, page = 1, limit = 10) {
+    let whereClause = {
+      deletedAt: null,
+    };
+
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
+
     const offset = (page - 1) * limit;
     const { count, rows } = await Faskes.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -92,31 +100,5 @@ export default class FaskesRepository {
     });
 
     return result;
-  }
-
-  static async searchFaskes(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Faskes.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      faskesList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }

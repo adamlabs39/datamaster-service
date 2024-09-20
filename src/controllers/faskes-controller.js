@@ -1,11 +1,12 @@
 import FaskesService from "../services/faskes-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
 export default class FaskesController {
   static async createFaskes(req, res, nextFunction) {
     try {
-      const newFaskes = await FaskesService.createFaskes(req.body);
-      res.status(201).json(newFaskes);
+      const result = await FaskesService.createFaskes(req.body);
+      res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -13,11 +14,11 @@ export default class FaskesController {
 
   static async updateFaskes(req, res, nextFunction) {
     try {
-      const updatedFaskes = await FaskesService.updateFaskes(
+      const result = await FaskesService.updateFaskes(
         req.params.uuid,
         req.body
       );
-      res.status(200).json(updatedFaskes);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -27,19 +28,10 @@ export default class FaskesController {
     try {
       const page = req.query.page;
       const pageSize = req.query.limit;
-      const query = req.query.name;
+      const name = req.query.name;
 
-      if (query) {
-        const faskesList = await FaskesService.searchFaskes(
-          query,
-          page,
-          pageSize
-        );
-        res.status(200).json(faskesList);
-      } else {
-        const faskesList = await FaskesService.getAllFaskes(page, pageSize);
-        res.status(200).json(faskesList);
-      }
+      const result = await FaskesService.getAllFaskes(name, page, pageSize);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -48,7 +40,7 @@ export default class FaskesController {
   static async importFaskes(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(messageErrorFileNotFound, 404);
       }
 
       const result = await FaskesService.importFaskes(req.file.path);
@@ -60,15 +52,14 @@ export default class FaskesController {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }
-
       nextFunction(error);
     }
   }
 
   static async exportFaskes(req, res, nextFunction) {
     try {
-      const data = await FaskesService.exportFaskes();
-      res.status(200).json(data);
+      const result = await FaskesService.exportFaskes();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -76,8 +67,8 @@ export default class FaskesController {
 
   static async getAllFaskesAktif(req, res, nextFunction) {
     try {
-      const faskesList = await FaskesService.getAllFaskesAktif();
-      res.status(200).json(faskesList);
+      const result = await FaskesService.getAllFaskesAktif();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -85,8 +76,8 @@ export default class FaskesController {
 
   static async getFaskesById(req, res, nextFunction) {
     try {
-      const faskes = await FaskesService.getFaskesById(req.params.uuid);
-      res.status(200).json(faskes);
+      const result = await FaskesService.getFaskesById(req.params.uuid);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -94,8 +85,8 @@ export default class FaskesController {
 
   static async deleteFaskes(req, res, nextFunction) {
     try {
-      const faskes = await FaskesService.deleteFaskes(req.params.uuid);
-      res.status(200).json(faskes);
+      const result = await FaskesService.deleteFaskes(req.params.uuid);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }

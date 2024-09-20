@@ -20,9 +20,12 @@ import {
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
+import { ZodError } from "zod";
+import Result from "../response/result.js";
 
 export default class FaskesService {
   static async createFaskes(data) {
@@ -85,10 +88,10 @@ export default class FaskesService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllFaskes(page, pageSize) {
+  static async getAllFaskes(name, page, pageSize) {
     const pages = Number(page) || 1;
     const limit = Number(pageSize) || 10;
-    const result = await FaskesRepository.getAllFaskes(pages, limit);
+    const result = await FaskesRepository.getAllFaskes(name, pages, limit);
     return successResponse(messageSuccessShow, result.faskesList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -120,82 +123,61 @@ export default class FaskesService {
   }
 
   static async importFaskes(filePath) {
-    let dataValid = [];
-    let error = [];
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        const no = data[0].data[i][0];
-        const kode = data[0].data[i][1];
-        const nama = data[0].data[i][2];
-        const status = data[0].data[i][3];
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const status = data[0].data[i][3];
 
-        // validate data
-        if (!kode || kode == undefined) {
-          error.push("Kode Faskes Pada Baris " + (no + 1) + " Kosong ");
-          continue;
+      try {
+        const validationResult = ZodValidator.validate(
+          FaskesValidation.CREATE,
+          {
+            code: code,
+            name: name,
+            status: status ?? true,
+          }
+        );
+
+        await FaskesRepository.addFaskes(validationResult);
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
         }
-        if (!nama || nama == undefined) {
-          error.push("Nama Faskes Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Faskes Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({ code: kode, name: nama, status: status });
+        failed++;
       }
-      // }
-
-      if (error.length > 0) {
-        return {
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`Error: ${error.message}`);
     }
 
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        FaskesValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-    // Proses data yang valid
-    for (let i = 0; i < dataValidZod.length; i++) {
-      await FaskesRepository.addFaskes(dataValidZod[i]);
-    }
-
-    // Mengembalikan respons dengan informasi sukses dan error
-    return successResponse("Data berhasil di import");
-  }
-
-  static async searchFaskes(query, page, pageSize) {
-    const pages = Number(page) || 1;
-    const limit = Number(pageSize) || 10;
-    const result = await FaskesRepository.searchFaskes(query, pages, limit);
-
-    return successResponse(messageSuccessShow, result.faskesList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
     });
   }
 
