@@ -2,14 +2,15 @@ import RuanganService from "../services/ruangan-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
 
 export default class RuanganController {
   static async createRuangan(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-      const newRuangan = await RuanganService.createRuangan(body);
-      res.status(201).json(newRuangan);
+      const result = await RuanganService.createRuangan(body);
+      res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -17,11 +18,11 @@ export default class RuanganController {
 
   static async updateRuangan(req, res, nextFunction) {
     try {
-      const updatedRuangan = await RuanganService.updateRuangan(
+      const result = await RuanganService.updateRuangan(
         req.params.uuid,
         req.body
       );
-      res.status(200).json(updatedRuangan);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -29,25 +30,20 @@ export default class RuanganController {
 
   static async getAllRuangan(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
+      const page = req.query.page;
+      const pageSize = req.query.limit;
       const name = req.query.name;
       const kategori_ruangan_uuid = req.query.kategori_ruangan_uuid;
       const kelas_ruangan = req.query.kelas_ruangan;
 
-      if (name || kelas_ruangan || kategori_ruangan_uuid) {
-        const ruanganList = await RuanganService.searchRuangan(
-          name,
-          page,
-          pageSize,
-          kategori_ruangan_uuid,
-          kelas_ruangan
-        );
-        res.status(200).json(ruanganList);
-      } else {
-        const ruanganList = await RuanganService.getAllRuangan(page, pageSize);
-        res.status(200).json(ruanganList);
-      }
+      const result = await RuanganService.getAllRuangan(
+        name,
+        kategori_ruangan_uuid,
+        kelas_ruangan,
+        page,
+        pageSize
+      );
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -56,10 +52,13 @@ export default class RuanganController {
   static async importRuangan(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(messageErrorFileNotFound, 404);
       }
 
-      const result = await RuanganService.importRuangan(req.file.path);
+      const result = await RuanganService.importRuangan(
+        faskes_uuid_dummy,
+        req.file.path
+      );
       await deleteFile(req.file.path);
 
       res.status(200).json(result);

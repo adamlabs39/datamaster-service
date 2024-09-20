@@ -1,8 +1,6 @@
 import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Ruangan from "../models/ruangan-model.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
 
 export default class RuanganRepository {
   static async addRuangan(data) {
@@ -12,12 +10,32 @@ export default class RuanganRepository {
     return result;
   }
 
-  static async getAllRuangan(page = 1, limit = 10) {
+  static async getAllRuangan(
+    name = null,
+    kategori_ruangan_uuid = null,
+    kelas_ruangan = null,
+    page = 1,
+    limit = 10
+  ) {
+    let whereClause = { deletedAt: null };
+
+    if (name) {
+      whereClause.name = {
+        [Sequelize.Op.iLike]: `%${name}%`,
+      };
+    }
+
+    if (kategori_ruangan_uuid) {
+      whereClause.kategori_ruangan_uuid = kategori_ruangan_uuid;
+    }
+
+    if (kelas_ruangan) {
+      whereClause.kelas_ruangan = kelas_ruangan;
+    }
+
     const offset = (page - 1) * limit;
     const { count, rows } = await Ruangan.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -76,51 +94,6 @@ export default class RuanganRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async searchRuangan(
-    query,
-    page,
-    limit,
-    kategori_ruangan_uuid,
-    kelas_ruangan
-  ) {
-    const offset = (page - 1) * limit;
-    const deletedAt = null;
-
-    let condition = {};
-
-    if (query) {
-      condition.name = {
-        [Sequelize.Op.iLike]: `%${query}%`,
-      };
-    }
-
-    if (kategori_ruangan_uuid) {
-      condition.kategori_ruangan_uuid = kategori_ruangan_uuid;
-    }
-
-    if (kelas_ruangan) {
-      condition.kelas_ruangan = kelas_ruangan;
-    }
-
-    const { count, rows } = await Ruangan.findAndCountAll({
-      where: { ...condition, deletedAt },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      ruanganList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async deleteRuangan(ruangan) {

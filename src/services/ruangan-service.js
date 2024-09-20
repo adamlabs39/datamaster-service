@@ -2,7 +2,6 @@ import RuanganRepository from "../repositories/ruangan-repository.js";
 import RuanganValidation from "../validations/ruangan-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -11,11 +10,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -23,6 +24,8 @@ import ConflictException from "../errors/conflict-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import { ZodError } from "zod";
+import Result from "../response/result.js";
 
 export default class RuanganService {
   static async createRuangan(data) {
@@ -86,8 +89,30 @@ export default class RuanganService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
-  static async getAllRuangan(page, pageSize) {
-    const result = await RuanganRepository.getAllRuangan(page, pageSize);
+  static async getAllRuangan(
+    name,
+    kategori_ruangan_uuid,
+    kelas_ruangan,
+    page,
+    pageSize
+  ) {
+    if (kategori_ruangan_uuid) {
+      const checkUUID = Utils.validateUUID(kategori_ruangan_uuid);
+      if (!checkUUID) {
+        throw new BadRequestException(
+          messageErrorShow,
+          messageErrorUuidNotValid
+        );
+      }
+    }
+
+    const result = await RuanganRepository.getAllRuangan(
+      name,
+      kategori_ruangan_uuid,
+      kelas_ruangan,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
+    );
     return successResponse(messageSuccessShow, result.ruanganList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -106,110 +131,73 @@ export default class RuanganService {
   }
 
   // Import all Ruangan
-  static async importRuangan(filePath) {
-    let dataValid = [];
-    let error = [];
+  static async importRuangan(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const noRoom = data[0].data[i][3];
+      const kategoriRuanganUuid = data[0].data[i][4];
+      const kelasRuangan = data[0].data[i][5];
+      const status = data[0].data[i][6];
 
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const kode = data[0].data[i][2];
-        const name = data[0].data[i][3];
-        const no_room = data[0].data[i][4];
-        const kategoriRuangan_uuid = data[0].data[i][5];
-        const kelasRuangan = data[0].data[i][6];
-        const status = data[0].data[i][7];
+      try {
+        const validationResult = ZodValidator.validate(
+          RuanganValidation.CREATE,
+          {
+            code: code,
+            name: name,
+            no_room: noRoom,
+            kategori_ruangan_uuid: kategoriRuanganUuid,
+            kelas_ruangan: kelasRuangan,
+            status: status != undefined ? status : true,
+          }
+        );
 
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kode || kode == undefined) {
-          error.push("Kode Ruangan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Ruangan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!no_room || no_room == undefined) {
-          error.push("No Room Ruangan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kategoriRuangan_uuid || kategoriRuangan_uuid == undefined) {
-          error.push(
-            "Kategori Ruangan UUID Pada Baris " + (no + 1) + " Kosong "
-          );
-          continue;
-        }
-        if (!kelasRuangan || kelasRuangan == undefined) {
-          error.push("Kelas Ruangan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Ruangan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
-          code: kode,
-          name: name,
-          no_room: no_room,
-          kategoriRuangan_uuid: kategoriRuangan_uuid,
-          kelasRuangan: kelasRuangan, // kelas 1, kelas 2, kelas 3, VIP, VVIP
-          status: status,
+        await RuanganRepository.addRuangan({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
         });
-      }
-      // }
 
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          totalError: error.length,
-          errors: error,
-        };
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
       }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
     }
 
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        RuanganValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await RuanganRepository.addRuangan(dataValidZod[i]);
-      }
-
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse("Data berhasil di import");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async getRuanganById(uuid) {
@@ -224,27 +212,6 @@ export default class RuanganService {
     }
 
     return successResponse(messageSuccessShow, existingRuangan);
-  }
-
-  static async searchRuangan(
-    name,
-    page,
-    pageSize,
-    kategori_ruangan_uuid,
-    kelas_ruangan
-  ) {
-    const result = await RuanganRepository.searchRuangan(
-      name,
-      page,
-      pageSize,
-      kategori_ruangan_uuid,
-      kelas_ruangan
-    );
-    return successResponse(messageSuccessShow, result.ruanganList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async deleteRuangan(uuid) {

@@ -1,8 +1,6 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
 
 export default class KategoriRuanganRepository {
   static async addKategoriRuangan(data) {
@@ -14,12 +12,14 @@ export default class KategoriRuanganRepository {
     return result;
   }
 
-  static async getAllKategoriRuangan(page = 1, limit = 10) {
+  static async getAllKategoriRuangan(name = null, page = 1, limit = 10) {
+    let whereClause = { deletedAt: null };
+    if (name) {
+      whereClause.name = { [Op.iLike]: `%${name}%` };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await KategoriRuangan.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -84,32 +84,6 @@ export default class KategoriRuanganRepository {
       );
     });
     return result;
-  }
-
-  static async searchKategoriRuangan(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await KategoriRuangan.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      kategoriRuanganList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async deleteKategoriRuangan(kategoriRuangan) {
