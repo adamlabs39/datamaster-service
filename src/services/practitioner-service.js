@@ -1,7 +1,6 @@
 import PractitionerValidation from "../validations/practitioner-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -18,14 +17,16 @@ import {
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
 import ConflictException from "../errors/conflict-exception.js";
-import PegawaiRepository from "../repositories/pegawai-repository.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
+import Result from "../response/result.js";
+import { ZodError } from "zod";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
@@ -51,8 +52,6 @@ export default class PractitionerService {
       pegawai_uuid,
       code_antrian_dokter,
     };
-
-    console.log(validatedData);
 
     const validationResult = ZodValidator.validate(
       PractitionerValidation.CREATE,
@@ -125,10 +124,11 @@ export default class PractitionerService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllPractitioner(page, pageSize) {
+  static async getAllPractitioner(name, page, pageSize) {
     const result = await PractitionerRepository.getAllPractitioner(
-      page,
-      pageSize
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
     );
     return successResponse(messageSuccessShow, result.practitionerList, {
       page: result.paginationInfo.currentPage,
@@ -142,145 +142,79 @@ export default class PractitionerService {
     return successResponse(messageSuccessExport, result);
   }
 
-  // Import all Practitioner
-  static async importPractitioner(filePath) {
-    let dataValid = [];
-    let error = [];
+  static async importPractitioner(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        const no = data[0].data[i][0];
-        const Practitioner_uuid = data[0].data[i][1];
-        const code_bpjs = data[0].data[i][2];
-        const code_antrian = data[0].data[i][3];
-        const name = data[0].data[i][4];
-        const title = data[0].data[i][5];
-        const sip = data[0].data[i][6];
-        const str = data[0].data[i][7];
-        const lokasi_uuid = data[0].data[i][8];
-        const satu_sehat_id = data[0].data[i][9];
-        const NIK = data[0].data[i][10];
-        const tanggal_lahir = data[0].data[i][11];
-        const gender = data[0].data[i][12];
-        const status = data[0].data[i][13];
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const pegawaiUuid = data[0].data[i][1];
+      const sip = data[0].data[i][2];
+      const str = data[0].data[i][3];
+      const codeBpjs = data[0].data[i][4];
+      const SatuSehatId = data[0].data[i][5];
+      const fileSign = data[0].data[i][6];
+      const isDoctor = data[0].data[i][7];
+      const codeAntrianDokter = data[0].data[i][8];
+      const status = data[0].data[i][9];
 
-        // validate data
-        if (!Practitioner_uuid || Practitioner_uuid == undefined) {
-          error.push("Practitioner UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!code_bpjs || code_bpjs == undefined) {
-          error.push("Kode BPJS Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!code_antrian || code_antrian == undefined) {
-          error.push("Kode Antrian Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Practitioner Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!sip || sip == undefined) {
-          error.push("SIP Practitioner Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!str || str == undefined) {
-          error.push("SIP Practitioner Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!lokasi_uuid || lokasi_uuid == undefined) {
-          error.push("Lokasi UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!satu_sehat_id || satu_sehat_id == undefined) {
-          error.push("Satu Sehat Id Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!NIK || NIK == undefined) {
-          error.push("NIK Practitioner Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!tanggal_lahir || tanggal_lahir == undefined) {
-          error.push(
-            "Tanggal Lahir Practitioner Pada Baris " + (no + 1) + " Kosong "
-          );
-          continue;
-        }
-        if (!gender || gender == undefined) {
-          error.push("Gender Practitioner Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Practitioner Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          Practitioner_uuid: Practitioner_uuid,
-          code_bpjs: code_bpjs,
-          code_antrian: code_antrian,
-          name: name,
-          sip: String(sip),
-          str: str,
-          lokasi_uuid: lokasi_uuid,
-          tanggal_lahir: tanggal_lahir,
-          satu_sehat_id: satu_sehat_id,
-          nik: String(NIK),
-          gender: gender,
-          status: status,
-          title: title,
-        });
-      }
-      // }
-
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
-    }
-
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        PractitionerValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      let messageInsert = [];
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await PractitionerRepository.addPractitioner(dataValidZod[i]);
-        messageInsert.push(
-          "Practitioner Baris " + (i + 1) + " Berhasil Diimport"
+      try {
+        const validationResult = ZodValidator.validate(
+          PractitionerValidation.CREATE,
+          {
+            pegawai_uuid: pegawaiUuid,
+            sip: String(sip),
+            str: String(str),
+            code_bpjs: String(codeBpjs),
+            satu_sehat_id: SatuSehatId,
+            file_sign: fileSign,
+            is_doctor: isDoctor,
+            code_antrian_dokter: codeAntrianDokter,
+            status: status != undefined ? status : true,
+          }
         );
-      }
 
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse(messageInsert);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+        await PractitionerRepository.addPractitioner({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
+      }
     }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async getAllPractitionerAktif() {
@@ -297,24 +231,6 @@ export default class PractitionerService {
       uuid
     );
     return successResponse(messageSuccessShow, practitioner);
-  }
-
-  static async searchPractitioner(query, page, pageSize) {
-    try {
-      const result = await PractitionerRepository.searchPractitioner(
-        query,
-        page,
-        pageSize
-      );
-
-      return successResponse(messageSuccessShow, result.practitionerList, {
-        page: result.paginationInfo.currentPage,
-        page_size: result.paginationInfo.limit,
-        total: result.totalItems,
-      });
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
   }
 
   static async deletePractitioner(uuid) {

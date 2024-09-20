@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Practitioner from "../models/practitioner-model.js";
 
@@ -10,12 +10,16 @@ export default class PractitionerRepository {
     return result;
   }
 
-  static async getAllPractitioner(page = 1, limit = 10) {
+  static async getAllPractitioner(name = null, page = 1, limit = 10) {
+    let whereClause = { deletedAt: null };
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await Practitioner.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -87,32 +91,6 @@ export default class PractitionerRepository {
         status: true,
       },
     });
-  }
-
-  static async searchPractitioner(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Practitioner.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      practitionerList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async deletePractitioner(practitioner) {

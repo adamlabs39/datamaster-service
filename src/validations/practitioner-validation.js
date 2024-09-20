@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { nullable, z } from "zod";
 import {
   codeBpjsInvalid,
   sipRequired,
@@ -16,7 +16,10 @@ export default class PractitionerValidation {
       .max(255, codeBpjsInvalid),
     sip: z.string().min(1, sipRequired).max(255).nullable().optional(),
     str: z.string().min(1, "STR Required").max(255).nullable().optional(),
-    // file_sign: z.string({ required_error: "File sign tidak boleh kosong" }),
+    file_sign: z
+      .string({ required_error: "File sign tidak boleh kosong" })
+      .nullable()
+      .optional(),
     is_doctor: z.boolean({ required_error: "Is doctor tidak boleh kosong" }),
     code_antrian_dokter: z
       .string({ required_error: "Code antrian dokter tidak boleh kosong" })
@@ -30,9 +33,10 @@ export default class PractitionerValidation {
     pegawai_uuid: z.string().min(1, "Pegawai Required").uuid().optional(),
     sip: z.string().min(1, sipRequired).max(255).optional(),
     str: z.string().min(1, "STR Required").max(255).optional(),
-    // file_sign: z
-    //   .string({ required_error: "File sign tidak boleh kosong" })
-    //   .optional(),
+    file_sign: z
+      .string({ required_error: "File sign tidak boleh kosong" })
+      .nullable()
+      .optional(),
     is_doctor: z
       .boolean({ required_error: "is doctor tidak boleh kosong" })
       .optional(),

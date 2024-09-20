@@ -44,7 +44,7 @@ const Practitioner = db.define(
       allowNull: true,
     },
     file_sign: {
-      type: DataTypes.BLOB,
+      type: DataTypes.TEXT,
       allowNull: true,
     },
     is_doctor: {
