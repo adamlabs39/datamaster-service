@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  faskesUuidRequired,
   nameRequired,
   statusRequired,
   titleInvalid,
@@ -8,13 +7,28 @@ import {
 
 export default class PegawaiValidation {
   static CREATE = z.object({
-    name: z.string().min(1, nameRequired).max(255),
-    nik: z.string().min(1, "NIK Required").max(255),
-    tipe: z.number().int(),
+    name: z
+      .string({ required_error: nameRequired })
+      .min(1, nameRequired)
+      .max(255),
+    nik: z
+      .string({ required_error: "NIK tidak boleh kosong" })
+      .min(1, "NIK Required")
+      .max(255),
+    tipe: z
+      .number({
+        required_error: "Tipe tidak boleh kosong",
+      })
+      .int(),
     title: z.string().max(25, titleInvalid).optional().nullable(),
-    tanggal_lahir: z.date("Tanggal Lahir Required"),
-    gender: z.string().min(1, "Gender Required").max(15),
-    status: z.boolean(statusRequired),
+    tanggal_lahir: z.date({
+      required_error: "Tanggal Lahir tidak boleh kosong",
+    }),
+    gender: z
+      .string({ required_error: "Gender tidak boleh kosong" })
+      .min(1, "Gender Required")
+      .max(15),
+    status: z.boolean({ required_error: statusRequired }),
   });
 
   static UPDATE = z.object({

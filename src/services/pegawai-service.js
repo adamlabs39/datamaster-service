@@ -1,6 +1,5 @@
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -14,11 +13,13 @@ import {
   messageErrorDelete,
   messageErrorEdit,
   messageErrorIdNotFound,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -26,6 +27,8 @@ import Utils from "../helpers/utils.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
+import Result from "../response/result.js";
+import { ZodError } from "zod";
 
 export default class PegawaiService {
   static async createPegawai(data) {
@@ -87,8 +90,12 @@ export default class PegawaiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllPegawai(page, pageSize) {
-    const result = await PegawaiRepository.getAllPegawai(page, pageSize);
+  static async getAllPegawai(name, page, pageSize) {
+    const result = await PegawaiRepository.getAllPegawai(
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
+    );
     return successResponse(messageSuccessShow, result.pegawaiList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -134,123 +141,78 @@ export default class PegawaiService {
   }
 
   // Import all Pegawai
-  static async importPegawai(filePath) {
-    let dataValid = [];
-    let error = [];
+  static async importPegawai(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const name = data[0].data[i][1];
+      const nik = data[0].data[i][2];
+      const tipe = data[0].data[i][3];
+      const title = data[0].data[i][4];
+      const tanggal_lahir = data[0].data[i][5];
+      const gender = data[0].data[i][6];
+      const status = data[0].data[i][7];
 
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const name = data[0].data[i][2];
-        const satu_sehat_id = data[0].data[i][3];
-        const nik = data[0].data[i][4];
-        const str = data[0].data[i][5];
-        const tanggal_lahir = data[0].data[i][6];
-        const gender = data[0].data[i][7];
-        const status = data[0].data[i][8];
-
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Pegawai Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!satu_sehat_id || satu_sehat_id == undefined) {
-          error.push(
-            "Satu Sehat ID Pegawai Pada Baris " + (no + 1) + " Kosong "
-          );
-          continue;
-        }
-        if (!nik || nik == undefined) {
-          error.push("NIK Pegawai Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!str || str == undefined) {
-          error.push("NIK Pegawai Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!tanggal_lahir || tanggal_lahir == undefined) {
-          error.push(
-            "Tanggal Lahir Pegawai  Pada Baris " + (no + 1) + " Kosong "
-          );
-          continue;
-        }
-        if (!gender || gender == undefined) {
-          error.push("Gender Pegawai  Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Lokasi Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
+      try {
+        const data = {
           name: name,
-          tanggal_lahir: tanggal_lahir,
-          satu_sehat_id: satu_sehat_id,
           nik: String(nik),
-          str: str,
+          tipe: tipe,
+          title: title,
+          tanggal_lahir: tanggal_lahir, // month - day - year
           gender: gender,
-          status: status,
-        });
-      }
-      // }
-
-      if (error.length > 0) {
-        return {
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
+          status: status != undefined ? status : true,
         };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
-    }
+        const resultParsing = parseData(data);
 
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const resultParsing = parseData(dataValid[i]);
-
-      const validationResult = ZodValidator.validate(
-        PegawaiValidation.CREATE,
-        resultParsing
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      let statusImport = [];
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await PegawaiRepository.addPegawai(dataValidZod[i]);
-        statusImport.push(
-          "Data baris ke-" + (i + 1) + " berhasil ditambahkan."
+        const validationResult = ZodValidator.validate(
+          PegawaiValidation.CREATE,
+          resultParsing
         );
-      }
 
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse(statusImport);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+        await PegawaiRepository.addPegawai({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
+      }
     }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async deletePegawai(uuid) {
@@ -264,7 +226,7 @@ export default class PegawaiService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await PegawaiRepository.deletePegawai(uuid);
+    await PegawaiRepository.deletePegawai(existingPegawai);
     return successResponse(messageSuccessDelete);
   }
 }

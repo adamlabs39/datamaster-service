@@ -2,26 +2,28 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import PegawaiService from "../services/pegawai-service.js";
+import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
 
 export default class PegawaiController {
   static async createPegawai(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-      const newPegawai = await PegawaiService.createPegawai(body);
-      res.status(201).json(newPegawai);
+      const result = await PegawaiService.createPegawai(body);
+      res.status(201).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
 
   static async updatePegawai(req, res, nextFunction) {
     try {
-      const updatedPegawai = await PegawaiService.updatePegawai(
+      const result = await PegawaiService.updatePegawai(
         req.params.uuid,
         req.body
       );
-      res.status(200).json(updatedPegawai);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -29,17 +31,12 @@ export default class PegawaiController {
 
   static async getAllPegawai(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const page = req.query.page;
+      const pageSize = req.query.limit;
+      const name = req.query.name;
 
-      if (query) {
-        const pegawaiList = await PegawaiService.searchPegawai(query, page, pageSize);
-        res.status(200).json(pegawaiList);
-      } else {
-        const pegawaiList = await PegawaiService.getAllPegawai(page, pageSize);
-        res.status(200).json(pegawaiList);
-      }
+      const result = await PegawaiService.getAllPegawai(name, page, pageSize);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -47,8 +44,8 @@ export default class PegawaiController {
 
   static async getPegawaiAktif(req, res, nextFunction) {
     try {
-      const pegawaiList = await PegawaiService.getAllPegawaiAktif();
-      res.status(200).json(pegawaiList);
+      const result = await PegawaiService.getAllPegawaiAktif();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -56,8 +53,8 @@ export default class PegawaiController {
 
   static async getPegawaiById(req, res, nextFunction) {
     try {
-      const pegawai = await PegawaiService.getPegawaiById(req.params.uuid);
-      res.status(200).json(pegawai);
+      const result = await PegawaiService.getPegawaiById(req.params.uuid);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -65,22 +62,19 @@ export default class PegawaiController {
 
   static async importPegawai(req, res, nextFunction) {
     try {
-      // Periksa apakah req.file ada dan memiliki path yang valid
       if (!req.file || !req.file.path) {
-        // Kembalikan pesan error jika file tidak ditemukan
-        throw new NotFoundException();
+        throw new NotFoundException(messageErrorFileNotFound);
       }
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
 
-      // Proses file dengan layanan
-      const result = await PegawaiService.importPegawai(req.file.path);
-
-      // Hapus file setelah proses selesai
+      const result = await PegawaiService.importPegawai(
+        faskes_uuid_dummy,
+        req.file.path
+      );
       await deleteFile(req.file.path);
-
-      // Kirim respons berhasil
       res.status(200).json(result);
     } catch (error) {
-      // Hapus file jika terjadi error
+      console.log(error);
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }
@@ -90,8 +84,8 @@ export default class PegawaiController {
 
   static async exportPegawai(req, res, nextFunction) {
     try {
-      const data = await PegawaiService.exportPegawai();
-      res.status(200).json(data);
+      const result = await PegawaiService.exportPegawai();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -99,8 +93,8 @@ export default class PegawaiController {
 
   static async deletePegawai(req, res, nextFunction) {
     try {
-      const pegawai = await PegawaiService.deletePegawai(req.params.uuid);
-      res.status(200).send(pegawai);
+      const result = await PegawaiService.deletePegawai(req.params.uuid);
+      res.status(200).send(result);
     } catch (error) {
       nextFunction(error);
     }

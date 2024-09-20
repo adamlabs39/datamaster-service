@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Pegawai from "../models/pegawai-model.js";
 
@@ -31,12 +31,16 @@ export default class PegawaiRepository {
     });
   }
 
-  static async getAllPegawai(page = 1, limit = 10) {
+  static async getAllPegawai(name = null, page = 1, limit = 10) {
+    let whereClause = { deletedAt: null };
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await Pegawai.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -77,32 +81,6 @@ export default class PegawaiRepository {
       );
     });
     return result;
-  }
-
-  static async searchPegawai(query, page, limit) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Pegawai.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      pegawaiList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async deletePegawai(pegawai) {
