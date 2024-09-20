@@ -1,7 +1,8 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import RoleService from "../services/role-service.js";
+import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
 
 export default class RoleController {
   static async createRole(req, res, nextFunction) {
@@ -11,7 +12,6 @@ export default class RoleController {
       const result = await RoleService.createRole(body);
       res.status(201).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -27,14 +27,13 @@ export default class RoleController {
 
   static async getAllRole(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
+      const page = req.query.page;
+      const pageSize = req.query.limit;
       const name = req.query.name;
 
       const result = await RoleService.getAllRole(name, page, pageSize);
       res.status(200).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -42,10 +41,13 @@ export default class RoleController {
   static async importRole(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(messageErrorFileNotFound, 404);
       }
-
-      const result = await RoleService.importRole(req.file.path);
+      // const faskesUuid = res.locals.jwtData.faskesUuid;
+      const result = await RoleService.importRole(
+        faskes_uuid_dummy,
+        req.file.path
+      );
       await deleteFile(req.file.path);
 
       res.status(200).json(result);

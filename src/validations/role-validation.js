@@ -19,7 +19,7 @@ export default class RoleValidation {
       .min(1, nameRequired)
       .max(255, nameMaxLength),
     status: z.boolean({ required_error: statusRequired }),
-    permissions: z.object({}).optional(),
+    permissions: z.record(z.any()).optional(),
   });
 
   static UPDATE = z.object({
@@ -30,6 +30,6 @@ export default class RoleValidation {
         invalid_type_error: statusRequired,
       })
       .optional(),
-    permissions: z.object({}).optional(),
+    permissions: z.record(z.any()).optional(),
   });
 }

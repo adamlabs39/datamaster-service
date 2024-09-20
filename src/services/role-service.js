@@ -8,11 +8,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -22,12 +24,12 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import RoleValidation from "../validations/role-validation.js";
 import RoleRepository from "../repositories/role-repository.js";
+import Result from "../response/result.js";
+import { ZodError } from "zod";
 
 export default class RoleService {
   static async createRole(data) {
-    console.log(data)
     const validationResult = ZodValidator.validate(RoleValidation.CREATE, data);
-    console.log("2")
 
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
@@ -73,7 +75,11 @@ export default class RoleService {
   }
 
   static async getAllRole(name, page, pageSize) {
-    const result = await RoleRepository.getAllRole(name, page, pageSize);
+    const result = await RoleRepository.getAllRole(
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
+    );
     return successResponse(messageSuccessShow, result.roleList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -91,8 +97,67 @@ export default class RoleService {
     return successResponse(messageSuccessExport, result);
   }
 
-  static async importRole(filePath) {
-    return "Ongoing..";
+  static async importRole(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
+
+    const fileBuffer = await fs.readFile(filePath);
+
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
+
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const permissions = data[0].data[i][3];
+      const status = data[0].data[i][4];
+      const jsonPermissions = JSON.parse(permissions);
+
+      try {
+        const validationResult = ZodValidator.validate(RoleValidation.CREATE, {
+          code: code,
+          name: name,
+          permissions: jsonPermissions,
+          status: status != undefined ? status : true,
+        });
+
+        await RoleRepository.addRole({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
+      }
+    }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async getRoleById(uuid) {
