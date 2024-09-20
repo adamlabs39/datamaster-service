@@ -1,7 +1,10 @@
+import BadRequestException from "../errors/bad_request-exception.js";
+import { messageErrorSave } from "../validations/message-validation-error.js";
+
 function parseDateString(dateString) {
   const date = new Date(dateString);
   if (isNaN(date.getTime())) {
-    throw new Error(`Invalid date format: ${dateString}`);
+    throw new BadRequestException(messageErrorSave, "Tanggal tidak valid");
   }
   return date;
 }
