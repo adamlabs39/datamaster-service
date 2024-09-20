@@ -1,6 +1,6 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
-import Voucher from "../models/Voucher-model.js";
+import Voucher from "../models/voucher-model.js";
 
 export default class VoucherRepository {
   static async addVoucher(data) {
@@ -10,12 +10,16 @@ export default class VoucherRepository {
     return result;
   }
 
-  static async getAllVoucher(page = 1, limit = 10) {
+  static async getAllVoucher(name = null, page = 1, limit = 10) {
+    let whereClause = { deletedAt: null };
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await Voucher.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -71,32 +75,6 @@ export default class VoucherRepository {
       );
     });
     return result;
-  }
-
-  static async searchVoucher(query, page, limit) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Voucher.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      voucherList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async deleteVoucher(voucher) {

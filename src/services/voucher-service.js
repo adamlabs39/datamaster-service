@@ -1,6 +1,5 @@
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -10,11 +9,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -23,6 +24,8 @@ import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
 import VoucherRepository from "../repositories/voucher-repository.js";
 import VoucherValidation from "../validations/voucher-validation.js";
+import { ZodError } from "zod";
+import Result from "../response/result.js";
 
 export default class VoucherService {
   static async createVoucher(data) {
@@ -35,7 +38,9 @@ export default class VoucherService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    const existingCodeVoucher = await VoucherRepository.findVoucherByCode(data.code);
+    const existingCodeVoucher = await VoucherRepository.findVoucherByCode(
+      data.code
+    );
     if (existingCodeVoucher) {
       throw new ConflictException();
     }
@@ -85,104 +90,87 @@ export default class VoucherService {
   }
 
   // Import all Voucher
-  static async importVoucher(filePath) {
-    let dataValid = [];
-    let error = [];
+  static async importVoucher(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const kode = data[0].data[i][2];
-        const name = data[0].data[i][3];
-        const SNOMED_uuid = data[0].data[i][4];
-        const ICD9_uuid = data[0].data[i][5];
-        const status = data[0].data[i][6];
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const qty = data[0].data[i][3];
+      const startDate = data[0].data[i][4];
+      const endDate = data[0].data[i][5];
+      const type = data[0].data[i][6];
+      const value = data[0].data[i][7];
+      const using = data[0].data[i][8];
+      const status = data[0].data[i][9];
 
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kode || kode == undefined) {
-          error.push("Kode Voucher Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Voucher Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Voucher Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
-          code: kode,
-          name: name,
-          snomed_uuid: SNOMED_uuid,
-          icd9_uuid: ICD9_uuid,
-          status: status,
-        });
-      }
-      // }
-
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
-    }
-
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        VoucherValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      let statusImport = [];
-
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        const result = await VoucherRepository.addVoucher(dataValidZod[i]);
-        if (!result) {
-          continue;
-        }
-        statusImport.push(
-          "Data baris ke-" + (i + 1) + " berhasil ditambahkan."
+      try {
+        const validationResult = ZodValidator.validate(
+          VoucherValidation.CREATE,
+          {
+            code: code,
+            name: name,
+            start_date: startDate,
+            end_date: endDate,
+            using: using ?? 0,
+            qty: qty,
+            type: type,
+            value: value,
+            status: status != undefined ? status : true,
+          }
         );
-      }
 
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse(statusImport);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+        await VoucherRepository.addVoucher({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
+      }
     }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
-  static async getAllVoucher(page, pageSize) {
-    const result = await VoucherRepository.getAllVoucher(page, pageSize);
+  static async getAllVoucher(name, page, pageSize) {
+    const result = await VoucherRepository.getAllVoucher(
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
+    );
     return successResponse(messageSuccessShow, result.voucherList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -207,15 +195,6 @@ export default class VoucherService {
     }
 
     return successResponse(messageSuccessShow, existingVoucher);
-  }
-
-  static async searchVoucher(query, page, pageSize) {
-    const result = await VoucherRepository.searchVoucher(query, page, pageSize);
-    return successResponse(messageSuccessShow, result.voucherList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async deleteVoucher(uuid) {
