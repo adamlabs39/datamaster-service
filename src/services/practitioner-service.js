@@ -27,62 +27,59 @@ import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
+import PractitionerPoliService from "./practitioner_poli-service.js";
+import db from "../configurations/database.js";
+import PegawaiService from "./pegawai-service.js";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
-    const {
-      name,
-      code_bpjs,
-      is_doctor,
-      status,
-      str,
-      sip,
-      pegawai_uuid,
-      code_antrian_dokter,
-    } = data;
+    return db.transaction(async (transaction) => {
+      const validationResult = ZodValidator.validate(
+        PractitionerValidation.CREATE_DOKTER,
+        data
+      );
 
-    // Validasi dan konversi tipe data
-    const validatedData = {
-      name,
-      code_bpjs,
-      is_doctor: is_doctor === "true",
-      status: status === "true",
-      str,
-      sip,
-      pegawai_uuid,
-      code_antrian_dokter,
-    };
+      if (validationResult.errors) {
+        throw new ValidationException({
+          message: messageErrorSave,
+          errors: validationResult.errors,
+        });
+      }
 
-    const validationResult = ZodValidator.validate(
-      PractitionerValidation.CREATE,
-      validatedData
-    );
+      const existingCodePractitioner =
+        await PractitionerRepository.findPractitionerByCodeBpjs(data.code_bpjs);
 
-    if (validationResult.errors) {
-      throw new ValidationException({
-        message: messageErrorSave,
-        errors: validationResult.errors,
-      });
-    }
+      if (existingCodePractitioner) {
+        throw new ConflictException();
+      }
 
-    const existingCodePractitioner =
-      await PractitionerRepository.findPractitionerByCodeBpjs(data.code_bpjs);
+      // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(pegawai.nik);
 
-    if (existingCodePractitioner) {
-      throw new ConflictException();
-    }
+      const { uuid: practitioner_uuid } =
+        await PractitionerRepository.addPractitioner(
+          {
+            ...data,
+            satu_sehat_id: null,
+          },
+          transaction
+        );
 
-    // const pegawai = PegawaiRepository.findPegawaiById(data.pegawai_uuid);
-    // if (!pegawai) {
-    //   throw new NotFoundException(messageErrorSave, messageErrorDataNotFound);
-    // }
+      const { status, faskes_uuid, practitioner_poli } = data;
+      const practitionerPoli = practitioner_poli.map((pPoli) => ({
+        ...pPoli,
+        practitioner_uuid,
+        faskes_uuid,
+        status,
+      }));
 
-    // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(pegawai.nik);
-    await PractitionerRepository.addPractitioner({
-      ...data,
-      satu_sehat_id: null,
+      await Promise.all([
+        ...practitionerPoli.map((pPoli) =>
+          PractitionerPoliService.createPractitionerPoli(pPoli, transaction)
+        ),
+      ]);
+
+      return successResponse(messageSuccessSave);
     });
-    return successResponse(messageSuccessSave);
   }
 
   static async updatePractitioner(uuid, data) {
@@ -124,18 +121,94 @@ export default class PractitionerService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllPractitioner(name, page, pageSize) {
-    const result = await PractitionerRepository.getAllPractitioner(
-      name,
+  static async getAllPractitioner(
+    name,
+    doctor = false,
+    non_doctor = false,
+    page,
+    pageSize
+  ) {
+    const resultPractitioner =
+      await PractitionerRepository.getAllPractitioner();
+
+    const practitionerList =
+      Utils.convertSequelizeResultToSnakeCase(resultPractitioner);
+    const practitionerUuids = practitionerList.map(
+      (practitioner) => practitioner.uuid
+    );
+
+    const practitionerPoli =
+      await PractitionerPoliService.getAllPractitionerPoliByPractitionerUuids(
+        practitionerUuids
+      );
+
+    const result = await Promise.all(
+      practitionerList.map(async (practitioner) => {
+        const relatedPoli = await this.mapPoli(
+          practitionerPoli.filter(
+            (poli) => poli.practitioner_uuid === practitioner.uuid
+          )
+        );
+
+        const relatedPegawai = await PegawaiService.getPegawaiByUuid(
+          practitioner.pegawai_uuid
+        );
+
+        return {
+          ...practitioner,
+          practitioner_poli: relatedPoli.length > 0 ? relatedPoli : null,
+          detail_pegawai: relatedPegawai ?? null,
+        };
+      })
+    );
+
+    let filteredResult = name
+      ? result.filter((practitioner) =>
+          practitioner.detail_pegawai?.name
+            .toLowerCase()
+            .includes(name.toLowerCase())
+        )
+      : result;
+
+    if (doctor && !non_doctor) {
+      filteredResult = filteredResult.filter(
+        (practitioner) => practitioner.is_doctor
+      );
+    } else if (non_doctor && !doctor) {
+      filteredResult = filteredResult.filter(
+        (practitioner) => !practitioner.is_doctor
+      );
+    }
+
+    const { paginatedResult, paginationInfo } = this.paginateResults(
+      filteredResult,
       parseInt(page) || 1,
       parseInt(pageSize) || 10
     );
-    return successResponse(messageSuccessShow, result.practitionerList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
+
+    return Result.responseWithPaginate(
+      messageSuccessShow,
+      paginationInfo,
+      paginatedResult
+    );
   }
+
+  static paginateResults(result, page, pageSize) {
+    const totalItems = result.length;
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = page * pageSize;
+    const paginatedResult = result.slice(startIndex, endIndex);
+    const paginationInfo = { page, page_size: pageSize, total: totalItems };
+
+    return { paginatedResult, paginationInfo };
+  }
+
+  static mapPoli = (poli) => {
+    return poli.map((p) => ({
+      practitioner_uuid: p.uuid,
+      lokasi_uuid: p.lokasi_uuid,
+    }));
+  };
 
   static async exportPractitioner() {
     const result = await PractitionerRepository.exportPractitioner();

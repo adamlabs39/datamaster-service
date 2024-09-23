@@ -108,6 +108,11 @@ export default class PegawaiService {
     return successResponse(messageSuccessShow, result);
   }
 
+  static async getPegawaiByUuid(uuid) {
+    const result = await PegawaiRepository.findPegawaiByUuid(uuid);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getPegawaiById(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {

@@ -1,4 +1,4 @@
-import { nullable, z } from "zod";
+import { z } from "zod";
 import {
   codeBpjsInvalid,
   sipRequired,
@@ -6,7 +6,7 @@ import {
 } from "./message-validation-error.js";
 
 export default class PractitionerValidation {
-  static CREATE = z.object({
+  static CREATE_DOKTER = z.object({
     pegawai_uuid: z
       .string({ required_error: "Pegawai uuid tidak boleh kosong" })
       .min(1, "Pegawai Required")
@@ -25,6 +25,14 @@ export default class PractitionerValidation {
       .string({ required_error: "Code antrian dokter tidak boleh kosong" })
       .min(1)
       .max(15),
+    practitioner_poli: z.array(
+      z.object({
+        lokasi_uuid: z
+          .string({ required_error: "location_uuid tidak boleh kosong" })
+          .uuid(),
+        name: z.string().min(1).max(255).nullable().optional(),
+      })
+    ),
     status: z.boolean({ required_error: statusRequired }),
   });
 

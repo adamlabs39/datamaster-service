@@ -1,13 +1,10 @@
-import { Sequelize } from "sequelize";
+import { Op, Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import PractitionerPoli from "../models/practitioner_poli-model.js";
 
 export default class PractitionerPoliRepository {
-  static async addPractitionerPoli(data) {
-    const result = await db.transaction(async (tr) => {
-      return await PractitionerPoli.create(data, { transaction: tr });
-    });
-    return result;
+  static async addPractitionerPoli(data, transaction) {
+    return await PractitionerPoli.create(data, { transaction });
   }
 
   static async getAllPractitionerPoli(page = 1, limit = 10) {
@@ -36,7 +33,22 @@ export default class PractitionerPoliRepository {
   static async findPractitionerPoliById(uuid) {
     return await PractitionerPoli.findOne({ where: { uuid } });
   }
-  
+
+  static async getPractitionerPoliNameByUuid(uuid) {
+    return await PractitionerPoli.findOne({
+      where: { uuid },
+    });
+  }
+
+  static async getAllPractitionerPoliByPractitionerUuids(uuids) {
+    return await PractitionerPoli.findAll({
+      where: {
+        deletedAt: null,
+        practitioner_uuid: { [Op.in]: uuids },
+      },
+    });
+  }
+
   static async exportPractitionerPoli() {
     return await PractitionerPoli.findAll({
       where: {

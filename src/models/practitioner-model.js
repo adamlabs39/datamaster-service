@@ -28,7 +28,7 @@ const Practitioner = db.define(
     },
     sip: {
       type: DataTypes.STRING(255),
-      allowNull: false,
+      allowNull: true,
     },
     str: {
       type: DataTypes.STRING(255),
@@ -37,7 +37,7 @@ const Practitioner = db.define(
     code_bpjs: {
       type: DataTypes.STRING(255),
       unique: true,
-      allowNull: false,
+      allowNull: true,
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
@@ -49,12 +49,12 @@ const Practitioner = db.define(
     },
     is_doctor: {
       type: DataTypes.BOOLEAN,
-      allowNull: true,
+      allowNull: false,
       defaultValue: false,
     },
     code_antrian_dokter: {
       type: DataTypes.STRING(15),
-      allowNull: false,
+      allowNull: true,
     },
     status: {
       type: DataTypes.BOOLEAN,

@@ -12,10 +12,16 @@ export default class PractitionerController {
         ...req.body,
         faskes_uuid: faskes_uuid_dummy,
       };
-      const result = await PractitionerService.createPractitioner(body);
 
-      res.status(201).json(result);
+      if (body.is_doctor) {
+        const result = await PractitionerService.createPractitioner(body);
+        res.status(201).json(result);
+      } else {
+        const result = await PractitionerService.createPractitioner(body);
+        res.status(201).json(result);
+      }
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
@@ -38,14 +44,19 @@ export default class PractitionerController {
       const page = req.query.page;
       const pageSize = req.query.limit;
       const name = req.query.name;
+      const doctor = req.query.doctor;
+      const non_doctor = req.query.non_doctor;
 
       const result = await PractitionerService.getAllPractitioner(
         name,
+        doctor,
+        non_doctor,
         page,
         pageSize
       );
       res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }

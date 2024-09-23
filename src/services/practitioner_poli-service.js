@@ -25,22 +25,27 @@ import PractitionerPoliValidation from "../validations/practitioner_poli-validat
 import PractitionerPoliRepository from "../repositories/practitioner_poli-repository.js";
 
 export default class PractitionerPoliService {
-  static async createPractitionerPoli(data) {
-    const validationResult = ZodValidator.validate(
-      PractitionerPoliValidation.CREATE,
-      data
+  static async createPractitionerPoli(data, transaction) {
+    // const validationResult = ZodValidator.validate(
+    //   PractitionerPoliValidation.CREATE,
+    //   data
+    // );
+
+    // if (validationResult.errors) {
+    //   throw new ValidationException({
+    //     message: messageErrorSave,
+    //     errors: validationResult.errors,
+    //   });
+    // }
+
+    // // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(pegawai.nik);
+    // await PractitionerPoliRepository.addPractitionerPoli(data);
+    // return successResponse(messageSuccessSave);
+
+    return await PractitionerPoliRepository.addPractitionerPoli(
+      data,
+      transaction
     );
-
-    if (validationResult.errors) {
-      throw new ValidationException({
-        message: messageErrorSave,
-        errors: validationResult.errors,
-      });
-    }
-
-    // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(pegawai.nik);
-    await PractitionerPoliRepository.addPractitionerPoli(data);
-    return successResponse(messageSuccessSave);
   }
 
   static async updatePractitionerPoli(uuid, data) {
@@ -84,6 +89,15 @@ export default class PractitionerPoliService {
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
     });
+  }
+
+  static async getAllPractitionerPoliByPractitionerUuids(uuids) {
+    const result =
+      await PractitionerPoliRepository.getAllPractitionerPoliByPractitionerUuids(
+        uuids
+      );
+
+    return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
   static async exportPractitionerPoli() {
@@ -260,6 +274,12 @@ export default class PractitionerPoliService {
     const practitionerPoli =
       await PractitionerPoliRepository.findPractitionerPoliById(uuid);
     return successResponse(messageSuccessShow, practitionerPoli);
+  }
+
+  static async getPractitionerPoliNameByUuid(uuid) {
+    const result =
+      await PractitionerPoliRepository.getPractitionerPoliNameByUuid(uuid);
+    return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
   static async searchPractitionerPoli(query, page, pageSize) {

@@ -3,38 +3,20 @@ import db from "../configurations/database.js";
 import Practitioner from "../models/practitioner-model.js";
 
 export default class PractitionerRepository {
-  static async addPractitioner(data) {
-    const result = await db.transaction(async (tr) => {
-      return await Practitioner.create(data, { transaction: tr });
-    });
-    return result;
+  static async addPractitioner(data, transaction) {
+    return await Practitioner.create(data, { transaction });
   }
 
-  static async getAllPractitioner(name = null, page = 1, limit = 10) {
+  static async getAllPractitioner(name = null) {
     let whereClause = { deletedAt: null };
     if (name) {
       whereClause.name = {
         [Op.iLike]: `%${name}%`,
       };
     }
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Practitioner.findAndCountAll({
+    return await Practitioner.findAll({
       where: whereClause,
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
     });
-
-    return {
-      totalItems: count,
-      practitionerList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async findPractitionerById(uuid) {
