@@ -100,6 +100,15 @@ export default class PractitionerPoliService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getAllPractitionerPoliByPractitionerUuid(uuid) {
+    const result =
+      await PractitionerPoliRepository.getAllPractitionerPoliByPractitionerUuid(
+        uuid
+      );
+
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async exportPractitionerPoli() {
     const result = await PractitionerPoliRepository.exportPractitionerPoli();
     return successResponse(messageSuccessExport, result);

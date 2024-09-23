@@ -35,6 +35,15 @@ export default class PractitionerValidation {
     ),
     status: z.boolean({ required_error: statusRequired }),
   });
+  static CREATE_NON_DOKTER = z.object({
+    pegawai_uuid: z
+      .string({ required_error: "Pegawai uuid tidak boleh kosong" })
+      .min(1, "Pegawai Required")
+      .uuid(),
+    str: z.string().min(1, "STR Required").max(255).nullable().optional(),
+    is_doctor: z.boolean({ required_error: "Is doctor tidak boleh kosong" }),
+    status: z.boolean({ required_error: statusRequired }),
+  });
 
   static UPDATE = z.object({
     code_bpjs: z.string().max(255, codeBpjsInvalid).optional(),

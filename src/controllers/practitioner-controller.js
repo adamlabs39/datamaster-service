@@ -17,7 +17,9 @@ export default class PractitionerController {
         const result = await PractitionerService.createPractitioner(body);
         res.status(201).json(result);
       } else {
-        const result = await PractitionerService.createPractitioner(body);
+        const result = await PractitionerService.createPractitionerNonDoctor(
+          body
+        );
         res.status(201).json(result);
       }
     } catch (error) {
@@ -108,6 +110,7 @@ export default class PractitionerController {
       );
       res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }

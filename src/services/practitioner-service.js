@@ -82,6 +82,24 @@ export default class PractitionerService {
     });
   }
 
+  static async createPractitionerNonDoctor(data) {
+    return db.transaction(async (transaction) => {
+      const validationResult = ZodValidator.validate(
+        PractitionerValidation.CREATE_NON_DOKTER,
+        data
+      );
+
+      if (validationResult.errors) {
+        throw new ValidationException({
+          message: messageErrorSave,
+          errors: validationResult.errors,
+        });
+      }
+      await PractitionerRepository.addPractitioner(data, transaction);
+      return successResponse(messageSuccessSave);
+    });
+  }
+
   static async updatePractitioner(uuid, data) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
@@ -303,7 +321,23 @@ export default class PractitionerService {
     const practitioner = await PractitionerRepository.findPractitionerById(
       uuid
     );
-    return successResponse(messageSuccessShow, practitioner);
+    if (!practitioner) {
+      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+    const detailPegawai = await PegawaiService.getPegawaiByUuid(
+      practitioner.pegawai_uuid
+    );
+    const practitionerPoli =
+      await PractitionerPoliService.getAllPractitionerPoliByPractitionerUuid(
+        uuid
+      );
+    const result = {
+      ...Utils.convertSequelizeResultToSnakeCase(practitioner),
+      detail_pegawai: detailPegawai,
+      practitioner_poli: practitionerPoli,
+    };
+
+    return Result.responseMessagePayload(messageSuccessShow, result);
   }
 
   static async deletePractitioner(uuid) {

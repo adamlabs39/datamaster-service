@@ -48,6 +48,15 @@ export default class PractitionerPoliRepository {
       },
     });
   }
+  static async getAllPractitionerPoliByPractitionerUuid(uuid) {
+    return await PractitionerPoli.findAll({
+      where: {
+        deletedAt: null,
+        practitioner_uuid: uuid,
+      },
+      attributes: ["uuid", "lokasi_uuid"],
+    });
+  }
 
   static async exportPractitionerPoli() {
     return await PractitionerPoli.findAll({
