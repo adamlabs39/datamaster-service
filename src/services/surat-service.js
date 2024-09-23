@@ -2,7 +2,6 @@ import SuratRepository from "../repositories/surat-repository.js";
 import SuratValidation from "../validations/surat-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -11,11 +10,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -23,6 +24,8 @@ import ConflictException from "../errors/conflict-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import Result from "../response/result.js";
+import { ZodError } from "zod";
 
 export default class SuratService {
   static async createSurat(data) {
@@ -79,8 +82,12 @@ export default class SuratService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllSurat(page, pageSize) {
-    const result = await SuratRepository.getAllSurat(page, pageSize);
+  static async getAllSurat(name, page, pageSize) {
+    const result = await SuratRepository.getAllSurat(
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
+    );
     return successResponse(messageSuccessShow, result.suratList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -98,109 +105,66 @@ export default class SuratService {
     return successResponse(messageSuccessExport, result);
   }
 
-  // Import all Surat
-  static async importSurat(filePath) {
-    let dataValid = [];
-    let error = [];
+  static async importSurat(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const isiSurat = data[0].data[i][3];
+      const status = data[0].data[i][4];
 
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const kode = data[0].data[i][2];
-        const name = data[0].data[i][3];
-        const kategori_surat = data[0].data[i][4];
-        const isi_surat = data[0].data[i][5];
-        const organization_uuid = data[0].data[i][6];
-        const status = data[0].data[i][7];
-
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kode || kode == undefined) {
-          error.push("Kode Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kategori_surat || kategori_surat == undefined) {
-          error.push("Kategori Surat Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!isi_surat || isi_surat == undefined) {
-          error.push("Isi Surat Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!organization_uuid || organization_uuid == undefined) {
-          error.push("Organization UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Lokasi Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
-          code: kode,
+      try {
+        const validationResult = ZodValidator.validate(SuratValidation.CREATE, {
+          code: code,
           name: name,
-          kategori_surat: kategori_surat,
-          isi_surat: isi_surat,
-          organization_uuid: organization_uuid,
-          status: status,
+          isi_surat: isiSurat,
+          status: status != undefined ? status : true,
         });
-      }
-      // }
 
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
+        await SuratRepository.addSurat({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
       }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
     }
 
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        SuratValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await SuratRepository.addSurat(dataValidZod[i]);
-      }
-
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse("Data berhasil diimport!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async getSuratById(uuid) {
@@ -216,15 +180,6 @@ export default class SuratService {
 
     const surat = await SuratRepository.findSurat(uuid);
     return successResponse(messageSuccessShow, surat);
-  }
-
-  static async searchSurat(query, page, pageSize) {
-    const result = await SuratRepository.searchSurat(query, page, pageSize);
-    return successResponse(messageSuccessShow, result.suratList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async deleteSurat(uuid) {

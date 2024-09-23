@@ -2,14 +2,15 @@ import SuratService from "../services/surat-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
 
 export default class SuratController {
   static async createSurat(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-      const newSurat = await SuratService.createSurat(body);
-      res.status(201).json(newSurat);
+      const result = await SuratService.createSurat(body);
+      res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -17,11 +18,8 @@ export default class SuratController {
 
   static async updateSurat(req, res, nextFunction) {
     try {
-      const updatedSurat = await SuratService.updateSurat(
-        req.params.uuid,
-        req.body
-      );
-      res.status(200).json(updatedSurat);
+      const result = await SuratService.updateSurat(req.params.uuid, req.body);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -29,17 +27,12 @@ export default class SuratController {
 
   static async getAllSurat(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const page = req.query.page;
+      const pageSize = req.query.limit;
+      const name = req.query.name;
 
-      if (query) {
-        const suratList = await SuratService.searchSurat(query, page, pageSize);
-        res.status(200).json(suratList);
-      } else {
-        const suratList = await SuratService.getAllSurat(page, pageSize);
-        res.status(200).json(suratList);
-      }
+      const result = await SuratService.getAllSurat(name, page, pageSize);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -47,8 +40,8 @@ export default class SuratController {
 
   static async getAllSuratAktif(req, res, nextFunction) {
     try {
-      const suratList = await SuratService.getAllSuratAktif();
-      res.status(200).json(suratList);
+      const result = await SuratService.getAllSuratAktif();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -56,26 +49,26 @@ export default class SuratController {
   static async importSurat(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        // Kembalikan pesan error jika file tidak ditemukan
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(messageErrorFileNotFound, 404);
       }
-      const result = await SuratService.importSurat(req.file.path);
+      const result = await SuratService.importSurat(
+        faskes_uuid_dummy,
+        req.file.path
+      );
       await deleteFile(req.file.path);
-
       res.status(200).json(result);
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }
-      // console.log(req);
       nextFunction(error);
     }
   }
 
   static async exportSurat(req, res, nextFunction) {
     try {
-      const data = await SuratService.exportSurat();
-      res.status(200).json(data);
+      const result = await SuratService.exportSurat();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -83,8 +76,8 @@ export default class SuratController {
 
   static async getSuratById(req, res, nextFunction) {
     try {
-      const surat = await SuratService.getSuratById(req.params.uuid);
-      res.status(200).json(surat);
+      const result = await SuratService.getSuratById(req.params.uuid);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -92,8 +85,8 @@ export default class SuratController {
 
   static async deleteSurat(req, res, nextFunction) {
     try {
-      const surat = await SuratService.deleteSurat(req.params.uuid);
-      res.status(200).send(surat);
+      const result = await SuratService.deleteSurat(req.params.uuid);
+      res.status(200).send(result);
     } catch (error) {
       nextFunction(error);
     }

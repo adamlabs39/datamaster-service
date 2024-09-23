@@ -1,8 +1,6 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Surat from "../models/surat-model.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import ConflictException from "../errors/conflict-exception.js";
 
 export default class SuratRepository {
   static async addSurat(data) {
@@ -16,12 +14,16 @@ export default class SuratRepository {
     return await Surat.findOne({ where: { code: code } });
   }
 
-  static async getAllSurat(page = 1, limit = 10) {
+  static async getAllSurat(name = null, page = 1, limit = 10) {
+    let whereClause = {};
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await Surat.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -64,32 +66,6 @@ export default class SuratRepository {
     });
 
     return result;
-  }
-
-  static async searchSurat(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Surat.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      suratList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async exportSurat() {
