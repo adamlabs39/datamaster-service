@@ -7,36 +7,36 @@ const upload = multer({ dest: "src/uploads/" });
 
 // Tarif
 nameTarifKomponenRouter.post(
-  "/name_tarif_komponen",
+  "/komponen-tarif",
   NameTarifKomponenController.createNameTarifKomponen
 );
 nameTarifKomponenRouter.put(
-  "/name_tarif_komponen/:uuid",
+  "/komponen-tarif/:uuid",
   NameTarifKomponenController.updateNameTarifKomponen
 );
 nameTarifKomponenRouter.get(
-  "/name_tarif_komponen",
+  "/komponen-tarif",
   NameTarifKomponenController.getAllNameTarifKomponen
 );
 nameTarifKomponenRouter.get(
-  "/name_tarif_komponen/export",
+  "/komponen-tarif/export",
   NameTarifKomponenController.exportNameTarifKomponen
 );
 nameTarifKomponenRouter.post(
-  "/name_tarif_komponen/import",
+  "/komponen-tarif/import",
   upload.single("file"),
   NameTarifKomponenController.importNameTarifKomponen
 );
 nameTarifKomponenRouter.get(
-  "/name_tarif_komponen/aktif",
+  "/komponen-tarif/aktif",
   NameTarifKomponenController.getAllNameTarifKomponenAktif
 );
 nameTarifKomponenRouter.get(
-  "/name_tarif_komponen/:uuid",
+  "/komponen-tarif/:uuid",
   NameTarifKomponenController.getNameTarifKomponenById
 );
 nameTarifKomponenRouter.delete(
-  "/name_tarif_komponen/:uuid",
+  "/komponen-tarif/:uuid",
   NameTarifKomponenController.deleteNameTarifKomponen
 );
 

@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op, Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
 
@@ -10,7 +10,13 @@ export default class NameTarifKomponenRepository {
     return result;
   }
 
-  static async getAllNameTarifKomponen(page = 1, limit = 10) {
+  static async getAllNameTarifKomponen(name = null, page = 1, limit = 10) {
+    let whereClause = { deletedAt: null };
+    if (name) {
+      whereClause.name = {
+        [Op.iLike]: `%${name}%`,
+      };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await NameTarifKomponen.findAndCountAll({
       where: {
@@ -69,32 +75,6 @@ export default class NameTarifKomponenRepository {
     });
 
     return result;
-  }
-
-  static async searchNameTarifKomponen(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await NameTarifKomponen.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      nameTarifKomponenList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async exportNameTarifKomponen() {

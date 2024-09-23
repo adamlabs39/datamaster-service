@@ -9,11 +9,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -23,6 +25,8 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import NameTarifKomponenValidation from "../validations/name_tarif_komponen-validation.js";
 import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-repository.js";
+import Result from "../response/result.js";
+import { ZodError } from "zod";
 
 export default class NameTarifKomponenService {
   static async createNameTarifKomponen(data) {
@@ -85,10 +89,11 @@ export default class NameTarifKomponenService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllNameTarifKomponen(page, pageSize) {
+  static async getAllNameTarifKomponen(name, page, pageSize) {
     const result = await NameTarifKomponenRepository.getAllNameTarifKomponen(
-      page,
-      pageSize
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
     );
     return successResponse(messageSuccessShow, result.nameTarifKomponenList, {
       page: result.paginationInfo.currentPage,
@@ -129,21 +134,66 @@ export default class NameTarifKomponenService {
     const result = await NameTarifKomponenRepository.exportNameTarifKomponen();
     return successResponse(messageSuccessExport, result);
   }
+  static async importNameTarifKomponen(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-  static async importNameTarifKomponen(filePath) {
-    return successResponse("Ongoing...");
-  }
+    const fileBuffer = await fs.readFile(filePath);
 
-  static async searchNameTarifKomponen(query, page, pageSize) {
-    const result = await NameTarifKomponenRepository.searchNameTarifKomponen(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.nameTarifKomponenList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
+
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const status = data[0].data[i][3];
+
+      try {
+        const validationResult = ZodValidator.validate(
+          NameTarifKomponenValidation.CREATE,
+          {
+            code: code,
+            name: name,
+            status: status != undefined ? status : true,
+          }
+        );
+
+        await NameTarifKomponenRepository.addNameTarifKomponen({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
+      }
+    }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
     });
   }
 

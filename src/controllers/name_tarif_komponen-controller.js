@@ -2,15 +2,17 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import NameTarifKomponenService from "../services/name_tarif_komponen-service.js";
+import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
 
 export default class NameTarifKomponenController {
   static async createNameTarifKomponen(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-      const newNameTarifKomponen =
-        await NameTarifKomponenService.createNameTarifKomponen(body);
-      res.status(201).json(newNameTarifKomponen);
+      const result = await NameTarifKomponenService.createNameTarifKomponen(
+        body
+      );
+      res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -18,12 +20,11 @@ export default class NameTarifKomponenController {
 
   static async updateNameTarifKomponen(req, res, nextFunction) {
     try {
-      const updatedNameTarifKomponen =
-        await NameTarifKomponenService.updateNameTarifKomponen(
-          req.params.uuid,
-          req.body
-        );
-      res.status(200).json(updatedNameTarifKomponen);
+      const result = await NameTarifKomponenService.updateNameTarifKomponen(
+        req.params.uuid,
+        req.body
+      );
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -31,26 +32,16 @@ export default class NameTarifKomponenController {
 
   static async getAllNameTarifKomponen(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const page = req.query.page;
+      const pageSize = req.query.limit;
+      const name = req.query.name;
 
-      if (query) {
-        const nameTarifKomponenList =
-          await NameTarifKomponenService.searchNameTarifKomponen(
-            query,
-            page,
-            pageSize
-          );
-        res.status(200).json(nameTarifKomponenList);
-      } else {
-        const nameTarifKomponenList =
-          await NameTarifKomponenService.getAllNameTarifKomponen(
-            page,
-            pageSize
-          );
-        res.status(200).json(nameTarifKomponenList);
-      }
+      const result = await NameTarifKomponenService.getAllNameTarifKomponen(
+        name,
+        page,
+        pageSize
+      );
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -58,9 +49,9 @@ export default class NameTarifKomponenController {
 
   static async getAllNameTarifKomponenAktif(req, res, nextFunction) {
     try {
-      const nameTarifKomponenList =
+      const result =
         await NameTarifKomponenService.getAllNameTarifKomponenAktif();
-      res.status(200).json(nameTarifKomponenList);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -69,9 +60,10 @@ export default class NameTarifKomponenController {
   static async importNameTarifKomponen(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(messageErrorFileNotFound, 404);
       }
       const result = await NameTarifKomponenService.importNameTarifKomponen(
+        faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);
@@ -87,8 +79,8 @@ export default class NameTarifKomponenController {
 
   static async exportNameTarifKomponen(req, res, nextFunction) {
     try {
-      const data = await NameTarifKomponenService.exportNameTarifKomponen();
-      res.status(200).json(data);
+      const result = await NameTarifKomponenService.exportNameTarifKomponen();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -96,11 +88,10 @@ export default class NameTarifKomponenController {
 
   static async getNameTarifKomponenById(req, res, nextFunction) {
     try {
-      const NameTarifKomponen =
-        await NameTarifKomponenService.getNameTarifKomponenById(
-          req.params.uuid
-        );
-      res.status(200).json(NameTarifKomponen);
+      const result = await NameTarifKomponenService.getNameTarifKomponenById(
+        req.params.uuid
+      );
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -108,9 +99,10 @@ export default class NameTarifKomponenController {
 
   static async deleteNameTarifKomponen(req, res, nextFunction) {
     try {
-      const nameTarifKomponen =
-        await NameTarifKomponenService.deleteNameTarifKomponen(req.params.uuid);
-      res.status(200).json(nameTarifKomponen);
+      const result = await NameTarifKomponenService.deleteNameTarifKomponen(
+        req.params.uuid
+      );
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
