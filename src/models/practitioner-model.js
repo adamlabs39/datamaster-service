@@ -32,7 +32,7 @@ const Practitioner = db.define(
     },
     str: {
       type: DataTypes.STRING(255),
-      allowNull: false,
+      allowNull: true,
     },
     code_bpjs: {
       type: DataTypes.STRING(255),
@@ -41,10 +41,6 @@ const Practitioner = db.define(
     },
     satu_sehat_id: {
       type: DataTypes.STRING(255),
-      allowNull: true,
-    },
-    file_sign: {
-      type: DataTypes.TEXT,
       allowNull: true,
     },
     is_doctor: {

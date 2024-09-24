@@ -16,10 +16,6 @@ export default class PractitionerValidation {
       .max(255, codeBpjsInvalid),
     sip: z.string().min(1, sipRequired).max(255).nullable().optional(),
     str: z.string().min(1, "STR Required").max(255).nullable().optional(),
-    file_sign: z
-      .string({ required_error: "File sign tidak boleh kosong" })
-      .nullable()
-      .optional(),
     is_doctor: z.boolean({ required_error: "Is doctor tidak boleh kosong" }),
     code_antrian_dokter: z
       .string({ required_error: "Code antrian dokter tidak boleh kosong" })
@@ -45,22 +41,36 @@ export default class PractitionerValidation {
     status: z.boolean({ required_error: statusRequired }),
   });
 
-  static UPDATE = z.object({
-    code_bpjs: z.string().max(255, codeBpjsInvalid).optional(),
-    pegawai_uuid: z.string().min(1, "Pegawai Required").uuid().optional(),
-    sip: z.string().min(1, sipRequired).max(255).optional(),
-    str: z.string().min(1, "STR Required").max(255).optional(),
-    file_sign: z
-      .string({ required_error: "File sign tidak boleh kosong" })
-      .nullable()
+  static UPDATE_DOKTER = z.object({
+    pegawai_uuid: z
+      .string({ required_error: "Pegawai uuid tidak boleh kosong" })
+      .min(1, "Pegawai Required")
+      .uuid()
       .optional(),
+    code_bpjs: z
+      .string({ required_error: "Code BPJS tidak boleh kosong" })
+      .max(255, codeBpjsInvalid)
+      .optional(),
+    sip: z.string().min(1, sipRequired).max(255).nullable().optional(),
+    str: z.string().min(1, "STR Required").max(255).nullable().optional(),
     is_doctor: z
-      .boolean({ required_error: "is doctor tidak boleh kosong" })
+      .boolean({ required_error: "Is doctor tidak boleh kosong" })
       .optional(),
     code_antrian_dokter: z
       .string({ required_error: "Code antrian dokter tidak boleh kosong" })
       .min(1)
-      .max(15),
-    status: z.boolean(statusRequired).optional(),
+      .max(15)
+      .optional(),
+    practitioner_poli: z
+      .array(
+        z.object({
+          lokasi_uuid: z
+            .string({ required_error: "location_uuid tidak boleh kosong" })
+            .uuid(),
+          name: z.string().min(1).max(255).nullable().optional(),
+        })
+      )
+      .optional(),
+    status: z.boolean({ required_error: statusRequired }).optional(),
   });
 }

@@ -30,6 +30,7 @@ import { ZodError } from "zod";
 import PractitionerPoliService from "./practitioner_poli-service.js";
 import db from "../configurations/database.js";
 import PegawaiService from "./pegawai-service.js";
+import LokasiService from "./lokasi-service.js";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
@@ -107,7 +108,7 @@ export default class PractitionerService {
     }
 
     const validationResult = ZodValidator.validate(
-      PractitionerValidation.UPDATE,
+      PractitionerValidation.UPDATE_DOKTER,
       data
     );
 
@@ -160,12 +161,16 @@ export default class PractitionerService {
         practitionerUuids
       );
 
+    const lokasiUuids = practitionerPoli.map((poli) => poli.lokasi_uuid);
+    const lokasi = await LokasiService.getLokasiNameByUuids(lokasiUuids);
+
     const result = await Promise.all(
       practitionerList.map(async (practitioner) => {
         const relatedPoli = await this.mapPoli(
           practitionerPoli.filter(
             (poli) => poli.practitioner_uuid === practitioner.uuid
-          )
+          ),
+          lokasi
         );
 
         const relatedPegawai = await PegawaiService.getPegawaiByUuid(
@@ -211,6 +216,17 @@ export default class PractitionerService {
     );
   }
 
+  static mapPoli = (poli, lokasi) => {
+    return poli.map((p) => {
+      const lokasiInfo = lokasi.find((l) => l.uuid === p.lokasi_uuid);
+      return {
+        practitioner_uuid: p.uuid,
+        lokasi_uuid: p.lokasi_uuid,
+        lokasi_name: lokasiInfo ? lokasiInfo.name : null,
+      };
+    });
+  };
+
   static paginateResults(result, page, pageSize) {
     const totalItems = result.length;
     const startIndex = (page - 1) * pageSize;
@@ -220,13 +236,6 @@ export default class PractitionerService {
 
     return { paginatedResult, paginationInfo };
   }
-
-  static mapPoli = (poli) => {
-    return poli.map((p) => ({
-      practitioner_uuid: p.uuid,
-      lokasi_uuid: p.lokasi_uuid,
-    }));
-  };
 
   static async exportPractitioner() {
     const result = await PractitionerRepository.exportPractitioner();

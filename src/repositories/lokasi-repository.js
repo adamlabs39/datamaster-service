@@ -39,6 +39,20 @@ export default class LokasiRepository {
     };
   }
 
+  static async getAllLokasiByUuids(uuids) {
+    return await Lokasi.findAll({
+      where: {
+        deletedAt: null,
+        uuid: { [Op.in]: uuids },
+      },
+      attributes: ["uuid", "name"],
+    });
+  }
+
+  static async getLokasiNameByUuid(uuid) {
+    return await Lokasi.findOne({ where: { uuid }, attributes: ["name"] });
+  }
+
   static async findLokasiByCode(code) {
     return await Lokasi.findOne({ where: { code } });
   }

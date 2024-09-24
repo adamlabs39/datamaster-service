@@ -118,6 +118,11 @@ export default class LokasiService {
     return successResponse(messageSuccessShow, result);
   }
 
+  static async getLokasiNameByUuids(uuids) {
+    const result = await LokasiRepository.getAllLokasiByUuids(uuids);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   // Export all Lokasi
   static async exportLokasi() {
     const result = await LokasiRepository.exportLokasi();
