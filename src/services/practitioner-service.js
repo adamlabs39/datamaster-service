@@ -340,10 +340,19 @@ export default class PractitionerService {
       await PractitionerPoliService.getAllPractitionerPoliByPractitionerUuid(
         uuid
       );
+    const lokasiUuids = practitionerPoli.map((poli) => poli.lokasi_uuid);
+    const lokasiInfo = await LokasiService.getLokasiNameByUuids(lokasiUuids);
+    const practitionerPoliWithLokasi = practitionerPoli.map((poli) => {
+      const lokasi = lokasiInfo.find((l) => l.uuid === poli.lokasi_uuid);
+      return {
+        ...poli,
+        lokasi_name: lokasi ? lokasi.name : null,
+      };
+    });
     const result = {
       ...Utils.convertSequelizeResultToSnakeCase(practitioner),
       detail_pegawai: detailPegawai,
-      practitioner_poli: practitionerPoli,
+      practitioner_poli: practitionerPoliWithLokasi,
     };
 
     return Result.responseMessagePayload(messageSuccessShow, result);
