@@ -26,6 +26,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
+import KategoriRuanganService from "./kategori_ruangan-service.js";
 
 export default class RuanganService {
   static async createRuangan(data) {
@@ -113,11 +114,35 @@ export default class RuanganService {
       parseInt(page) || 1,
       parseInt(pageSize) || 10
     );
-    return successResponse(messageSuccessShow, result.ruanganList, {
+
+    const resultRuangan = Utils.convertSequelizeResultToSnakeCase(
+      result.ruanganList
+    );
+
+    const katRuanganUuids = resultRuangan.map((r) => r.kategori_ruangan_uuid);
+
+    const katRuanganList =
+      await KategoriRuanganService.getAllKategoriRuanganByUuids(
+        katRuanganUuids
+      );
+
+    const data = resultRuangan.map((r) => {
+      const katRuanganName = katRuanganList.find(
+        (kr) => r.kategori_ruangan_uuid == kr.uuid
+      );
+      return {
+        ...r,
+        kategori_ruangan_name: katRuanganName ? katRuanganName.name : "Unknown",
+      };
+    });
+
+    const paginationInfo = {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
-    });
+    };
+
+    return Result.responseWithPaginate(messageErrorShow, paginationInfo, data);
   }
 
   static async getAllRuanganAktif() {
