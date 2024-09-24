@@ -143,34 +143,74 @@ export default class PractitionerService {
 
       const { practitioner_poli, faskes_uuid } = data;
 
-      await Promise.all(
-        practitioner_poli.map((p) => {
-          console.log(p);
-          if (p.is_deleted) {
-            return PractitionerPoliService.deletePractitionerPoli(
-              p.uuid,
-              transaction
-            );
-          } else if (p.uuid) {
-            return PractitionerPoliService.updatePractitionerPoli(
-              p.uuid,
-              { lokasi_uuid: p.lokasi_uuid },
-              transaction
-            );
-          } else {
-            return PractitionerPoliService.createPractitionerPoli(
-              { practitioner_uuid: uuid, ...p, faskes_uuid, status: true },
-              transaction
-            );
-          }
-        })
+      if (practitioner_poli) {
+        await Promise.all(
+          practitioner_poli.map((p) => {
+            console.log(p);
+            if (p.is_deleted) {
+              return PractitionerPoliService.deletePractitionerPoli(
+                p.uuid,
+                transaction
+              );
+            } else if (p.uuid) {
+              return PractitionerPoliService.updatePractitionerPoli(
+                p.uuid,
+                { lokasi_uuid: p.lokasi_uuid },
+                transaction
+              );
+            } else {
+              return PractitionerPoliService.createPractitionerPoli(
+                { practitioner_uuid: uuid, ...p, faskes_uuid, status: true },
+                transaction
+              );
+            }
+          })
+        );
+      }
+
+      await PractitionerRepository.updatePractitioner(
+        existingPractitioner,
+        data,
+        transaction
       );
 
-      // await PractitionerRepository.updatePractitioner(
-      //   existingPractitioner,
-      //   data,
-      //   transaction
-      // );
+      return successResponse(messageSuccessEdit);
+    });
+  }
+
+  static async updatePractitionerNonDokter(uuid, data) {
+    return db.transaction(async (transaction) => {
+      const checkUUID = Utils.validateUUID(uuid);
+      if (!checkUUID) {
+        throw new BadRequestException(
+          messageErrorEdit,
+          messageErrorUuidNotValid
+        );
+      }
+
+      const validationResult = ZodValidator.validate(
+        PractitionerValidation.UPDATE_NON_DOKTER,
+        data
+      );
+
+      if (validationResult.errors) {
+        throw new ValidationException({
+          message: messageErrorSave,
+          errors: validationResult.errors,
+        });
+      }
+
+      const existingPractitioner =
+        await PractitionerRepository.findPractitionerById(uuid);
+      if (!existingPractitioner) {
+        throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+      }
+
+      await PractitionerRepository.updatePractitioner(
+        existingPractitioner,
+        data,
+        transaction
+      );
 
       return successResponse(messageSuccessEdit);
     });

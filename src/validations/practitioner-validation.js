@@ -16,7 +16,9 @@ export default class PractitionerValidation {
       .max(255, codeBpjsInvalid),
     sip: z.string().min(1, sipRequired).max(255).nullable().optional(),
     str: z.string().min(1, "STR Required").max(255).nullable().optional(),
-    is_doctor: z.boolean({ required_error: "Is doctor tidak boleh kosong" }),
+    is_doctor: z.boolean({
+      required_error: "Tipe praktisi tidak boleh kosong",
+    }),
     code_antrian_dokter: z
       .string({ required_error: "Code antrian dokter tidak boleh kosong" })
       .min(1)
@@ -31,13 +33,16 @@ export default class PractitionerValidation {
     ),
     status: z.boolean({ required_error: statusRequired }),
   });
+
   static CREATE_NON_DOKTER = z.object({
     pegawai_uuid: z
       .string({ required_error: "Pegawai uuid tidak boleh kosong" })
       .min(1, "Pegawai Required")
       .uuid(),
     str: z.string().min(1, "STR Required").max(255).nullable().optional(),
-    is_doctor: z.boolean({ required_error: "Is doctor tidak boleh kosong" }),
+    is_doctor: z.boolean({
+      required_error: "Tipe praktisi tidak boleh kosong",
+    }),
     status: z.boolean({ required_error: statusRequired }),
   });
 
@@ -53,9 +58,9 @@ export default class PractitionerValidation {
       .optional(),
     sip: z.string().min(1, sipRequired).max(255).nullable().optional(),
     str: z.string().min(1, "STR Required").max(255).nullable().optional(),
-    is_doctor: z
-      .boolean({ required_error: "Is doctor tidak boleh kosong" })
-      .optional(),
+    is_doctor: z.boolean({
+      required_error: "Tipe praktisi tidak boleh kosong",
+    }),
     code_antrian_dokter: z
       .string({ required_error: "Code antrian dokter tidak boleh kosong" })
       .min(1)
@@ -71,6 +76,19 @@ export default class PractitionerValidation {
         })
       )
       .optional(),
+    status: z.boolean({ required_error: statusRequired }).optional(),
+  });
+
+  static UPDATE_NON_DOKTER = z.object({
+    pegawai_uuid: z
+      .string({ required_error: "Pegawai uuid tidak boleh kosong" })
+      .min(1, "Pegawai Required")
+      .uuid()
+      .optional(),
+    str: z.string().min(1, "STR Required").max(255).nullable().optional(),
+    is_doctor: z.boolean({
+      required_error: "Tipe praktisi tidak boleh kosong",
+    }),
     status: z.boolean({ required_error: statusRequired }).optional(),
   });
 }

@@ -40,13 +40,16 @@ export default class PractitionerController {
         ...req.body,
         faskes_uuid: faskes_uuid_dummy,
       };
-      
+
       if (body.is_doctor) {
         const result = await PractitionerService.updatePractitioner(uuid, body);
         res.status(200).json(result);
       }
       if (!body.is_doctor) {
-        const result = await PractitionerService.updatePractitioner(uuid, body);
+        const result = await PractitionerService.updatePractitionerNonDokter(
+          uuid,
+          body
+        );
         res.status(200).json(result);
       }
     } catch (error) {

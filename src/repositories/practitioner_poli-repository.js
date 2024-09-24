@@ -66,15 +66,12 @@ export default class PractitionerPoliRepository {
     });
   }
 
-  static async updatePractitionerPoli(practitionerPoli, data) {
-    const result = await db.transaction(async (tr) => {
-      return await practitionerPoli.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
-    });
-    return result;
+  static async updatePractitionerPoli(practitionerPoli, data, transaction) {
+    return await practitionerPoli.update(
+      data,
+      { updatedAt: Math.floor(Date.now() / 1000) },
+      { transaction }
+    );
   }
 
   static async getAllPractitionerPoliAktif() {
@@ -112,15 +109,7 @@ export default class PractitionerPoliRepository {
     };
   }
 
-  static async deletePractitionerPoli(practitionerPoli) {
-    const result = await db.transaction(async (tr) => {
-      return await practitionerPoli.update(
-        {
-          deletedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
-    });
-    return result;
+  static async deletePractitionerPoli(practitionerPoli, transaction) {
+    return await practitionerPoli.destroy({ transaction });
   }
 }
