@@ -48,7 +48,7 @@ export default class PractitionerPoliService {
     );
   }
 
-  static async updatePractitionerPoli(uuid, data) {
+  static async updatePractitionerPoli(uuid, data, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
@@ -74,7 +74,8 @@ export default class PractitionerPoliService {
 
     await PractitionerPoliRepository.updatePractitionerPoli(
       existingPractitionerPoli,
-      data
+      data,
+      transaction
     );
     return successResponse(messageSuccessEdit);
   }
@@ -305,7 +306,7 @@ export default class PractitionerPoliService {
     });
   }
 
-  static async deletePractitionerPoli(uuid) {
+  static async deletePractitionerPoli(uuid, transaction) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
       throw new BadRequestException(messageErrorDelete);
@@ -318,7 +319,8 @@ export default class PractitionerPoliService {
     }
 
     await PractitionerPoliRepository.deletePractitionerPoli(
-      existingPractitionerPoli
+      existingPractitionerPoli,
+      transaction
     );
     return successResponse(messageSuccessDelete);
   }

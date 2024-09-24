@@ -55,15 +55,12 @@ export default class PractitionerRepository {
     });
   }
 
-  static async updatePractitioner(practitioner, data) {
-    const result = await db.transaction(async (tr) => {
-      return await practitioner.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
-    });
-    return result;
+  static async updatePractitioner(practitioner, data, transaction) {
+    return await practitioner.update(
+      data,
+      { updatedAt: Math.floor(Date.now() / 1000) },
+      { transaction }
+    );
   }
 
   static async getAllPractitionerAktif() {

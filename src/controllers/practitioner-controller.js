@@ -2,7 +2,11 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import PractitionerService from "../services/practitioner-service.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorEdit,
+  messageErrorFileNotFound,
+  messageErrorSave,
+} from "../validations/message-validation-error.js";
 
 export default class PractitionerController {
   static async createPractitioner(req, res, nextFunction) {
@@ -30,13 +34,23 @@ export default class PractitionerController {
 
   static async updatePractitioner(req, res, nextFunction) {
     try {
-      const result = await PractitionerService.updatePractitioner(
-        req.params.uuid,
-        req.body
-      );
-
-      res.status(200).json(result);
+      const uuid = req.params.uuid;
+      // const faskes_uuid = res.locals.jwtData.faskesUuid;
+      const body = {
+        ...req.body,
+        faskes_uuid: faskes_uuid_dummy,
+      };
+      
+      if (body.is_doctor) {
+        const result = await PractitionerService.updatePractitioner(uuid, body);
+        res.status(200).json(result);
+      }
+      if (!body.is_doctor) {
+        const result = await PractitionerService.updatePractitioner(uuid, body);
+        res.status(200).json(result);
+      }
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }

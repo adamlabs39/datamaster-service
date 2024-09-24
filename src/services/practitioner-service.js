@@ -102,42 +102,78 @@ export default class PractitionerService {
   }
 
   static async updatePractitioner(uuid, data) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
-    }
+    return db.transaction(async (transaction) => {
+      const checkUUID = Utils.validateUUID(uuid);
+      if (!checkUUID) {
+        throw new BadRequestException(
+          messageErrorEdit,
+          messageErrorUuidNotValid
+        );
+      }
 
-    const validationResult = ZodValidator.validate(
-      PractitionerValidation.UPDATE_DOKTER,
-      data
-    );
+      const validationResult = ZodValidator.validate(
+        PractitionerValidation.UPDATE_DOKTER,
+        data
+      );
 
-    if (validationResult.errors) {
-      throw new ValidationException({
-        message: messageErrorSave,
-        errors: validationResult.errors,
-      });
-    }
+      if (validationResult.errors) {
+        throw new ValidationException({
+          message: messageErrorSave,
+          errors: validationResult.errors,
+        });
+      }
 
-    const existingPractitioner =
-      await PractitionerRepository.findPractitionerById(uuid);
-    if (!existingPractitioner) {
-      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-    }
+      const existingPractitioner =
+        await PractitionerRepository.findPractitionerById(uuid);
+      if (!existingPractitioner) {
+        throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+      }
 
-    if (data.code_bpjs) {
-      if (data.code_bpjs != existingPractitioner.code_bpjs) {
-        const existingCodeBpjsPractitioner =
-          await PractitionerRepository.findPractitionerByCodeBpjs(
-            data.code_bpjs
-          );
-        if (existingCodeBpjsPractitioner) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+      if (data.code_bpjs) {
+        if (data.code_bpjs != existingPractitioner.code_bpjs) {
+          const existingCodeBpjsPractitioner =
+            await PractitionerRepository.findPractitionerByCodeBpjs(
+              data.code_bpjs
+            );
+          if (existingCodeBpjsPractitioner) {
+            throw new ConflictException(messageErrorEdit, messageErrorConflict);
+          }
         }
       }
-    }
-    await PractitionerRepository.updatePractitioner(existingPractitioner, data);
-    return successResponse(messageSuccessEdit);
+
+      const { practitioner_poli, faskes_uuid } = data;
+
+      await Promise.all(
+        practitioner_poli.map((p) => {
+          console.log(p);
+          if (p.is_deleted) {
+            return PractitionerPoliService.deletePractitionerPoli(
+              p.uuid,
+              transaction
+            );
+          } else if (p.uuid) {
+            return PractitionerPoliService.updatePractitionerPoli(
+              p.uuid,
+              { lokasi_uuid: p.lokasi_uuid },
+              transaction
+            );
+          } else {
+            return PractitionerPoliService.createPractitionerPoli(
+              { practitioner_uuid: uuid, ...p, faskes_uuid, status: true },
+              transaction
+            );
+          }
+        })
+      );
+
+      // await PractitionerRepository.updatePractitioner(
+      //   existingPractitioner,
+      //   data,
+      //   transaction
+      // );
+
+      return successResponse(messageSuccessEdit);
+    });
   }
 
   static async getAllPractitioner(
@@ -220,7 +256,7 @@ export default class PractitionerService {
     return poli.map((p) => {
       const lokasiInfo = lokasi.find((l) => l.uuid === p.lokasi_uuid);
       return {
-        practitioner_uuid: p.uuid,
+        uuid: p.uuid,
         lokasi_uuid: p.lokasi_uuid,
         lokasi_name: lokasiInfo ? lokasiInfo.name : null,
       };
