@@ -3,6 +3,6 @@ LABEL application="Api Datamaster"
 WORKDIR /datamaster
 COPY . .
 RUN npm install
-EXPOSE 8081/tcp
+EXPOSE 5000/tcp
 
 CMD ["npm" , "run", "start"]
