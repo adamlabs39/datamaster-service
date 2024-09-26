@@ -83,6 +83,11 @@ export default class ICD9Service {
     });
   }
 
+  static async getAllICD9ByUuids(uuids) {
+    const result = await ICD9Repository.getAllICD9ByUuids(uuids);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async exportICD9() {
     const result = await ICD9Repository.exportICD9();
     return successResponse(messageSuccessExport, result);

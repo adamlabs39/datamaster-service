@@ -17,11 +17,15 @@ import {
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
+import SnomedService from "./snomed-service.js";
+import ICD9Service from "./icd9-service.js";
+import Result from "../response/result.js";
 
 export default class TindakanService {
   static async createTindakan(data) {
@@ -43,7 +47,7 @@ export default class TindakanService {
     }
 
     await TindakanRepository.addTindakan(data);
-    return successResponse("Data berhasil disimpan");
+    return successResponse(messageSuccessSave);
   }
 
   static async updateTindakan(uuid, data) {
@@ -91,109 +95,54 @@ export default class TindakanService {
   }
 
   // Import all Tindakan
-  static async importTindakan(filePath) {
-    let dataValid = [];
-    let error = [];
-
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
-
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
-
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const kode = data[0].data[i][2];
-        const name = data[0].data[i][3];
-        const SNOMED_uuid = data[0].data[i][4];
-        const ICD9_uuid = data[0].data[i][5];
-        const status = data[0].data[i][6];
-
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kode || kode == undefined) {
-          error.push("Kode Tindakan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Tindakan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Tindakan Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
-          code: kode,
-          name: name,
-          snomed_uuid: SNOMED_uuid,
-          icd9_uuid: ICD9_uuid,
-          status: status,
-        });
-      }
-      // }
-
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
-    }
-
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        TindakanValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      let statusImport = [];
-
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        const result = await TindakanRepository.addTindakan(dataValidZod[i]);
-        if (!result) {
-          continue;
-        }
-        statusImport.push(
-          "Data baris ke-" + (i + 1) + " berhasil ditambahkan."
-        );
-      }
-
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse(statusImport);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+  static async importTindakan() {
+    return "Ongoing...";
   }
 
-  static async getAllTindakan(page, pageSize) {
-    const result = await TindakanRepository.getAllTindakan(page, pageSize);
-    return successResponse(messageSuccessShow, result.tindakanList, {
+  static async getAllTindakan(name, page = 1, pageSize = 10) {
+    const result = await TindakanRepository.getAllTindakan(
+      name,
+      parseInt(page),
+      parseInt(pageSize)
+    );
+
+    const listTindakan = Utils.convertSequelizeResultToSnakeCase(
+      result.tindakanList
+    );
+
+    const snomedUuids = new Set(listTindakan.map((t) => t.snomed_uuid));
+    const icd9Uuids = new Set(listTindakan.map((t) => t.icd_9_uuid));
+
+    const [listSnomed, listIcd9] = await Promise.all([
+      SnomedService.getAllSnomedByUuids([...snomedUuids]),
+      ICD9Service.getAllICD9ByUuids([...icd9Uuids]),
+    ]);
+
+    const snomedMap = new Map(listSnomed.map((s) => [s.uuid, s]));
+    const icd9Map = new Map(listIcd9.map((i) => [i.uuid, i]));
+
+    const data = listTindakan.map((t) => ({
+      id: t.id,
+      uuid: t.uuid,
+      faskes_uuid: t.faskes_uuid,
+      code: t.code,
+      name: t.name,
+      status: t.status,
+      snomed_detail: snomedMap.get(t.snomed_uuid) ?? null,
+      icd9_detail: icd9Map.get(t.icd_9_uuid) ?? null,
+    }));
+
+    const paginationInfo = {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
-    });
+    };
+
+    return Result.responseWithPaginate(
+      messageSuccessShow,
+      paginationInfo,
+      data
+    );
   }
 
   static async getAllTindakanAktif() {
@@ -213,19 +162,6 @@ export default class TindakanService {
     }
 
     return successResponse(messageSuccessShow, existingTindakan);
-  }
-
-  static async searchTindakan(query, page, pageSize) {
-    const result = await TindakanRepository.searchTindakan(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.tindakanList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async deleteTindakan(uuid) {

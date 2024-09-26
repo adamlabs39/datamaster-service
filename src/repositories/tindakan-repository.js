@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import Tindakan from "../models/tindakan-model.js";
 import db from "../configurations/database.js";
 
@@ -11,12 +11,14 @@ export default class TindakanRepository {
     return result;
   }
 
-  static async getAllTindakan(page = 1, limit = 10) {
+  static async getAllTindakan(name = null, page = 1, limit = 10) {
+    let whereClause = { deletedAt: null };
+    if (name) {
+      whereClause.name = { [Op.iLike]: `%${name}%` };
+    }
     const offset = (page - 1) * limit;
     const { count, rows } = await Tindakan.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -80,32 +82,6 @@ export default class TindakanRepository {
       return updatedTindakan;
     });
     return result;
-  }
-
-  static async searchTindakan(query, page, limit) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Tindakan.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      tindakanList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 
   static async deleteTindakan(tindakan) {

@@ -42,6 +42,13 @@ export default class SnomedRepository {
     };
   }
 
+  static async getAllSnomed(uuids) {
+    return await Snomed.findAll({
+      where: { uuid: Array.from(uuids) },
+      attributes: ["uuid", "code", "name"],
+    });
+  }
+
   static async findSnomedById(uuid) {
     return await Snomed.findOne({ where: { uuid } });
   }

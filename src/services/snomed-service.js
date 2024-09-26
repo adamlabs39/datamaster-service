@@ -93,6 +93,11 @@ export default class SnomedService {
     });
   }
 
+  static async getAllSnomedByUuids(uuids) {
+    const result = await SnomedRepository.getAllSnomed(uuids);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async exportSnomed() {
     const result = await SnomedRepository.exportSnomed();
     return successResponse(messageSuccessExport, result);
