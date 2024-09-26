@@ -112,16 +112,12 @@ export default class RoleService {
       const no = data[0].data[i][0];
       const code = data[0].data[i][1];
       const name = data[0].data[i][2];
-      const permissions = data[0].data[i][3];
-      const status = data[0].data[i][4];
-      const jsonPermissions = JSON.parse(permissions);
 
       try {
         const validationResult = ZodValidator.validate(RoleValidation.CREATE, {
           code: code,
           name: name,
-          permissions: jsonPermissions,
-          status: status != undefined ? status : true,
+          status: true,
         });
 
         await RoleRepository.addRole({
