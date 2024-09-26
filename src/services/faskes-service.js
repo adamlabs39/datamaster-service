@@ -137,7 +137,6 @@ export default class FaskesService {
       const no = data[0].data[i][0];
       const code = data[0].data[i][1];
       const name = data[0].data[i][2];
-      const status = data[0].data[i][3];
 
       try {
         const validationResult = ZodValidator.validate(
@@ -145,7 +144,7 @@ export default class FaskesService {
           {
             code: code,
             name: name,
-            status: status ?? true,
+            status: true,
           }
         );
 
@@ -161,13 +160,20 @@ export default class FaskesService {
             });
           });
         } else {
-          e.errors.forEach((err) => {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
             mError.push({
               row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
+              message: messageErrorSave,
             });
-          });
+          }
         }
         failed++;
       }

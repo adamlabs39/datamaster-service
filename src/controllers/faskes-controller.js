@@ -1,7 +1,10 @@
 import FaskesService from "../services/faskes-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
 export default class FaskesController {
   static async createFaskes(req, res, nextFunction) {
     try {
@@ -40,7 +43,11 @@ export default class FaskesController {
   static async importFaskes(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
 
       const result = await FaskesService.importFaskes(req.file.path);
