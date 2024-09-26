@@ -83,7 +83,11 @@ export default class LoincService {
   }
 
   static async getAllLoinc(name, page, pageSize) {
-    const result = await LoincRepository.getAllLoinc(name, page, pageSize);
+    const result = await LoincRepository.getAllLoinc(
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
+    );
     return successResponse(messageSuccessShow, result.loincList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -111,23 +115,12 @@ export default class LoincService {
       const no = data[0].data[i][0];
       const code = data[0].data[i][1];
       const name = data[0].data[i][2];
-      const status = data[0].data[i][3];
 
       try {
-        if (!code) {
-          mError.push({ row: no, field: "code", message: "Code kosong" });
-          failed++;
-          continue;
-        }
-        if (!name) {
-          mError.push({ row: no, field: "name", message: "Name kosong" });
-          failed++;
-          continue;
-        }
         const validationResult = ZodValidator.validate(LoincValidation.CREATE, {
           code: code,
           name: name,
-          status: status ?? true,
+          status: true,
         });
 
         await LoincRepository.addLoinc(validationResult);
@@ -141,19 +134,21 @@ export default class LoincService {
               message: err.message,
             });
           });
-        } else if (e.name == "SequelizeUniqueConstraintError") {
-          e.errors.forEach((err) => {
+        } else {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path,
+                message: err.message,
+              });
+            });
+          } else {
             mError.push({
               row: no,
-              field: err.path,
-              message: err.message,
+              message: messageErrorSave,
             });
-          });
-        } else {
-          mError.push({
-            row: no,
-            message: messageErrorSave,
-          });
+          }
         }
         failed++;
       }

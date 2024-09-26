@@ -1,6 +1,9 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
 import LoincService from "../services/loinc-service.js";
 
 export default class LoincController {
@@ -24,8 +27,8 @@ export default class LoincController {
 
   static async getAllLoinc(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
+      const page = req.query.page;
+      const pageSize = req.query.limit;
       const name = req.query.name;
 
       const result = await LoincService.getAllLoinc(name, page, pageSize);
@@ -38,7 +41,11 @@ export default class LoincController {
   static async importLoinc(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
       const result = await LoincService.importLoinc(req.file.path);
       await deleteFile(req.file.path);
