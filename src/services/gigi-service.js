@@ -1,17 +1,21 @@
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
+import xlsx from "node-xlsx";
+import fs from "fs/promises";
 import {
   messageErrorConflict,
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
   messageErrorIdNotFound,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -21,6 +25,8 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 import GigiRepository from "../repositories/gigi-repository.js";
 import GigiValidation from "../validations/gigi-validation.js";
+import { ZodError } from "zod";
+import Result from "../response/result.js";
 
 export default class GigiService {
   static async createGigi(data) {
@@ -92,8 +98,12 @@ export default class GigiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllGigi(page, pageSize) {
-    const result = await GigiRepository.getAllGigi(page, pageSize);
+  static async getAllGigi(name, page, pageSize) {
+    const result = await GigiRepository.getAllGigi(
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
+    );
     return successResponse(messageSuccessShow, result.gigiList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -124,18 +134,75 @@ export default class GigiService {
     return successResponse(messageSuccessShow, GigiList);
   }
 
-  static async searchGigi(query, page, pageSize) {
-    const result = await GigiRepository.searchGigi(query, page, pageSize);
-    return successResponse(messageSuccessShow, result.gigiList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
-  }
-
   static async exportGigi() {
     const result = await GigiRepository.exportGigi();
     return successResponse(messageSuccessExport, result);
+  }
+
+  static async importGigi(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
+
+    const fileBuffer = await fs.readFile(filePath);
+
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
+
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const display = data[0].data[i][2];
+      const name = data[0].data[i][3];
+
+      try {
+        const data = {
+          code: code,
+          display: display,
+          name: name,
+          status: true,
+        };
+
+        const validationResult = ZodValidator.validate(
+          GigiValidation.CREATE,
+          data
+        );
+
+        await GigiRepository.addGigi({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
+      }
+    }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async deleteGigi(uuid) {
