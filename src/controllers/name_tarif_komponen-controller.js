@@ -2,7 +2,10 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import NameTarifKomponenService from "../services/name_tarif_komponen-service.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
 
 export default class NameTarifKomponenController {
   static async createNameTarifKomponen(req, res, nextFunction) {
@@ -60,7 +63,11 @@ export default class NameTarifKomponenController {
   static async importNameTarifKomponen(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
       const result = await NameTarifKomponenService.importNameTarifKomponen(
         faskes_uuid_dummy,
