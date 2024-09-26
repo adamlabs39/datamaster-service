@@ -94,7 +94,7 @@ export default class SnomedService {
   }
 
   static async getAllSnomedByUuids(uuids) {
-    const result = await SnomedRepository.getAllSnomed(uuids);
+    const result = await SnomedRepository.getAllSnomedByUuids(uuids);
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
