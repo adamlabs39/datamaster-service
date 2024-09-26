@@ -1,6 +1,9 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorSave,
+} from "../validations/message-validation-error.js";
 import SnomedService from "../services/snomed-service.js";
 
 export default class SnomedController {
@@ -41,7 +44,11 @@ export default class SnomedController {
   static async importSnomed(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
+        throw new NotFoundException(
+          messageErrorSave,
+          messageErrorFileNotFound,
+          404
+        );
       }
       const result = await SnomedService.importSnomed(req.file.path);
       await deleteFile(req.file.path);
