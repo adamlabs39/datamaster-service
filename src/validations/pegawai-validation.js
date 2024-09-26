@@ -20,7 +20,8 @@ export default class PegawaiValidation {
         required_error: "Tipe tidak boleh kosong",
       })
       .int(),
-    title: z.string().max(25, titleInvalid).optional().nullable(),
+    first_title: z.string().max(25, titleInvalid).optional().nullable(),
+    last_title: z.string().max(25, titleInvalid).optional().nullable(),
     tanggal_lahir: z.date({
       required_error: "Tanggal Lahir tidak boleh kosong",
     }),
@@ -35,7 +36,8 @@ export default class PegawaiValidation {
     name: z.string().min(1, nameRequired).max(255).optional(),
     nik: z.string().min(1, "NIK Required").max(255).optional(),
     tipe: z.number().int().optional(),
-    title: z.string().max(25, titleInvalid).optional().nullable(),
+    first_title: z.string().max(25, titleInvalid).optional().nullable(),
+    last_title: z.string().max(25, titleInvalid).optional().nullable(),
     tanggal_lahir: z.date("Tanggal Lahir Required").optional(),
     gender: z.string().min(1, "Gender Required").max(15).optional(),
     status: z.boolean(statusRequired).optional(),
