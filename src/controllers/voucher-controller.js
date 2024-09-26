@@ -2,7 +2,10 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import VoucherService from "../services/voucher-service.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
 
 export default class VoucherController {
   static async createVoucher(req, res, nextFunction) {
@@ -51,7 +54,11 @@ export default class VoucherController {
   static async importVoucher(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
       const result = await VoucherService.importVoucher(
         faskes_uuid_dummy,
@@ -60,6 +67,7 @@ export default class VoucherController {
       await deleteFile(req.file.path);
       res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }
