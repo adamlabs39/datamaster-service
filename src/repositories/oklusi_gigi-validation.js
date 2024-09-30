@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import OklusiGigi from "../models/oklusi_gigi-model.js";
 
@@ -11,12 +11,18 @@ export default class OklusiGigiRepository {
     return result;
   }
 
-  static async getAllOklusiGigi(page = 1, limit = 10) {
+  static async getAllOklusiGigi(display = null, page = 1, limit = 10) {
+    let whereClause = {
+      deletedAt: null,
+    };
+
+    if (display) {
+      whereClause.display = { [Op.iLike]: `%${display}%` };
+    }
+
     const offset = (page - 1) * limit;
     const { count, rows } = await OklusiGigi.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -90,31 +96,5 @@ export default class OklusiGigiRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async searchOklusiGigi(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await OklusiGigi.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      oklusiGigiList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }
