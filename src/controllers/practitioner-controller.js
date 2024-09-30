@@ -5,6 +5,7 @@ import PractitionerService from "../services/practitioner-service.js";
 import {
   messageErrorEdit,
   messageErrorFileNotFound,
+  messageErrorImport,
   messageErrorSave,
 } from "../validations/message-validation-error.js";
 
@@ -75,7 +76,6 @@ export default class PractitionerController {
       );
       res.status(200).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -83,7 +83,10 @@ export default class PractitionerController {
   static async importPractitioner(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound
+        );
       }
 
       const result = await PractitionerService.importPractitioner(
@@ -95,6 +98,7 @@ export default class PractitionerController {
 
       res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }
