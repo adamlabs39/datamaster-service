@@ -90,6 +90,17 @@ export default class KategoriRuanganService {
     const result = await KategoriRuanganRepository.getAllKategoriRuanganByUuids(
       uuids
     );
+
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getKategoriRuanganByName(name) {
+    const result = await KategoriRuanganRepository.getKategoriRuanganByName(
+      name
+    );
+    if (!result) {
+      throw new NotFoundException(messageErrorDataNotFound);
+    }
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
@@ -193,19 +204,6 @@ export default class KategoriRuanganService {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
     return successResponse(messageSuccessShow, kategoriRuangan);
-  }
-
-  static async searchKategoriRuangan(query, page, pageSize) {
-    const result = await KategoriRuanganRepository.searchKategoriRuangan(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.kategoriRuanganList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async deleteKategoriRuangan(uuid) {
