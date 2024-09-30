@@ -88,6 +88,14 @@ export default class ICD9Service {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getICD9ByName(name) {
+    const result = await ICD9Repository.getICD9ByName(name);
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async exportICD9() {
     const result = await ICD9Repository.exportICD9();
     return successResponse(messageSuccessExport, result);

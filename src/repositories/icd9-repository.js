@@ -49,6 +49,13 @@ export default class ICD9Repository {
     });
   }
 
+  static async getICD9ByName(name) {
+    return await ICD9.findOne({
+      where: { name: name },
+      attributes: ["uuid", "code", "name"],
+    });
+  }
+
   static async findICD9ById(uuid) {
     return await ICD9.findOne({ where: { uuid } });
   }
