@@ -36,10 +36,10 @@ export default class KategoriGigiController {
     try {
       const page = req.query.page;
       const pageSize = req.query.limit;
-      const name = req.query.name;
+      const display = req.query.display;
 
       const result = await KategoriGigiService.getAllKategoriGigi(
-        name,
+        display,
         page,
         pageSize
       );

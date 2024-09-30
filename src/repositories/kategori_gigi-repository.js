@@ -11,11 +11,11 @@ export default class KategoriGigiRepository {
     return result;
   }
 
-  static async getAllKategoriGigi(name = null, page = 1, limit = 10) {
+  static async getAllKategoriGigi(display = null, page = 1, limit = 10) {
     let whereClause = { deletedAt: null };
 
-    if (name) {
-      whereClause.name = { [Op.iLike]: `%${name}%` };
+    if (display) {
+      whereClause.display = { [Op.iLike]: `%${display}%` };
     }
 
     const offset = (page - 1) * limit;

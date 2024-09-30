@@ -111,9 +111,9 @@ export default class KategoriGigiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllKategoriGigi(name, page, pageSize) {
+  static async getAllKategoriGigi(display, page, pageSize) {
     const result = await KategoriGigiRepository.getAllKategoriGigi(
-      name,
+      display,
       parseInt(page) || 1,
       parseInt(pageSize) || 10
     );
