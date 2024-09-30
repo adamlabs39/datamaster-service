@@ -61,7 +61,10 @@ export default class TindakanController {
         );
       }
 
-      const result = await TindakanService.importTindakan(req.file.path);
+      const result = await TindakanService.importTindakan(
+        faskes_uuid_dummy,
+        req.file.path
+      );
       await deleteFile(req.file.path);
 
       res.status(200).json(result);

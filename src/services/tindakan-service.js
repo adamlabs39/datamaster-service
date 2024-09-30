@@ -12,11 +12,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -26,6 +28,7 @@ import Utils from "../helpers/utils.js";
 import SnomedService from "./snomed-service.js";
 import ICD9Service from "./icd9-service.js";
 import Result from "../response/result.js";
+import { ZodError } from "zod";
 
 export default class TindakanService {
   static async createTindakan(data) {
@@ -95,8 +98,79 @@ export default class TindakanService {
   }
 
   // Import all Tindakan
-  static async importTindakan() {
-    return "Ongoing...";
+  static async importTindakan(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
+
+    const fileBuffer = await fs.readFile(filePath);
+
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
+
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const code = data[0].data[i][1];
+      const name = data[0].data[i][2];
+      const snomed = data[0].data[i][3];
+      const icd9 = data[0].data[i][4];
+
+      try {
+        const snomedUuid = await SnomedService.getSnomedByName(snomed);
+        const icd9Uuid = await ICD9Service.getICD9ByName(icd9);
+        const validationResult = ZodValidator.validate(
+          TindakanValidation.CREATE,
+          {
+            code: code,
+            name: name,
+            snomed_uuid: snomedUuid ? snomedUuid.uuid : null,
+            icd9_uuid: icd9Uuid ? icd9Uuid.uuid : null,
+            status: true,
+          }
+        );
+
+        await TindakanRepository.addTindakan({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
+            mError.push({
+              row: no,
+              message: e.message ?? messageErrorSave,
+            });
+          }
+        }
+        failed++;
+      }
+    }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async getAllTindakan(name, page = 1, pageSize = 10) {
