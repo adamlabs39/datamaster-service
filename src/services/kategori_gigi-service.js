@@ -150,22 +150,17 @@ export default class KategoriGigiService {
     return Utils.convertSequelizeResultToSnakeCase(existingKategoriGigi).name;
   }
 
+  static async getKategoriGigiUuidByName(name) {
+    const result = await KategoriGigiRepository.findKategoriGigiUuidByName(
+      name
+    );
+
+    return Utils.convertSequelizeResultToSnakeCase(result).uuid;
+  }
+
   static async getAllKategoriGigiAktif() {
     const result = await KategoriGigiRepository.getAllKategoriGigiAktif();
     return successResponse(messageSuccessShow, result);
-  }
-
-  static async searchKategoriGigi(query, page, pageSize) {
-    const result = await KategoriGigiRepository.searchKategoriGigi(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.kategoriGigiList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async exportKategoriGigi() {
