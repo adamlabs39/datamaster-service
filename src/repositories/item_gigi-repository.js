@@ -12,12 +12,12 @@ export default class ItemGigiRepository {
     return result;
   }
 
-  static async getAllItemGigi(query = null, page = 1, limit = 10) {
+  static async getAllItemGigi(name = null, page = 1, limit = 10) {
     const whereClause = {
       deletedAt: null,
     };
 
-    if (query) whereClause.name = { [Op.iLike]: `%${query}%` };
+    if (name) whereClause.name = { [Op.iLike]: `%${name}%` };
 
     const offset = (page - 1) * limit;
     const { count, rows } = await ItemGigi.findAndCountAll({
@@ -38,7 +38,6 @@ export default class ItemGigiRepository {
       },
     };
   }
-
 
   static async getKategoriGigiByUuid(uuid) {
     return await KategoriGigiRepository.findOne({ where: { uuid } });
@@ -100,31 +99,5 @@ export default class ItemGigiRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async searchItemGigi(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await ItemGigi.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      itemGigiList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }

@@ -108,11 +108,11 @@ export default class ItemGigiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllItemGigi(query, page, pageSize) {
+  static async getAllItemGigi(name, page, pageSize) {
     const result = await ItemGigiRepository.getAllItemGigi(
-      query,
-      page,
-      pageSize
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
     );
 
     const itemGigiList = await Promise.all(
@@ -175,22 +175,13 @@ export default class ItemGigiService {
     return successResponse(messageSuccessShow, result);
   }
 
-  static async searchItemGigi(query, page, pageSize) {
-    const result = await ItemGigiRepository.searchItemGigi(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.itemGigiList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
-  }
-
   static async exportItemGigi() {
     const result = await ItemGigiRepository.exportItemGigi();
     return successResponse(messageSuccessExport, result);
+  }
+
+  static async importItemGigi(faskesUuid, filePath) {
+    return { message: "Under Maintenance..." };
   }
 
   static async deleteItemGigi(uuid) {
