@@ -123,6 +123,11 @@ export default class LokasiService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getLokasiByName(name) {
+    const result = await LokasiRepository.getLokasiByName(name);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   // Export all Lokasi
   static async exportLokasi() {
     const result = await LokasiRepository.exportLokasi();
