@@ -32,9 +32,9 @@ export default class GigiController {
     try {
       const page = req.query.page;
       const pageSize = req.query.limit;
-      const name = req.query.name;
+      const display = req.query.display;
 
-      const result = await GigiService.getAllGigi(name, page, pageSize);
+      const result = await GigiService.getAllGigi(display, page, pageSize);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

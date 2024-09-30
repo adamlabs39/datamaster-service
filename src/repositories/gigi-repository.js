@@ -11,10 +11,10 @@ export default class GigiRepository {
     return result;
   }
 
-  static async getAllGigi(name = null, page = 1, limit = 10) {
+  static async getAllGigi(display = null, page = 1, limit = 10) {
     let whereClause = { deletedAt: null };
-    if (name) {
-      whereClause.name = { [Op.iLike]: `%${name}%` };
+    if (display) {
+      whereClause.display = { [Op.iLike]: `%${display}%` };
     }
 
     const offset = (page - 1) * limit;

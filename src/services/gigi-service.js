@@ -98,9 +98,9 @@ export default class GigiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllGigi(name, page, pageSize) {
+  static async getAllGigi(display, page, pageSize) {
     const result = await GigiRepository.getAllGigi(
-      name,
+      display,
       parseInt(page) || 1,
       parseInt(pageSize) || 10
     );
