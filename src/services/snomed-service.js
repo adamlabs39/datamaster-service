@@ -98,6 +98,14 @@ export default class SnomedService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getSnomedByName(name) {
+    const result = await SnomedRepository.getSnomedByName(name);
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async exportSnomed() {
     const result = await SnomedRepository.exportSnomed();
     return successResponse(messageSuccessExport, result);
