@@ -13,6 +13,7 @@ import {
   messageErrorDelete,
   messageErrorEdit,
   messageErrorIdNotFound,
+  messageErrorImport,
   messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
@@ -32,7 +33,6 @@ import { ZodError } from "zod";
 
 export default class PegawaiService {
   static async createPegawai(data) {
-    console.log(data);
     const resultParsing = parseData(data);
     const validationResult = ZodValidator.validate(
       PegawaiValidation.CREATE,
@@ -114,6 +114,17 @@ export default class PegawaiService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getPegawaiByName(name) {
+    const result = await PegawaiRepository.findPegawaiName(name);
+    if (!result) {
+      throw new NotFoundException(
+        "Pegawai tidak ditemukan atau belum terdaftar",
+        messageErrorDataNotFound
+      );
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getPegawaiById(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
@@ -130,15 +141,6 @@ export default class PegawaiService {
   static async getAllPegawaiAktif() {
     const pegawaiList = await PegawaiRepository.getAllPegawaiAktif();
     return successResponse(messageSuccessShow, pegawaiList);
-  }
-
-  static async searchPegawai(query, page, pageSize) {
-    const result = await PegawaiRepository.searchPegawai(query, page, pageSize);
-    return successResponse(messageSuccessShow, result.pegawaiList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async exportPegawai() {
