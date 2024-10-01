@@ -47,11 +47,23 @@ export default class OrganizationService {
       throw new ConflictException();
     }
 
+    let partOfName = null;
+    if (data.part_of) {
+      const partOf = await OrganizationRepository.findOrganizationByUuid(
+        data.part_of
+      );
+
+      if (partOf) {
+        partOfName = partOf.name;
+      }
+    }
+
     // const existingSatuSehatId =
     //   await OrganizationRepository.findOrganizationBySatuSehatID(data.code);
     await OrganizationRepository.addOrganization({
       ...data,
       satu_sehat_id: null,
+      part_of_name: partOfName,
     });
     return successResponse(messageSuccessSave);
   }
@@ -210,6 +222,16 @@ export default class OrganizationService {
         if (existingCode) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
+      }
+    }
+
+    if (data.part_of) {
+      const partOf = await OrganizationRepository.findOrganizationByUuid(
+        data.part_of
+      );
+
+      if (partOf) {
+        data.part_of_name = partOf.name;
       }
     }
 
