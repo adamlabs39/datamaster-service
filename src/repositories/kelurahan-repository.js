@@ -46,6 +46,10 @@ export default class KelurahanRepository {
     return await Kelurahan.findOne({ where: { code } });
   }
 
+  static async getDetailAlamatByCodeKelurahan(code) {
+    return 
+  }
+
   static async getKelurahanByKecamatanCode(kecamatanCode) {
     return await Kelurahan.findAll({
       where: { kecamatan_code: kecamatanCode },

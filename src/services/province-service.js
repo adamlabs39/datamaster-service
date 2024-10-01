@@ -173,6 +173,14 @@ export default class ProvinceService {
     return successResponse(messageSuccessShow, existingProvince);
   }
 
+  static async getProvinceByCode(code) {
+    const result = await ProvinceRepository.findProvinceByCode(code);
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async deleteProvince(id) {
     const existingProvince = await ProvinceRepository.findProvinceById(id);
     if (!existingProvince) {
