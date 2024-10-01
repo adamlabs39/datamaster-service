@@ -24,6 +24,11 @@ import ConflictException from "../errors/conflict-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import ProvinceService from "./province-service.js";
+import KabupatenService from "./kabupaten-service.js";
+import KecamatanService from "./kecamatan-service.js";
+import KelurahanService from "./kelurahan-service.js";
+import Result from "../response/result.js";
 
 export default class OrganizationService {
   static async createOrganization(data) {
@@ -47,7 +52,6 @@ export default class OrganizationService {
     await OrganizationRepository.addOrganization({
       ...data,
       satu_sehat_id: null,
-      address_uuid: "0191ff17-524c-74c0-b24d-98c8b3b01f01",
     });
     return successResponse(messageSuccessSave);
   }
@@ -219,11 +223,60 @@ export default class OrganizationService {
       page,
       pageSize
     );
-    return successResponse(messageSuccessShow, result.organizationList, {
+
+    const organizationList = Utils.convertSequelizeResultToSnakeCase(
+      result.organizationList
+    );
+
+    const addressCodes = organizationList.map((org) => org.address_code);
+    const uniqueAddressCodes = [...new Set(addressCodes)];
+
+    const addressDetails = await Promise.all(
+      uniqueAddressCodes.map(async (code) => {
+        const provinsiCode = code.slice(0, 2);
+        const kabupatenCode = code.slice(0, 4);
+        const kecamatanCode = code.slice(0, 6);
+        const kelurahanCode = code;
+
+        const [provinsi, kabupaten, kecamatan, kelurahan] = await Promise.all([
+          ProvinceService.getProvinceByCode(provinsiCode),
+          KabupatenService.getKabupatenByCode(kabupatenCode),
+          KecamatanService.getKecamatanByCode(kecamatanCode),
+          KelurahanService.getKelurahanByCode(kelurahanCode),
+        ]);
+
+        return {
+          code,
+          detail_alamat: {
+            provinsi: { code: provinsiCode, nama: provinsi.name },
+            kabupaten: { code: kabupatenCode, nama: kabupaten.name },
+            kecamatan: { code: kecamatanCode, nama: kecamatan.name },
+            kelurahan: { code: kelurahanCode, nama: kelurahan.name },
+          },
+        };
+      })
+    );
+
+    const addressMap = new Map(
+      addressDetails.map((detail) => [detail.code, detail.detail_alamat])
+    );
+
+    const data = organizationList.map((organization) => ({
+      ...organization,
+      detail_alamat: addressMap.get(organization.address_code),
+    }));
+
+    const paginationInfo = {
       page: result.paginationInfo.totalPages,
       page_size: result.paginationInfo.limit,
       total: result.totalItems,
-    });
+    };
+
+    return Result.responseWithPaginate(
+      messageSuccessShow,
+      paginationInfo,
+      data
+    );
   }
 
   static async getAllOrganizationAktif() {
@@ -241,7 +294,44 @@ export default class OrganizationService {
     if (!result) {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
-    return successResponse(messageSuccessShow, result);
+    const detailOrganization = Utils.convertSequelizeResultToSnakeCase(result);
+    const code = detailOrganization.address_code;
+
+    const provinsiCode = code.slice(0, 2);
+    const kabupatenCode = code.slice(0, 4);
+    const kecamatanCode = code.slice(0, 6);
+    const kelurahanCode = code;
+
+    // Mengambil data dari repository
+    const [provinsi, kabupaten, kecamatan, kelurahan] = await Promise.all([
+      ProvinceService.getProvinceByCode(provinsiCode),
+      KabupatenService.getKabupatenByCode(kabupatenCode),
+      KecamatanService.getKecamatanByCode(kecamatanCode),
+      KelurahanService.getKelurahanByCode(kelurahanCode),
+    ]);
+
+    const detailAlamat = {
+      provinsi: {
+        code: provinsiCode,
+        nama: provinsi.name,
+      },
+      kabupaten: {
+        code: kabupatenCode,
+        nama: kabupaten.name,
+      },
+      kecamatan: {
+        code: kecamatanCode,
+        nama: kecamatan.name,
+      },
+      kelurahan: {
+        code: kelurahanCode,
+        nama: kelurahan.name,
+      },
+    };
+
+    const data = { ...detailOrganization, detail_alamat: detailAlamat };
+
+    return Result.responseMessagePayload(messageSuccessShow, data);
   }
 
   static async deleteOrganization(uuid) {

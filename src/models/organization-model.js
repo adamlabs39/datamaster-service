@@ -43,8 +43,8 @@ const Organization = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    address_uuid: {
-      type: DataTypes.UUID,
+    address_code: {
+      type: DataTypes.STRING(25),
       allowNull: false,
     },
     part_of_name: {
