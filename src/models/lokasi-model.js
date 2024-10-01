@@ -41,11 +41,11 @@ const Lokasi = db.define(
     },
     email: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
     },
     url: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
     },
     status_operasional: {
       type: DataTypes.STRING(255),
@@ -61,7 +61,7 @@ const Lokasi = db.define(
     },
     location_type: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
     },
     class_code: {
       type: DataTypes.STRING(255),
