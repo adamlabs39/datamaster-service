@@ -59,6 +59,14 @@ const Organization = db.define(
       type: DataTypes.STRING(255),
       allowNull: true,
     },
+    kode_pos: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    alamat: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
     status: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
