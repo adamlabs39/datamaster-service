@@ -49,8 +49,7 @@ const Voucher = db.define(
     },
     value: {
       type: DataTypes.DOUBLE,
-      allowNull: true,
-      defaultValue: 0,
+      allowNull: false,
     },
     using: {
       type: DataTypes.INTEGER,
