@@ -21,6 +21,7 @@ import KabupatenValidation from "../validations/kabupaten-validation.js";
 import KabupatenRepository from "../repositories/kabupaten-repository.js";
 import Result from "../response/result.js";
 import { z } from "zod";
+import Utils from "../helpers/utils.js";
 
 export default class KabupatenService {
   static async createKabupaten(data) {
@@ -177,6 +178,14 @@ export default class KabupatenService {
     }
 
     return successResponse(messageSuccessShow, existingKabupaten);
+  }
+
+  static async getKabupatenByCode(code) {
+    const result = await KabupatenRepository.findKabupatenByCode(code);
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
   static async deleteKabupaten(id) {
