@@ -7,6 +7,7 @@ import syncDB from "./configurations/db-sync.js";
 import cors from "cors";
 import snakeCaseKeys from "./middlewares/snake_case-middleware.js";
 import bodyParser from "body-parser";
+import authorizationSdk from "authorization-sdk";
 
 const APPLICATION_PORT = process.env.APPLICATION_PORT;
 const APPLICATION_HOST = process.env.APPLICATION_HOST;
@@ -15,10 +16,10 @@ const API_VERSION = process.env.API_VERSION;
 const API_MODULE = process.env.API_MODULE;
 
 const app = express();
+// app.use(authorizationSdk([]));
 app.use(cors());
-app.use(bodyParser.json());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(bodyParser.json({ limit: "2mb" }));
+app.use(bodyParser.urlencoded({ limit: "2mb", extended: true }));
 app.use(snakeCaseKeys);
 app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, router);
 app.use(errorMiddleware);
