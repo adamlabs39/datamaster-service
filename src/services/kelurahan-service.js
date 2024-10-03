@@ -1,6 +1,5 @@
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -180,6 +179,17 @@ export default class KelurahanService {
     }
 
     return successResponse(messageSuccessShow, existingKelurahan);
+  }
+
+  static async getKelurahanByName(name, kecamatanCode) {
+    const result = await KelurahanRepository.findKelurahanByName(
+      name,
+      kecamatanCode
+    );
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
   static async getKelurahanByCode(code) {
