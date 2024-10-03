@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Organization from "../models/organization-model.js";
 
@@ -28,7 +28,7 @@ export default class OrganizationRepository {
 
     if (name) {
       whereClause.name = {
-        [Sequelize.Op.iLike]: `%${name}%`,
+        [Op.iLike]: `%${name}%`,
       };
     }
     const offset = (page - 1) * limit;
@@ -63,6 +63,12 @@ export default class OrganizationRepository {
 
   static async findOrganizationByUuid(uuid) {
     return await Organization.findOne({ where: { uuid } });
+  }
+
+  static async findOrganizationByName(name) {
+    return await Organization.findOne({
+      where: { name: { [Op.like]: `%${name}%` } },
+    });
   }
 
   static async updateOrganization(organization, data) {

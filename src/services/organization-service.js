@@ -12,11 +12,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -29,6 +31,8 @@ import KabupatenService from "./kabupaten-service.js";
 import KecamatanService from "./kecamatan-service.js";
 import KelurahanService from "./kelurahan-service.js";
 import Result from "../response/result.js";
+import { ZodError } from "zod";
+import { error } from "console";
 
 export default class OrganizationService {
   static async createOrganization(data) {
@@ -47,14 +51,13 @@ export default class OrganizationService {
       throw new ConflictException();
     }
 
-    let partOfName = null;
     if (data.part_of) {
       const partOf = await OrganizationRepository.findOrganizationByUuid(
         data.part_of
       );
 
       if (partOf) {
-        partOfName = partOf.name;
+        data.part_of_name = partOf.name;
       }
     }
 
@@ -63,7 +66,6 @@ export default class OrganizationService {
     await OrganizationRepository.addOrganization({
       ...data,
       satu_sehat_id: null,
-      part_of_name: partOfName,
     });
     return successResponse(messageSuccessSave);
   }
@@ -73,125 +75,134 @@ export default class OrganizationService {
     return successResponse(messageSuccessExport, result);
   }
 
-  // Import all Organization
-  static async importOrganization(filePath) {
-    let dataValid = [];
-    let error = [];
+  static async importOrganization(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
 
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
+    const fileBuffer = await fs.readFile(filePath);
 
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
 
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const kode = data[0].data[i][2];
-        const name = data[0].data[i][3];
-        const phone = String(data[0].data[i][4]);
-        const email = data[0].data[i][5];
-        const url = data[0].data[i][6];
-        const address_uuid = data[0].data[i][7];
-        const part_of_name = data[0].data[i][8];
-        const part_of = data[0].data[i][9];
-        const satu_sehat_id = data[0].data[i][10];
-        const status = data[0].data[i][11];
+    for (let i = 1; i < data[0].data.length; i++) {
+      const [
+        no,
+        code,
+        name,
+        noHp,
+        email,
+        url,
+        provinsi,
+        kabupaten,
+        kecamatan,
+        kelurahan,
+        kode_pos,
+        alamat,
+        partOf,
+      ] = data[0].data[i];
 
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kode || kode == undefined) {
-          error.push("Kode Organization Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push(
-            "Name Organization UUID Pada Baris " + (no + 1) + " Kosong "
+      try {
+        // const partOfId = await OrganizationRepository.findOrganizationByCode(
+        //   partOf
+        // );
+        let addressCode = null;
+
+        // Menggunakan metode pencarian bertingkat
+        const prov = await ProvinceService.getProvinceByName(provinsi);
+        if (prov) {
+          const kab = await KabupatenService.getKabupatenByName(
+            kabupaten,
+            prov.code
           );
-          continue;
-        }
-        if (!phone || phone == undefined) {
-          error.push("Phone Organization Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!email || email == undefined) {
-          error.push("Email Organization Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!url || url == undefined) {
-          error.push("URL Organization Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!address_uuid || address_uuid == undefined) {
-          error.push("Address UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!satu_sehat_id || satu_sehat_id == undefined) {
-          error.push("Satu Sehat ID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Organization Pada Baris " + (no + 1) + " Kosong ");
-          continue;
+          if (kab) {
+            const kec = await KecamatanService.getKecamatanByName(
+              kecamatan,
+              kab.code
+            );
+            if (kec) {
+              const kel = await KelurahanService.getKelurahanByName(
+                kelurahan,
+                kec.code
+              );
+              if (kel) {
+                addressCode = kel.code;
+              }
+            }
+          }
         }
 
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
-          code: kode,
-          name: name,
-          phone: phone,
-          email: email,
-          url: url,
-          address_uuid: address_uuid,
-          status: status,
-          part_of: part_of,
-          part_of_name: part_of_name,
-          satu_sehat_id: satu_sehat_id,
+        // Validasi dan penyimpanan data
+        const validationResult = ZodValidator.validate(
+          OrganizationValidation.CREATE,
+          {
+            code,
+            name,
+            email,
+            phone: noHp,
+            address_code: addressCode,
+            url,
+            part_of: partOf,
+            status: true,
+          }
+        );
+
+        if (validationResult.part_of) {
+          const partOf = await OrganizationRepository.findOrganizationByName(
+            validationResult.part_of
+          );
+
+          if (partOf) {
+            validationResult.part_of = partOf.uuid;
+            validationResult.part_of_name = partOf.name;
+          } else {
+            validationResult.part_of = null;
+          }
+        }
+
+        await OrganizationRepository.addOrganization({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
         });
-      }
-      // }
 
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
+        success++;
+      } catch (e) {
+        console.log(error);
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
+            mError.push({
+              row: no,
+              message: e.message ?? messageErrorSave,
+            });
+          }
+        }
+        failed++;
       }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
     }
 
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        OrganizationValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    try {
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await OrganizationRepository.addOrganization(dataValidZod[i]);
-      }
-
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse("Data berhasil diimport!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async updateOrganization(uuid, data) {
