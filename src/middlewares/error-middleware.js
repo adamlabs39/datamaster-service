@@ -4,6 +4,9 @@ import ForbiddenException from "../errors/forbidden-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 import BadRequestException from "../errors/bad_request-exception.js";
+import AuthorizationSdkException from "authorization-sdk/sdkException";
+import pkg from "jsonwebtoken";
+const { TokenExpiredError } = pkg;
 
 /**
  * Error middleware ini akan digunakan untuk menangani berbagai error yang
@@ -46,6 +49,13 @@ const errorMiddleware = (error, request, response, next) => {
     });
   } else if (error instanceof DatabaseException) {
     response.status(error.statusCode).json({
+      status: false,
+      message: error.message,
+    });
+  } else if (error instanceof AuthorizationSdkException) {
+    response.status(error.code).json(error.message);
+  } else if (error instanceof TokenExpiredError) {
+    response.status(401).json({
       status: false,
       message: error.message,
     });
