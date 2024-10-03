@@ -188,6 +188,17 @@ export default class KabupatenService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getKabupatenByName(name, provCode) {
+    const result = await KabupatenRepository.findKabupatenByName(
+      name,
+      provCode
+    );
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async deleteKabupaten(id) {
     const existingKabupaten = await KabupatenRepository.findKabupatenById(id);
     if (!existingKabupaten) {

@@ -46,6 +46,12 @@ export default class KabupatenRepository {
     return await Kabupaten.findOne({ where: { code } });
   }
 
+  static async findKabupatenByName(name, provinsi_code) {
+    return await Kabupaten.findOne({
+      where: { name: { [Op.iLike]: `%${name}%` }, provinsi_code },
+    });
+  }
+
   static async getKabupatenByProvinceCode(provinsiCode) {
     return await Kabupaten.findAll({
       where: { provinsi_code: provinsiCode },
