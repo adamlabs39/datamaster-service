@@ -188,6 +188,17 @@ export default class KecamatanService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getKecamatanByName(name, kabupatenCode) {
+    const result = await KecamatanRepository.findKecamatanByName(
+      name,
+      kabupatenCode
+    );
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async deleteKecamatan(id) {
     const existingKecamatan = await KecamatanRepository.findKecamatanById(id);
     if (!existingKecamatan) {
