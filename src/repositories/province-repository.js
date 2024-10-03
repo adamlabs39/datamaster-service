@@ -19,7 +19,7 @@ export default class ProvinceRepository {
 
     if (name) {
       whereClause.name = {
-        [Op.iLike]: `%${query}%`,
+        [Op.iLike]: `%${name}%`,
       };
     }
 
@@ -48,6 +48,12 @@ export default class ProvinceRepository {
 
   static async findProvinceByCode(code) {
     return await Province.findOne({ where: { code } });
+  }
+
+  static async findProvinceByName(name) {
+    return await Province.findOne({
+      where: { name: { [Op.iLike]: `%${name}%` } },
+    });
   }
 
   static async updateProvince(province, data) {
