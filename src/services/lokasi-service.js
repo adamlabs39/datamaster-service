@@ -11,11 +11,13 @@ import {
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -23,6 +25,8 @@ import ConflictException from "../errors/conflict-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import Result from "../response/result.js";
+import { ZodError } from "zod";
 
 export default class LokasiService {
   static async createLokasi(data) {
@@ -35,10 +39,30 @@ export default class LokasiService {
     }
 
     const existingCode = await LokasiRepository.findLokasiByCode(data.code);
-
-    console.log(existingCode);
     if (existingCode) {
       throw new ConflictException();
+    }
+
+    if (data.code_antrian_poli) {
+      const existingCodeAntrianPoli =
+        await LokasiRepository.findLokasiByCodeAntrianPoli(
+          data.code_antrian_poli
+        );
+
+      if (existingCodeAntrianPoli) {
+        throw new ConflictException(
+          messageSuccessSave,
+          "Code Antrian Poli Sudah Ada"
+        );
+      }
+    }
+
+    if (data.part_of) {
+      const partOf = await LokasiRepository.findLokasiByUuid(data.part_of);
+
+      if (partOf) {
+        data.part_of_name = partOf.name;
+      }
     }
 
     await LokasiRepository.addLokasi({ ...data, satu_sehat_id: null });
@@ -81,6 +105,14 @@ export default class LokasiService {
         if (existingCodeAntrianPoli) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
+      }
+    }
+
+    if (data.part_of) {
+      const partOf = await LokasiRepository.findLokasiByUuid(data.part_of);
+
+      if (partOf) {
+        data.part_of_name = partOf.name;
       }
     }
 
@@ -128,140 +160,120 @@ export default class LokasiService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async importLokasi(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
+
+    const fileBuffer = await fs.readFile(filePath);
+
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
+
+    for (let i = 1; i < data[0].data.length; i++) {
+      const [
+        no,
+        code,
+        name,
+        description,
+        telepon,
+        email,
+        url,
+        tipe,
+        statusOperasional,
+        kelas,
+        partOfName,
+      ] = data[0].data[i];
+
+      try {
+        let part_of = null;
+        if (partOfName) {
+          const partOfLokasi = await LokasiRepository.findLokasiByName(
+            partOfName
+          );
+          if (partOfLokasi) {
+            part_of = partOfLokasi.uuid;
+          }
+        }
+
+        const classMapping = {
+          "kelas 1": "1",
+          "Kelas 2": "2",
+          "Kelas 3": "3",
+          "Kelas VIP": "vip",
+          "Kelas VVIP": "vvip",
+          "Kelas Reguler": "reguler",
+          "Kelas Eksekutif": "eksekutif",
+        };
+
+        const validationResult = ZodValidator.validate(
+          LokasiValidation.CREATE,
+          {
+            code,
+            name,
+            description,
+            phone: telepon,
+            email,
+            url,
+            location_type: tipe,
+            status_operasional: statusOperasional ?? null,
+            class_code: classMapping[kelas],
+            class_name: kelas,
+            part_of,
+            is_poli: false,
+            status: true,
+          }
+        );
+
+        await LokasiRepository.addLokasi({
+          faskes_uuid: faskesUuid,
+          part_of_name: partOfName ?? null,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
+            mError.push({
+              row: no,
+              message: e.message ?? messageErrorSave,
+            });
+          }
+        }
+        failed++;
+      }
+    }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
+  }
+
   // Export all Lokasi
   static async exportLokasi() {
     const result = await LokasiRepository.exportLokasi();
     return successResponse(messageSuccessExport, result);
-  }
-
-  static async importLokasi(filePath) {
-    let dataValid = [];
-    let error = [];
-
-    try {
-      // Membaca file dari disk
-      const fileBuffer = await fs.readFile(filePath);
-
-      // Mengurai file Excel yang diterima sebagai buffer
-      const data = xlsx.parse(fileBuffer);
-
-      // check banyak sheet
-      // for (let s = 0; s < data.length; s++) {
-      // check data sheet 0
-      for (let i = 1; i < data[0].data.length; i++) {
-        // no	faskes_uuid	code	name	description	phone	email	url	status_operasional	satu_sehat_id	organization_uuid	location_type	class_code	class_name	part_of_name	part_of	status
-
-        const no = data[0].data[i][0];
-        const faskes_uuid = data[0].data[i][1];
-        const kode = data[0].data[i][2];
-        const name = data[0].data[i][3];
-        const description = String(data[0].data[i][4]);
-        const phone = data[0].data[i][5];
-        const email = data[0].data[i][6];
-        const url = data[0].data[i][7];
-        const status_operasional = data[0].data[i][8];
-        const satu_sehat_id = data[0].data[i][9];
-        const organization_uuid = data[0].data[i][10];
-        const location_type = data[0].data[i][11];
-        const class_code = data[0].data[i][12];
-        const class_name = data[0].data[i][13];
-        const part_of_name = data[0].data[i][14];
-        const part_of = data[0].data[i][15];
-        const status = data[0].data[i][16];
-
-        // validate data
-        if (!faskes_uuid || faskes_uuid == undefined) {
-          error.push("Faskes UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!kode || kode == undefined) {
-          error.push("Kode Lokasi Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!name || name == undefined) {
-          error.push("Name Lokasi UUID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!description || description == undefined) {
-          error.push(
-            "Description Lokasi UUID Pada Baris " + (no + 1) + " Kosong "
-          );
-          continue;
-        }
-        if (!phone || phone == undefined) {
-          error.push("Phone Lokasi Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        if (!organization_uuid || organization_uuid == undefined) {
-          error.push("Organization Uuid Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (!satu_sehat_id || satu_sehat_id == undefined) {
-          error.push("Satu Sehat ID Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-        if (status == undefined) {
-          error.push("Status Lokasi Pada Baris " + (no + 1) + " Kosong ");
-          continue;
-        }
-
-        dataValid.push({
-          faskes_uuid: faskes_uuid,
-          code: kode,
-          name: name,
-          description: description,
-          phone: String(phone),
-          satu_sehat_id: satu_sehat_id,
-          organization_uuid: organization_uuid,
-          status: status,
-          email: email,
-          url: url,
-          status_operasioal: status_operasional,
-          location_type: location_type,
-          class_code: class_code,
-          class_name: class_name,
-          part_of_name: part_of_name,
-          part_of: part_of,
-        });
-      }
-      // }
-
-      if (error.length > 0) {
-        return {
-          success: false,
-          message: "Import data gagal",
-          total_error: error.length,
-          errors: error,
-        };
-      }
-    } catch (error) {
-      throw new Error(`DatabaseException: ${error.message}`);
-    }
-
-    let dataValidZod = [];
-
-    for (let i = 0; i < dataValid.length; i++) {
-      const validationResult = ZodValidator.validate(
-        LokasiValidation.CREATE,
-        dataValid[i]
-      );
-
-      dataValidZod.push(validationResult);
-    }
-
-    // console.log(dataValidZod);
-    try {
-      // Proses data yang valid
-      for (let i = 0; i < dataValidZod.length; i++) {
-        await LokasiRepository.addLokasi(dataValidZod[i]);
-      }
-
-      // Mengembalikan respons dengan informasi sukses dan error
-      return successResponse("Data berhasil diimport!");
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
-    }
   }
 
   // Delete a Lokasi by UUID

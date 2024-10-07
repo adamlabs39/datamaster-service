@@ -1,133 +1,118 @@
 import { z } from "zod";
-import {
-  codeRequired,
-  descriptionRequired,
-  emailInvalid,
-  emailRequired,
-  nameRequired,
-  phoneRequired,
-  statusRequired,
-  urlInvalid,
-} from "./message-validation-error.js";
 
 export default class LokasiValidation {
-  static CREATE = z.object({
-    code: z.string().min(1, codeRequired).max(255),
-    name: z.string().min(1, nameRequired).max(255),
-    description: z.string().min(1, descriptionRequired).max(255),
-    phone: z.string().min(1, phoneRequired).max(100),
-    email: z
-      .string()
-      .min(1, emailRequired)
-      .email(emailInvalid)
-      .optional()
-      .nullable(),
-    url: z.string().min(1).url(urlInvalid).optional().nullable(),
-    status_oprasional: z.string().min(1).max(255).optional().nullable(),
-    org_id: z
-      .string("Organization UUID required")
-      .min(1)
-      .max(255)
-      .nullable()
-      .optional(),
-    location_type: z
-      .string()
-      .min(1, "location_type required")
-      .max(255)
-      .optional()
-      .nullable(),
-    class_code: z
-      .string()
-      .min(1, "class_code required")
-      .max(255)
-      .optional()
-      .nullable(),
-    class_name: z
-      .string()
-      .min(1, "class_name required")
-      .max(255)
-      .optional()
-      .nullable(),
-    part_of_name: z
-      .string()
-      .min(1, "part_of_name required")
-      .max(255)
-      .optional()
-      .nullable(),
-    part_of: z
-      .string()
-      .min(1, "part_of required")
-      .max(255)
-      .optional()
-      .nullable(),
-    is_poli: z.boolean({ required_error: "Is poli tidak boleh kosong" }),
-    code_antrian_poli: z
-      .string({ required_error: "Code antrian poli tidak boleh kosong" })
-      .min(1)
-      .max(255)
-      .nullable()
-      .optional(),
-    status: z.boolean(statusRequired),
-  });
-
-  static UPDATE = z.object({
-    code: z.string().min(1, codeRequired).max(255).optional(),
-    name: z.string().min(1, nameRequired).max(255).optional(),
-    description: z.string().min(1, descriptionRequired).max(255).optional(),
-    phone: z.string().min(1, phoneRequired).max(100).optional(),
-    email: z
-      .string()
-      .min(1, emailRequired)
-      .email(emailInvalid)
-      .optional()
-      .nullable(),
-    url: z.string().min(1).url(urlInvalid).optional().nullable(),
-    status_oprasional: z.string().min(1).max(255).optional().nullable(),
-    org_id: z
-      .string("Organization UUID required")
-      .min(1)
-      .max(255)
-      .nullable()
-      .optional(),
-    location_type: z
-      .string()
-      .min(1, "location_type required")
-      .max(255)
-      .optional()
-      .nullable(),
-    class_code: z
-      .string()
-      .min(1, "class_code required")
-      .max(255)
-      .optional()
-      .nullable(),
-    class_name: z
-      .string()
-      .min(1, "class_name required")
-      .max(255)
-      .optional()
-      .nullable(),
-    part_of_name: z
-      .string()
-      .min(1, "part_of_name required")
-      .max(255)
-      .optional()
-      .nullable(),
-    part_of: z
-      .string()
-      .min(1, "part_of required")
-      .max(255)
-      .optional()
-      .nullable(),
-    status: z.boolean(statusRequired).optional(),
-    is_poli: z
-      .boolean({ required_error: "Is poli tidak boleh kosong" })
-      .optional(),
-    code_antrian_poli: z
-      .string({ required_error: "Code antrian poli tidak boleh kosong" })
-      .min(1)
-      .max(255)
-      .nullable()
-      .optional(),
-  });
+  static CREATE = z
+    .object({
+      code: z.string().min(1, "Kode diperlukan").max(255),
+      name: z.string().min(1, "Nama diperlukan").max(255),
+      is_poli: z.boolean({
+        required_error: "Status poli tidak boleh kosong",
+        invalid_type_error: "Status poli harus berupa boolean",
+      }),
+      code_antrian_poli: z.string().max(255).optional().nullable(),
+      description: z.string().min(1, "Deskripsi diperlukan").max(255),
+      phone: z.string().min(1, "Nomor telepon diperlukan").max(100),
+      email: z
+        .string()
+        .min(1, "Email diperlukan")
+        .email("Format email tidak valid"),
+      url: z.string().url("URL tidak valid"),
+      status_operasional: z.string().min(1).max(255).optional().nullable(),
+      org_id: z
+        .string("UUID Organisasi diperlukan")
+        .max(255)
+        .optional()
+        .nullable(),
+      location_type: z.string().min(1, "Tipe lokasi diperlukan").max(255),
+      class_code: z
+        .string()
+        .min(1, "Kode kelas diperlukan")
+        .max(255)
+        .optional()
+        .nullable(),
+      class_name: z
+        .string()
+        .min(1, "Nama kelas diperlukan")
+        .max(255)
+        .optional()
+        .nullable(),
+      part_of: z.string().uuid().optional().nullable(),
+      status: z.boolean({ required_error: "Status diperlukan" }),
+    })
+    .refine(
+      (data) => {
+        if (data.is_poli === true) {
+          return (
+            data.code_antrian_poli != null && data.code_antrian_poli !== ""
+          );
+        }
+        return true;
+      },
+      {
+        message: "Kode antrian poli diperlukan ketika is_poli bernilai true",
+        path: ["code_antrian_poli"],
+      }
+    );
+  static UPDATE = z
+    .object({
+      code: z.string().min(1, "Kode diperlukan").max(255).optional(),
+      name: z.string().min(1, "Nama diperlukan").max(255).optional(),
+      is_poli: z
+        .boolean({
+          required_error: "Status poli tidak boleh kosong",
+          invalid_type_error: "Status poli harus berupa boolean",
+        })
+        .optional(),
+      code_antrian_poli: z.string().max(255).optional().nullable(),
+      description: z
+        .string()
+        .min(1, "Deskripsi diperlukan")
+        .max(255)
+        .optional(),
+      phone: z.string().min(1, "Nomor telepon diperlukan").max(100).optional(),
+      email: z
+        .string()
+        .min(1, "Email diperlukan")
+        .email("Format email tidak valid"),
+      url: z.string().url("URL tidak valid").optional(),
+      status_operasional: z.string().min(1).max(255).optional().nullable(),
+      org_id: z
+        .string("UUID Organisasi diperlukan")
+        .max(255)
+        .optional()
+        .nullable(),
+      location_type: z
+        .string()
+        .min(1, "Tipe lokasi diperlukan")
+        .max(255)
+        .optional(),
+      class_code: z
+        .string()
+        .min(1, "Kode kelas diperlukan")
+        .max(255)
+        .optional()
+        .nullable(),
+      class_name: z
+        .string()
+        .min(1, "Nama kelas diperlukan")
+        .max(255)
+        .optional()
+        .nullable(),
+      part_of: z.string().uuid().optional().nullable(),
+      status: z.boolean({ required_error: "Status diperlukan" }).optional(),
+    })
+    .refine(
+      (data) => {
+        if (data.is_poli === true) {
+          return (
+            data.code_antrian_poli != null && data.code_antrian_poli !== ""
+          );
+        }
+        return true;
+      },
+      {
+        message: "Kode antrian poli diperlukan ketika is_poli bernilai true",
+        path: ["code_antrian_poli"],
+      }
+    );
 }
