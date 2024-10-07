@@ -55,7 +55,7 @@ const Lokasi = db.define(
       type: DataTypes.STRING(255),
       allowNull: true,
     },
-    org_uuid: {
+    org_id: {
       type: DataTypes.STRING(255),
       allowNull: true,
     },
@@ -86,7 +86,8 @@ const Lokasi = db.define(
     },
     is_poli: {
       type: DataTypes.BOOLEAN,
-      allowNull: false,
+      allowNull: true,
+      defaultValue: false,
     },
     status: {
       type: DataTypes.BOOLEAN,
