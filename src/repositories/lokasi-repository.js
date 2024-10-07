@@ -87,6 +87,10 @@ export default class LokasiRepository {
     return await Lokasi.findOne({ where: { uuid } });
   }
 
+  static async findLokasiByName(name) {
+    return await Lokasi.findOne({ where: { name } });
+  }
+
   static async exportLokasi() {
     return await Lokasi.findAll({
       where: {
