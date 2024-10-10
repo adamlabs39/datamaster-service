@@ -16,14 +16,14 @@ const API_VERSION = process.env.API_VERSION;
 const API_MODULE = process.env.API_MODULE;
 
 const app = express();
-// app.use(authorizationSdk([]));
 app.use(cors());
+app.use(authorizationSdk([]));
 app.use(bodyParser.json({ limit: "2mb" }));
 app.use(bodyParser.urlencoded({ limit: "2mb", extended: true }));
 app.use(snakeCaseKeys);
 app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, router);
 app.use(errorMiddleware);
-syncDB();
+// syncDB();
 
 app.get("/", (req, res) => {
   return res.status(200).send({

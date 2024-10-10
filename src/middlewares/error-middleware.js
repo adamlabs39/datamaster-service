@@ -18,58 +18,73 @@ const { TokenExpiredError } = pkg;
  * @param {import('express').NextFunction} next - Express NextFunction
  */
 const errorMiddleware = (error, request, response, next) => {
+  console.log(error);
   if (error instanceof ZodError) {
-    response.status(422).json({
-      // status: false,
+    return response.status(422).json({
       message: "Data gagal disimpan",
       errors: error.errors.map((err) => ({
         field: err.path.join("."),
         message: err.message,
       })),
     });
-  } else if (error instanceof ForbiddenException) {
-    response.status(error.statusCode).json({
+  }
+
+  if (error instanceof ForbiddenException) {
+    return response.status(error.statusCode).json({
       status: false,
       message: error.message,
     });
-  } else if (error instanceof BadRequestException) {
-    response.status(error.statusCode).json({
+  }
+
+  if (error instanceof BadRequestException) {
+    return response.status(error.statusCode).json({
       message: error.message,
       errors: [{ type: "bad request", message: error.errorMessage }],
     });
-  } else if (error instanceof ConflictException) {
-    response.status(error.statusCode).json({
+  }
+
+  if (error instanceof ConflictException) {
+    return response.status(error.statusCode).json({
       message: error.message,
       errors: [{ type: "conflict", message: error.errorMessage }],
     });
-  } else if (error instanceof NotFoundException) {
-    response.status(404).json({
+  }
+
+  if (error instanceof NotFoundException) {
+    return response.status(404).json({
       message: error.message,
       errors: [{ type: "not found", message: error.errorMessage }],
     });
-  } else if (error instanceof DatabaseException) {
-    response.status(error.statusCode).json({
+  }
+
+  if (error instanceof DatabaseException) {
+    return response.status(error.statusCode).json({
       status: false,
       message: error.message,
-    });
-  } else if (error instanceof AuthorizationSdkException) {
-    response.status(error.code).json(error.message);
-  } else if (error instanceof TokenExpiredError) {
-    response.status(401).json({
-      status: false,
-      message: error.message,
-    });
-  } else {
-    response.status(500).json({
-      message: "Internal Server Error",
-      errors: [
-        {
-          type: "server error",
-          message: "Terjadi kesalahan diserver. Silahkan coba lagi nanti...",
-        },
-      ],
     });
   }
+
+  if (error instanceof AuthorizationSdkException) {
+    return response.status(error.code).json(error.message);
+  }
+
+  if (error instanceof TokenExpiredError) {
+    return response.status(401).json({
+      status: false,
+      message: error.message,
+    });
+  }
+
+  // Default error handler
+  return response.status(500).json({
+    message: "Internal Server Error",
+    errors: [
+      {
+        type: "server error",
+        message: "Terjadi kesalahan diserver. Silahkan coba lagi nanti...",
+      },
+    ],
+  });
 };
 
 export { errorMiddleware };

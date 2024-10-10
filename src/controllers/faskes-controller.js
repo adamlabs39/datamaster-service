@@ -5,12 +5,16 @@ import {
   messageErrorFileNotFound,
   messageErrorImport,
 } from "../validations/message-validation-error.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
+
 export default class FaskesController {
   static async createFaskes(req, res, nextFunction) {
     try {
       const result = await FaskesService.createFaskes(req.body);
       res.status(201).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
@@ -47,6 +51,14 @@ export default class FaskesController {
           messageErrorImport,
           messageErrorFileNotFound,
           404
+        );
+      }
+      const ext = path.extname(req.file.originalname).toLowerCase();
+
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          "Invalid file format. Only .xls and .xlsx files are allowed."
         );
       }
 
