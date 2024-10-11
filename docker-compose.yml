@@ -19,6 +19,13 @@ services:
       DB_DIALEC: ${DB_DIALEC}
       BASE_URL: ${BASE_URL}
 
+      # Redis configuration
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_USERNAME: ${REDIS_USERNAME}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_DATABASE: ${REDIS_DATABASE}
+
       # API CONFIG
       API_BASE: ${API_BASE}
       API_VERSION: ${API_VERSION}
