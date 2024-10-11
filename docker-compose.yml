@@ -30,10 +30,6 @@ services:
       API_BASE: ${API_BASE}
       API_VERSION: ${API_VERSION}
       API_MODULE: ${API_MODULE}
-
-      # Application config
-      APPLICATION_PORT: ${APPLICATION_PORT}
-      APPLICATION_HOST: ${APPLICATION_HOST}
 networks:
   datamaster-bridge:
     driver: bridge
