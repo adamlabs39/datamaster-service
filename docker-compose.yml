@@ -4,12 +4,29 @@ services:
     container_name: datamaster
     image: datamaster:dev
     build: 
-      context: .
+      context: ./
       dockerfile: Dockerfile
     ports:
       - 5000:5000
     networks:
       - datamaster-bridge
+    environment:
+      # Application config
+      DB_NAME: ${DB_NAME}
+      DB_HOST: ${DB_HOST}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DIALEC: ${DB_DIALEC}
+      BASE_URL: ${BASE_URL}
+
+      # API CONFIG
+      API_BASE: ${API_BASE}
+      API_VERSION: ${API_VERSION}
+      API_MODULE: ${API_MODULE}
+
+      # Application config
+      APPLICATION_PORT: ${APPLICATION_PORT}
+      APPLICATION_HOST: ${APPLICATION_HOST}
 networks:
   datamaster-bridge:
     driver: bridge

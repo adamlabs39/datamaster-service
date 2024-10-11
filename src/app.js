@@ -6,6 +6,7 @@ import cors from "cors";
 import snakeCaseKeys from "./middlewares/snake_case-middleware.js";
 import bodyParser from "body-parser";
 import authorizationSdk from "authorization-sdk";
+import db from "./configurations/database.js";
 
 const APPLICATION_PORT = process.env.APPLICATION_PORT;
 const APPLICATION_HOST = process.env.APPLICATION_HOST;
@@ -23,6 +24,7 @@ app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, router);
 app.use(errorMiddleware);
 
 app.listen(APPLICATION_PORT, APPLICATION_HOST, () => {
+  db.sync({force: true})
   console.log(
     `The server running on http://${APPLICATION_HOST}:${APPLICATION_PORT}`
   );
