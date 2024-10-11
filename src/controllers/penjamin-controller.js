@@ -2,7 +2,10 @@ import PenjaminService from "../services/penjamin-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
 
 export default class PenjaminController {
   static async createPenjamin(req, res, nextFunction) {
@@ -30,8 +33,8 @@ export default class PenjaminController {
 
   static async getAllPenjamin(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
+      const page = req.query.page;
+      const pageSize = req.query.limit;
       const name = req.query.name;
 
       const result = await PenjaminService.getAllPenjamin(name, page, pageSize);
@@ -62,7 +65,11 @@ export default class PenjaminController {
   static async importPenjamin(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
 

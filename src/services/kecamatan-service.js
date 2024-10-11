@@ -21,6 +21,7 @@ import KecamatanValidation from "../validations/kecamatan-validation.js";
 import KecamatanRepository from "../repositories/kecamatan-repository.js";
 import { z } from "zod";
 import Result from "../response/result.js";
+import Utils from "../helpers/utils.js";
 
 export default class KecamatanService {
   static async createKecamatan(data) {
@@ -177,6 +178,25 @@ export default class KecamatanService {
     }
 
     return successResponse(messageSuccessShow, existingKecamatan);
+  }
+
+  static async getKecamatanByCode(code) {
+    const result = await KecamatanRepository.findKecamatanByCode(code);
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getKecamatanByName(name, kabupatenCode) {
+    const result = await KecamatanRepository.findKecamatanByName(
+      name,
+      kabupatenCode
+    );
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
   static async deleteKecamatan(id) {

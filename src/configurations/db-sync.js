@@ -106,8 +106,6 @@ export default async function syncDB() {
           password: await bcrypt.hash("secreet_pass", 10),
           inventory_medis: true,
           inventory_non_medis: true,
-          token:
-            "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlVXVpZCI6IjAxOTE3OTU5LWY5ZDktNzk5Zi1hOGE3LWFlZjk2YmM3YzdhMyIsInVzZXJuYW1lIjoiaGFiaWItZGV2IiwiZmFza2VzVXVpZCI6IjlkNDAzdWZqaDQzdWZoM3VmODQzMGloZiIsInVzZXJVdWlkIjoiMDE5MTc5NTktZmM5MS03Y2EwLTlkNGYtN2U3N2M3M2Y4MGU3IiwiaWF0IjoxNzI0MzE3ODQwLCJleHAiOjE3MjY5MDk4NDAsImlzcyI6ImF1dGhlbnRpY2F0aW9uLXNlcml2aWNlIn0.f1lUymDMagYxbNI-IbZoB9uiKiltrigarFg4cZXcbDggAIiTuiV4X0rg1pHisyBS86fE_gLN4nhrfpTCCYGyfg-r3DCKW1mxqVqsLdb5bFVhlobP_YENmwkJ0rGjIjKj7El15KxwOrVea2hRdlvwSd6Q7VFkOafsO7W-Rgl8mTVpS1qFmlSLCu6u_sfTm4l4TUZppm8-42w4IYrMfINBw6zm2sb2TiCFCGyHDgzcCvnHniK3xnegJdkmnlzhJvR9MAzrVUL6yvYDGS2VS5pEcGOFfdoVtOMG-lLvHWrhnz1Mnt-J4sH9IwCYrYEa3k4koBSQ4xJ7QS_zcjWyD6VO-A",
           status: true,
         },
       });

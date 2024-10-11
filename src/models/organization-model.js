@@ -43,8 +43,8 @@ const Organization = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    address_uuid: {
-      type: DataTypes.UUID,
+    address_code: {
+      type: DataTypes.STRING(25),
       allowNull: false,
     },
     part_of_name: {
@@ -56,6 +56,14 @@ const Organization = db.define(
       allowNull: true,
     },
     satu_sehat_id: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    kode_pos: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    alamat: {
       type: DataTypes.STRING(255),
       allowNull: true,
     },

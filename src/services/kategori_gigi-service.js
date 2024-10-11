@@ -1,17 +1,21 @@
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
+import xlsx from "node-xlsx";
+import fs from "fs/promises";
 import {
   messageErrorConflict,
   messageErrorDataNotFound,
   messageErrorDelete,
   messageErrorEdit,
   messageErrorIdNotFound,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -21,6 +25,8 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 import KategoriGigiValidation from "../validations/kategori_gigi-validation.js";
 import KategoriGigiRepository from "../repositories/kategori_gigi-repository.js";
+import { ZodError } from "zod";
+import Result from "../response/result.js";
 
 export default class KategoriGigiService {
   static async createKategoriGigi(data) {
@@ -105,10 +111,11 @@ export default class KategoriGigiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllKategoriGigi(page, pageSize) {
+  static async getAllKategoriGigi(display, page, pageSize) {
     const result = await KategoriGigiRepository.getAllKategoriGigi(
-      page,
-      pageSize
+      display,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
     );
     return successResponse(messageSuccessShow, result.kategoriGigiList, {
       page: result.paginationInfo.currentPage,
@@ -143,27 +150,90 @@ export default class KategoriGigiService {
     return Utils.convertSequelizeResultToSnakeCase(existingKategoriGigi).name;
   }
 
+  static async getKategoriGigiUuidByName(name) {
+    const result = await KategoriGigiRepository.findKategoriGigiUuidByName(
+      name
+    );
+
+    return Utils.convertSequelizeResultToSnakeCase(result).uuid;
+  }
+
   static async getAllKategoriGigiAktif() {
     const result = await KategoriGigiRepository.getAllKategoriGigiAktif();
     return successResponse(messageSuccessShow, result);
   }
 
-  static async searchKategoriGigi(query, page, pageSize) {
-    const result = await KategoriGigiRepository.searchKategoriGigi(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.kategoriGigiList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
-  }
-
   static async exportKategoriGigi() {
     const result = await KategoriGigiRepository.exportKategoriGigi();
     return successResponse(messageSuccessExport, result);
+  }
+
+  static async importKategoriGigi(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
+
+    const fileBuffer = await fs.readFile(filePath);
+
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
+
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const reference = data[0].data[i][1];
+      const code = data[0].data[i][2];
+      const display = data[0].data[i][3];
+      const name = data[0].data[i][4];
+
+      try {
+        const data = {
+          system: reference,
+          code: code,
+          display: display,
+          name: name,
+          status: true,
+        };
+
+        const validationResult = ZodValidator.validate(
+          KategoriGigiValidation.CREATE,
+          data
+        );
+
+        await KategoriGigiRepository.addKategoriGigi({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path ?? "Unknown",
+              message: err.message ?? messageErrorSave,
+            });
+          });
+        }
+        failed++;
+      }
+    }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async deleteKategoriGigi(uuid) {

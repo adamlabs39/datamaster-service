@@ -121,7 +121,6 @@ export default class DiagnosisService {
       const no = data[0].data[i][0];
       const code = data[0].data[i][1];
       const name = data[0].data[i][2];
-      const status = data[0].data[i][3];
 
       try {
         const validationResult = ZodValidator.validate(
@@ -129,7 +128,7 @@ export default class DiagnosisService {
           {
             code: code,
             name: name,
-            status: status ?? true,
+            status: true,
           }
         );
 

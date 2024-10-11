@@ -90,6 +90,17 @@ export default class KategoriRuanganService {
     const result = await KategoriRuanganRepository.getAllKategoriRuanganByUuids(
       uuids
     );
+
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getKategoriRuanganByName(name) {
+    const result = await KategoriRuanganRepository.getKategoriRuanganByName(
+      name
+    );
+    if (!result) {
+      throw new NotFoundException(messageErrorDataNotFound);
+    }
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
@@ -132,7 +143,6 @@ export default class KategoriRuanganService {
       const no = data[0].data[i][0];
       const code = data[0].data[i][1];
       const name = data[0].data[i][2];
-      const status = data[0].data[i][3];
 
       try {
         const validationResult = ZodValidator.validate(
@@ -140,7 +150,7 @@ export default class KategoriRuanganService {
           {
             code: code,
             name: name,
-            status: status != undefined ? status : true,
+            status: true,
           }
         );
 
@@ -194,19 +204,6 @@ export default class KategoriRuanganService {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
     return successResponse(messageSuccessShow, kategoriRuangan);
-  }
-
-  static async searchKategoriRuangan(query, page, pageSize) {
-    const result = await KategoriRuanganRepository.searchKategoriRuangan(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.kategoriRuanganList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async deleteKategoriRuangan(uuid) {

@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Gigi from "../models/gigi-model.js";
 
@@ -11,12 +11,15 @@ export default class GigiRepository {
     return result;
   }
 
-  static async getAllGigi(page = 1, limit = 10) {
+  static async getAllGigi(display = null, page = 1, limit = 10) {
+    let whereClause = { deletedAt: null };
+    if (display) {
+      whereClause.display = { [Op.iLike]: `%${display}%` };
+    }
+
     const offset = (page - 1) * limit;
     const { count, rows } = await Gigi.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -90,31 +93,5 @@ export default class GigiRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async searchGigi(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Gigi.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      gigiList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }

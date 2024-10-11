@@ -2,6 +2,10 @@ import LokasiService from "../services/lokasi-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
 
 export default class LokasiController {
   static async createLokasi(req, res, nextFunction) {
@@ -30,9 +34,16 @@ export default class LokasiController {
   static async importLokasi(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
-      const result = await LokasiService.importLokasi(req.file.path);
+      const result = await LokasiService.importLokasi(
+        faskes_uuid_dummy,
+        req.file.path
+      );
       await deleteFile(req.file.path);
       res.status(200).json(result);
     } catch (error) {
@@ -45,8 +56,8 @@ export default class LokasiController {
 
   static async exportLokasi(req, res, nextFunction) {
     try {
-      const data = await LokasiService.exportLokasi();
-      res.status(200).json(data);
+      const result = await LokasiService.exportLokasi();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }

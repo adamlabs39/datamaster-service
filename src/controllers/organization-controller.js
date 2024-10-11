@@ -1,6 +1,11 @@
 import OrganizationService from "../services/organization-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
+import NotFoundException from "../errors/notfound-exception.js";
 
 export default class OrganizationController {
   static async createOrganization(req, res, nextFunction) {
@@ -39,7 +44,6 @@ export default class OrganizationController {
       );
       res.status(200).json(organizationList);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -56,9 +60,14 @@ export default class OrganizationController {
   static async importOrganization(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
       const result = await OrganizationService.importOrganization(
+        faskes_uuid_dummy,
         req.file.path
       );
 
@@ -66,6 +75,7 @@ export default class OrganizationController {
 
       res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }

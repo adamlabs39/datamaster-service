@@ -100,8 +100,8 @@ export default class PenjaminService {
   static async getAllPenjamin(name, page, pageSize) {
     const result = await PenjaminRepository.getAllPenjamin(
       name,
-      page,
-      pageSize
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
     );
     return successResponse(messageSuccessShow, result.penjaminList, {
       page: result.paginationInfo.currentPage,
@@ -168,7 +168,6 @@ export default class PenjaminService {
       const name = data[0].data[i][2];
       const phone = data[0].data[i][3];
       const address = data[0].data[i][4];
-      const status = data[0].data[i][5];
 
       try {
         const validationResult = ZodValidator.validate(
@@ -178,7 +177,7 @@ export default class PenjaminService {
             name: name,
             phone: String(phone) ?? null,
             address: address ?? null,
-            status: status ?? true,
+            status: true,
           }
         );
 
@@ -197,13 +196,20 @@ export default class PenjaminService {
             });
           });
         } else {
-          e.errors.forEach((err) => {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
             mError.push({
               row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
+              message: messageErrorSave,
             });
-          });
+          }
         }
         failed++;
       }

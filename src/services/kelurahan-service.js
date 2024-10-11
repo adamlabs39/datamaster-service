@@ -1,6 +1,5 @@
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
@@ -22,6 +21,7 @@ import KelurahanValidation from "../validations/kelurahan-validation.js";
 import KelurahanRepository from "../repositories/kelurahan-repository.js";
 import { z } from "zod";
 import Result from "../response/result.js";
+import Utils from "../helpers/utils.js";
 
 export default class KelurahanService {
   static async createKelurahan(data) {
@@ -179,6 +179,25 @@ export default class KelurahanService {
     }
 
     return successResponse(messageSuccessShow, existingKelurahan);
+  }
+
+  static async getKelurahanByName(name, kecamatanCode) {
+    const result = await KelurahanRepository.findKelurahanByName(
+      name,
+      kecamatanCode
+    );
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getKelurahanByCode(code) {
+    const result = await KelurahanRepository.findKelurahanByCode(code);
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
   static async deleteKelurahan(id) {

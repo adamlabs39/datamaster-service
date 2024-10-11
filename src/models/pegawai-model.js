@@ -35,7 +35,11 @@ const Pegawai = db.define(
       type: DataTypes.INTEGER,
       allowNull: true,
     },
-    title: {
+    first_title: {
+      type: DataTypes.STRING(25),
+      allowNull: true,
+    },
+    last_title: {
       type: DataTypes.STRING(25),
       allowNull: true,
     },

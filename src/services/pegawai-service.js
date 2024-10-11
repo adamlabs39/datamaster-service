@@ -3,7 +3,7 @@ import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
-import { parseData } from "../helpers/date-parsing.js";
+import { parseData, parseDateString } from "../helpers/date-parsing.js";
 import SatuSehatId from "../helpers/axios-instance.js";
 import PegawaiRepository from "../repositories/pegawai-repository.js";
 import PegawaiValidation from "../validations/pegawai-validation.js";
@@ -13,6 +13,7 @@ import {
   messageErrorDelete,
   messageErrorEdit,
   messageErrorIdNotFound,
+  messageErrorImport,
   messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
@@ -113,6 +114,17 @@ export default class PegawaiService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
+  static async getPegawaiByName(name) {
+    const result = await PegawaiRepository.findPegawaiName(name);
+    if (!result) {
+      throw new NotFoundException(
+        "Pegawai tidak ditemukan atau belum terdaftar",
+        messageErrorDataNotFound
+      );
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async getPegawaiById(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
@@ -131,21 +143,11 @@ export default class PegawaiService {
     return successResponse(messageSuccessShow, pegawaiList);
   }
 
-  static async searchPegawai(query, page, pageSize) {
-    const result = await PegawaiRepository.searchPegawai(query, page, pageSize);
-    return successResponse(messageSuccessShow, result.pegawaiList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
-  }
-
   static async exportPegawai() {
     const result = await PegawaiRepository.exportPegawai();
     return successResponse(messageSuccessExport, result);
   }
 
-  // Import all Pegawai
   static async importPegawai(faskesUuid, filePath) {
     let mError = [];
     let total_import = 0;
@@ -159,29 +161,29 @@ export default class PegawaiService {
 
     for (let i = 1; i < data[0].data.length; i++) {
       const no = data[0].data[i][0];
-      const name = data[0].data[i][1];
-      const nik = data[0].data[i][2];
-      const tipe = data[0].data[i][3];
-      const title = data[0].data[i][4];
-      const tanggal_lahir = data[0].data[i][5];
-      const gender = data[0].data[i][6];
-      const status = data[0].data[i][7];
+      const tipe = data[0].data[i][1];
+      const firstTitle = data[0].data[i][2];
+      const name = data[0].data[i][3];
+      const lastTitle = data[0].data[i][4];
+      const nik = data[0].data[i][5];
+      const tglLahir = data[0].data[i][6];
+      const gender = data[0].data[i][7];
 
       try {
         const data = {
           name: name,
           nik: String(nik),
-          tipe: tipe,
-          title: title,
-          tanggal_lahir: tanggal_lahir, // month - day - year
+          tipe: tipe.toLowerCase() === "nakes" ? 1 : 2,
+          first_title: firstTitle,
+          last_title: lastTitle,
+          tanggal_lahir: parseDateString(tglLahir),
           gender: gender,
-          status: status != undefined ? status : true,
+          status: true,
         };
-        const resultParsing = parseData(data);
 
         const validationResult = ZodValidator.validate(
           PegawaiValidation.CREATE,
-          resultParsing
+          data
         );
 
         await PegawaiRepository.addPegawai({

@@ -1,7 +1,10 @@
 import ICD9Service from "../services/icd9-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorSave,
+} from "../validations/message-validation-error.js";
 
 export default class ICD9Controller {
   static async createICD9(req, res, nextFunction) {
@@ -38,7 +41,11 @@ export default class ICD9Controller {
   static async importICD9(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
+        throw new NotFoundException(
+          messageErrorSave,
+          messageErrorFileNotFound,
+          404
+        );
       }
       const result = await ICD9Service.importICD9(req.file.path);
       await deleteFile(req.file.path);

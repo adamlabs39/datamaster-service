@@ -41,7 +41,7 @@ router.use(kabupatenRouter);
 router.use(kecamatanRouter);
 router.use(kelurahanRouter);
 
-router.use(authorizationMiddleware);
+// router.use(authorizationMiddleware);
 
 router.use(roleRouter);
 router.use(faskesRouter);

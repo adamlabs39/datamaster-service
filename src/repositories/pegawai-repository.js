@@ -65,7 +65,31 @@ export default class PegawaiRepository {
   static async findPegawaiByUuid(uuid) {
     return await Pegawai.findOne({
       where: { uuid },
-      attributes: ["name", "nik", "tipe", "title", "tanggal_lahir", "gender"],
+      attributes: [
+        "name",
+        "nik",
+        "tipe",
+        "first_title",
+        "last_title",
+        "tanggal_lahir",
+        "gender",
+      ],
+    });
+  }
+
+  static async findPegawaiName(name) {
+    return await Pegawai.findOne({
+      where: { name },
+      attributes: [
+        "uuid",
+        "name",
+        "nik",
+        "tipe",
+        "first_title",
+        "last_title",
+        "tanggal_lahir",
+        "gender",
+      ],
     });
   }
 

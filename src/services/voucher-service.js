@@ -26,6 +26,7 @@ import VoucherRepository from "../repositories/voucher-repository.js";
 import VoucherValidation from "../validations/voucher-validation.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
+import { parseDateString } from "../helpers/date-parsing.js";
 
 export default class VoucherService {
   static async createVoucher(data) {
@@ -105,13 +106,14 @@ export default class VoucherService {
       const no = data[0].data[i][0];
       const code = data[0].data[i][1];
       const name = data[0].data[i][2];
-      const qty = data[0].data[i][3];
-      const startDate = data[0].data[i][4];
-      const endDate = data[0].data[i][5];
+      const startDate = data[0].data[i][3];
+      const endDate = data[0].data[i][4];
+      const qty = data[0].data[i][5];
       const type = data[0].data[i][6];
       const value = data[0].data[i][7];
-      const using = data[0].data[i][8];
-      const status = data[0].data[i][9];
+
+      const startDateTime = new Date(parseDateString(startDate));
+      const endDateTime = new Date(parseDateString(endDate));
 
       try {
         const validationResult = ZodValidator.validate(
@@ -119,13 +121,12 @@ export default class VoucherService {
           {
             code: code,
             name: name,
-            start_date: startDate,
-            end_date: endDate,
-            using: using ?? 0,
+            start_date: startDateTime.getTime(),
+            end_date: endDateTime.getTime(),
             qty: qty,
             type: type,
             value: value,
-            status: status != undefined ? status : true,
+            status: true,
           }
         );
 
@@ -136,6 +137,7 @@ export default class VoucherService {
 
         success++;
       } catch (e) {
+        console.log(e);
         if (e instanceof ZodError) {
           e.errors.forEach((err) => {
             mError.push({
@@ -145,13 +147,20 @@ export default class VoucherService {
             });
           });
         } else {
-          e.errors.forEach((err) => {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
             mError.push({
               row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
+              message: messageErrorSave,
             });
-          });
+          }
         }
         failed++;
       }

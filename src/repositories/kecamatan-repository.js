@@ -15,7 +15,7 @@ export default class KecamatanRepository {
 
     if (name) {
       whereClause.name = {
-        [Op.iLike]: `%${query}%`,
+        [Op.iLike]: `%${name}%`,
       };
     }
 
@@ -44,6 +44,12 @@ export default class KecamatanRepository {
 
   static async findKecamatanByCode(code) {
     return await Kecamatan.findOne({ where: { code } });
+  }
+
+  static async findKecamatanByName(name, kabupaten_code) {
+    return await Kecamatan.findOne({
+      where: { name: { [Op.iLike]: `%${name}%` }, kabupaten_code },
+    });
   }
 
   static async getKecamatanByKabupatenCode(kabupatenCode) {

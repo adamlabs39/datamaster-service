@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  addressRequired,
   codeMaxLength,
   codeRequired,
   emailInvalid,
@@ -29,6 +28,10 @@ export default class OrganizationValidation {
     phone: z
       .string({ required_error: phoneRequired })
       .min(1, phoneRequired)
+      .max(255),
+    address_code: z
+      .string({ required_error: "Alamat tidak boleh kosong" })
+      .min(1)
       .max(255),
     url: z
       .string({ required_error: "URL tidak boleh kosong" })

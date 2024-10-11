@@ -62,7 +62,7 @@ const OklusiGigi = db.define(
     tableName: "oklusi_gigi",
     indexes: [
       {
-        fields: ["name"],
+        fields: ["display"],
       },
     ],
     underscored: true,

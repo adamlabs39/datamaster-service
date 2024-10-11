@@ -7,14 +7,18 @@ import {
   messageErrorDelete,
   messageErrorEdit,
   messageErrorIdNotFound,
+  messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
   messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
+  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
+import xlsx from "node-xlsx";
+import fs from "fs/promises";
 import Utils from "../helpers/utils.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import BadRequestException from "../errors/bad_request-exception.js";
@@ -23,6 +27,7 @@ import ItemGigiValidation from "../validations/item_gigi-validation.js";
 import ItemGigiRepository from "../repositories/item_gigi-repository.js";
 import KategoriGigiService from "./kategori_gigi-service.js";
 import Result from "../response/result.js";
+import { ZodError } from "zod";
 
 export default class ItemGigiService {
   static async createItemGigi(data) {
@@ -108,11 +113,11 @@ export default class ItemGigiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllItemGigi(query, page, pageSize) {
+  static async getAllItemGigi(name, page, pageSize) {
     const result = await ItemGigiRepository.getAllItemGigi(
-      query,
-      page,
-      pageSize
+      name,
+      parseInt(page) || 1,
+      parseInt(pageSize) || 10
     );
 
     const itemGigiList = await Promise.all(
@@ -175,22 +180,91 @@ export default class ItemGigiService {
     return successResponse(messageSuccessShow, result);
   }
 
-  static async searchItemGigi(query, page, pageSize) {
-    const result = await ItemGigiRepository.searchItemGigi(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.itemGigiList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
-  }
-
   static async exportItemGigi() {
     const result = await ItemGigiRepository.exportItemGigi();
     return successResponse(messageSuccessExport, result);
+  }
+
+  static async importItemGigi(faskesUuid, filePath) {
+    let mError = [];
+    let total_import = 0;
+    let success = 0;
+    let failed = 0;
+
+    const fileBuffer = await fs.readFile(filePath);
+
+    const data = xlsx.parse(fileBuffer);
+    total_import = data[0].data.length - 1;
+
+    for (let i = 1; i < data[0].data.length; i++) {
+      const no = data[0].data[i][0];
+      const kategori_gigi = data[0].data[i][1];
+      const reference = data[0].data[i][2];
+      const code = data[0].data[i][3];
+      const display = data[0].data[i][4];
+      const name = data[0].data[i][5];
+      const catatan = data[0].data[i][6];
+
+      try {
+        const kategori_gigi_uuid =
+          await KategoriGigiService.getKategoriGigiUuidByName(kategori_gigi);
+
+        const data = {
+          kategori_gigi_uuid: kategori_gigi_uuid,
+          system: reference,
+          code: code,
+          display: display,
+          name: name,
+          catatan: catatan,
+          status: true,
+        };
+
+        const validationResult = ZodValidator.validate(
+          ItemGigiValidation.CREATE,
+          data
+        );
+
+        await ItemGigiRepository.addItemGigi({
+          faskes_uuid: faskesUuid,
+          ...validationResult,
+        });
+
+        success++;
+      } catch (e) {
+        if (e instanceof ZodError) {
+          e.errors.forEach((err) => {
+            mError.push({
+              row: no,
+              field: err.path.join("."),
+              message: err.message,
+            });
+          });
+        } else {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
+            mError.push({
+              row: no,
+              message: messageErrorSave,
+            });
+          }
+        }
+        failed++;
+      }
+    }
+
+    return Result.responseMessagePayload(messageSuccessImport, {
+      total_import: total_import,
+      success: success,
+      failed: failed,
+      errors: mError,
+    });
   }
 
   static async deleteItemGigi(uuid) {

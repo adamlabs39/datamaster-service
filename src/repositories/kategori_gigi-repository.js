@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
 
@@ -11,12 +11,16 @@ export default class KategoriGigiRepository {
     return result;
   }
 
-  static async getAllKategoriGigi(page = 1, limit = 10) {
+  static async getAllKategoriGigi(display = null, page = 1, limit = 10) {
+    let whereClause = { deletedAt: null };
+
+    if (display) {
+      whereClause.display = { [Op.iLike]: `%${display}%` };
+    }
+
     const offset = (page - 1) * limit;
     const { count, rows } = await KategoriGigi.findAndCountAll({
-      where: {
-        deletedAt: null,
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],
@@ -38,6 +42,13 @@ export default class KategoriGigiRepository {
     return await KategoriGigi.findOne({
       where: { uuid },
       attributes: ["name"],
+    });
+  }
+
+  static async findKategoriGigiUuidByName(name) {
+    return await KategoriGigi.findOne({
+      where: { name },
+      attributes: ["uuid"],
     });
   }
 
@@ -97,31 +108,5 @@ export default class KategoriGigiRepository {
         deletedAt: null,
       },
     });
-  }
-
-  static async searchKategoriGigi(query, page = 1, limit = 10) {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await KategoriGigi.findAndCountAll({
-      where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
-      },
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
-    });
-
-    return {
-      totalItems: count,
-      kategoriGigiList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
   }
 }

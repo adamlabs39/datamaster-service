@@ -41,11 +41,11 @@ const Lokasi = db.define(
     },
     email: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
     },
     url: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
     },
     status_operasional: {
       type: DataTypes.STRING(255),
@@ -55,13 +55,13 @@ const Lokasi = db.define(
       type: DataTypes.STRING(255),
       allowNull: true,
     },
-    org_uuid: {
+    org_id: {
       type: DataTypes.STRING(255),
       allowNull: true,
     },
     location_type: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: false,
     },
     class_code: {
       type: DataTypes.STRING(255),
@@ -86,7 +86,8 @@ const Lokasi = db.define(
     },
     is_poli: {
       type: DataTypes.BOOLEAN,
-      allowNull: false,
+      allowNull: true,
+      defaultValue: false,
     },
     status: {
       type: DataTypes.BOOLEAN,

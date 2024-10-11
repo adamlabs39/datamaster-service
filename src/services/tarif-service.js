@@ -142,6 +142,7 @@ export default class TarifService {
 
       const tarif = {
         faskes_uuid: data.faskes_uuid,
+        name: data.name,
         jenis_tarif: data.jenis_tarif,
         code: data.code,
         unit_pelayanan: data.unit_pelayanan,
@@ -149,6 +150,8 @@ export default class TarifService {
         status: data.status ?? true,
         tarif_penjamin: data.tarif_penjamin ?? [],
       };
+
+      console.log(tarif);
 
       const { uuid: tarif_uuid, faskes_uuid } = await TarifRepository.addTarif(
         tarif,

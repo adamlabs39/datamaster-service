@@ -93,6 +93,19 @@ export default class SnomedService {
     });
   }
 
+  static async getAllSnomedByUuids(uuids) {
+    const result = await SnomedRepository.getAllSnomedByUuids(uuids);
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
+  static async getSnomedByName(name) {
+    const result = await SnomedRepository.getSnomedByName(name);
+    if (!result) {
+      return;
+    }
+    return Utils.convertSequelizeResultToSnakeCase(result);
+  }
+
   static async exportSnomed() {
     const result = await SnomedRepository.exportSnomed();
     return successResponse(messageSuccessExport, result);
@@ -113,25 +126,14 @@ export default class SnomedService {
       const no = data[0].data[i][0];
       const code = data[0].data[i][1];
       const name = data[0].data[i][2];
-      const status = data[0].data[i][3];
 
       try {
-        if (!code) {
-          mError.push({ row: no, field: "code", message: "Code kosong" });
-          failed++;
-          continue;
-        }
-        if (!name) {
-          mError.push({ row: no, field: "name", message: "Name kosong" });
-          failed++;
-          continue;
-        }
         const validationResult = ZodValidator.validate(
           SnomedValidation.CREATE,
           {
             code: code,
             name: name,
-            status: status ?? true,
+            status: true,
           }
         );
 
@@ -146,20 +148,21 @@ export default class SnomedService {
               message: err.message,
             });
           });
-        } else if (e.name == "SequelizeUniqueConstraintError") {
-          console.log(e);
-          e.errors.forEach((err) => {
+        } else {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path,
+                message: err.message,
+              });
+            });
+          } else {
             mError.push({
               row: no,
-              field: err.path,
-              message: err.message,
+              message: messageErrorSave,
             });
-          });
-        } else {
-          mError.push({
-            row: no,
-            message: messageErrorSave,
-          });
+          }
         }
         failed++;
       }

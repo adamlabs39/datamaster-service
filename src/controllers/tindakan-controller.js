@@ -2,13 +2,17 @@ import TindakanService from "../services/tindakan-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
 
 export default class TindakanController {
   static async createTindakan(req, res, nextFunction) {
     try {
       const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
-      const newTindakan = await TindakanService.createTindakan(body);
-      res.status(201).json(newTindakan);
+      const result = await TindakanService.createTindakan(body);
+      res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -16,11 +20,11 @@ export default class TindakanController {
 
   static async updateTindakan(req, res, nextFunction) {
     try {
-      const updatedTindakan = await TindakanService.updateTindakan(
+      const result = await TindakanService.updateTindakan(
         req.params.uuid,
         req.body
       );
-      res.status(200).json(updatedTindakan);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -28,32 +32,20 @@ export default class TindakanController {
 
   static async getAllTindakan(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
-      const query = req.query.name;
+      const page = req.query.page;
+      const pageSize = req.query.limit;
+      const name = req.query.name;
 
-      if (query) {
-        const tindakanList = await TindakanService.searchTindakan(
-          query,
-          page,
-          pageSize
-        );
-        res.status(200).json(tindakanList);
-      } else {
-        const tindakanList = await TindakanService.getAllTindakan(
-          page,
-          pageSize
-        );
-        res.status(200).json(tindakanList);
-      }
+      const result = await TindakanService.getAllTindakan(name, page, pageSize);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
   }
   static async getAllTindakanAktif(req, res, nextFunction) {
     try {
-      const tindakanList = await TindakanService.getAllTindakanAktif();
-      res.status(200).json(tindakanList);
+      const result = await TindakanService.getAllTindakanAktif();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -62,10 +54,17 @@ export default class TindakanController {
   static async importTindakan(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
 
-      const result = await TindakanService.importTindakan(req.file.path);
+      const result = await TindakanService.importTindakan(
+        faskes_uuid_dummy,
+        req.file.path
+      );
       await deleteFile(req.file.path);
 
       res.status(200).json(result);
@@ -79,8 +78,8 @@ export default class TindakanController {
 
   static async exportTindakan(req, res, nextFunction) {
     try {
-      const data = await TindakanService.exportTindakan();
-      res.status(200).json(data);
+      const result = await TindakanService.exportTindakan();
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -88,8 +87,8 @@ export default class TindakanController {
 
   static async getTindakanById(req, res, nextFunction) {
     try {
-      const tindakan = await TindakanService.getTindakanById(req.params.uuid);
-      res.status(200).json(tindakan);
+      const result = await TindakanService.getTindakanById(req.params.uuid);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
@@ -97,8 +96,8 @@ export default class TindakanController {
 
   static async deleteTindakan(req, res, nextFunction) {
     try {
-      const tindakan = await TindakanService.deleteTindakan(req.params.uuid);
-      res.status(200).send(tindakan);
+      const result = await TindakanService.deleteTindakan(req.params.uuid);
+      res.status(200).send(result);
     } catch (error) {
       nextFunction(error);
     }

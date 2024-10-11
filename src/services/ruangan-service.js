@@ -161,6 +161,7 @@ export default class RuanganService {
     let total_import = 0;
     let success = 0;
     let failed = 0;
+    const nameKelasRuangan = ["kelas 1", "kelas 2", "kelas 3", "vip", "vvip"];
 
     const fileBuffer = await fs.readFile(filePath);
 
@@ -171,12 +172,18 @@ export default class RuanganService {
       const no = data[0].data[i][0];
       const code = data[0].data[i][1];
       const name = data[0].data[i][2];
-      const noRoom = data[0].data[i][3];
-      const kategoriRuanganUuid = data[0].data[i][4];
+      const kategoriRuangan = data[0].data[i][3];
+      const noRoom = data[0].data[i][4];
       const kelasRuangan = data[0].data[i][5];
-      const status = data[0].data[i][6];
 
       try {
+        const { uuid: kategoriRuanganUuid } =
+          await KategoriRuanganService.getKategoriRuanganByName(
+            kategoriRuangan
+          );
+
+        console.log(nameKelasRuangan.indexOf(kelasRuangan.toLowerCase()) + 1);
+
         const validationResult = ZodValidator.validate(
           RuanganValidation.CREATE,
           {
@@ -184,8 +191,9 @@ export default class RuanganService {
             name: name,
             no_room: noRoom,
             kategori_ruangan_uuid: kategoriRuanganUuid,
-            kelas_ruangan: kelasRuangan,
-            status: status != undefined ? status : true,
+            kelas_ruangan:
+              nameKelasRuangan.indexOf(kelasRuangan.toLowerCase()) + 1,
+            status: true,
           }
         );
 
@@ -205,13 +213,20 @@ export default class RuanganService {
             });
           });
         } else {
-          e.errors.forEach((err) => {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
             mError.push({
               row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
+              message: e.message ?? messageErrorSave,
             });
-          });
+          }
         }
         failed++;
       }
