@@ -1,6 +1,7 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import ProvinceService from "../services/province-service.js";
+import path from "path";
 
 export default class ProvinceController {
   static async createProvince(req, res, nextFunction) {

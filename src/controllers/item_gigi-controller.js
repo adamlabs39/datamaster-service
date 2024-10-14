@@ -1,11 +1,15 @@
+import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import deleteFile from "../helpers/delete-file.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import ItemGigiService from "../services/item_gigi-service.js";
 import {
   messageErrorFileNotFound,
+  messageErrorImport,
+  messageErrorOnlyExcel,
   messageErrorSave,
 } from "../validations/message-validation-error.js";
+import path from "path";
 
 export default class ItemGigiController {
   static async createItemGigi(req, res, nextFunction) {
@@ -66,11 +70,20 @@ export default class ItemGigiController {
     try {
       if (!req.file || !req.file.path) {
         throw new NotFoundException(
-          messageErrorSave,
+          messageErrorImport,
           messageErrorFileNotFound,
           404
         );
       }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+
       const result = await ItemGigiService.importItemGigi(
         faskes_uuid_dummy,
         req.file.path

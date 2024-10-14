@@ -2,6 +2,11 @@ import TarifService from "../services/tarif-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+} from "../validations/message-validation-error.js";
+import path from "path";
 
 export default class TarifController {
   static async createTarif(req, res, nextFunction) {
@@ -16,7 +21,6 @@ export default class TarifController {
       }
       res.status(201).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -39,7 +43,6 @@ export default class TarifController {
 
       res.status(200).json(result);
     } catch (error) {
-      console.log("Error update: ", error);
       nextFunction(error);
     }
   }
@@ -63,7 +66,6 @@ export default class TarifController {
       );
       res.status(200).json(tarifList);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -80,7 +82,18 @@ export default class TarifController {
   static async importTarif(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
+      }
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
       }
       const result = await TarifService.importTarif(req.file.path);
       await deleteFile(req.file.path);
@@ -108,7 +121,6 @@ export default class TarifController {
       const tarif = await TarifService.getTarifById(req.params.uuid);
       res.status(200).json(tarif);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

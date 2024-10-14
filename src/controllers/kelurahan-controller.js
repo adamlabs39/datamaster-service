@@ -1,6 +1,13 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import KelurahanService from "../services/kelurahan-service.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+  messageErrorOnlyExcel,
+} from "../validations/message-validation-error.js";
 
 export default class KelurahanController {
   static async createKelurahan(req, res, nextFunction) {
@@ -59,7 +66,19 @@ export default class KelurahanController {
   static async importKelurahan(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
+      }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
       }
 
       const result = await KelurahanService.importKelurahan(req.file.path);

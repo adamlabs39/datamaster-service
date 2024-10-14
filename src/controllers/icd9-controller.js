@@ -3,8 +3,12 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import {
   messageErrorFileNotFound,
+  messageErrorImport,
+  messageErrorOnlyExcel,
   messageErrorSave,
 } from "../validations/message-validation-error.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import path from "path";
 
 export default class ICD9Controller {
   static async createICD9(req, res, nextFunction) {
@@ -47,6 +51,15 @@ export default class ICD9Controller {
           404
         );
       }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+
       const result = await ICD9Service.importICD9(req.file.path);
       await deleteFile(req.file.path);
 

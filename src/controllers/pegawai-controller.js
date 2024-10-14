@@ -2,7 +2,13 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import PegawaiService from "../services/pegawai-service.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+  messageErrorOnlyExcel,
+} from "../validations/message-validation-error.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class PegawaiController {
   static async createPegawai(req, res, nextFunction) {
@@ -63,10 +69,18 @@ export default class PegawaiController {
   static async importPegawai(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound
+        );
       }
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
       const result = await PegawaiService.importPegawai(
         faskes_uuid_dummy,
         req.file.path

@@ -4,8 +4,11 @@ import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import {
   messageErrorFileNotFound,
   messageErrorImport,
+  messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
 import NotFoundException from "../errors/notfound-exception.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import path from "path";
 
 export default class OrganizationController {
   static async createOrganization(req, res, nextFunction) {
@@ -66,6 +69,15 @@ export default class OrganizationController {
           404
         );
       }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+
       const result = await OrganizationService.importOrganization(
         faskes_uuid_dummy,
         req.file.path

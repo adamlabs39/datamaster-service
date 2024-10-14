@@ -1,3 +1,4 @@
+import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import deleteFile from "../helpers/delete-file.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
@@ -5,7 +6,9 @@ import KategoriGigiService from "../services/kategori_gigi-service.js";
 import {
   messageErrorFileNotFound,
   messageErrorImport,
+  messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
+import path from "path";
 
 export default class KategoriGigiController {
   static async createKategoriGigi(req, res, nextFunction) {
@@ -15,7 +18,6 @@ export default class KategoriGigiController {
       const result = await KategoriGigiService.createKategoriGigi(body);
       res.status(201).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -79,6 +81,13 @@ export default class KategoriGigiController {
         );
       }
 
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
       const result = await KategoriGigiService.importKategoriGigi(
         faskes_uuid_dummy,
         req.file.path

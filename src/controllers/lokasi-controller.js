@@ -5,7 +5,10 @@ import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import {
   messageErrorFileNotFound,
   messageErrorImport,
+  messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class LokasiController {
   static async createLokasi(req, res, nextFunction) {
@@ -38,6 +41,14 @@ export default class LokasiController {
           messageErrorImport,
           messageErrorFileNotFound,
           404
+        );
+      }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
         );
       }
       const result = await LokasiService.importLokasi(

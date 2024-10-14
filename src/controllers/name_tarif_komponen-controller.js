@@ -5,7 +5,10 @@ import NameTarifKomponenService from "../services/name_tarif_komponen-service.js
 import {
   messageErrorFileNotFound,
   messageErrorImport,
+  messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class NameTarifKomponenController {
   static async createNameTarifKomponen(req, res, nextFunction) {
@@ -69,6 +72,15 @@ export default class NameTarifKomponenController {
           404
         );
       }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+
       const result = await NameTarifKomponenService.importNameTarifKomponen(
         faskes_uuid_dummy,
         req.file.path
