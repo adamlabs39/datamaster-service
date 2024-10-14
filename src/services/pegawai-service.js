@@ -111,6 +111,9 @@ export default class PegawaiService {
 
   static async getPegawaiByUuid(uuid) {
     const result = await PegawaiRepository.findPegawaiByUuid(uuid);
+    if (!result) {
+      return;
+    }
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
