@@ -75,10 +75,18 @@ export default class TarifValidation {
         .min(1, tindakanRequired),
       tarif_lab: z
         .array(
-          z.object({
-            tarif_lab_uuid: z.string().uuid("Tarif lab UUID is required"),
-          })
+          z
+            .object({
+              tarif_lab_uuid: z
+                .string()
+                .uuid("Tarif lab UUID is required")
+                .nullable()
+                .optional(),
+            })
+            .nullable()
+            .optional()
         )
+        .nullable()
         .optional(),
     })
     .refine(
