@@ -18,7 +18,6 @@ const { TokenExpiredError } = pkg;
  * @param {import('express').NextFunction} next - Express NextFunction
  */
 const errorMiddleware = (error, request, response, next) => {
-  console.log(error);
   if (error instanceof ZodError) {
     return response.status(422).json({
       message: "Data gagal disimpan",
