@@ -13,8 +13,10 @@ import path from "path";
 export default class OrganizationController {
   static async createOrganization(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await OrganizationService.createOrganization(body);
       res.status(201).json(result);
     } catch (error) {
@@ -79,7 +81,7 @@ export default class OrganizationController {
       }
 
       const result = await OrganizationService.importOrganization(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
 

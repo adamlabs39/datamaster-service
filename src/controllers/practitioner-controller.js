@@ -16,7 +16,7 @@ export default class PractitionerController {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = {
         ...req.body,
-        faskes_uuid: faskes_uuid_dummy,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
       };
       if (body.is_doctor) {
         const result = await PractitionerService.createPractitioner(body);
@@ -97,12 +97,11 @@ export default class PractitionerController {
       }
 
       const result = await PractitionerService.importPractitioner(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
 
       await deleteFile(req.file.path);
-
       res.status(200).json(result);
     } catch (error) {
       console.log(error);

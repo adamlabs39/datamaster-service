@@ -13,8 +13,10 @@ import BadRequestException from "../errors/bad_request-exception.js";
 export default class KategoriRuanganController {
   static async createKategoriRuangan(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faksesUuid ?? faskes_uuid_dummy,
+      };
       const result = await KategoriRuanganService.createKategoriRuangan(body);
       res.status(201).json(result);
     } catch (error) {
@@ -70,7 +72,7 @@ export default class KategoriRuanganController {
       }
 
       const result = await KategoriRuanganService.importKategoriRuangan(
-        faskes_uuid_dummy,
+        req.author.faksesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
 

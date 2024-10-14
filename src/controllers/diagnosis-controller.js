@@ -76,7 +76,6 @@ export default class DiagnosisController {
       }
 
       const result = await DiagnosisService.importDiagnosis(req.file.path);
-
       await deleteFile(req.file.path);
 
       res.status(200).json(result);

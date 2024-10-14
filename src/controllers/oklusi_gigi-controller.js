@@ -13,8 +13,10 @@ import path from "path";
 export default class OklusiGigiController {
   static async createOklusiGigi(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await OklusiGigiService.createOklusiGigi(body);
       res.status(201).json(result);
     } catch (error) {
@@ -90,7 +92,7 @@ export default class OklusiGigiController {
       }
 
       const result = await OklusiGigiService.importOklusiGigi(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);

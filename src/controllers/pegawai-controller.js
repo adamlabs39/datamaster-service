@@ -13,12 +13,13 @@ import BadRequestException from "../errors/bad_request-exception.js";
 export default class PegawaiController {
   static async createPegawai(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await PegawaiService.createPegawai(body);
       res.status(201).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -82,7 +83,7 @@ export default class PegawaiController {
         );
       }
       const result = await PegawaiService.importPegawai(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);

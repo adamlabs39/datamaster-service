@@ -13,7 +13,10 @@ import BadRequestException from "../errors/bad_request-exception.js";
 export default class TindakanController {
   static async createTindakan(req, res, nextFunction) {
     try {
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await TindakanService.createTindakan(body);
       res.status(201).json(result);
     } catch (error) {
@@ -73,7 +76,7 @@ export default class TindakanController {
       }
 
       const result = await TindakanService.importTindakan(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);

@@ -82,7 +82,7 @@ export default class NameTarifKomponenController {
       }
 
       const result = await NameTarifKomponenService.importNameTarifKomponen(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);

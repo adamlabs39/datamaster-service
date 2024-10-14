@@ -8,7 +8,10 @@ export default class SuratController {
   static async createSurat(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await SuratService.createSurat(body);
       res.status(201).json(result);
     } catch (error) {
@@ -52,7 +55,7 @@ export default class SuratController {
         throw new NotFoundException(messageErrorFileNotFound, 404);
       }
       const result = await SuratService.importSurat(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);

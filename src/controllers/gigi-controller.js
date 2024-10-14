@@ -13,8 +13,10 @@ import path from "path";
 export default class GigiController {
   static async createGigi(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await GigiService.createGigi(body);
       res.status(201).json(result);
     } catch (error) {
@@ -81,7 +83,7 @@ export default class GigiController {
       }
 
       const result = await GigiService.importGigi(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
 

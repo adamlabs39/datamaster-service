@@ -13,8 +13,10 @@ import BadRequestException from "../errors/bad_request-exception.js";
 export default class PenjaminController {
   static async createPenjamin(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await PenjaminService.createPenjamin(body);
       res.status(201).json(result);
     } catch (error) {
@@ -82,7 +84,7 @@ export default class PenjaminController {
         );
       }
       const result = await PenjaminService.importPenjamin(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);

@@ -64,7 +64,7 @@ export default class RoleController {
 
       // const faskesUuid = res.locals.jwtData.faskesUuid;
       const result = await RoleService.importRole(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);

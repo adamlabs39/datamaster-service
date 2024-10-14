@@ -13,7 +13,10 @@ import BadRequestException from "../errors/bad_request-exception.js";
 export default class VoucherController {
   static async createVoucher(req, res, nextFunction) {
     try {
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await VoucherService.createVoucher(body);
       res.status(201).json(result);
     } catch (error) {
@@ -71,13 +74,12 @@ export default class VoucherController {
         );
       }
       const result = await VoucherService.importVoucher(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);
       res.status(200).json(result);
     } catch (error) {
-      console.log(error);
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }

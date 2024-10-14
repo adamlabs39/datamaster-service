@@ -5,14 +5,19 @@ import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import {
   messageErrorFileNotFound,
   messageErrorImport,
+  messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
 import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class TarifController {
   static async createTarif(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       let result = null;
       if (body.jenis_tarif == "Tindakan") {
         result = await TarifService.createTarifTindakan(body);
@@ -95,10 +100,10 @@ export default class TarifController {
           messageErrorOnlyExcel
         );
       }
-      const result = await TarifService.importTarif(req.file.path);
+      // const result = await TarifService.importTarif(req.file.path);
       await deleteFile(req.file.path);
 
-      res.status(200).json(result);
+      res.status(200).json({ message: "Maintenance..." });
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
