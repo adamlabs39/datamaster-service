@@ -13,7 +13,6 @@ import {
   messageErrorDelete,
   messageErrorEdit,
   messageErrorIdNotFound,
-  messageErrorImport,
   messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
@@ -51,8 +50,8 @@ export default class PegawaiService {
       throw new ConflictException();
     }
 
-    const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
-    await PegawaiRepository.addPegawai({ ...resultParsing, satu_sehat_id });
+    // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
+    await PegawaiRepository.addPegawai({ ...resultParsing });
     return successResponse(messageSuccessSave);
   }
 
@@ -62,9 +61,11 @@ export default class PegawaiService {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
     }
 
+    const resultParsing = parseData(data);
+
     const validationResult = ZodValidator.validate(
       PegawaiValidation.UPDATE,
-      data
+      resultParsing
     );
 
     if (validationResult.errors) {
@@ -76,10 +77,10 @@ export default class PegawaiService {
       throw new NotFoundException(messageErrorEdit, messageErrorIdNotFound);
     }
 
-    if (data.nik) {
-      if (data.nik != existingPegawai.nik) {
+    if (resultParsing.nik) {
+      if (resultParsing.nik != existingPegawai.nik) {
         const existingNikPegawai = await PegawaiRepository.findPegawaiByNIK(
-          data.nik
+          resultParsing.nik
         );
         if (existingNikPegawai) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
@@ -87,7 +88,7 @@ export default class PegawaiService {
       }
     }
 
-    await PegawaiRepository.updatePegawai(existingPegawai, data);
+    await PegawaiRepository.updatePegawai(existingPegawai, resultParsing);
     return successResponse(messageSuccessEdit);
   }
 
