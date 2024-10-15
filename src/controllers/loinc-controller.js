@@ -3,8 +3,11 @@ import NotFoundException from "../errors/notfound-exception.js";
 import {
   messageErrorFileNotFound,
   messageErrorImport,
+  messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
 import LoincService from "../services/loinc-service.js";
+import BadRequestException from "../errors/bad_request-exception.js";
+import path from "path";
 
 export default class LoincController {
   static async createLoinc(req, res, nextFunction) {
@@ -47,6 +50,15 @@ export default class LoincController {
           404
         );
       }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+
       const result = await LoincService.importLoinc(req.file.path);
       await deleteFile(req.file.path);
 

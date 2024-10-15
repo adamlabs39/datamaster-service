@@ -20,7 +20,6 @@ export default class ActionMenuController {
       );
       res.status(200).json(updatedActionMenu);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

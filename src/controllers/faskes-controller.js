@@ -4,6 +4,7 @@ import NotFoundException from "../errors/notfound-exception.js";
 import {
   messageErrorFileNotFound,
   messageErrorImport,
+  messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
@@ -58,7 +59,7 @@ export default class FaskesController {
       if (ext !== ".xls" && ext !== ".xlsx") {
         throw new BadRequestException(
           messageErrorImport,
-          "Invalid file format. Only .xls and .xlsx files are allowed."
+          messageErrorOnlyExcel
         );
       }
 

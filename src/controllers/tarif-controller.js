@@ -2,12 +2,22 @@ import TarifService from "../services/tarif-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+  messageErrorOnlyExcel,
+} from "../validations/message-validation-error.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class TarifController {
   static async createTarif(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       let result = null;
       if (body.jenis_tarif == "Tindakan") {
         result = await TarifService.createTarifTindakan(body);
@@ -16,7 +26,6 @@ export default class TarifController {
       }
       res.status(201).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -39,7 +48,6 @@ export default class TarifController {
 
       res.status(200).json(result);
     } catch (error) {
-      console.log("Error update: ", error);
       nextFunction(error);
     }
   }
@@ -63,7 +71,6 @@ export default class TarifController {
       );
       res.status(200).json(tarifList);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -80,12 +87,23 @@ export default class TarifController {
   static async importTarif(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
-      const result = await TarifService.importTarif(req.file.path);
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+      // const result = await TarifService.importTarif(req.file.path);
       await deleteFile(req.file.path);
 
-      res.status(200).json(result);
+      res.status(200).json({ message: "Maintenance..." });
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
@@ -108,7 +126,6 @@ export default class TarifController {
       const tarif = await TarifService.getTarifById(req.params.uuid);
       res.status(200).json(tarif);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

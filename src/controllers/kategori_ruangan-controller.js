@@ -2,13 +2,21 @@ import KategoriRuanganService from "../services/kategori_ruangan-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+  messageErrorOnlyExcel,
+} from "../validations/message-validation-error.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class KategoriRuanganController {
   static async createKategoriRuangan(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faksesUuid ?? faskes_uuid_dummy,
+      };
       const result = await KategoriRuanganService.createKategoriRuangan(body);
       res.status(201).json(result);
     } catch (error) {
@@ -28,7 +36,7 @@ export default class KategoriRuanganController {
     }
   }
 
-static async getAllKategoriRuangan(req, res, nextFunction) {
+  static async getAllKategoriRuangan(req, res, nextFunction) {
     try {
       const page = req.query.page;
       const pageSize = req.query.limit;
@@ -48,12 +56,26 @@ static async getAllKategoriRuangan(req, res, nextFunction) {
   static async importKategoriRuangan(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound,
+          404
+        );
       }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+
       const result = await KategoriRuanganService.importKategoriRuangan(
-        faskes_uuid_dummy,
+        req.author.faksesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
+
       await deleteFile(req.file.path);
       res.status(200).json(result);
     } catch (error) {

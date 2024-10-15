@@ -2,17 +2,24 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import PegawaiService from "../services/pegawai-service.js";
-import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import {
+  messageErrorFileNotFound,
+  messageErrorImport,
+  messageErrorOnlyExcel,
+} from "../validations/message-validation-error.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class PegawaiController {
   static async createPegawai(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = {
+        ...req.body,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+      };
       const result = await PegawaiService.createPegawai(body);
       res.status(201).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -25,6 +32,8 @@ export default class PegawaiController {
       );
       res.status(200).json(result);
     } catch (error) {
+      console.log("error", error);
+      console.log("body", req.body);
       nextFunction(error);
     }
   }
@@ -63,12 +72,20 @@ export default class PegawaiController {
   static async importPegawai(req, res, nextFunction) {
     try {
       if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound);
+        throw new NotFoundException(
+          messageErrorImport,
+          messageErrorFileNotFound
+        );
       }
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
       const result = await PegawaiService.importPegawai(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
       await deleteFile(req.file.path);

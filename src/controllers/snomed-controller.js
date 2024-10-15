@@ -2,9 +2,13 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import {
   messageErrorFileNotFound,
+  messageErrorImport,
+  messageErrorOnlyExcel,
   messageErrorSave,
 } from "../validations/message-validation-error.js";
 import SnomedService from "../services/snomed-service.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class SnomedController {
   static async createSnomed(req, res, nextFunction) {
@@ -50,6 +54,15 @@ export default class SnomedController {
           404
         );
       }
+
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+
       const result = await SnomedService.importSnomed(req.file.path);
       await deleteFile(req.file.path);
 

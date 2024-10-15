@@ -3,11 +3,12 @@ import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import PractitionerService from "../services/practitioner-service.js";
 import {
-  messageErrorEdit,
   messageErrorFileNotFound,
   messageErrorImport,
-  messageErrorSave,
+  messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
+import path from "path";
+import BadRequestException from "../errors/bad_request-exception.js";
 
 export default class PractitionerController {
   static async createPractitioner(req, res, nextFunction) {
@@ -15,9 +16,8 @@ export default class PractitionerController {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = {
         ...req.body,
-        faskes_uuid: faskes_uuid_dummy,
+        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
       };
-
       if (body.is_doctor) {
         const result = await PractitionerService.createPractitioner(body);
         res.status(201).json(result);
@@ -28,7 +28,6 @@ export default class PractitionerController {
         res.status(201).json(result);
       }
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -54,7 +53,6 @@ export default class PractitionerController {
         res.status(200).json(result);
       }
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -76,6 +74,7 @@ export default class PractitionerController {
       );
       res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
@@ -89,13 +88,20 @@ export default class PractitionerController {
         );
       }
 
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (ext !== ".xls" && ext !== ".xlsx") {
+        throw new BadRequestException(
+          messageErrorImport,
+          messageErrorOnlyExcel
+        );
+      }
+
       const result = await PractitionerService.importPractitioner(
-        faskes_uuid_dummy,
+        req.author.faskesUuid ?? faskes_uuid_dummy,
         req.file.path
       );
 
       await deleteFile(req.file.path);
-
       res.status(200).json(result);
     } catch (error) {
       console.log(error);
@@ -131,7 +137,6 @@ export default class PractitionerController {
       );
       res.status(200).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

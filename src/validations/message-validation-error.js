@@ -81,3 +81,5 @@ export const messageSuccessImport = "Data berhasil di import";
 export const messageSuccessExport = "Data berhasil di export";
 
 export const messageErrorFileNotFound = "File tidak ditemukan dalam request.";
+export const messageErrorOnlyExcel =
+  "Invalid file format. Only .xls and .xlsx files are allowed.";
