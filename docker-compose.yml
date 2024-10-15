@@ -1,7 +1,7 @@
 version: '3.9'
 services:
   datamaster:
-    container_name: datamaster
+    container_name: api-datamaster
     image: datamaster:dev
     build: 
       context: ./
@@ -30,6 +30,8 @@ services:
       API_BASE: ${API_BASE}
       API_VERSION: ${API_VERSION}
       API_MODULE: ${API_MODULE}
+
+      # Redis
 networks:
   datamaster-bridge:
     driver: bridge

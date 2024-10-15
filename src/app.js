@@ -22,10 +22,8 @@ app.use(snakeCaseKeys);
 app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, router);
 app.use(errorMiddleware);
 
-app.listen(APPLICATION_PORT, APPLICATION_HOST, () => {
-  console.log(
-    `The server running on http://${APPLICATION_HOST}:${APPLICATION_PORT}`
-  );
+app.listen(APPLICATION_PORT, APPLICATION_HOST, async () => {
+  console.log(`The server running on http://${APPLICATION_HOST}:${APPLICATION_PORT}`);
 });
 
 export default app;
