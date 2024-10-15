@@ -20,6 +20,7 @@ export default class PegawaiController {
       const result = await PegawaiService.createPegawai(body);
       res.status(201).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
@@ -43,8 +44,14 @@ export default class PegawaiController {
       const page = req.query.page;
       const pageSize = req.query.limit;
       const name = req.query.name;
+      const type = req.query.type;
 
-      const result = await PegawaiService.getAllPegawai(name, page, pageSize);
+      const result = await PegawaiService.getAllPegawai(
+        name,
+        type,
+        page,
+        pageSize
+      );
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

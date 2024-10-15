@@ -31,13 +31,18 @@ export default class PegawaiRepository {
     });
   }
 
-  static async getAllPegawai(name = null, page = 1, limit = 10) {
+  static async getAllPegawai(name = null, type = null, page = 1, limit = 10) {
     let whereClause = { deletedAt: null };
     if (name) {
       whereClause.name = {
         [Op.iLike]: `%${name}%`,
       };
     }
+
+    if (type) {
+      whereClause.tipe = type;
+    }
+
     const offset = (page - 1) * limit;
     const { count, rows } = await Pegawai.findAndCountAll({
       where: whereClause,

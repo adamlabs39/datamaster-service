@@ -3,8 +3,7 @@ import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
-import { parseData, parseDateString } from "../helpers/date-parsing.js";
-import SatuSehatId from "../helpers/axios-instance.js";
+import { convertDateFormat, parseDateString } from "../helpers/date-parsing.js";
 import PegawaiRepository from "../repositories/pegawai-repository.js";
 import PegawaiValidation from "../validations/pegawai-validation.js";
 import {
@@ -32,10 +31,11 @@ import { ZodError } from "zod";
 
 export default class PegawaiService {
   static async createPegawai(data) {
-    const resultParsing = parseData(data);
+    const tanggal_lahir = parseDateString(data.tanggal_lahir);
+    data.tanggal_lahir = tanggal_lahir;
     const validationResult = ZodValidator.validate(
       PegawaiValidation.CREATE,
-      resultParsing
+      data
     );
 
     if (validationResult.errors) {
@@ -49,9 +49,7 @@ export default class PegawaiService {
     if (existingNikPegawai) {
       throw new ConflictException();
     }
-
-    // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(data.nik);
-    await PegawaiRepository.addPegawai({ ...resultParsing });
+    await PegawaiRepository.addPegawai(data);
     return successResponse(messageSuccessSave);
   }
 
@@ -61,11 +59,14 @@ export default class PegawaiService {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
     }
 
-    const resultParsing = parseData(data);
+    if (data.tanggal_lahir) {
+      const tanggal_lahir = parseDateString(data.tanggal_lahir);
+      data.tanggal_lahir = tanggal_lahir;
+    }
 
     const validationResult = ZodValidator.validate(
       PegawaiValidation.UPDATE,
-      resultParsing
+      data
     );
 
     if (validationResult.errors) {
@@ -88,21 +89,38 @@ export default class PegawaiService {
       }
     }
 
-    await PegawaiRepository.updatePegawai(existingPegawai, resultParsing);
+    await PegawaiRepository.updatePegawai(existingPegawai, data);
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllPegawai(name, page, pageSize) {
+  static async getAllPegawai(name, type, page, pageSize) {
     const result = await PegawaiRepository.getAllPegawai(
       name,
+      type,
       parseInt(page) || 1,
       parseInt(pageSize) || 10
     );
-    return successResponse(messageSuccessShow, result.pegawaiList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
+
+    const data = result.pegawaiList.map((pegawai) => {
+      const updatedPegawai = { ...pegawai.dataValues };
+      updatedPegawai.tanggal_lahir = convertDateFormat(
+        updatedPegawai.tanggal_lahir
+      );
+
+      return updatedPegawai;
     });
+
+    return Result.responseWithPaginate(
+      messageSuccessShow,
+      {
+        page: result.paginationInfo.currentPage,
+        page_size: result.paginationInfo.limit,
+        total: result.totalItems,
+      },
+      data
+    );
+
+    return successResponse(messageSuccessShow, data);
   }
 
   static async getAllPegawaiAktif() {
