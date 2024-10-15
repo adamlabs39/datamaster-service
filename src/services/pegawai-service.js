@@ -96,7 +96,7 @@ export default class PegawaiService {
   static async getAllPegawai(name, type, page, pageSize) {
     const result = await PegawaiRepository.getAllPegawai(
       name,
-      type,
+      parseInt(type),
       parseInt(page) || 1,
       parseInt(pageSize) || 10
     );

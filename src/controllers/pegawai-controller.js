@@ -54,6 +54,7 @@ export default class PegawaiController {
       );
       res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
