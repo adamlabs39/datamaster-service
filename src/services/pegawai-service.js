@@ -119,13 +119,12 @@ export default class PegawaiService {
       },
       data
     );
-
-    return successResponse(messageSuccessShow, data);
   }
 
   static async getAllPegawaiAktif() {
     const result = await PegawaiRepository.getAllPegawaiAktif();
-    return successResponse(messageSuccessShow, result);
+    const data = this.convertAllPegawaiDates(result);
+    return Result.responseMessagePayload(messageSuccessShow, data);
   }
 
   static async getPegawaiByUuid(uuid) {
@@ -157,12 +156,11 @@ export default class PegawaiService {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
 
-    return successResponse(messageSuccessShow, pegawai);
-  }
+    const dataPegawai = { ...pegawai.dataValues };
+    const tanggal_lahir = convertDateFormat(dataPegawai.tanggal_lahir);
+    dataPegawai.tanggal_lahir = tanggal_lahir;
 
-  static async getAllPegawaiAktif() {
-    const pegawaiList = await PegawaiRepository.getAllPegawaiAktif();
-    return successResponse(messageSuccessShow, pegawaiList);
+    return Result.responseMessagePayload(messageSuccessShow, dataPegawai);
   }
 
   static async exportPegawai() {
@@ -257,5 +255,19 @@ export default class PegawaiService {
 
     await PegawaiRepository.deletePegawai(existingPegawai);
     return successResponse(messageSuccessDelete);
+  }
+
+  static convertAllPegawaiDates(pegawaiList) {
+    return pegawaiList.map((pegawai) => {
+      // Membuat salinan objek pegawai untuk menghindari mutasi objek asli
+      const updatedPegawai = { ...pegawai.dataValues };
+
+      // Mengonversi tanggal lahir
+      updatedPegawai.tanggal_lahir = convertDateFormat(
+        updatedPegawai.tanggal_lahir
+      );
+
+      return updatedPegawai;
+    });
   }
 }
