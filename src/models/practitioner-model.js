@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
+import Pegawai from "./pegawai-model.js";
 
 const Practitioner = db.define(
   "Practitioner",
@@ -75,5 +76,15 @@ const Practitioner = db.define(
     timestamps: false,
   }
 );
+
+Practitioner.belongsTo(Pegawai, {
+  foreignKey: "pegawai_uuid",
+  targetKey: "uuid",
+});
+
+Pegawai.hasOne(Practitioner, {
+  foreignKey: "pegawai_uuid",
+  sourceKey: "uuid",
+});
 
 export default Practitioner;
