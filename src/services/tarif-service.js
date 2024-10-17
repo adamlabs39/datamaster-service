@@ -1138,6 +1138,7 @@ export default class TarifService {
       );
       return {
         uuid: r.uuid,
+        ruangan_uuid: r.ruangan_uuid ?? null,
         ruangan_name: ruanganNameLookup.get(r.ruangan_uuid),
         kelas_ruangan: ruanganModel
           ? kelas_ruangan[ruanganModel.kelas_ruangan]
