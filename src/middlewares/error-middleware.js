@@ -18,6 +18,17 @@ const { TokenExpiredError } = pkg;
  * @param {import('express').NextFunction} next - Express NextFunction
  */
 const errorMiddleware = (error, request, response, next) => {
+  if (error instanceof AuthorizationSdkException) {
+    return response.status(error.code).json(error.message);
+  }
+
+  if (error instanceof TokenExpiredError) {
+    return response.status(401).json({
+      message: "Authorization gagal",
+      errors: [{ type: "auth", message: error.message }],
+    });
+  }
+
   if (error instanceof ZodError) {
     return response.status(422).json({
       message: "Data gagal disimpan",
@@ -63,16 +74,16 @@ const errorMiddleware = (error, request, response, next) => {
     });
   }
 
-  if (error instanceof AuthorizationSdkException) {
-    return response.status(error.code).json(error.message);
-  }
+  // if (error instanceof AuthorizationSdkException) {
+  //   return response.status(error.code).json(error.message);
+  // }
 
-  if (error instanceof TokenExpiredError) {
-    return response.status(401).json({
-      status: false,
-      message: error.message,
-    });
-  }
+  // if (error instanceof TokenExpiredError) {
+  //   return response.status(401).json({
+  //     status: false,
+  //     message: error.message,
+  //   });
+  // }
 
   // Default error handler
   return response.status(500).json({
