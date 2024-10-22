@@ -26,30 +26,51 @@ const Voucher = db.define(
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     name: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     qty: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     start_date: {
       type: DataTypes.BIGINT,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     end_date: {
       type: DataTypes.BIGINT,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     type: {
       type: DataTypes.ENUM(["persentase", "potongan"]),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     value: {
       type: DataTypes.DOUBLE,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     using: {
       type: DataTypes.INTEGER,
@@ -78,6 +99,11 @@ const Voucher = db.define(
     indexes: [{ fields: ["name"] }],
     underscored: true,
     timestamps: false,
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.code = instance.code.toUpperCase();
+      },
+    },
   }
 );
 

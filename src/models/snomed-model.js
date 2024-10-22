@@ -22,10 +22,16 @@ const Snomed = db.define(
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     name: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     status: {
       type: DataTypes.BOOLEAN,
@@ -49,6 +55,11 @@ const Snomed = db.define(
     indexes: [{ fields: ["name"] }],
     underscored: true,
     timestamps: false,
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.code = instance.code.toUpperCase();
+      },
+    },
   }
 );
 

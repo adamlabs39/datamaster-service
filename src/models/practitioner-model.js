@@ -26,6 +26,9 @@ const Practitioner = db.define(
     pegawai_uuid: {
       type: DataTypes.UUID,
       allowNull: true,
+      validate: {
+        notEmpty: true,
+      },
     },
     sip: {
       type: DataTypes.STRING(255),
@@ -48,6 +51,9 @@ const Practitioner = db.define(
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     code_antrian_dokter: {
       type: DataTypes.STRING(15),

@@ -25,11 +25,17 @@ const Pegawai = db.define(
     name: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     nik: {
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     tipe: {
       type: DataTypes.INTEGER,
@@ -46,10 +52,16 @@ const Pegawai = db.define(
     tanggal_lahir: {
       type: DataTypes.DATEONLY,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     gender: {
       type: DataTypes.STRING(15),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     status: {
       type: DataTypes.BOOLEAN,

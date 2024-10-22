@@ -25,25 +25,40 @@ const ItemGigi = db.define(
     kategori_gigi_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     system: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     code: {
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     display: {
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     name: {
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     catatan: {
       type: DataTypes.STRING(255),
@@ -79,6 +94,11 @@ const ItemGigi = db.define(
     ],
     underscored: true,
     timestamps: false,
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.code = instance.code.toUpperCase();
+      },
+    },
   }
 );
 
