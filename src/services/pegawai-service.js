@@ -28,6 +28,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
+import { error } from "console";
 
 export default class PegawaiService {
   static async createPegawai(data) {
@@ -78,10 +79,10 @@ export default class PegawaiService {
       throw new NotFoundException(messageErrorEdit, messageErrorIdNotFound);
     }
 
-    if (resultParsing.nik) {
-      if (resultParsing.nik != existingPegawai.nik) {
+    if (data.nik) {
+      if (data.nik != existingPegawai.nik) {
         const existingNikPegawai = await PegawaiRepository.findPegawaiByNIK(
-          resultParsing.nik
+          data.nik
         );
         if (existingNikPegawai) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
@@ -222,13 +223,20 @@ export default class PegawaiService {
             });
           });
         } else {
-          e.errors.forEach((err) => {
+          if (e.errors) {
+            e.errors.forEach((err) => {
+              mError.push({
+                row: no,
+                field: err.path ?? "Unknown",
+                message: err.message ?? messageErrorSave,
+              });
+            });
+          } else {
             mError.push({
               row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
+              message: e.message ?? messageErrorSave,
             });
-          });
+          }
         }
         failed++;
       }
