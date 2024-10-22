@@ -34,7 +34,7 @@ const Surat = db.define(
     },
     isi_surat: {
       type: DataTypes.TEXT,
-      allowNull: false,
+      allowNull: true,
     },
     status: {
       type: DataTypes.BOOLEAN,

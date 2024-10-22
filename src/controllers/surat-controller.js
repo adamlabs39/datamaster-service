@@ -91,6 +91,7 @@ export default class SuratController {
       const result = await SuratService.deleteSurat(req.params.uuid);
       res.status(200).send(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
