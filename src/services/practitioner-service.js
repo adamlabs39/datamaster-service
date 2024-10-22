@@ -96,6 +96,17 @@ export default class PractitionerService {
           errors: validationResult.errors,
         });
       }
+      if (data.code_bpjs) {
+        const existingCodePractitioner =
+          await PractitionerRepository.findPractitionerByCodeBpjs(
+            data.code_bpjs
+          );
+
+        if (existingCodePractitioner) {
+          throw new ConflictException();
+        }
+      }
+
       await PractitionerRepository.addPractitioner(data, transaction);
       return successResponse(messageSuccessSave);
     });
