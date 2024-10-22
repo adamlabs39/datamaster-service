@@ -121,8 +121,9 @@ export default class RuanganController {
   static async deleteRuangan(req, res, nextFunction) {
     try {
       const ruangan = await RuanganService.deleteRuangan(req.params.uuid);
-      res.status(200).send(ruangan);
+      res.status(200).json(ruangan);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
