@@ -105,7 +105,7 @@ export default class SnomedController {
   static async deleteSnomed(req, res, nextFunction) {
     try {
       const result = await SnomedService.deleteSnomed(req.params.uuid);
-      res.status(204).send(result);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }
