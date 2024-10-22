@@ -30,7 +30,7 @@ const errorMiddleware = (error, request, response, next) => {
   }
 
   if (error instanceof ZodError) {
-    return response.status(422).json({
+    return response.status(400).json({
       message: "Data gagal disimpan",
       errors: error.errors.map((err) => ({
         field: err.path.join("."),
