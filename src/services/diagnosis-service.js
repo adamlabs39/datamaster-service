@@ -14,6 +14,7 @@ import {
   messageErrorSave,
   messageErrorShow,
   messageErrorUuidNotValid,
+  messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
   messageSuccessImport,
@@ -202,6 +203,6 @@ export default class DiagnosisService {
     }
 
     await DiagnosisRepository.deleteDiagnosis(existingDiagnosis);
-    return successResponse(messageErrorDelete);
+    return successResponse(messageSuccessDelete);
   }
 }
