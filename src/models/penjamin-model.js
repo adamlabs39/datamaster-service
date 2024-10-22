@@ -37,7 +37,7 @@ const Penjamin = db.define(
     },
     address: {
       type: DataTypes.STRING(255),
-      allowNull: true,
+      allowNull: true,  
     },
     status: {
       type: DataTypes.BOOLEAN,
