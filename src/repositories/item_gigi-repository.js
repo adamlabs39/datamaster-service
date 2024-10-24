@@ -2,6 +2,7 @@ import { Op, Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import ItemGigi from "../models/item_gigi-model.js";
 import KategoriGigiRepository from "./kategori_gigi-repository.js";
+import KategoriGigi from "../models/kategori_gigi-model.js";
 
 export default class ItemGigiRepository {
   static async addItemGigi(data) {
@@ -98,6 +99,9 @@ export default class ItemGigiRepository {
       where: {
         deletedAt: null,
       },
+      include: [
+        { model: KategoriGigi, as: "kategori_gigi", attributes: ["name"] },
+      ],
     });
   }
 }
