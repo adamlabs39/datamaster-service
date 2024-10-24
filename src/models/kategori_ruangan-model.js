@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
+import Ruangan from "./ruangan-model.js";
 
 const KategoriRuangan = db.define(
   "KategoriRuangan",
