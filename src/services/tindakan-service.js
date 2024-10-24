@@ -41,7 +41,8 @@ export default class TindakanService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    if (data.snomed_uuid) {
+    console.log(data);
+    if (data.snomed_uuid || data.snomed_uuid == "") {
       const checkUUID = Utils.validateUUID(data.snomed_uuid);
       if (!checkUUID) {
         throw new BadRequestException(
@@ -51,8 +52,8 @@ export default class TindakanService {
       }
     }
 
-    if (data.icd9_uuid) {
-      const checkUUID = Utils.validateUUID(data.snomed_uuid);
+    if (data.icd9_uuid || data.icd9_uuid == "") {
+      const checkUUID = Utils.validateUUID(data.icd9_uuid);
       if (!checkUUID) {
         throw new BadRequestException(
           messageErrorSave,
