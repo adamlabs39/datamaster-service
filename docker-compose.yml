@@ -4,7 +4,7 @@ services:
     container_name: datamaster-service
     image: datamaster-service-dev:dev
     ports:
-      - 5001:5000
+      - 5000:5000
     networks:
       - datamaster-bridge
     environment:
