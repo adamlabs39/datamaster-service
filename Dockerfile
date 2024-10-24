@@ -27,6 +27,6 @@ ENV APPLICATION_PORT=5000
 ENV APPLICATION_HOST=0.0.0.0
 
 COPY . .
-RUN npm rebuild
+RUN npm install
 EXPOSE $APPLICATION_PORT/tcp
 CMD ["npm" , "run", "start"]

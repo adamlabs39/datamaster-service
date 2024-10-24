@@ -1,11 +1,8 @@
 version: '3.9'
 services:
-  datamaster:
-    container_name: api-datamaster
-    image: datamaster:dev
-    build: 
-      context: ./
-      dockerfile: Dockerfile
+  datamaster-dev:
+    container_name: datamaster-service
+    image: datamaster-service:dev
     ports:
       - 5000:5000
     networks:
@@ -31,7 +28,13 @@ services:
       API_VERSION: ${API_VERSION}
       API_MODULE: ${API_MODULE}
 
-      # Redis
+    volumes:
+      - type: bind
+        source: /home/admin/adameds/private.key
+        target: /datamaster/private.key
+      - type: bind
+        source: /home/admin/adameds/public.key
+        target: /datamaster/public.key
 networks:
   datamaster-bridge:
     driver: bridge

@@ -12,11 +12,11 @@
   "license": "MIT",
   "devDependencies": {
     "mocha": "^10.2.0",
-    "supertest": "^6.3.4",
-    "nodemon": "^3.1.4"
+    "nodemon": "^3.1.4",
+    "supertest": "^6.3.4"
   },
   "dependencies": {
-    "authorization-sdk": "gitlab:adamedsbe/adameds-sdk/authorization-sdk",
+    "@adameds/authorization-sdk": "^1.0.0",
     "axios": "^1.7.4",
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.2",
