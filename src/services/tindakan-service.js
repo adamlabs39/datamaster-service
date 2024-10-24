@@ -41,6 +41,26 @@ export default class TindakanService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
+    if (data.snomed_uuid) {
+      const checkUUID = Utils.validateUUID(data.snomed_uuid);
+      if (!checkUUID) {
+        throw new BadRequestException(
+          messageErrorSave,
+          messageErrorUuidNotValid
+        );
+      }
+    }
+
+    if (data.icd9_uuid) {
+      const checkUUID = Utils.validateUUID(data.snomed_uuid);
+      if (!checkUUID) {
+        throw new BadRequestException(
+          messageErrorSave,
+          messageErrorUuidNotValid
+        );
+      }
+    }
+
     const existingCodeTindakan = await TindakanRepository.findTindakanByCode(
       data.code
     );
