@@ -1,6 +1,10 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Organization from "../models/organization-model.js";
+import Kelurahan from "../models/kelurahan-model.js";
+import Kecamatan from "../models/kecamatan-model.js";
+import Kabupaten from "../models/kabupaten-model.js";
+import Province from "../models/province-model.js";
 
 export default class OrganizationRepository {
   static async addOrganization(data) {
@@ -110,11 +114,51 @@ export default class OrganizationRepository {
     };
   }
 
+  // static async exportOrganization() {
+  //   return await Organization.findAll({
+  //     where: {
+  //       deletedAt: null,
+  //     },
+  //   });
+  // }
+
+  // Enhanced exportOrganization function
   static async exportOrganization() {
     return await Organization.findAll({
       where: {
         deletedAt: null,
       },
+      include: [
+        {
+          model: Kelurahan,
+          required: false, // Use false if address_code can be null
+          attributes: ["code", "name"],
+          include: [
+            {
+              model: Kecamatan,
+              required: false,
+              attributes: ["code", "name"],
+              include: [
+                {
+                  model: Kabupaten,
+                  required: false,
+                  attributes: ["code", "name"],
+                  include: [
+                    {
+                      model: Province,
+                      required: false,
+                      attributes: ["code", "name"],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      // Transform the result to include flattened address details
+      raw: false,
+      nest: true,
     });
   }
 

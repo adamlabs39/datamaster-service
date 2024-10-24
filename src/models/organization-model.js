@@ -1,6 +1,10 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
+import Kelurahan from "./kelurahan-model.js";
+import Kecamatan from "./kecamatan-model.js";
+import Kabupaten from "./kabupaten-model.js";
+import Province from "./province-model.js";
 
 const Organization = db.define(
   "Organization",
@@ -114,5 +118,25 @@ const Organization = db.define(
     },
   }
 );
+
+Organization.belongsTo(Kelurahan, {
+  foreignKey: "address_code",
+  targetKey: "code",
+});
+
+Kelurahan.belongsTo(Kecamatan, {
+  foreignKey: "kecamatan_code",
+  targetKey: "code",
+});
+
+Kecamatan.belongsTo(Kabupaten, {
+  foreignKey: "kabupaten_code",
+  targetKey: "code",
+});
+
+Kabupaten.belongsTo(Province, {
+  foreignKey: "provinsi_code",
+  targetKey: "code",
+});
 
 export default Organization;
