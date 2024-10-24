@@ -26,26 +26,44 @@ const Organization = db.define(
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     name: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     phone: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     email: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     url: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     address_code: {
       type: DataTypes.STRING(25),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     part_of_name: {
       type: DataTypes.STRING(255),
@@ -89,6 +107,11 @@ const Organization = db.define(
     indexes: [{ fields: ["name"] }],
     underscored: true,
     timestamps: false,
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.code = instance.code.toUpperCase();
+      },
+    },
   }
 );
 

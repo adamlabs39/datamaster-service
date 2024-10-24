@@ -45,7 +45,6 @@ export default class AntrianPoliController {
       );
       res.status(200).json(antrianPoliList);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

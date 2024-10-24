@@ -45,7 +45,6 @@ export default class ActionMenuController {
         res.status(200).json(listActionMenu);
       }
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

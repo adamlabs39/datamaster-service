@@ -8,7 +8,6 @@ export default class MainMenuController {
       const newMainMenu = await MainMenuService.createMainMenu(req.body);
       res.status(201).json(newMainMenu);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -46,7 +45,6 @@ export default class MainMenuController {
         res.status(200).json(listMainMenu);
       }
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

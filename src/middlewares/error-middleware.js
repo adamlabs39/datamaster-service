@@ -4,9 +4,9 @@ import ForbiddenException from "../errors/forbidden-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 import BadRequestException from "../errors/bad_request-exception.js";
-import AuthorizationSdkException from "authorization-sdk/sdkException";
 import pkg from "jsonwebtoken";
 import { ValidationError, ValidationErrorItem } from "sequelize";
+import AuthorizationSdkException from "@adameds/authorization-sdk/sdkException";
 const { TokenExpiredError } = pkg;
 
 /**

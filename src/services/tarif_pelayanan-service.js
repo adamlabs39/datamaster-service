@@ -18,7 +18,6 @@ import TarifPelayananRepository from "../repositories/tarif_pelayanan-repository
 
 export default class TarifPelayananService {
   static async createTarifPelayanan(data, transaction) {
-    console.log(data);
     return await TarifPelayananRepository.addTarifPelayanan(data, transaction);
   }
 

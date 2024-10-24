@@ -137,7 +137,6 @@ export default class VoucherService {
 
         success++;
       } catch (e) {
-        console.log(e);
         if (e instanceof ZodError) {
           e.errors.forEach((err) => {
             mError.push({

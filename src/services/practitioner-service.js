@@ -157,7 +157,6 @@ export default class PractitionerService {
       if (practitioner_poli) {
         await Promise.all(
           practitioner_poli.map((p) => {
-            console.log(p);
             if (p.is_deleted) {
               return PractitionerPoliService.deletePractitionerPoli(
                 p.uuid,
@@ -352,7 +351,6 @@ export default class PractitionerService {
         const is_doctor = tipePraktisi == "Dokter" ? true : false;
 
         if (is_doctor) {
-          console.log("LOG DOKTER TRUE");
           let practitionerPoli = [];
           const pelayananList = pelayanan.split(",").map((p) => p.trim());
 

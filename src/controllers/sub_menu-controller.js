@@ -42,7 +42,6 @@ export default class SubMenuController {
         res.status(200).json(listSubMenu);
       }
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
