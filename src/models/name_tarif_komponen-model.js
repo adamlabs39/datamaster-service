@@ -26,10 +26,16 @@ const NameTarifKomponen = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
       unique: true,
+      validate: {
+        notEmpty: true,
+      },
     },
     name: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     status: {
       type: DataTypes.BOOLEAN,
@@ -52,6 +58,11 @@ const NameTarifKomponen = db.define(
     tableName: "name_tarif_komponen",
     indexes: [{ fields: ["name"] }],
     underscored: true,
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.code = instance.code.toUpperCase();
+      },
+    },
   }
 );
 

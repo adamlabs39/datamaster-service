@@ -25,10 +25,16 @@ const TarifLab = db.define(
     tarif_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     tarif_lab_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
   },
   {

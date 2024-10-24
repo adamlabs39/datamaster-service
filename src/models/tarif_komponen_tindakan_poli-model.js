@@ -24,10 +24,17 @@ const TarifKomponenTindakanPoli = db.define(
     },
     tarif_uuid: {
       type: DataTypes.UUID,
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     tindakan_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     tarif_komponen_uuid: {
       type: DataTypes.UUID,
@@ -36,6 +43,7 @@ const TarifKomponenTindakanPoli = db.define(
     tarif_per_komponen: {
       type: DataTypes.DOUBLE,
       allowNull: false,
+      defaultValue: 0,
     },
   },
   {

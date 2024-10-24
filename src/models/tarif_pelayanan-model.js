@@ -25,10 +25,16 @@ const TarifPelayanan = db.define(
     tarif_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     unit_pelayanan: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
   },
   {
