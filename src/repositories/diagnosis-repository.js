@@ -1,4 +1,4 @@
-import { Op, Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import Diagnosis from "../models/diagnosis-model.js";
 import db from "../configurations/database.js";
 

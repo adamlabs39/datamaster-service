@@ -28,6 +28,7 @@ export default class PractitionerController {
         res.status(201).json(result);
       }
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }

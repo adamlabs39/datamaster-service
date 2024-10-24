@@ -204,6 +204,9 @@ export default class TindakanService {
       status: t.status,
       snomed_detail: snomedMap.get(t.snomed_uuid) ?? null,
       icd9_detail: icd9Map.get(t.icd_9_uuid) ?? null,
+      created_at: t.created_at,
+      updated_at: t.updated_at,
+      deleted_at: t.deleted_at,
     }));
 
     const paginationInfo = {

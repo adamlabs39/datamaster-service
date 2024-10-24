@@ -97,11 +97,13 @@ export default class RuanganRepository {
   }
 
   static async deleteRuangan(ruangan) {
-    return await ruangan.update(
-      {
-        deletedAt: Math.floor(Date.now() / 1000),
-      },
-      { transaction: tr }
-    );
+    return await db.transaction(async (tr) => {
+      return await ruangan.update(
+        {
+          deletedAt: Math.floor(Date.now() / 1000),
+        },
+        { transaction: tr }
+      );
+    });
   }
 }

@@ -26,16 +26,25 @@ const Gigi = db.define(
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     display: {
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     name: {
       type: DataTypes.INTEGER,
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     status: {
       type: DataTypes.BOOLEAN,
@@ -63,6 +72,11 @@ const Gigi = db.define(
     ],
     underscored: true,
     timestamps: false,
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.code = instance.code.toUpperCase();
+      },
+    },
   }
 );
 

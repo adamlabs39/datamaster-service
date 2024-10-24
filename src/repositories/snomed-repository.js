@@ -64,9 +64,9 @@ export default class SnomedRepository {
     return await Snomed.findOne({ where: { code: code } });
   }
 
-  static async updateSnomed(Snomed, data) {
+  static async updateSnomed(snomed, data) {
     const result = await db.transaction(async (tr) => {
-      return await Snomed.update(
+      return await snomed.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
         { transaction: tr }
@@ -76,9 +76,9 @@ export default class SnomedRepository {
     return result;
   }
 
-  static async deleteSnomed(Snomed) {
+  static async deleteSnomed(snomed) {
     const result = await db.transaction(async (tr) => {
-      return await Snomed.update(
+      return await snomed.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },

@@ -6,6 +6,7 @@ import ConflictException from "../errors/conflict-exception.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import AuthorizationSdkException from "authorization-sdk/sdkException";
 import pkg from "jsonwebtoken";
+import { ValidationError, ValidationErrorItem } from "sequelize";
 const { TokenExpiredError } = pkg;
 
 /**
@@ -18,11 +19,32 @@ const { TokenExpiredError } = pkg;
  * @param {import('express').NextFunction} next - Express NextFunction
  */
 const errorMiddleware = (error, request, response, next) => {
+  if (error instanceof AuthorizationSdkException) {
+    return response.status(error.code).json(error.message);
+  }
+
+  if (error instanceof TokenExpiredError) {
+    return response.status(401).json({
+      message: "Authorization gagal",
+      errors: [{ type: "auth", message: error.message }],
+    });
+  }
+
   if (error instanceof ZodError) {
-    return response.status(422).json({
+    return response.status(400).json({
       message: "Data gagal disimpan",
       errors: error.errors.map((err) => ({
         field: err.path.join("."),
+        message: err.message,
+      })),
+    });
+  }
+
+  if (error instanceof ValidationError) {
+    return response.status(400).json({
+      message: "Data gagal disimpan",
+      errors: error.errors.map((err) => ({
+        field: err.path,
         message: err.message,
       })),
     });
@@ -63,16 +85,16 @@ const errorMiddleware = (error, request, response, next) => {
     });
   }
 
-  if (error instanceof AuthorizationSdkException) {
-    return response.status(error.code).json(error.message);
-  }
+  // if (error instanceof AuthorizationSdkException) {
+  //   return response.status(error.code).json(error.message);
+  // }
 
-  if (error instanceof TokenExpiredError) {
-    return response.status(401).json({
-      status: false,
-      message: error.message,
-    });
-  }
+  // if (error instanceof TokenExpiredError) {
+  //   return response.status(401).json({
+  //     status: false,
+  //     message: error.message,
+  //   });
+  // }
 
   // Default error handler
   return response.status(500).json({

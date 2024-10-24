@@ -32,7 +32,7 @@ const Role = db.define(
       allowNull: false,
     },
     permissions: {
-      type: DataTypes.JSON,
+      type: DataTypes.TEXT,
       allowNull: true,
     },
     status: {

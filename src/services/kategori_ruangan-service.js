@@ -203,7 +203,7 @@ export default class KategoriRuanganService {
     if (!existingKR) {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
-    return successResponse(messageSuccessShow, kategoriRuangan);
+    return successResponse(messageSuccessShow, existingKR);
   }
 
   static async deleteKategoriRuangan(uuid) {

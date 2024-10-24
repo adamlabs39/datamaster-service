@@ -102,7 +102,7 @@ export default class ICD9Controller {
   static async deleteICD9(req, res, nextFunction) {
     try {
       const result = await ICD9Service.deleteICD9(req.params.uuid);
-      res.status(204).send(result);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }

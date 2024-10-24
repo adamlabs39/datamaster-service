@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Practitioner from "../models/practitioner-model.js";
+import Pegawai from "../models/pegawai-model.js";
 
 export default class PractitionerRepository {
   static async addPractitioner(data, transaction) {
@@ -69,6 +70,14 @@ export default class PractitionerRepository {
         deletedAt: null,
         status: true,
       },
+      include: [
+        {
+          model: Pegawai,
+          as: "Pegawai", // Optional: specify alias if needed
+          required: true, // Ensures only Practitioners with associated Pegawai are included
+          attributes: ["name", "nik", "tipe", "tanggal_lahir", "gender"],
+        },
+      ],
     });
   }
 

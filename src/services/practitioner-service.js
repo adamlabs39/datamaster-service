@@ -96,6 +96,17 @@ export default class PractitionerService {
           errors: validationResult.errors,
         });
       }
+      if (data.code_bpjs) {
+        const existingCodePractitioner =
+          await PractitionerRepository.findPractitionerByCodeBpjs(
+            data.code_bpjs
+          );
+
+        if (existingCodePractitioner) {
+          throw new ConflictException();
+        }
+      }
+
       await PractitionerRepository.addPractitioner(data, transaction);
       return successResponse(messageSuccessSave);
     });
@@ -216,13 +227,7 @@ export default class PractitionerService {
     });
   }
 
-  static async getAllPractitioner(
-    name,
-    doctor = false,
-    non_doctor = false,
-    page,
-    pageSize
-  ) {
+  static async getAllPractitioner(name, doctor, non_doctor, page, pageSize) {
     const resultPractitioner =
       await PractitionerRepository.getAllPractitioner();
 
@@ -269,11 +274,11 @@ export default class PractitionerService {
         )
       : result;
 
-    if (doctor && !non_doctor) {
+    if (doctor == "true" && non_doctor != "true") {
       filteredResult = filteredResult.filter(
         (practitioner) => practitioner.is_doctor
       );
-    } else if (non_doctor && !doctor) {
+    } else if (non_doctor == "true" && doctor != "true") {
       filteredResult = filteredResult.filter(
         (practitioner) => !practitioner.is_doctor
       );

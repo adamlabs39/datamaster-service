@@ -35,7 +35,10 @@ export default class SuratService {
     );
 
     if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
+      throw new ValidationException({
+        errors: validationResult.errors,
+        statusCode: 400,
+      });
     }
 
     const existingCodeSurat = await SuratRepository.findSuratByCode(data.code);
@@ -178,7 +181,7 @@ export default class SuratService {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
 
-    const surat = await SuratRepository.findSurat(uuid);
+    const surat = await SuratRepository.findSuratById(uuid);
     return successResponse(messageSuccessShow, surat);
   }
 
@@ -196,7 +199,7 @@ export default class SuratService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await SuratRepository.deleteSurat(uuid);
+    await SuratRepository.deleteSurat(existingSurat);
     return successResponse(messageSuccessDelete);
   }
 }

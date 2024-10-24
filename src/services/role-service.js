@@ -29,6 +29,9 @@ import { ZodError } from "zod";
 
 export default class RoleService {
   static async createRole(data) {
+    if (data.permissions) {
+      data.permissions = JSON.stringify(data.permissions);
+    }
     const validationResult = ZodValidator.validate(RoleValidation.CREATE, data);
 
     if (validationResult.errors) {
@@ -49,7 +52,9 @@ export default class RoleService {
     if (!checkUUID) {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
     }
-
+    if (data.permissions) {
+      data.permissions = JSON.stringify(data.permissions);
+    }
     const validationResult = ZodValidator.validate(RoleValidation.UPDATE, data);
 
     if (validationResult.errors) {
@@ -80,6 +85,17 @@ export default class RoleService {
       parseInt(page) || 1,
       parseInt(pageSize) || 10
     );
+
+    // Parsing permissions jika ada di dalam result
+    if (result && result.roleList) {
+      result.roleList = result.roleList.map((role) => {
+        if (role.permissions) {
+          role.permissions = JSON.parse(role.permissions);
+        }
+        return role;
+      });
+    }
+
     return successResponse(messageSuccessShow, result.roleList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -88,13 +104,36 @@ export default class RoleService {
   }
 
   static async getAllRoleAktif() {
-    const result = await RoleRepository.getAllRoleAktif();
-    return successResponse(messageSuccessShow, result);
+    const resultSeq = await RoleRepository.getAllRoleAktif();
+    let result = Utils.convertSequelizeResultToSnakeCase(resultSeq); // Ubah dari const ke let
+
+    if (result) {
+      result = result.map((role) => {
+        if (role.permissions) {
+          role.permissions = JSON.parse(role.permissions); // Parse JSON jika ada
+        }
+        return role;
+      });
+    }
+
+    return Result.responseMessagePayload(messageSuccessShow, result);
   }
 
   static async exportRole() {
-    const result = await RoleRepository.exportRole();
-    return successResponse(messageSuccessExport, result);
+    const resultSeq = await RoleRepository.exportRole();
+
+    let result = Utils.convertSequelizeResultToSnakeCase(resultSeq); // Ubah dari const ke let
+
+    if (result) {
+      result = result.map((role) => {
+        if (role.permissions) {
+          role.permissions = JSON.parse(role.permissions); // Parse JSON jika ada
+        }
+        return role;
+      });
+    }
+
+    return Result.responseMessagePayload(messageSuccessShow, result);
   }
 
   static async importRole(faskesUuid, filePath) {
@@ -165,6 +204,10 @@ export default class RoleService {
     const existingRole = await RoleRepository.findRoleById(uuid);
     if (!existingRole) {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    }
+
+    if (existingRole.permissions) {
+      existingRole.permissions = JSON.parse(existingRole.permissions); // Parse JSON jika ada
     }
 
     return successResponse(messageSuccessShow, existingRole);
