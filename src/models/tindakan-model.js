@@ -1,6 +1,8 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
+import Snomed from "./snomed-model.js";
+import ICD9 from "./icd9-model.js";
 
 const Tindakan = db.define(
   "Tindakan",
@@ -44,7 +46,7 @@ const Tindakan = db.define(
     icd9_uuid: {
       type: DataTypes.UUID,
       allowNull: true,
-    }, 
+    },
     status: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
@@ -74,5 +76,9 @@ const Tindakan = db.define(
     },
   }
 );
+
+// Associations
+Tindakan.belongsTo(ICD9, { foreignKey: "icd9_uuid", as: "icd9" });
+Tindakan.belongsTo(Snomed, { foreignKey: "snomed_uuid", as: "snomed" });
 
 export default Tindakan;

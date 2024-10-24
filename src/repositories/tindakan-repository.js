@@ -1,6 +1,8 @@
 import { Op } from "sequelize";
 import Tindakan from "../models/tindakan-model.js";
 import db from "../configurations/database.js";
+import Snomed from "../models/snomed-model.js";
+import ICD9 from "../models/icd9-model.js";
 
 export default class TindakanRepository {
   static async addTindakan(data) {
@@ -57,6 +59,10 @@ export default class TindakanRepository {
       where: {
         deletedAt: null,
       },
+      include: [
+        { model: Snomed, as: "snomed", attributes: ["name"] },
+        { model: ICD9, as: "icd9", attributes: ["name"] },
+      ],
     });
   }
 
