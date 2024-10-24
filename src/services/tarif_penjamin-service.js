@@ -46,7 +46,6 @@ export default class TarifPenjaminService {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    console.log("data", data);
     return await TarifPenjaminRepository.updateTarifPenjamin(
       existingTarifPenjamin,
       data,

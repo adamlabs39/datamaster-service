@@ -28,7 +28,6 @@ export default class PractitionerController {
         res.status(201).json(result);
       }
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -75,7 +74,6 @@ export default class PractitionerController {
       );
       res.status(200).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }
@@ -105,7 +103,6 @@ export default class PractitionerController {
       await deleteFile(req.file.path);
       res.status(200).json(result);
     } catch (error) {
-      console.log(error);
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }

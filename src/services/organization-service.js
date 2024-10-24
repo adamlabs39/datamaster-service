@@ -168,7 +168,6 @@ export default class OrganizationService {
 
         success++;
       } catch (e) {
-        console.log(error);
         if (e instanceof ZodError) {
           e.errors.forEach((err) => {
             mError.push({

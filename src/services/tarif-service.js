@@ -151,7 +151,6 @@ export default class TarifService {
         tarif_penjamin: data.tarif_penjamin ?? [],
       };
 
-      console.log(tarif);
 
       const { uuid: tarif_uuid, faskes_uuid } = await TarifRepository.addTarif(
         tarif,
@@ -243,7 +242,7 @@ export default class TarifService {
       if (unit_pelayanan) {
         await Promise.all(
           unit_pelayanan.map((pelayanan) => {
-            if (pelayanan.is_delete) {
+            if (pelayanan.is_deleted) {
               return TarifPelayananService.deleteTarifPelayanan(
                 pelayanan.uuid,
                 transaction
@@ -296,8 +295,6 @@ export default class TarifService {
             tarif_uuid: uuid,
           }))
         );
-
-        console.log(tindakanPoli);
 
         await Promise.all(
           tindakanPoli.map((tp) => {

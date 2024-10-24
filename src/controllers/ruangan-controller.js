@@ -123,7 +123,6 @@ export default class RuanganController {
       const ruangan = await RuanganService.deleteRuangan(req.params.uuid);
       res.status(200).json(ruangan);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

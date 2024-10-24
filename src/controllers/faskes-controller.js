@@ -15,7 +15,6 @@ export default class FaskesController {
       const result = await FaskesService.createFaskes(req.body);
       res.status(201).json(result);
     } catch (error) {
-      console.log(error);
       nextFunction(error);
     }
   }

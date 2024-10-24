@@ -43,16 +43,17 @@ export default class ItemGigiService {
     const existingCodeItemGigi = await ItemGigiRepository.findItemGigiByCode(
       data.code
     );
-    const existingDisplayItemGigi =
-      await ItemGigiRepository.findItemGigiByDisplay(data.display);
-    const existingNameItemGigi = await ItemGigiRepository.findItemGigiByName(
-      data.name
-    );
+    // const existingDisplayItemGigi =
+    //   await ItemGigiRepository.findItemGigiByDisplay(data.display);
+    // const existingNameItemGigi = await ItemGigiRepository.findItemGigiByName(
+    //   data.name
+    // );
 
     if (
-      existingCodeItemGigi ||
-      existingDisplayItemGigi ||
-      existingNameItemGigi
+      existingCodeItemGigi
+      // ||
+      // existingDisplayItemGigi ||
+      // existingNameItemGigi
     ) {
       throw new ConflictException();
     }
@@ -90,24 +91,24 @@ export default class ItemGigiService {
         }
       }
     }
-    if (data.display) {
-      if (data.display != existingItemGigi.display) {
-        const existingDisplayItemGigi =
-          await ItemGigiRepository.findItemGigiByCode(data.display);
-        if (existingDisplayItemGigi) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
-      }
-    }
-    if (data.name) {
-      if (data.name != existingItemGigi.name) {
-        const existingNameItemGigi =
-          await ItemGigiRepository.findItemGigiByName(data.name);
-        if (existingNameItemGigi) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
-      }
-    }
+    // if (data.display) {
+    //   if (data.display != existingItemGigi.display) {
+    //     const existingDisplayItemGigi =
+    //       await ItemGigiRepository.findItemGigiByCode(data.display);
+    //     if (existingDisplayItemGigi) {
+    //       throw new ConflictException(messageErrorEdit, messageErrorConflict);
+    //     }
+    //   }
+    // }
+    // if (data.name) {
+    //   if (data.name != existingItemGigi.name) {
+    //     const existingNameItemGigi =
+    //       await ItemGigiRepository.findItemGigiByName(data.name);
+    //     if (existingNameItemGigi) {
+    //       throw new ConflictException(messageErrorEdit, messageErrorConflict);
+    //     }
+    //   }
+    // }
 
     await ItemGigiRepository.updateItemGigi(existingItemGigi, data);
     return successResponse(messageSuccessEdit);
