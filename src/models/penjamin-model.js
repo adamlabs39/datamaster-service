@@ -40,10 +40,16 @@ const Penjamin = db.define(
     phone: {
       type: DataTypes.STRING(15),
       allowNull: true,
+      validate: {
+        notEmpty: true,
+      },
     },
     address: {
       type: DataTypes.STRING(255),
       allowNull: true,
+      validate: {
+        notEmpty: true,
+      },
     },
     status: {
       type: DataTypes.BOOLEAN,
