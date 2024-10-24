@@ -41,7 +41,7 @@ const errorMiddleware = (error, request, response, next) => {
   }
 
   if (error instanceof ValidationError) {
-    return response.status(400).json({
+    return response.status(409).json({
       message: "Data gagal disimpan",
       errors: error.errors.map((err) => ({
         field: err.path,
@@ -84,17 +84,6 @@ const errorMiddleware = (error, request, response, next) => {
       message: error.message,
     });
   }
-
-  // if (error instanceof AuthorizationSdkException) {
-  //   return response.status(error.code).json(error.message);
-  // }
-
-  // if (error instanceof TokenExpiredError) {
-  //   return response.status(401).json({
-  //     status: false,
-  //     message: error.message,
-  //   });
-  // }
 
   // Default error handler
   return response.status(500).json({
