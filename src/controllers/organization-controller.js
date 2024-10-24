@@ -121,8 +121,9 @@ export default class OrganizationController {
       const result = await OrganizationService.deleteOrganization(
         req.params.uuid
       );
-      res.status(200).send(result);
+      res.status(200).json(result);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
