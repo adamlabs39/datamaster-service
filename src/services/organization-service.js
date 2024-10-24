@@ -375,7 +375,7 @@ export default class OrganizationService {
       );
     }
 
-    const result = await PenjaminRepository.findPenjaminById(uuid);
+    const result = await OrganizationRepository.findOrganizationByUuid(uuid);
     if (!result) {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
