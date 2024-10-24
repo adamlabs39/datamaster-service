@@ -101,6 +101,7 @@ export default class OrganizationController {
       const data = await OrganizationService.exportOrganization();
       res.status(200).json(data);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
