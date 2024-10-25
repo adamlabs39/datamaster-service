@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
+import KategoriGigi from "./kategori_gigi-model.js";
 
 const ItemGigi = db.define(
   "ItemGigi",
@@ -101,5 +102,11 @@ const ItemGigi = db.define(
     },
   }
 );
+
+// Association between ItemGigi and KategoriGigi
+ItemGigi.belongsTo(KategoriGigi, {
+  foreignKey: "kategori_gigi_uuid",
+  as: "kategori_gigi", // Alias for accessing the associated KategoriGigi
+});
 
 export default ItemGigi;

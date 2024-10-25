@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Ruangan from "../models/ruangan-model.js";
+import KategoriRuangan from "../models/kategori_ruangan-model.js";
 
 export default class RuanganRepository {
   static async addRuangan(data) {
@@ -93,6 +94,17 @@ export default class RuanganRepository {
       where: {
         deletedAt: null,
       },
+      include: [
+        {
+          model: KategoriRuangan,
+          as: "kategori_ruangan",
+          required: false,
+          where: {
+            deletedAt: null,
+          },
+          attributes: ["uuid", "code", "name", "status"],
+        },
+      ],
     });
   }
 

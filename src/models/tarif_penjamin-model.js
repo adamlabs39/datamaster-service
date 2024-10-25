@@ -25,6 +25,9 @@ const TarifPenjamin = db.define(
     tarif_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     penjamin_uuid: {
       type: DataTypes.UUID,

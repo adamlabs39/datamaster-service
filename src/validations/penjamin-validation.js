@@ -18,13 +18,8 @@ export default class PenjaminValidation {
       .string({ required_error: nameRequired })
       .min(1, nameRequired)
       .max(255),
-    phone: z
-      .string()
-      .min(1, phoneRequired)
-      .max(15, phoneMaxLength)
-      .optional()
-      .nullable(),
-    address: z.string().min(1, addressRequired).max(255).optional().nullable(),
+    phone: z.string().max(15, phoneMaxLength).optional().nullable(),
+    address: z.string().max(255).optional().nullable(),
     status: z.boolean({ required_error: statusRequired }),
   });
 

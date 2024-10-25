@@ -96,6 +96,7 @@ export default class RuanganController {
       const data = await RuanganService.exportRuangan();
       res.status(200).json(data);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }

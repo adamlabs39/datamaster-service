@@ -39,4 +39,6 @@ const Kelurahan = db.define(
   }
 );
 
+
+
 export default Kelurahan;

@@ -342,8 +342,10 @@ export default class PractitionerService {
       const str = data[0].data[i][5];
       const kodeAntrianDokter = data[0].data[i][6];
       const pelayanan = data[0].data[i][7];
+      const status = true;
 
       try {
+        let practitionerPoli = [];
         let validationResult = null;
         const { uuid: pegawaiUuid } = await PegawaiService.getPegawaiByName(
           namaPraktisi
@@ -351,28 +353,34 @@ export default class PractitionerService {
         const is_doctor = tipePraktisi == "Dokter" ? true : false;
 
         if (is_doctor) {
-          let practitionerPoli = [];
           const pelayananList = pelayanan.split(",").map((p) => p.trim());
 
-          practitionerPoli = await Promise.all(
+          // Get all lokasi data first
+          const lokasiData = await Promise.all(
             pelayananList.map(async (p) => {
-              const lokasiUuid = await LokasiService.getLokasiByName(p);
-              return { lokasi_uuid: lokasiUuid.uuid, lokasi_name: p };
+              return await LokasiService.getLokasiByName(p);
             })
           );
 
+          practitionerPoli = lokasiData.map((lokasi) => ({
+            lokasi_uuid: lokasi.uuid,
+            lokasi_name: lokasi.name,
+          }));
+
+          const practitionerData = {
+            pegawai_uuid: pegawaiUuid,
+            sip: String(sip),
+            str: String(str),
+            code_bpjs: String(kodeBpjs),
+            is_doctor: is_doctor,
+            code_antrian_dokter: kodeAntrianDokter,
+            status: status,
+            practitioner_poli: practitionerPoli,
+          };
+
           validationResult = ZodValidator.validate(
             PractitionerValidation.CREATE_DOKTER,
-            {
-              pegawai_uuid: pegawaiUuid,
-              sip: String(sip),
-              str: String(str),
-              code_bpjs: String(kodeBpjs),
-              is_doctor: is_doctor,
-              code_antrian_dokter: kodeAntrianDokter,
-              status: true,
-              practitioner_poli: practitionerPoli,
-            }
+            practitionerData
           );
         } else {
           validationResult = ZodValidator.validate(
@@ -386,13 +394,44 @@ export default class PractitionerService {
           );
         }
 
-        await PractitionerRepository.addPractitioner({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
+        await db.transaction(async (transaction) => {
+          // console.log(practitionerPoli);
+          // Create practitioner and get the UUID
+          // console.log(validationResult);
+          const { uuid: practitioner_uuid } =
+            await PractitionerRepository.addPractitioner(
+              {
+                faskes_uuid: faskesUuid,
+                ...validationResult,
+                // status: true, // Use validated data
+              },
+              transaction
+            );
+
+          if (is_doctor && practitionerPoli.length > 0) {
+            // Prepare practitioner poli data with required fields
+            const practitionerPoliData = practitionerPoli.map((pPoli) => ({
+              practitioner_uuid,
+              faskes_uuid: faskesUuid,
+              lokasi_uuid: pPoli.lokasi_uuid,
+              status: true,
+            }));
+
+            // Create practitioner poli entries
+            await Promise.all(
+              practitionerPoliData.map((pPoli) =>
+                PractitionerPoliService.createPractitionerPoli(
+                  pPoli,
+                  transaction
+                )
+              )
+            );
+          }
         });
 
         success++;
       } catch (e) {
+        console.log("EROR", e);
         if (e instanceof ZodError) {
           e.errors.forEach((err) => {
             mError.push({

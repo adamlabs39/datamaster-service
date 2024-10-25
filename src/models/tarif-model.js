@@ -25,11 +25,17 @@ const Tarif = db.define(
     jenis_tarif: {
       type: DataTypes.ENUM("Tindakan", "Ruangan"),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     code: {
       type: DataTypes.STRING(255),
       allowNull: false,
       unique: true,
+      validate: {
+        notEmpty: true,
+      },
     },
     name: {
       type: DataTypes.STRING(255),
@@ -70,6 +76,11 @@ const Tarif = db.define(
     indexes: [{ fields: ["name"] }],
     underscored: true,
     timestamps: false,
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.code = instance.code.toUpperCase();
+      },
+    },
   }
 );
 
