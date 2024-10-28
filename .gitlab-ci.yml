@@ -9,7 +9,7 @@ build-image:
     - echo "//gitlab.com/api/v4/groups/93029767/-/packages/npm/:_authToken=$AUTH_TOKEN" >> .npmrc
     - cat .npmrc
     - echo "auth token $AUTH_TOKEN"
-    - docker compose /home/admin/adameds/.env-datamaster down --rmi all
+    - docker compose --env-file /home/admin/adameds/.env-datamaster down --rmi all
   script:
     - docker build -t adameds/datamaster-service-dev:dev ./ --no-cache
     - echo "Success build image ...."
