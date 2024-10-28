@@ -11,7 +11,7 @@ build-image:
     - echo "auth token $AUTH_TOKEN"
     - docker compose down --rmi all
   script:
-    - docker build -t datamaster-service-dev:dev ./ --no-cache
+    - docker build -t adameds/datamaster-service-dev:dev ./ --no-cache
     - echo "Success build image ...."
 
 deploy-app:
