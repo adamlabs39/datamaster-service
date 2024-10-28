@@ -73,8 +73,9 @@ export default class LokasiValidation {
       email: z
         .string()
         .min(1, "Email diperlukan")
-        .email("Format email tidak valid"),
-      url: z.string().url("URL tidak valid").optional(),
+        .email("Format email tidak valid")
+        .optional(),
+      url: z.string().url("URL tidak valid").optional().nullable(),
       status_operasional: z.string().min(1).max(255).optional().nullable(),
       org_id: z
         .string("UUID Organisasi diperlukan")

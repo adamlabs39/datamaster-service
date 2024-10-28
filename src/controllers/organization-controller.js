@@ -89,7 +89,6 @@ export default class OrganizationController {
 
       res.status(200).json(result);
     } catch (error) {
-      console.log(error);
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
       }
@@ -102,6 +101,7 @@ export default class OrganizationController {
       const data = await OrganizationService.exportOrganization();
       res.status(200).json(data);
     } catch (error) {
+      console.log(error);
       nextFunction(error);
     }
   }
@@ -122,7 +122,7 @@ export default class OrganizationController {
       const result = await OrganizationService.deleteOrganization(
         req.params.uuid
       );
-      res.status(200).send(result);
+      res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
     }

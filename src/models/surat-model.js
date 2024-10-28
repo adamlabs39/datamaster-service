@@ -40,7 +40,10 @@ const Surat = db.define(
     },
     isi_surat: {
       type: DataTypes.TEXT,
-      allowNull: true,
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     status: {
       type: DataTypes.BOOLEAN,

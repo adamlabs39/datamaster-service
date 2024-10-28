@@ -144,7 +144,6 @@ export default class KelurahanService {
         await KelurahanRepository.addKelurahan(validationResult);
         success++;
       } catch (e) {
-        console.log(e);
         if (e instanceof z.ZodError) {
           validationError.errors.forEach((err) => {
             error.push({

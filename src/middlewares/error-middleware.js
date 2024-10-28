@@ -4,9 +4,9 @@ import ForbiddenException from "../errors/forbidden-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 import BadRequestException from "../errors/bad_request-exception.js";
-import AuthorizationSdkException from "authorization-sdk/sdkException";
 import pkg from "jsonwebtoken";
 import { ValidationError, ValidationErrorItem } from "sequelize";
+import AuthorizationSdkException from "@adameds/authorization-sdk/sdkException";
 const { TokenExpiredError } = pkg;
 
 /**
@@ -41,7 +41,7 @@ const errorMiddleware = (error, request, response, next) => {
   }
 
   if (error instanceof ValidationError) {
-    return response.status(400).json({
+    return response.status(409).json({
       message: "Data gagal disimpan",
       errors: error.errors.map((err) => ({
         field: err.path,
@@ -84,17 +84,6 @@ const errorMiddleware = (error, request, response, next) => {
       message: error.message,
     });
   }
-
-  // if (error instanceof AuthorizationSdkException) {
-  //   return response.status(error.code).json(error.message);
-  // }
-
-  // if (error instanceof TokenExpiredError) {
-  //   return response.status(401).json({
-  //     status: false,
-  //     message: error.message,
-  //   });
-  // }
 
   // Default error handler
   return response.status(500).json({

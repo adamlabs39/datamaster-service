@@ -1,6 +1,10 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
+import Kelurahan from "./kelurahan-model.js";
+import Kecamatan from "./kecamatan-model.js";
+import Kabupaten from "./kabupaten-model.js";
+import Province from "./province-model.js";
 
 const Organization = db.define(
   "Organization",
@@ -26,26 +30,44 @@ const Organization = db.define(
       type: DataTypes.STRING(255),
       unique: true,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     name: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     phone: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     email: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     url: {
       type: DataTypes.STRING(255),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     address_code: {
       type: DataTypes.STRING(25),
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     part_of_name: {
       type: DataTypes.STRING(255),
@@ -89,7 +111,32 @@ const Organization = db.define(
     indexes: [{ fields: ["name"] }],
     underscored: true,
     timestamps: false,
+    hooks: {
+      beforeCreate: (instance) => {
+        instance.code = instance.code.toUpperCase();
+      },
+    },
   }
 );
+
+Organization.belongsTo(Kelurahan, {
+  foreignKey: "address_code",
+  targetKey: "code",
+});
+
+Kelurahan.belongsTo(Kecamatan, {
+  foreignKey: "kecamatan_code",
+  targetKey: "code",
+});
+
+Kecamatan.belongsTo(Kabupaten, {
+  foreignKey: "kabupaten_code",
+  targetKey: "code",
+});
+
+Kabupaten.belongsTo(Province, {
+  foreignKey: "provinsi_code",
+  targetKey: "code",
+});
 
 export default Organization;

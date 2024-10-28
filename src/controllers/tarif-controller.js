@@ -103,7 +103,9 @@ export default class TarifController {
       // const result = await TarifService.importTarif(req.file.path);
       await deleteFile(req.file.path);
 
-      res.status(200).json({ message: "Maintenance..." });
+      res
+        .status(200)
+        .json({ message: "Ohh, Still maintenance, see youuu again..." });
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);

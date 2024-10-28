@@ -5,7 +5,7 @@ import { errorMiddleware } from "./middlewares/error-middleware.js";
 import cors from "cors";
 import snakeCaseKeys from "./middlewares/snake_case-middleware.js";
 import bodyParser from "body-parser";
-import authorizationSdk from "authorization-sdk";
+import authorizationSdk from "@adameds/authorization-sdk";
 
 const APPLICATION_PORT = process.env.APPLICATION_PORT;
 const APPLICATION_HOST = process.env.APPLICATION_HOST;

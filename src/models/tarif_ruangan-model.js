@@ -25,10 +25,16 @@ const TarifRuangan = db.define(
     tarif_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
     ruangan_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
     },
   },
   {

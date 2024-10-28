@@ -182,8 +182,6 @@ export default class RuanganService {
             kategoriRuangan
           );
 
-        console.log(nameKelasRuangan.indexOf(kelasRuangan.toLowerCase()) + 1);
-
         const validationResult = ZodValidator.validate(
           RuanganValidation.CREATE,
           {

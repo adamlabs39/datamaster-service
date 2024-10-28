@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
 import { uuidv7 } from "uuidv7";
+import KategoriRuangan from "./kategori_ruangan-model.js";
 
 const Ruangan = db.define(
   "Ruangan",
@@ -87,5 +88,17 @@ const Ruangan = db.define(
     },
   }
 );
+
+Ruangan.belongsTo(KategoriRuangan, {
+  foreignKey: "kategori_ruangan_uuid",
+  targetKey: "uuid",
+  as: "kategori_ruangan",
+});
+
+KategoriRuangan.hasMany(Ruangan, {
+  foreignKey: "kategori_ruangan_uuid",
+  sourceKey: "uuid",
+  as: "ruangan",
+});
 
 export default Ruangan;
