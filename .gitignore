@@ -69,3 +69,7 @@ config/config.json
 
 # redis
 redis.conf
+
+# key
+public.key
+private.key
