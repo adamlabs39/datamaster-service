@@ -63,3 +63,5 @@ typings/
 
 # db config
 config/config.json
+.npmrc
+redis.conf
