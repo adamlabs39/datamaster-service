@@ -4,11 +4,11 @@ stages:
 
 build-image:
   stage: build
+  only:
+    - dev-deployment
   before_script:
     - echo "@adameds:registry=https://gitlab.com/api/v4/groups/93029767/-/packages/npm/" >> .npmrc
     - echo "//gitlab.com/api/v4/groups/93029767/-/packages/npm/:_authToken=$AUTH_TOKEN" >> .npmrc
-    - cat .npmrc
-    - echo "auth token $AUTH_TOKEN"
     - docker compose --env-file /home/admin/adameds/.env-datamaster down --rmi all
   script:
     - docker build -t adameds/datamaster-service-dev:dev ./ --no-cache
@@ -19,3 +19,5 @@ deploy-app:
   script:
     - docker compose --env-file /home/admin/adameds/.env-datamaster up -d
     - echo "Success deploy..."
+  only:
+    - dev-deployment
