@@ -1,6 +1,10 @@
 version: '3.9'
 services:
   datamaster-dev:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+      no_cache: true
     container_name: datamaster-service
     image: adameds/datamaster-service-dev:dev
     ports:
