@@ -2,7 +2,7 @@ stages:
   - build-deploy
 
 build-deploy:
-  stage: build
+  stage: build-deploy
   only:
     - dev-deployment
   before_script:
