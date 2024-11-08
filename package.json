@@ -16,7 +16,7 @@
     "supertest": "^6.3.4"
   },
   "dependencies": {
-    "@adameds/authorization-sdk": "^1.0.2",
+    "@adameds/authorization-sdk": "^1.0.3",
     "axios": "^1.7.4",
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.2",
