@@ -11,26 +11,11 @@ services:
     networks:
       - datamaster-bridge
     environment:
-      # Application config
-      DB_NAME: ${DB_NAME}
-      DB_HOST: ${DB_HOST}
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_DIALEC: ${DB_DIALEC}
-      BASE_URL: ${BASE_URL}
-
-      # Redis configuration
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
-      REDIS_USERNAME: ${REDIS_USERNAME}
-      REDIS_HOST: ${REDIS_HOST}
-      REDIS_PORT: ${REDIS_PORT}
-      REDIS_DATABASE: ${REDIS_DATABASE}
-
+      DOTENV_KEY: ${DOTENV_KEY}
       # API CONFIG
       API_BASE: ${API_BASE}
       API_VERSION: ${API_VERSION}
       API_MODULE: ${API_MODULE}
-
     volumes:
       - type: bind
         source: /home/admin/adameds/private.key
@@ -38,6 +23,9 @@ services:
       - type: bind
         source: /home/admin/adameds/public.key
         target: /datamaster/public.key
+      - type: bind
+        source: /home/admin/adameds/.env.vault
+        target: /datamaster/.env.vault
 networks:
   datamaster-bridge:
     driver: bridge
