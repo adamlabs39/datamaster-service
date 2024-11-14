@@ -84,32 +84,32 @@ export default async function syncDB() {
       Kelurahan,
     ];
 
-    await db.transaction(async (tr) => {
-      await User.findOrCreate({
-        transaction: tr,
-        where: {
-          [Op.and]: [
-            {
-              email: "habib@gmail.com",
-              username: "habib-dev",
-            },
-          ],
-        },
-        defaults: {
-          faskes_uuid: "01916de0-795c-7450-a68f-17f8bc5642fc",
-          role_uuid: "9d403ufjh43ufh3uf8430ihf",
-          // dokter_uuid: "coijr0i3nh0uc30hfjij3ci",
-          name: "habib",
-          phone: "0811341082934",
-          email: "habib@gmail.com",
-          username: "habib-dev",
-          password: await bcrypt.hash("secreet_pass", 10),
-          inventory_medis: true,
-          inventory_non_medis: true,
-          status: true,
-        },
-      });
-    });
+    // await db.transaction(async (tr) => {
+    //   await User.findOrCreate({
+    //     transaction: tr,
+    //     where: {
+    //       [Op.and]: [
+    //         {
+    //           email: "habib@gmail.com",
+    //           username: "habib-dev",
+    //         },
+    //       ],
+    //     },
+    //     defaults: {
+    //       faskes_uuid: "01916de0-795c-7450-a68f-17f8bc5642fc",
+    //       role_uuid: "9d403ufjh43ufh3uf8430ihf",
+    //       // dokter_uuid: "coijr0i3nh0uc30hfjij3ci",
+    //       name: "habib",
+    //       phone: "0811341082934",
+    //       email: "habib@gmail.com",
+    //       username: "habib-dev",
+    //       password: await bcrypt.hash("secreet_pass", 10),
+    //       inventory_medis: true,
+    //       inventory_non_medis: true,
+    //       status: true,
+    //     },
+    //   });
+    // });
 
     for (const model of models) {
       await model.sync();

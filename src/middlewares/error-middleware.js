@@ -85,6 +85,11 @@ const errorMiddleware = (error, request, response, next) => {
     });
   }
 
+  console.log({
+    message: error.message,
+    stack: error.stack,
+    cause: error.cause
+  })
   // Default error handler
   return response.status(500).json({
     message: "Internal Server Error",

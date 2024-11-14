@@ -20,7 +20,7 @@ const Role = db.define(
     },
     faskes_uuid: {
       type: DataTypes.UUID,
-      allowNull: false,
+      allowNull: true,
     },
     code: {
       type: DataTypes.STRING(255),
