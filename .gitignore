@@ -65,3 +65,6 @@ typings/
 config/config.json
 .npmrc
 redis.conf
+
+private.key
+public.key
