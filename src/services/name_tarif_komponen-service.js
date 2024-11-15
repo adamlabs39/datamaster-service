@@ -27,6 +27,7 @@ import NameTarifKomponenValidation from "../validations/name_tarif_komponen-vali
 import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-repository.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
+import { log } from "console";
 
 export default class NameTarifKomponenService {
   static async createNameTarifKomponen(data, author) {
@@ -38,7 +39,7 @@ export default class NameTarifKomponenService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
-
+    log(author);
     const existingCodeNameTarifKomponen =
       await NameTarifKomponenRepository.findNameTarifKomponenByCode(data, author.faskesUuid);
     if (existingCodeNameTarifKomponen) {
