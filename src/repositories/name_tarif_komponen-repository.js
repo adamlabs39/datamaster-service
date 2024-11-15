@@ -1,4 +1,4 @@
-import { Op, Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
 
@@ -46,8 +46,20 @@ export default class NameTarifKomponenRepository {
     });
   }
 
-  static async findNameTarifKomponenByCode(code) {
-    return await NameTarifKomponen.findOne({ where: { code } });
+  static async findNameTarifKomponenByCode(request, faskesUuid) {
+    return await NameTarifKomponen.findOne({
+      where: { 
+        [Op.and]: [
+          { code: request.code },
+          { 
+            faskes_uuid: faskesUuid
+          },
+          {
+            name: request.name
+          }
+        ]
+      }
+    });
   }
 
   static async getAllNameTarifKomponenAktif() {

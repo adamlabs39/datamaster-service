@@ -29,7 +29,7 @@ import Result from "../response/result.js";
 import { ZodError } from "zod";
 
 export default class NameTarifKomponenService {
-  static async createNameTarifKomponen(data) {
+  static async createNameTarifKomponen(data, author) {
     const validationResult = ZodValidator.validate(
       NameTarifKomponenValidation.CREATE,
       data
@@ -40,7 +40,7 @@ export default class NameTarifKomponenService {
     }
 
     const existingCodeNameTarifKomponen =
-      await NameTarifKomponenRepository.findNameTarifKomponenByCode(data.code);
+      await NameTarifKomponenRepository.findNameTarifKomponenByCode(data, author.faskesUuid);
     if (existingCodeNameTarifKomponen) {
       throw new ConflictException();
     }

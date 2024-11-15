@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   codeBpjsInvalid,
-  sipRequired,
   statusRequired,
 } from "./message-validation-error.js";
 
@@ -11,11 +10,9 @@ export default class PractitionerValidation {
       .string({ required_error: "Pegawai uuid tidak boleh kosong" })
       .min(1, "Pegawai Required")
       .uuid(),
-    code_bpjs: z
-      .string({ required_error: "Code BPJS tidak boleh kosong" })
-      .max(255, codeBpjsInvalid),
-    sip: z.string().min(1, sipRequired).max(255).nullable().optional(),
-    str: z.string().min(1, "STR Required").max(255).nullable().optional(),
+    code_bpjs: z.string().max(255, codeBpjsInvalid),
+    sip: z.string().max(255).optional(),
+    str: z.string().max(255).optional(),
     is_doctor: z.boolean({
       required_error: "Tipe praktisi tidak boleh kosong",
     }),
@@ -56,8 +53,8 @@ export default class PractitionerValidation {
       .string({ required_error: "Code BPJS tidak boleh kosong" })
       .max(255, codeBpjsInvalid)
       .optional(),
-    sip: z.string().min(1, sipRequired).max(255).nullable().optional(),
-    str: z.string().min(1, "STR Required").max(255).nullable().optional(),
+    sip: z.string().max(255).optional(),
+    str: z.string().max(255).optional(),
     is_doctor: z.boolean({
       required_error: "Tipe praktisi tidak boleh kosong",
     }),
