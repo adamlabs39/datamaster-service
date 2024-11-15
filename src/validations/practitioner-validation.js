@@ -10,7 +10,7 @@ export default class PractitionerValidation {
       .string({ required_error: "Pegawai uuid tidak boleh kosong" })
       .min(1, "Pegawai Required")
       .uuid(),
-    code_bpjs: z.string().max(255, codeBpjsInvalid),
+    code_bpjs: z.string().max(255, codeBpjsInvalid).optional(),
     sip: z.string().max(255).optional(),
     str: z.string().max(255).optional(),
     is_doctor: z.boolean({
