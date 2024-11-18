@@ -19,8 +19,7 @@ export default class SuratValidation {
       .min(1, nameRequired)
       .max(255, nameMaxLength),
     isi_surat: z
-      .string({ required_error: "Isi surat tidak boleh kosong" })
-      .max(500, isiSuratMaxLength),
+      .string({ required_error: "Isi surat tidak boleh kosong" }) ,
     status: z.boolean({
       required_error: statusRequired,
       invalid_type_error: statusRequired,
@@ -30,7 +29,7 @@ export default class SuratValidation {
   static UPDATE = z.object({
     code: z.string().min(1, codeRequired).max(255, codeMaxLength).optional(),
     name: z.string().min(1, nameRequired).max(255, nameMaxLength).optional(),
-    isi_surat: z.string().max(500, isiSuratMaxLength),
+    isi_surat: z.string(),
     status: z
       .boolean({
         required_error: statusRequired,

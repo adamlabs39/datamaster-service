@@ -40,8 +40,6 @@ export default class TindakanService {
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }
-
-    console.log(data);
     if (data.snomed_uuid || data.snomed_uuid == "") {
       const checkUUID = Utils.validateUUID(data.snomed_uuid);
       if (!checkUUID) {

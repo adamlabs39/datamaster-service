@@ -51,10 +51,10 @@ export default class PractitionerValidation {
       .optional(),
     code_bpjs: z
       .string({ required_error: "Code BPJS tidak boleh kosong" })
-      .max(255, codeBpjsInvalid)
+      .max(255, codeBpjsInvalid).nullable()
       .optional(),
-    sip: z.string().max(255).optional(),
-    str: z.string().max(255).optional(),
+    sip: z.string().max(255).optional().nullable(),
+    str: z.string().max(255).optional().nullable(),
     is_doctor: z.boolean({
       required_error: "Tipe praktisi tidak boleh kosong",
     }),

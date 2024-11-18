@@ -67,11 +67,6 @@ const Surat = db.define(
     indexes: [{ fields: ["name"] }],
     timestamps: false,
     underscored: true,
-    hooks: {
-      beforeCreate: (instance) => {
-        instance.code = instance.code.toUpperCase();
-      },
-    },
   }
 );
 

@@ -8,11 +8,11 @@ import bodyParser from "body-parser";
 import authorizationSdk from "@adameds/authorization-sdk";
 import db from "./configurations/database.js";
 import morgan from "morgan";
-const APPLICATION_PORT = process.env.APPLICATION_PORT;
-const APPLICATION_HOST = process.env.APPLICATION_HOST;
-const API_BASE = process.env.API_BASE;
-const API_VERSION = process.env.API_VERSION;
-const API_MODULE = process.env.API_MODULE;
+const APPLICATION_PORT = process.env.APPLICATION_PORT || 5000;
+const APPLICATION_HOST = process.env.APPLICATION_HOST ||'127.0.0.1';
+const API_BASE = process.env.API_BASE || 'api';
+const API_VERSION = process.env.API_VERSION || 'v3';
+const API_MODULE = process.env.API_MODULE || 'datamaster';
 
 const app = express();
 app.use(morgan("dev"))

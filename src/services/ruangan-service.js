@@ -27,8 +27,12 @@ import NotFoundException from "../errors/notfound-exception.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
 import KategoriRuanganService from "./kategori_ruangan-service.js";
+import { log } from "console";
 
 export default class RuanganService {
+
+
+
   static async createRuangan(data) {
     const validationResult = ZodValidator.validate(
       RuanganValidation.CREATE,
@@ -49,6 +53,19 @@ export default class RuanganService {
     await RuanganRepository.addRuangan(data);
     return successResponse(messageSuccessSave);
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   static async updateRuangan(uuid, data) {
     const checkUUID = Utils.validateUUID(uuid);

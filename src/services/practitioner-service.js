@@ -31,6 +31,7 @@ import PractitionerPoliService from "./practitioner_poli-service.js";
 import db from "../configurations/database.js";
 import PegawaiService from "./pegawai-service.js";
 import LokasiService from "./lokasi-service.js";
+import { log } from "console";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
@@ -113,6 +114,7 @@ export default class PractitionerService {
   }
 
   static async updatePractitioner(uuid, data) {
+    log(data)
     return db.transaction(async (transaction) => {
       const checkUUID = Utils.validateUUID(uuid);
       if (!checkUUID) {

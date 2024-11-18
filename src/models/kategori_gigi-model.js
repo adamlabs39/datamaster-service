@@ -79,11 +79,6 @@ const KategoriGigi = db.define(
     ],
     underscored: true,
     timestamps: false,
-    hooks: {
-      beforeCreate: (instance) => {
-        instance.code = instance.code.toUpperCase();
-      },
-    },
   }
 );
 

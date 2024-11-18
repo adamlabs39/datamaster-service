@@ -24,6 +24,7 @@ import ProvinceValidation from "../validations/province-validation.js";
 import ProvinceRepository from "../repositories/province-repository.js";
 import Result from "../response/result.js";
 import { z } from "zod";
+import { log } from "console";
 
 export default class ProvinceService {
   static async createProvince(data) {

@@ -81,11 +81,6 @@ const Ruangan = db.define(
     indexes: [{ fields: ["name"] }],
     underscored: true,
     timestamps: false,
-    hooks: {
-      beforeCreate: (instance) => {
-        instance.code = instance.code.toUpperCase();
-      },
-    },
   }
 );
 

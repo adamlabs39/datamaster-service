@@ -32,7 +32,7 @@ import KecamatanService from "./kecamatan-service.js";
 import KelurahanService from "./kelurahan-service.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
-import { error } from "console";
+import { error, log } from "console";
 
 export default class OrganizationService {
   static async createOrganization(data) {
@@ -263,6 +263,7 @@ export default class OrganizationService {
     const addressCodes = organizationList.map((org) => org.address_code);
     const uniqueAddressCodes = [...new Set(addressCodes)];
 
+    
     const addressDetails = await Promise.all(
       uniqueAddressCodes.map(async (code) => {
         const provinsiCode = code.slice(0, 2);
@@ -277,6 +278,7 @@ export default class OrganizationService {
           KelurahanService.getKelurahanByCode(kelurahanCode),
         ]);
 
+        log(provinsi)
         return {
           code,
           detail_alamat: {

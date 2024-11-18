@@ -58,11 +58,6 @@ const NameTarifKomponen = db.define(
     tableName: "name_tarif_komponen",
     indexes: [{ fields: ["name"] }],
     underscored: true,
-    hooks: {
-      beforeCreate: (instance) => {
-        instance.code = instance.code.toUpperCase();
-      },
-    },
   }
 );
 

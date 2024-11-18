@@ -71,7 +71,9 @@ export default class TindakanRepository {
   }
 
   static async findTindakanByCode(code) {
-    return await Tindakan.findOne({ where: { code } });
+    return await Tindakan.findOne({ 
+      where: db.where(db.fn("LOWER", "code"), Op.eq, {code: code.toLowerCase()})
+    });
   }
 
   static async updateTindakan(tindakan, data) {
