@@ -72,7 +72,7 @@ export default class TindakanRepository {
 
   static async findTindakanByCode(code) {
     return await Tindakan.findOne({ 
-      where: db.where(db.fn("LOWER", "code"), Op.eq, {code: code.toLowerCase()})
+      where: db.where(db.fn("LOWER", db.col("code")), Op.eq, {code: code.toLowerCase()})
     });
   }
 
