@@ -29,6 +29,7 @@ import SnomedService from "./snomed-service.js";
 import ICD9Service from "./icd9-service.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
+import { log } from "console";
 
 export default class TindakanService {
   static async createTindakan(data) {
@@ -61,7 +62,7 @@ export default class TindakanService {
     }
 
     const existingCodeTindakan = await TindakanRepository.findTindakanByCode(
-      data.code
+      data.code, data.faskes_uuid
     );
 
     if (existingCodeTindakan) {

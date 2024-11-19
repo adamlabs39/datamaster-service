@@ -14,8 +14,23 @@ export default class TarifRepository {
     return await Tarif.findAll({ where: whereClause });
   }
 
-  static async findTarifByCode(code) {
-    return await Tarif.findOne({ where: { code } });
+  static async findTarifByCode(code, faskesUuid) {
+    return await Tarif.findOne({ where: { 
+      [Op.and]: [
+        {
+          code
+        },
+        {
+          faskes_uuid: faskesUuid
+        },
+        {
+          deletedAt: {
+            [Op.is]: null
+          }
+        }
+      ]
+     }
+    });
   }
 
   static async getAllTarifAktif() {

@@ -13,7 +13,7 @@ export default class KategoriGigiRepository {
 
   static async getAllKategoriGigi(display = null, page = 1, limit = 10) {
     let whereClause = { deletedAt: null };
-
+    
     if (display) {
       whereClause.display = { [Op.iLike]: `%${display}%` };
     }

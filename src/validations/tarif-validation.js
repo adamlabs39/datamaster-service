@@ -12,6 +12,8 @@ const nameTarifKomponenUidRequired = "Name tarif komponen uid required";
 const tarifPerKomponenRequired = "Tarif per komponen required";
 
 export default class TarifValidation {
+  static #message = [];
+  static #path = [];
   static CREATE_TINDAKAN = z
     .object({
       jenis_tarif: z
@@ -22,7 +24,7 @@ export default class TarifValidation {
         .string({ required_error: codeRequired })
         .min(1, codeRequired)
         .max(255),
-      name: z.string().min(1, nameRequired).max(255),
+      name: z.string().max(255),
       mode: z.string().min(1, "Mode required").max(255),
       grand_total: z.number("Grand total required"),
       is_mcu: z.boolean(),
@@ -89,18 +91,27 @@ export default class TarifValidation {
         .nullable()
         .optional(),
     })
-    .refine(
-      (data) => {
-        if (data.is_mcu === true) {
-          return data.tarif_lab && data.tarif_lab.length > 0;
+    .refine(values => {
+      let totalWrong = 0;
+      if(values.name){
+        if(values.name.trim().length === 0){
+          totalWrong++;
+          this.#message.push("name tidak boleh kosong");
+          this.#path.push("name");
         }
-        return true;
-      },
-      {
-        message: "Tarif lab is required",
-        path: ["tarif_lab"],
       }
-    );
+      if(values.is_mcu) {
+        if(values.tarif_lab && values.tarif_lab.length <= 0){
+          totalWrong++;
+          this.#message.push("tarif_lab tidak boleh kosong")
+          this.#path.push("tarif_lab")
+        }
+      }
+      return totalWrong >= 0 ? false : true;
+    },{
+      message: this.#message,
+      path: this.#path
+    })
 
   static CREATE_RUANGAN = z.object({
     jenis_tarif: z
@@ -111,6 +122,7 @@ export default class TarifValidation {
       .string({ required_error: codeRequired })
       .min(1, codeRequired)
       .max(255),
+    name: z.string(),
     unit_pelayanan: z.number({ required_error: unitPelayananRequired }).int(),
     ruangan_uuid: z
       .string({ required_error: "Ruangan tidak boleh kosong" })
@@ -127,10 +139,15 @@ export default class TarifValidation {
             .min(1)
             .max(255)
             .nullable()
-            .optional(),
+            .optional()
         })
       )
       .min(1, penjaminRequired),
+  }).refine(values => values.name.trim().length > 0, {
+    message: "name tidak boleh kosong",
+    path: [
+      "name"
+    ]
   });
 
   static UPDATE_TINDAKAN = z
@@ -145,7 +162,7 @@ export default class TarifValidation {
         .min(1, codeRequired)
         .max(255)
         .optional(),
-      name: z.string().min(1, nameRequired).max(255).optional(),
+      name: z.string(),
       mode: z.string().min(1, "Mode required").max(255).optional(),
       grand_total: z.number("Grand total required").optional(),
       is_mcu: z.boolean().optional(),
@@ -210,14 +227,24 @@ export default class TarifValidation {
               .string()
               .uuid("Tarif lab UUID is required")
               .optional(),
-          })
+          }).optional()
         )
         .optional(),
     })
     .refine(
       (data) => {
         if (data.is_mcu === true) {
-          return data.tarif_lab && data.tarif_lab.length > 0;
+          if(data.tarif_lab.length === 0){
+            this.#message.push("Tarif lab tidak boleh kosong")
+            this.#path.push("tarif_lab")
+            return data.tarif_lab && data.tarif_lab.length > 0;
+          }
+          return;
+        }
+        if(data.name.trim().length > 0) {
+          this.#message.push("nama tidak boleh kosong");
+          this.#path.push("name")
+          return false;
         }
         return true;
       },
@@ -246,6 +273,7 @@ export default class TarifValidation {
       .string({ required_error: "Ruangan tidak boleh kosong" })
       .uuid()
       .optional(),
+    name: z.string(),
     tarif_penjamin: z
       .array(
         z.object({
@@ -268,5 +296,11 @@ export default class TarifValidation {
       )
       .min(1, penjaminRequired)
       .optional(),
+  }).refine(values => values.name.trim().length > 0, 
+  {
+    message: "name tidak boleh kosong",
+    path: [
+      "name"
+    ]
   });
 }

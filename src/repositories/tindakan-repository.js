@@ -70,9 +70,19 @@ export default class TindakanRepository {
     return await Tindakan.findOne({ where: { uuid } });
   }
 
-  static async findTindakanByCode(code) {
+  static async findTindakanByCode(code, faskesUuid) {
     return await Tindakan.findOne({ 
-      where: db.where(db.fn("LOWER", db.col("code")), Op.eq, {code: code.toLowerCase()})
+      where: {
+        [Op.and]: [
+          { code },
+          { faskes_uuid: faskesUuid},
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
     });
   }
 

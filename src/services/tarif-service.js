@@ -35,6 +35,7 @@ import NameTarifKomponenService from "./name_tarif_komponen-service.js";
 
 export default class TarifService {
   static async createTarifTindakan(data) {
+    console.log("TRIGERRR: TINDAKAN");
     return db.transaction(async (transaction) => {
       const validationResult = ZodValidator.validate(
         TarifValidation.CREATE_TINDAKAN,
@@ -43,9 +44,8 @@ export default class TarifService {
       if (validationResult.errors) {
         throw new ValidationException({ errors: validationResult.errors });
       }
-
       const existingCodeTarif = await TarifRepository.findTarifByCode(
-        data.code
+        data.code, data.faskes_uuid
       );
       if (existingCodeTarif) {
         throw new ConflictException();
@@ -125,6 +125,9 @@ export default class TarifService {
   }
 
   static async createTarifRuangan(data) {
+
+    console.log("TRIGERRR: RUANG");
+    
     return db.transaction(async (transaction) => {
       const validationResult = ZodValidator.validate(
         TarifValidation.CREATE_RUANGAN,
@@ -134,7 +137,7 @@ export default class TarifService {
         throw new ValidationException({ errors: validationResult.errors });
       }
       const existingCodeTarif = await TarifRepository.findTarifByCode(
-        data.code
+        data.code, data.faskes_uuid, data.name
       );
       if (existingCodeTarif) {
         throw new ConflictException();
