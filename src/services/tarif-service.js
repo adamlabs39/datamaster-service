@@ -37,12 +37,11 @@ export default class TarifService {
   static async createTarifTindakan(data) {
     console.log("TRIGERRR: TINDAKAN");
     return db.transaction(async (transaction) => {
-      const validationResult = ZodValidator.validate(
-        TarifValidation.CREATE_TINDAKAN,
-        data
-      );
-      if (validationResult.errors) {
-        throw new ValidationException({ errors: validationResult.errors });
+      if(data.is_mcu == true){
+        ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_TRUE, data);
+      }
+      else {
+        ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_FALSE, data);
       }
       const existingCodeTarif = await TarifRepository.findTarifByCode(
         data.code, data.faskes_uuid

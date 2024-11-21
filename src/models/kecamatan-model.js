@@ -1,6 +1,5 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
-import Kabupaten from "./kabupaten-model.js";
 
 const Kecamatan = db.define(
   "Kecamatan",
@@ -20,12 +19,6 @@ const Kecamatan = db.define(
     kabupaten_code: {
       type: DataTypes.STRING(255),
       allowNull: false,
-      references: {
-        model: Kabupaten,
-        key: "code",
-      },
-      onDelete: "CASCADE",
-      onUpdate: "CASCADE",
     },
     name: {
       type: DataTypes.STRING(255),

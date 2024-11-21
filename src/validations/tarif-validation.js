@@ -14,7 +14,7 @@ const tarifPerKomponenRequired = "Tarif per komponen required";
 export default class TarifValidation {
   static #message = [];
   static #path = [];
-  static CREATE_TINDAKAN = z
+  static CREATE_TINDAKAN_IS_MCU_TRUE = z
     .object({
       jenis_tarif: z
         .string({ required_error: jenisTarifRequired })
@@ -75,21 +75,12 @@ export default class TarifValidation {
           })
         )
         .min(1, tindakanRequired),
-      tarif_lab: z
-        .array(
-          z
-            .object({
-              tarif_lab_uuid: z
-                .string()
-                .uuid("Tarif lab UUID is required")
-                .nullable()
-                .optional(),
-            })
-            .nullable()
-            .optional()
-        )
-        .nullable()
-        .optional(),
+      tarif_lab: 
+        z.array(
+          z.object({
+            tarif_lab_uuid: z.string().uuid("uuid tidak valid")
+          })
+        ),
     })
     .refine(values => {
       let totalWrong = 0;
@@ -99,6 +90,7 @@ export default class TarifValidation {
           this.#message.push("name tidak boleh kosong");
           this.#path.push("name");
         }
+        return;
       }
       if(values.is_mcu) {
         if(values.tarif_lab && values.tarif_lab.length <= 0){
@@ -106,12 +98,106 @@ export default class TarifValidation {
           this.#message.push("tarif_lab tidak boleh kosong")
           this.#path.push("tarif_lab")
         }
+        return;
       }
       return totalWrong >= 0 ? false : true;
     },{
       message: this.#message,
       path: this.#path
+    });
+
+  static CREATE_TINDAKAN_IS_MCU_FALSE = z
+    .object({
+      jenis_tarif: z
+        .string({ required_error: jenisTarifRequired })
+        .min(1, jenisTarifRequired)
+        .max(255),
+      code: z
+        .string({ required_error: codeRequired })
+        .min(1, codeRequired)
+        .max(255),
+      name: z.string().max(255),
+      mode: z.string().min(1, "Mode required").max(255),
+      grand_total: z.number("Grand total required"),
+      is_mcu: z.boolean(),
+      status: z.boolean(statusRequired),
+      unit_pelayanan: z
+        .array(
+          z.object({
+            unit_pelayanan: z.number().int(unitPelayananRequired),
+            name: z
+              .string(unitPelayananRequired)
+              .min(1)
+              .max(255)
+              .nullable()
+              .optional(),
+          })
+        )
+        .min(1, unitPelayananRequired),
+      penjamin: z
+        .array(
+          z.object({
+            penjamin_uuid: z
+              .string()
+              .uuid({ required_error: penjaminRequired }),
+            harga: z.number().nullable().optional(),
+            name: z
+              .string({ required_error: penjaminRequired })
+              .min(1)
+              .max(255)
+              .nullable()
+              .optional(),
+          })
+        )
+        .min(1, penjaminRequired),
+      tindakan_poli: z
+        .array(
+          z.object({
+            tindakan_uuid: z.string(tindakanRequired).uuid(),
+            list_komponen_tarif: z
+              .array(
+                z.object({
+                  tarif_komponen_uuid: z
+                    .string()
+                    .uuid(nameTarifKomponenUidRequired),
+                  tarif_per_komponen: z.number(tarifPerKomponenRequired),
+                })
+              )
+              .min(1, listKomponenTarifRequired),
+          })
+        )
+        .min(1, tindakanRequired),
+      tarif_lab: 
+        z.array(
+          z.object({
+            tarif_lab_uuid: z.string().uuid("uuid tidak valid").nullable().optional()
+          }).optional()
+        ),
     })
+    .refine(values => {
+      let totalWrong = 0;
+      if(values.name){
+        if(values.name.trim().length === 0){
+          totalWrong++;
+          this.#message.push("name tidak boleh kosong");
+          this.#path.push("name");
+        }
+        return;
+      }
+      if(values.is_mcu) {
+        if(values.tarif_lab && values.tarif_lab.length <= 0){
+          totalWrong++;
+          this.#message.push("tarif_lab tidak boleh kosong")
+          this.#path.push("tarif_lab")
+        }
+        return;
+      }
+      return totalWrong >= 0 ? false : true;
+    },{
+      message: this.#message,
+      path: this.#path
+    });
+
 
   static CREATE_RUANGAN = z.object({
     jenis_tarif: z

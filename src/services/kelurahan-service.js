@@ -22,6 +22,7 @@ import KelurahanRepository from "../repositories/kelurahan-repository.js";
 import { z } from "zod";
 import Result from "../response/result.js";
 import Utils from "../helpers/utils.js";
+import { log } from "console";
 
 export default class KelurahanService {
   static async createKelurahan(data) {
@@ -96,79 +97,21 @@ export default class KelurahanService {
 
   // Import all Kelurahan
   static async importKelurahan(filePath) {
-    let error = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const code = data[0].data[i][0];
-      const kecamatanCode = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      if (!code) {
-        error.push({ row: i + 1, field: "code", message: "Code kosong" });
-        failed++;
-        continue;
+    data[0].data.shift()
+    const kelurahanBulk = data[0].data.map(kelurahan => {
+      return {
+        code: kelurahan[0],
+        kecamatan_code: kelurahan[1],
+        name: kelurahan[2]
       }
-      if (!kecamatanCode) {
-        error.push({
-          row: i + 1,
-          field: "Kecamatan code",
-          message: "Kecamatan code kosong",
-        });
-        failed++;
-        continue;
-      }
-      if (!name) {
-        error.push({ row: i + 1, field: "name", message: "Name kosong" });
-        failed++;
-        continue;
-      }
-
-      try {
-        const validationResult = ZodValidator.validate(
-          KelurahanValidation.CREATE,
-          {
-            code: String(code),
-            kecamatan_code: String(kecamatanCode),
-            name: name,
-          }
-        );
-
-        await KelurahanRepository.addKelurahan(validationResult);
-        success++;
-      } catch (e) {
-        if (e instanceof z.ZodError) {
-          validationError.errors.forEach((err) => {
-            error.push({
-              row: i + 1,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          error.push({
-            row: i + 1,
-            field: "unknown",
-            message: "Terjadi kesalahan saat menyimpan ke database",
-          });
-        }
-        failed++;
-      }
+    })
+    ZodValidator.validate(KelurahanValidation.CREATE, kelurahanBulk);
+    await KelurahanRepository.createBulk(kelurahanBulk)
+    return {
+      message: "Berhasil import kelurahan",
     }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: error,
-    });
   }
 
   static async getKelurahanById(id) {

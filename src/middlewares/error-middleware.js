@@ -31,6 +31,8 @@ const errorMiddleware = (error, request, response, next) => {
   }
 
   if (error instanceof ZodError) {
+    console.log("ZOD ERROR: -> ", error);
+    
     return response.status(400).json({
       message: "Data gagal disimpan",
       errors: error.errors.map((err) => ({

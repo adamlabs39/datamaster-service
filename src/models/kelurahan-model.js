@@ -20,12 +20,6 @@ const Kelurahan = db.define(
     kecamatan_code: {
       type: DataTypes.STRING(255),
       allowNull: false,
-      references: {
-        model: Kecamatan,
-        key: "code",
-      },
-      onDelete: "CASCADE",
-      onUpdate: "CASCADE",
     },
     name: {
       type: DataTypes.STRING(255),
@@ -38,7 +32,14 @@ const Kelurahan = db.define(
     timestamps: false,
   }
 );
-
-
-
+Kelurahan.hasOne(Kecamatan, {
+  constraints: false,
+  foreignKey: "code",
+  sourceKey: "kecamatan_code"
+})
+Kecamatan.belongsTo(Kelurahan, {
+  constraints: false,
+  foreignKey: "kecamatan_code",
+  targetKey: "code"
+})
 export default Kelurahan;

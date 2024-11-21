@@ -1,6 +1,6 @@
 import { DataTypes } from "sequelize";
 import db from "../configurations/database.js";
-import Province from "./province-model.js";
+import Kecamatan from "./kecamatan-model.js";
 
 const Kabupaten = db.define(
   "Kabupaten",
@@ -20,12 +20,6 @@ const Kabupaten = db.define(
     provinsi_code: {
       type: DataTypes.STRING(255),
       allowNull: false,
-      references: {
-        model: Province,
-        key: "code",
-      },
-      onDelete: "CASCADE",
-      onUpdate: "CASCADE",
     },
     name: {
       type: DataTypes.STRING(255),
@@ -38,5 +32,14 @@ const Kabupaten = db.define(
     timestamps: false,
   }
 );
-
+Kabupaten.hasMany(Kecamatan, {
+  constraints: false,
+  foreignKey: "kabupaten_code",
+  sourceKey: "code"
+})
+Kecamatan.belongsTo(Kabupaten, {
+  constraints: false,
+  foreignKey: "kabupaten_code",
+  targetKey: "code"
+})
 export default Kabupaten;

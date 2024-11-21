@@ -3,6 +3,30 @@ import db from "../configurations/database.js";
 import Kelurahan from "../models/kelurahan-model.js";
 
 export default class KelurahanRepository {
+
+  /**
+   * kelurahan dalam array
+   * example: 
+   *  {
+   *    code: code,
+   *    kelurahan_code: code,
+   *    name: nama
+   *  }
+   * @param { array } kelurahan 
+   */
+  static async createBulk(kelurahan){
+    return db.transaction(async tr => {
+      await Kelurahan.bulkCreate(
+        kelurahan, {
+          transaction: tr,
+          returning: true
+        }
+      )
+    })
+  }
+
+
+
   static async addKelurahan(data) {
     const result = await db.transaction(async (tr) => {
       return await Kelurahan.create(data, { transaction: tr });
