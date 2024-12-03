@@ -73,3 +73,5 @@ private.key
 public.key
 
 .env*
+
+*.http

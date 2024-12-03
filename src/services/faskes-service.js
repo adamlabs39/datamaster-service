@@ -212,4 +212,14 @@ export default class FaskesService {
     // const result = await FaskesRepository.restoreFaskes(uuid);
     return "Ongoing...";
   }
+
+
+  static async findAllFaskesIncludeAddressAndPoli(page, pageSize, orderBy){
+    const faskesList = await FaskesRepository.findAllFaskesIncludePoliAndAddress(page, pageSize, orderBy);
+    return {
+      message: "Berhasil menampilkan semua faskes",
+      payload: faskesList.faskesList,
+      properties: faskesList.paginationInfo
+    }
+  }
 }

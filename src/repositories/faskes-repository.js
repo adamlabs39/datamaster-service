@@ -1,6 +1,7 @@
-import { Op } from "sequelize";
+import { Op, where } from "sequelize";
 import db from "../configurations/database.js";
 import Faskes from "../models/faskes-model.js";
+import Lokasi from "../models/lokasi-model.js";
 
 export default class FaskesRepository {
   static async addFaskes(data) {
@@ -100,5 +101,54 @@ export default class FaskesRepository {
     });
 
     return result;
+  }
+
+
+  static async findAllFaskesIncludePoliAndAddress(page, pageSize, orderBy){
+    Faskes.hasMany(Lokasi, {
+      constraints: false,
+      foreignKey: "faskes_uuid",
+      sourceKey: "uuid"
+    });
+    Lokasi.belongsTo(Faskes, {
+      constraints: false,
+      foreignKey: "faskes_uuid",
+      targetKey: "uuid",
+    })
+    const { count, rows } = await Faskes.findAndCountAll({
+      where: {
+        deletedAt: {
+          [Op.is]: null
+        }
+      },
+      limit: pageSize,
+      offset: page,
+      order: [["id", orderBy]],
+      include: [
+        {
+          model: Lokasi,
+          required: true
+        }
+      ]
+    });
+    if(count == 0) {
+      return []
+    }
+    else {
+      return {
+        faskesList: rows.map(faskes => {
+          let resp = faskes.toJSON();
+          delete resp.Lokasis;
+          resp.poli = faskes.toJSON().Lokasis
+          return resp;
+        }),
+        paginationInfo: {
+          totalPage: Math.ceil(pageSize/count),
+          totalItem: count,
+          currentPage: page,
+          limit: pageSize
+        },
+      }
+    }
   }
 }

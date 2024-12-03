@@ -8,6 +8,7 @@ import {
 } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
+import { log } from "console";
 
 export default class FaskesController {
   static async createFaskes(req, res, nextFunction) {
@@ -116,6 +117,24 @@ export default class FaskesController {
       await FaskesService.restoreFaskes(req.params.uuid);
       res.status(204).send();
     } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+  /**
+   * 
+   * @param {Request} request 
+   * @param {Response} response 
+   * @param {nextFunction} nextFunction 
+   */
+  static async findAllFaskesIncludeAddressAndPoli(request, response, nextFunction){
+    try{
+      const page = request.query.page === undefined ? 1 : request.query.page;
+      const pageSize = request.query.page_size === undefined ? 10 : request.query.page_size;
+      const orderBy = request.query.order_by === undefined ? "ASC" : request.query.order_by;
+      const result = await FaskesService.findAllFaskesIncludeAddressAndPoli(page, pageSize, orderBy);
+      response.status(200).json(result);
+    }catch(error){
       nextFunction(error);
     }
   }
