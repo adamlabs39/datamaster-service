@@ -19,4 +19,7 @@ faskesRouter.post(
 faskesRouter.get("/faskes/:uuid", FaskesController.getFaskesById);
 faskesRouter.delete("/faskes/:uuid", FaskesController.deleteFaskes);
 faskesRouter.get("/-/faskes", FaskesController.findAllFaskesIncludeAddressAndPoli);
+faskesRouter.get("mobile/faskes", FaskesController.getAllForPatient);
+faskesRouter.get("mobile/faskes/:uuid", FaskesController.getDetailForPatient);
+
 export default faskesRouter;

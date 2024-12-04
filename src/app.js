@@ -17,7 +17,7 @@ const API_MODULE = process.env.API_MODULE || 'datamaster';
 const app = express();
 app.use(morgan("dev"))
 app.use(cors());
-app.use(authorizationSdk([]));
+// app.use(authorizationSdk([]));
 app.use(bodyParser.json({ limit: "2mb" }));
 app.use(bodyParser.urlencoded({ limit: "2mb", extended: true }));
 app.use(snakeCaseKeys);

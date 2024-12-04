@@ -138,4 +138,59 @@ export default class FaskesController {
       nextFunction(error);
     }
   }
+
+  static async getAllForPatient(request, response, nextFunction){
+    try{
+      // TODO : STILL STATIC
+      const result = {
+        message: "Berhasil menampilkan semua faskes",
+        payload: [
+          {
+            "uuid" : "048ba575-618d-5a13-9c9a-d483917e41c0",
+            "name" : "RSUD Dr. Soetomo",
+            "distance" : 1.2,
+            "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
+            "phone" : "031 5501077",
+          },
+          {
+            "uuid" : "048ba575-618d-5a13-9c9a-d483917e41c0",
+            "name" : "RSUD dokter mahen",
+            "distance" : 1.2,
+            "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
+            "phone" : "082 13225 2488",
+          }
+        ],
+      }
+      response.status(200).json(result);
+    }catch(error){
+      nextFunction(error);
+    }
+  }
+
+  static getDetailForPatient(request, response, nextFunction){
+    try{
+      // TODO : STILL STATIC
+      const result = {
+        "uuid" : "048ba575-618d-5a13-9c9a-d483917e41c0",
+        "name" : "RSUD Dr. Soetomo",
+        "distance" : 1.2,
+        "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
+        "phone" : "031 5501077",
+        "poli" : [
+          {
+            "name" : "Poli Anak",
+          },
+          {
+            "name" : "Poli Gigi",
+          },
+          {
+            "name" : "Poli Mata",
+          }
+        ]
+      }
+      response.status(200).json(result);
+    }catch(error){
+      nextFunction(error);
+    }
+  }
 }
