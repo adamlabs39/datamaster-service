@@ -158,6 +158,7 @@ export default class FaskesController {
             "distance" : 1.2,
             "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
             "phone" : "082 13225 2488",
+            "image" : "https://upload.wikimedia.org/wikipedia/id/a/a9/Rsudrsoetomo1.jpg"
           }
         ],
       }
@@ -176,6 +177,8 @@ export default class FaskesController {
         "distance" : 1.2,
         "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
         "phone" : "031 5501077",
+        "maps_url" : "https://g.co/kgs/gdopY9L",
+        "image" : "https://upload.wikimedia.org/wikipedia/id/a/a9/Rsudrsoetomo1.jpg",
         "poli" : [
           {
             "name" : "Poli Anak",
