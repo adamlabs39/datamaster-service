@@ -22,6 +22,7 @@ export default class KecamatanRepository {
     const offset = (page - 1) * limit;
     const { count, rows } = await Kecamatan.findAndCountAll({
       where: whereClause,
+      attributes: ["id", "code", "kabupaten_code", "name"],
       limit: limit,
       offset: offset,
     });
