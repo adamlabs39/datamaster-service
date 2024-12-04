@@ -172,24 +172,27 @@ export default class FaskesController {
     try{
       // TODO : STILL STATIC
       const result = {
-        "uuid" : "048ba575-618d-5a13-9c9a-d483917e41c0",
-        "name" : "RSUD Dr. Soetomo",
-        "distance" : 1.2,
-        "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
-        "phone" : "031 5501077",
-        "maps_url" : "https://g.co/kgs/gdopY9L",
-        "image" : "https://upload.wikimedia.org/wikipedia/id/a/a9/Rsudrsoetomo1.jpg",
-        "poli" : [
-          {
-            "name" : "Poli Anak",
-          },
-          {
-            "name" : "Poli Gigi",
-          },
-          {
-            "name" : "Poli Mata",
-          }
-        ]
+        message : "berhasil mendapatkan data",
+        payload : {
+          "uuid" : "048ba575-618d-5a13-9c9a-d483917e41c0",
+          "name" : "RSUD Dr. Soetomo",
+          "distance" : 1.2,
+          "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
+          "phone" : "031 5501077",
+          "maps_url" : "https://g.co/kgs/gdopY9L",
+          "image" : "https://upload.wikimedia.org/wikipedia/id/a/a9/Rsudrsoetomo1.jpg",
+          "poli" : [
+            {
+              "name" : "Poli Anak",
+            },
+            {
+              "name" : "Poli Gigi",
+            },
+            {
+              "name" : "Poli Mata",
+            }
+          ]
+        }
       }
       response.status(200).json(result);
     }catch(error){
