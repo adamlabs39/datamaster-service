@@ -56,6 +56,7 @@ export default class KecamatanRepository {
   static async getKecamatanByKabupatenCode(kabupatenCode) {
     return await Kecamatan.findAll({
       where: { kabupaten_code: kabupatenCode },
+      attributes: ["id", "name", "kabupaten_code", "code"]
     });
   }
 
