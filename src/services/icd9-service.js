@@ -26,6 +26,8 @@ import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
+import { uuidv7 } from "uuidv7";
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class ICD9Service {
   static async createICD9(data) {
@@ -102,65 +104,20 @@ export default class ICD9Service {
   }
 
   static async importICD9(filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      try {
-        const validationResult = ZodValidator.validate(ICD9Validation.CREATE, {
-          code: code,
-          name: name,
-          status: true,
-        });
-
-        await ICD9Repository.addICD9(validationResult);
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path,
-                message: err.message,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: messageErrorSave,
-            });
-          }
-        }
-        failed++;
+    data[0].data.shift();
+    const icd9s = data[0].data.map(icd9 => {
+      return {
+        uuid: uuidv7(),
+        code: icd9[1],
+        name: icd9[2],
+        status: true
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
     });
+    ZodValidator.validate(ICD9Validation.IMPORT, icd9s);
+    await ICD9Repository.saveAll(icd9s);
+    return generateSuccessResponse("Berhasil import Icd9");
   }
 
   static async getAllICD9Aktif() {

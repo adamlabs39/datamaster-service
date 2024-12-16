@@ -28,6 +28,8 @@ import {
 import { ZodError } from "zod";
 import Result from "../response/result.js";
 import path from "path";
+import { uuidv7 } from "uuidv7";
+import { generateSuccessResponse } from "../helpers/generate-message.js"
 
 export default class FaskesService {
   static async createFaskes(data) {
@@ -125,68 +127,20 @@ export default class FaskesService {
   }
 
   static async importFaskes(filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      try {
-        const validationResult = ZodValidator.validate(
-          FaskesValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            status: true,
-          }
-        );
-
-        await FaskesRepository.addFaskes(validationResult);
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: messageErrorSave,
-            });
-          }
-        }
-        failed++;
+    data[0].data.shift();
+    const faskeses = data[0].data.map(faskes => {
+      return {
+        uuid: uuidv7(),
+        code: faskes[1],
+        name: faskes[2],
+        status: true
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
     });
+    ZodValidator.validate(FaskesValidation.IMPORT, faskeses);
+    await FaskesRepository.saveAll(faskeses);
+    return generateSuccessResponse("Berhasil import faskes");
   }
 
   static async deleteFaskes(uuid) {

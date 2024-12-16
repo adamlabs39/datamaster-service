@@ -18,6 +18,8 @@ export default class FaskesValidation {
     status: z.boolean({ required_error: statusRequired }),
   });
 
+  static IMPORT = z.array(this.CREATE);
+
   static UPDATE = z.object({
     code: z
       .string({ required_error: codeRequired })

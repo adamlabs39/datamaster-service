@@ -20,6 +20,8 @@ export default class ICD9Validation {
     status: z.boolean(statusRequired),
   });
 
+  static IMPORT = z.array(this.CREATE);
+
   static UPDATE = z.object({
     code: z.string().trim().min(1, codeRequired).max(255).optional(),
     name: z.string().trim().min(1, nameRequired).max(255).optional(),

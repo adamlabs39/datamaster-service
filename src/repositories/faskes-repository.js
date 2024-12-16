@@ -4,6 +4,17 @@ import Faskes from "../models/faskes-model.js";
 import Lokasi from "../models/lokasi-model.js";
 
 export default class FaskesRepository {
+
+  /**
+   * 
+   * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} faskeses 
+   */
+  static async saveAll(faskeses){
+    await db.transaction(async tr => {
+      await Faskes.bulkCreate(faskeses, { transaction: tr });
+    })
+  }
+
   static async addFaskes(data) {
     const result = await db.transaction(async (tr) => {
       const faskes = await Faskes.create(data, { transaction: tr });

@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import ICD9 from "../models/icd9-model.js";
+import Faskes from "../models/faskes-model.js";
 
 export default class ICD9Repository {
   static async addICD9(data) {
@@ -104,5 +105,16 @@ export default class ICD9Repository {
         deletedAt: null,
       },
     });
+  }
+
+  /**
+   * 
+   * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} icd9s 
+   * @returns { Promise<void> }
+   */
+  static async saveAll(icd9s){
+    return db.transaction(async tr => {
+      await ICD9.bulkCreate(icd9s, { transaction: tr });
+    })
   }
 }

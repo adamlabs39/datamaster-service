@@ -26,6 +26,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
+import { uuidv7 } from "uuidv7";
 
 export default class DiagnosisService {
   static async createDiagnosis(data) {
@@ -108,61 +109,19 @@ export default class DiagnosisService {
   }
 
   static async importDiagnosis(filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      try {
-        const validationResult = ZodValidator.validate(
-          DiagnosisValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            status: true,
-          }
-        );
-
-        await DiagnosisRepository.addDiagnosis(validationResult);
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
-            });
-          });
-        }
-        failed++;
+    data[0].data.shift();
+    const icd10s = data[0].data.map(icd10 => {
+      return {
+        uuid: uuidv7(),
+        code: icd10[1],
+        name: icd10[2],
+        status: true
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
-    });
+    })
+    ZodValidator.validate(DiagnosisValidation.IMPORT, icd10s);
+    await DiagnosisRepository.saveAll(icd10s);
   }
 
   static async getDiagnosisById(uuid) {

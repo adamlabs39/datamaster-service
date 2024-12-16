@@ -3,6 +3,17 @@ import Diagnosis from "../models/diagnosis-model.js";
 import db from "../configurations/database.js";
 
 export default class DiagnosisRepository {
+  
+  /**
+   * 
+   * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} icd10s 
+   */
+  static async saveAll(icd10s){
+    await db.transaction(async tr => {
+      await Diagnosis.bulkCreate(icd10s, { transaction: tr });
+    })
+  }
+
   static async addDiagnosis(data) {
     const result = await db.transaction(async (tr) => {
       return await Diagnosis.create(data, { transaction: tr });
