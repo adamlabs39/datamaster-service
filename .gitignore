@@ -75,3 +75,8 @@ public.key
 .env*
 
 *.http
+.flaskenv*
+!.env.project
+!.env.vault
+
+*.vault

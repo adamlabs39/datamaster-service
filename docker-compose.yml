@@ -18,12 +18,6 @@ services:
       API_MODULE: ${API_MODULE}
     volumes:
       - type: bind
-        source: /home/admin/adameds/private.key
-        target: /datamaster/private.key
-      - type: bind
-        source: /home/admin/adameds/public.key
-        target: /datamaster/public.key
-      - type: bind
         source: /home/admin/adameds/.env.vault
         target: /datamaster/.env.vault
 networks:
