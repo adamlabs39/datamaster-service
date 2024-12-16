@@ -86,10 +86,7 @@ export default class ItemGigiController {
         );
       }
 
-      const result = await ItemGigiService.importItemGigi(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
+      const result = await ItemGigiService.importItemGigi(req.file.path);
       await deleteFile(req.file.path);
 
       res.status(200).json(result);

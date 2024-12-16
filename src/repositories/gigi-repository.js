@@ -3,6 +3,17 @@ import db from "../configurations/database.js";
 import Gigi from "../models/gigi-model.js";
 
 export default class GigiRepository {
+
+  /**
+   * 
+   * @param {Array<{code: string, display: string, name: string}>} gigi 
+   */
+  static async saveAll(gigi) {
+    await db.transaction(async tr => {
+      await Gigi.bulkCreate(gigi, { transaction: tr });
+    })
+  }
+
   static async addGigi(data) {
     const result = await db.transaction(async (tr) => {
       return await Gigi.create(data, { transaction: tr });

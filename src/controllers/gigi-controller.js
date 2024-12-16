@@ -82,10 +82,7 @@ export default class GigiController {
         );
       }
 
-      const result = await GigiService.importGigi(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
+      const result = await GigiService.importGigi(req.file.path);
 
       await deleteFile(req.file.path);
 

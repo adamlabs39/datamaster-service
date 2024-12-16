@@ -39,7 +39,7 @@ Kelurahan.hasOne(Kecamatan, {
 })
 Kecamatan.belongsTo(Kelurahan, {
   constraints: false,
-  foreignKey: "kecamatan_code",
-  targetKey: "code"
+  foreignKey: "code",
+  targetKey: "kecamatan_code"
 })
 export default Kelurahan;

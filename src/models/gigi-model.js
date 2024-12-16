@@ -18,10 +18,6 @@ const Gigi = db.define(
       unique: true,
       allowNull: false,
     },
-    faskes_uuid: {
-      type: DataTypes.UUID,
-      allowNull: false,
-    },
     code: {
       type: DataTypes.STRING(255),
       unique: true,
@@ -45,10 +41,6 @@ const Gigi = db.define(
       validate: {
         notEmpty: true,
       },
-    },
-    status: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
     },
     createdAt: {
       type: DataTypes.BIGINT,

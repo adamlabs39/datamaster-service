@@ -8,6 +8,7 @@ import bodyParser from "body-parser";
 import authorizationSdk from "@adameds/authorization-sdk";
 import db from "./configurations/database.js";
 import morgan from "morgan";
+import { globalValidationMiddleware } from "./middlewares/global-validation-middleware.js";
 const APPLICATION_PORT = process.env.APPLICATION_PORT || 5000;
 const APPLICATION_HOST = process.env.APPLICATION_HOST ||'127.0.0.1';
 const API_BASE = process.env.API_BASE || 'api';
@@ -21,6 +22,7 @@ app.use(authorizationSdk([]));
 app.use(bodyParser.json({ limit: "2mb" }));
 app.use(bodyParser.urlencoded({ limit: "2mb", extended: true }));
 app.use(snakeCaseKeys);
+app.use(globalValidationMiddleware);
 app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, router);
 app.use(errorMiddleware);
 

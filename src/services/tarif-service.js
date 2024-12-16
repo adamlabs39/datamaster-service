@@ -32,8 +32,19 @@ import KategoriRuanganService from "./kategori_ruangan-service.js";
 import Result from "../response/result.js";
 import TindakanService from "./tindakan-service.js";
 import NameTarifKomponenService from "./name_tarif_komponen-service.js";
+import fs from "node:fs/promises";
+import xlsx from "node-xlsx";
 
 export default class TarifService {
+
+  static async importTarif(pathFile) {
+    const fileBuffer = await fs.readFile(pathFile);
+    const data = xlsx.parse(fileBuffer);
+    // data[0].data.shift();
+    const tindakan = data[0].data.filter(t => t[1] == "Tindakan");
+    return data[0].data;
+  }
+
   static async createTarifTindakan(data) {
     console.log("TRIGERRR: TINDAKAN");
     return db.transaction(async (transaction) => {

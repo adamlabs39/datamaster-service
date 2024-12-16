@@ -27,7 +27,8 @@ import ItemGigiValidation from "../validations/item_gigi-validation.js";
 import ItemGigiRepository from "../repositories/item_gigi-repository.js";
 import KategoriGigiService from "./kategori_gigi-service.js";
 import Result from "../response/result.js";
-import { ZodError } from "zod";
+import excelJs from "exceljs";
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class ItemGigiService {
   static async createItemGigi(data) {
@@ -186,86 +187,32 @@ export default class ItemGigiService {
     return successResponse(messageSuccessExport, result);
   }
 
-  static async importItemGigi(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
+  static async importItemGigi(filePath) {
+    const workbook = new excelJs.Workbook();
+    await workbook.xlsx.readFile(filePath);
+    const workSheet = workbook.getWorksheet(1);
+    const itemGigi = new Array();
 
-    const fileBuffer = await fs.readFile(filePath);
-
-    const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const kategori_gigi = data[0].data[i][1];
-      const reference = data[0].data[i][2];
-      const code = data[0].data[i][3];
-      const display = data[0].data[i][4];
-      const name = data[0].data[i][5];
-      const catatan = data[0].data[i][6];
-
-      try {
-        const kategori_gigi_uuid =
-          await KategoriGigiService.getKategoriGigiUuidByName(kategori_gigi);
-
-        const data = {
-          kategori_gigi_uuid: kategori_gigi_uuid,
-          system: reference,
-          code: code,
-          display: display,
-          name: name,
-          catatan: catatan,
-          status: true,
-        };
-
-        const validationResult = ZodValidator.validate(
-          ItemGigiValidation.CREATE,
-          data
-        );
-
-        await ItemGigiRepository.addItemGigi({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: messageErrorSave,
-            });
-          }
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+    workSheet.eachRow((row) => {
+      itemGigi.push({
+        kategori: row.values[2],
+        system: row.values[3].text !== undefined? row.values[3].text : row.values[3],
+        code: row.values[4].toString(),
+        display: row.values[5],
+        name: row.values[6],
+        catatan: row.values[7]
+      })
     });
+    itemGigi.shift();
+    for (let index = 0; index < workSheet.getImages().length; index++) {
+      const imageId = workSheet.getImages()[index].imageId;
+      const buffer = Buffer.from(workbook.getImage(imageId).buffer, "utf-8");
+      itemGigi[index].image = buffer.toString("base64");
+    }
+    ZodValidator.validate(ItemGigiValidation.IMPORT, itemGigi);
+    console.log(itemGigi);
+    await ItemGigiRepository.saveAll(itemGigi);
+    return generateSuccessResponse("Berhasil import item gigi");
   }
 
   static async deleteItemGigi(uuid) {

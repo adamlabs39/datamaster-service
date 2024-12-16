@@ -28,6 +28,8 @@ import OklusiGigiRepository from "../repositories/oklusi_gigi-validation.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
 
+import { generateSuccessResponse } from "../helpers/generate-message.js";
+
 export default class OklusiGigiService {
   static async createOklusiGigi(data) {
     const validationResult = ZodValidator.validate(
@@ -155,72 +157,21 @@ export default class OklusiGigiService {
     return successResponse(messageSuccessExport, result);
   }
 
-  static async importOklusiGigi(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
+  static async importOklusiGigi(filePath) {
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const system = data[0].data[i][1];
-      const code = data[0].data[i][2];
-      const display = data[0].data[i][3];
-      const name = data[0].data[i][4];
-
-      try {
-        const data = {
-          system: system,
-          code: code,
-          display: display,
-          name: name,
-          status: true,
-        };
-
-        const validationResult = ZodValidator.validate(
-          OklusiGigiValidation.CREATE,
-          data
-        );
-
-        await OklusiGigiRepository.addOklusiGigi({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
-            });
-          });
-        }
-        failed++;
+    data[0].data.shift();
+    const oklusiGigi = data[0].data.map(oklGi => {
+      return {
+        system: oklGi[1].text || oklGi[1],
+        code: oklGi[2].toString(),
+        display: oklGi[3],
+        name: oklGi[4]
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
     });
+    ZodValidator.validate(OklusiGigiValidation.IMPORT, oklusiGigi);
+    await OklusiGigiRepository.saveAll(oklusiGigi);
+    return generateSuccessResponse("Berhasil import oklusi gigi");
   }
 
   static async deleteOklusiGigi(uuid) {

@@ -19,12 +19,8 @@ const ItemGigi = db.define(
       unique: true,
       allowNull: false,
     },
-    faskes_uuid: {
-      type: DataTypes.UUID,
-      allowNull: false,
-    },
-    kategori_gigi_uuid: {
-      type: DataTypes.UUID,
+    kategori: {
+      type: DataTypes.STRING(100),
       allowNull: false,
       validate: {
         notEmpty: true,
@@ -68,11 +64,7 @@ const ItemGigi = db.define(
     image: {
       type: DataTypes.TEXT,
       allowNull: true,
-    },
-    status: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-    },
+    }, 
     createdAt: {
       type: DataTypes.BIGINT,
       defaultValue: Math.floor(Date.now() / 1000),
@@ -100,7 +92,8 @@ const ItemGigi = db.define(
 
 // Association between ItemGigi and KategoriGigi
 ItemGigi.belongsTo(KategoriGigi, {
-  foreignKey: "kategori_gigi_uuid",
+  foreignKey: "kategori",
+  targetKey: "name",
   as: "kategori_gigi", // Alias for accessing the associated KategoriGigi
 });
 

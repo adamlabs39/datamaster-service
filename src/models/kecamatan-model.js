@@ -1,8 +1,8 @@
-import { DataTypes } from "sequelize";
+import { DataTypes, Model } from "sequelize";
 import db from "../configurations/database.js";
 
-const Kecamatan = db.define(
-  "Kecamatan",
+class Kecamatan extends Model {}
+Kecamatan.init(
   {
     id: {
       type: DataTypes.INTEGER,
@@ -27,8 +27,9 @@ const Kecamatan = db.define(
   },
   {
     tableName: "kecamatan",
-    underscored: true,
+    underscored: false,
     timestamps: false,
+    sequelize: db,
   }
 );
 

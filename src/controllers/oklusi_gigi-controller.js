@@ -91,10 +91,7 @@ export default class OklusiGigiController {
         );
       }
 
-      const result = await OklusiGigiService.importOklusiGigi(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
+      const result = await OklusiGigiService.importOklusiGigi(req.file.path);
       await deleteFile(req.file.path);
 
       res.status(200).json(result);

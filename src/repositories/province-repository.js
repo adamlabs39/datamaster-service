@@ -3,6 +3,19 @@ import db from "../configurations/database.js";
 import Province from "../models/province-model.js";
 
 export default class ProvinceRepository {
+
+  /**
+   * 
+   * @param {Array<{code: string, name: string}>} provinces 
+   */
+  static async saveAll(provinces){
+    await db.transaction(async tr => {
+      await Province.bulkCreate(provinces, {
+        transaction: tr
+      })
+    });
+  }
+
   static async addProvince(data) {
     const result = await db.transaction(async (tr) => {
       return await Province.create(data, { transaction: tr });

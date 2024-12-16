@@ -9,6 +9,7 @@ import {
 } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
+import { log } from "console";
 
 export default class TarifController {
   static async createTarif(req, res, nextFunction) {
@@ -100,12 +101,11 @@ export default class TarifController {
           messageErrorOnlyExcel
         );
       }
-      // const result = await TarifService.importTarif(req.file.path);
-      await deleteFile(req.file.path);
+      const result = await TarifService.importTarif(req.file.path);
 
       res
         .status(200)
-        .json({ message: "Ohh, Still maintenance, see youuu again..." });
+        .json({ result });
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);

@@ -8,6 +8,9 @@ import pkg from "jsonwebtoken";
 import { ValidationError, ValidationErrorItem } from "sequelize";
 import AuthorizationSdkException from "@adameds/authorization-sdk/sdkException";
 const { TokenExpiredError } = pkg;
+import "dotenv/config";
+
+const APPLICATION_MODE = process.env.APPLICATION_MODE;
 
 /**
  * Error middleware ini akan digunakan untuk menangani berbagai error yang
@@ -93,7 +96,13 @@ const errorMiddleware = (error, request, response, next) => {
     cause: error.cause
   })
 
-  console.log(error.message)
+  if(APPLICATION_MODE === "DEV"){
+    response.status(500).json({
+      message: error.message,
+      stack: error.stack,
+      cause: error.cause
+    })
+  }
   // Default error handler
   return response.status(500).json({
     message: "Internal Server Error",

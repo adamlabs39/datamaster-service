@@ -27,6 +27,9 @@ import GigiRepository from "../repositories/gigi-repository.js";
 import GigiValidation from "../validations/gigi-validation.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
+import { log } from "console";
+
+import {generateSuccessResponse} from "../helpers/generate-message.js"
 
 export default class GigiService {
   static async createGigi(data) {
@@ -139,70 +142,23 @@ export default class GigiService {
     return successResponse(messageSuccessExport, result);
   }
 
-  static async importGigi(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
+  static async importGigi(filePath) {
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const display = data[0].data[i][2];
-      const name = data[0].data[i][3];
-
-      try {
-        const data = {
-          code: code,
-          display: display,
-          name: name,
-          status: true,
-        };
-
-        const validationResult = ZodValidator.validate(
-          GigiValidation.CREATE,
-          data
-        );
-
-        await GigiRepository.addGigi({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
-            });
-          });
+    data[0].data.shift();
+    const gigi = data[0].data.map(gi => {
+      if(gi[1] !== undefined){
+        return {
+          code: gi[1].toString(),
+          display: gi[2],
+          name: gi[3]
         }
-        failed++;
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
-    });
+    }).filter(gi => gi !== undefined);
+    ZodValidator.validate(GigiValidation.IMPORT, gigi);
+    console.log("BERHASIL")
+    await GigiRepository.saveAll(gigi);
+    return generateSuccessResponse("Berhasil import gigi");
   }
 
   static async deleteGigi(uuid) {

@@ -3,6 +3,20 @@ import db from "../configurations/database.js";
 import Kecamatan from "../models/kecamatan-model.js";
 
 export default class KecamatanRepository {
+
+  /**
+   * 
+   * @param {Array<{code: string, kabupaten_code: string, name: string}>} kecamatans 
+   */
+  static async saveAll(kecamatans){
+    await db.transaction(async tr => {
+      await Kecamatan.bulkCreate(kecamatans, {
+        transaction: tr,
+        logging: console.warn
+      });
+    })
+  }
+
   static async addKecamatan(data) {
     const result = await db.transaction(async (tr) => {
       return await Kecamatan.create(data, { transaction: tr });

@@ -22,6 +22,7 @@ import KabupatenRepository from "../repositories/kabupaten-repository.js";
 import Result from "../response/result.js";
 import { z } from "zod";
 import Utils from "../helpers/utils.js";
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class KabupatenService {
   static async createKabupaten(data) {
@@ -96,79 +97,19 @@ export default class KabupatenService {
 
   // Import all Kabupaten
   static async importKabupaten(filePath) {
-    let error = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const code = data[0].data[i][0];
-      const provinsiCode = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      if (!code) {
-        error.push({ row: i + 1, field: "code", message: "Code kosong" });
-        failed++;
-        continue;
+    data[0].data.shift();
+    const kabupatens = data[0].data.map(kab => {
+      return {
+        code: kab[0].toString(),
+        provinsi_code: kab[1].toString(),
+        name: kab[2]
       }
-      if (!provinsiCode) {
-        error.push({
-          row: i + 1,
-          field: "Provinsi code",
-          message: "Provinsi code kosong",
-        });
-        failed++;
-        continue;
-      }
-      if (!name) {
-        error.push({ row: i + 1, field: "name", message: "Name kosong" });
-        failed++;
-        continue;
-      }
-
-      try {
-        const validationResult = ZodValidator.validate(
-          KabupatenValidation.CREATE,
-          {
-            code: String(code),
-            provinsi_code: String(provinsiCode),
-            name: name,
-          }
-        );
-
-        await KabupatenRepository.addKabupaten(validationResult);
-        success++;
-      } catch (e) {
-        if (e instanceof z.ZodError) {
-          validationError.errors.forEach((err) => {
-            error.push({
-              row: i + 1,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          error.push({
-            row: i + 1,
-            field: "unknown",
-            message: "Terjadi kesalahan saat menyimpan ke database",
-          });
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: error,
     });
+    ZodValidator.validate(KabupatenValidation.IMPORT, kabupatens);
+    await KabupatenRepository.saveAll(kabupatens);
+    return generateSuccessResponse("Berhasil import data kabupaten");
   }
 
   static async getKabupatenById(id) {

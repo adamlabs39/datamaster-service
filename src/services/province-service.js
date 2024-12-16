@@ -18,13 +18,13 @@ import {
 } from "../validations/message-validation-error.js";
 import ConflictException from "../errors/conflict-exception.js";
 import Utils from "../helpers/utils.js";
-import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import ProvinceValidation from "../validations/province-validation.js";
 import ProvinceRepository from "../repositories/province-repository.js";
 import Result from "../response/result.js";
 import { z } from "zod";
 import { log } from "console";
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class ProvinceService {
   static async createProvince(data) {
@@ -97,72 +97,19 @@ export default class ProvinceService {
 
   // Import all Province
   static async importProvince(filePath) {
-    let dataValid = [];
-    let error = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const code = data[0].data[i][0];
-      const name = data[0].data[i][1];
-
-      if (!code) {
-        error.push({ row: i + 1, field: "code", message: "Code kosong" });
-        failed++;
-        continue;
+    data[0].data.shift();
+    const provinces = data[0].data.map(prov => {
+      return {
+        code: prov[0].toString(),
+        name: prov[1]
       }
-      if (!name) {
-        error.push({ row: i + 1, field: "name", message: "Name kosong" });
-        failed++;
-        continue;
-      }
-
-      try {
-        const validationResult = ZodValidator.validate(
-          ProvinceValidation.CREATE,
-          {
-            code: String(code),
-            name: name,
-          }
-        );
-        dataValid.push(validationResult);
-        success++;
-      } catch (validationError) {
-        if (validationError instanceof z.ZodError) {
-          validationError.errors.forEach((err) => {
-            error.push({
-              row: i + 1,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          error.push({
-            row: i + 1,
-            field: "unknown",
-            message: "Terjadi kesalahan validasi yang tidak diketahui",
-          });
-        }
-        failed++;
-      }
-    }
-
-    for (let i = 0; i < dataValid.length; i++) {
-      await ProvinceRepository.addProvince(dataValid[i]);
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: error,
-    });
+    })
+    ZodValidator.validate(ProvinceValidation.IMPORT_PROVINCE, provinces);
+    await ProvinceRepository.saveAll(provinces);
+    return generateSuccessResponse("Berhasil import data provinsi", { status: "berhasil"})
+    
   }
 
   static async getProvinceById(id) {

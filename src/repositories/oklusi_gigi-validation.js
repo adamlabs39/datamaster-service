@@ -3,6 +3,17 @@ import db from "../configurations/database.js";
 import OklusiGigi from "../models/oklusi_gigi-model.js";
 
 export default class OklusiGigiRepository {
+
+  /**
+   * 
+   * @param {Array<{}>} oklusiGigi 
+   */
+  static async saveAll(oklusiGigi){
+    await db.transaction(async tr => {
+      await OklusiGigi.bulkCreate(oklusiGigi, { transaction: tr});
+    })
+  }
+
   static async addOklusiGigi(data) {
     const result = await db.transaction(async (tr) => {
       return await OklusiGigi.create(data, { transaction: tr });

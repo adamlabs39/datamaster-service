@@ -18,10 +18,6 @@ const KategoriGigi = db.define(
       unique: true,
       allowNull: false,
     },
-    faskes_uuid: {
-      type: DataTypes.UUID,
-      allowNull: false,
-    },
     system: {
       type: DataTypes.STRING(255),
       allowNull: false,
@@ -52,10 +48,6 @@ const KategoriGigi = db.define(
       validate: {
         notEmpty: true,
       },
-    },
-    status: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
     },
     createdAt: {
       type: DataTypes.BIGINT,
