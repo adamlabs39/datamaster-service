@@ -35,6 +35,30 @@ export default class RuanganValidation {
     status: z.boolean({ required_error: statusRequired }),
   });
 
+
+  static IMPORT = z.array(
+    z.object({
+      code: z
+      .string({ required_error: codeRequired })
+      .min(1, codeRequired)
+      .max(255, codeMaxLength),
+    name: z
+      .string({ required_error: nameRequired })
+      .min(1, nameRequired)
+      .max(255, nameMaxLength),
+    no_room: z
+      .number({ required_error: noRoomRequired })
+      .int(noRoomInvalid)
+      .min(1, noRoomRequired),
+    kategori_ruangan: z
+      .string({ required_error: "kategori_ruangan tidak boleh kosong" }),
+    kelas_ruangan: z
+      .number({ required_error: kelasRuanganRequired })
+      .int(kelasRuanganRequired),
+    status: z.boolean({ required_error: statusRequired }),
+    })
+  );
+
   static UPDATE = z.object({
     code: z.string().min(1, codeRequired).max(255, codeMaxLength).optional(),
     name: z.string().min(1, nameRequired).max(255, nameMaxLength).optional(),

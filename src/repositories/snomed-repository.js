@@ -3,6 +3,16 @@ import db from "../configurations/database.js";
 import Snomed from "../models/snomed-model.js";
 
 export default class SnomedRepository {
+
+  /**
+   * 
+   * @param {Array<{uuid: string, code: string, name: string, status: boolean}>} snomeds 
+   */
+  static async saveAll(snomeds) {
+    return await db.transaction(async tr => {
+      await Snomed.bulkCreate(snomeds, { transaction: tr });
+    })
+  }
   static async addSnomed(data) {
     const result = await db.transaction(async (tr) => {
       return await Snomed.create(data, { transaction: tr });

@@ -1,9 +1,57 @@
-import { Sequelize } from "sequelize";
+import { Op, Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Ruangan from "../models/ruangan-model.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
 
 export default class RuanganRepository {
+
+  /**
+   * 
+   * @param {Array<{}>} ruangans 
+   */
+  static async saveAll(ruangans) {
+
+  }
+
+  /**
+   * 
+   * @param {Array<string>} names 
+   */
+  static async findCategoryRoomByNameIn(faskesUuid, names){
+    const ruangans = await KategoriRuangan.findAll({
+      where: {
+        [Op.and]: [
+          {
+            name: {
+              [Op.in]: names
+            },
+          },
+          {
+            faskes_uuid: faskesUuid
+          }
+        ]
+      }
+    })
+    if(ruangans.length !== 0){
+      return ruangans.map(r => r.toJSON());
+    }
+    else {
+      return []
+    }
+  }
+
+  /**
+   * 
+   * @param {Array<{faskes_uuid: string | uuid, code: string, name: string, kategori_ruangan_uuid: string, kelas_ruangan: string, no_rm: string}>} ruangan 
+   */
+  static async saveAll(ruangan){
+    await db.transaction(async tr => {
+      await Ruangan.bulkCreate(ruangan, { transaction: tr  })
+    })
+  }
+
+
+
   static async addRuangan(data) {
     const result = await db.transaction(async (tr) => {
       return await Ruangan.create(data, { transaction: tr });

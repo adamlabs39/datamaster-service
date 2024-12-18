@@ -26,6 +26,8 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import SnomedValidation from "../validations/snomed-validation.js";
 import SnomedRepository from "../repositories/snomed-repository.js";
+import { uuidv7 } from "uuidv7";
+import { generateSuccessResponse } from "../helpers/generate-message.js"
 
 export default class SnomedService {
   static async createSnomed(data) {
@@ -112,68 +114,20 @@ export default class SnomedService {
   }
 
   static async importSnomed(filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      try {
-        const validationResult = ZodValidator.validate(
-          SnomedValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            status: true,
-          }
-        );
-
-        await SnomedRepository.addSnomed(validationResult);
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path,
-                message: err.message,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: messageErrorSave,
-            });
-          }
-        }
-        failed++;
+    data[0].data.shift();
+    const snomeds = data[0].data.map(snomed => {
+      return {
+        uuid: uuidv7(),
+        code: snomed[1],
+        name: snomed[2], 
+        status: true
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
     });
+    ZodValidator.validate(SnomedValidation.IMPORT, snomeds);
+    await SnomedRepository.saveAll(snomeds);
+    return generateSuccessResponse("Berhasil import snomed");
   }
 
   static async getAllSnomedAktif() {

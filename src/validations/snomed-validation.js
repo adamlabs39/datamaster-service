@@ -18,6 +18,8 @@ export default class SnomedValidation {
     status: z.boolean({ required_error: codeRequired }),
   });
 
+  static IMPORT = z.array(this.CREATE);
+
   static UPDATE = z.object({
     code: z.string().min(1, codeRequired).max(255).optional(),
     name: z.string().min(1, nameRequired).max(255).optional(),

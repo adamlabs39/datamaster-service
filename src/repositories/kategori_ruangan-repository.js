@@ -3,6 +3,17 @@ import db from "../configurations/database.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
 
 export default class KategoriRuanganRepository {
+
+  /**
+   * 
+   * @param {Array<{faskes_uuid: uuid | string, code: string, name: string, status: boolean}>} categories 
+   */
+  static async saveAll(categories){
+    await db.transaction(async tr => {
+      await KategoriRuangan.bulkCreate(categories, { transaction: tr });
+    })
+  }
+  
   static async addKategoriRuangan(data) {
     const result = await db.transaction(async (tr) => {
       return await KategoriRuangan.create(data, {

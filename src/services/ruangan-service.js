@@ -28,6 +28,8 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import KategoriRuanganService from "./kategori_ruangan-service.js";
 import { log } from "console";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class RuanganService {
 
@@ -174,86 +176,37 @@ export default class RuanganService {
 
   // Import all Ruangan
   static async importRuangan(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-    const nameKelasRuangan = ["kelas 1", "kelas 2", "kelas 3", "vip", "vvip"];
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-      const kategoriRuangan = data[0].data[i][3];
-      const noRoom = data[0].data[i][4];
-      const kelasRuangan = data[0].data[i][5];
-
-      try {
-        const { uuid: kategoriRuanganUuid } =
-          await KategoriRuanganService.getKategoriRuanganByName(
-            kategoriRuangan
-          );
-
-        const validationResult = ZodValidator.validate(
-          RuanganValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            no_room: noRoom,
-            kategori_ruangan_uuid: kategoriRuanganUuid,
-            kelas_ruangan:
-              nameKelasRuangan.indexOf(kelasRuangan.toLowerCase()) + 1,
-            status: true,
-          }
-        );
-
-        await RuanganRepository.addRuangan({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: e.message ?? messageErrorSave,
-            });
-          }
-        }
-        failed++;
+    data[0].data.shift();
+    let categoryNames = new Array();
+    const ruangan = data[0].data.map(r => {
+      categoryNames.push(r[3]);
+      return {
+        faskes_uuid: faskesUuid,
+        code: r[1],
+        name: r[2],
+        no_room: r[4],
+        kategori_ruangan: r[3],
+        kelas_ruangan: r[5],
+        status: true
+      }
+    });
+    ZodValidator.validate(RuanganValidation.IMPORT, ruangan);
+    const categoryRooms = await RuanganRepository.findCategoryRoomByNameIn(faskesUuid, categoryNames);
+    const categories = categoryRooms.map(c => c.name);
+    categoryNames = categoryNames.filter(c => (c !== undefined));
+    for(const c of categoryNames) {
+      if(!categories.includes(c)){
+        throw new HttpException(
+          generateErrorResponse("Gagal", "invalid", `ruangan category ${c} tidak ada`), HttpStatus.NOT_FOUND
+        )
       }
     }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
-    });
+    await RuanganRepository.saveAll(ruangan);
+    return generateSuccessResponse("Berhasil import ruangan")
   }
+
 
   static async getRuanganById(uuid) {
     const checkUUID = Utils.validateUUID(uuid);

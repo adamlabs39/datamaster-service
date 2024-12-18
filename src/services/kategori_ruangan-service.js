@@ -27,6 +27,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class KategoriRuanganService {
   static async createKategoriRuangan(data) {
@@ -129,65 +130,21 @@ export default class KategoriRuanganService {
 
   // Import all KategoriRuangan
   static async importKategoriRuangan(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
-    const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      try {
-        const validationResult = ZodValidator.validate(
-          KategoriRuanganValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            status: true,
-          }
-        );
-
-        await KategoriRuanganRepository.addKategoriRuangan({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
-            });
-          });
-        }
-        failed++;
+    let data = xlsx.parse(fileBuffer);
+    data[0].data.shift();
+    data = data[0].data.filter(d => d.length !==0);
+    const kategoriRuangans = data.map(r => {
+      return {
+        faskes_uuid: faskesUuid,
+        code: r[1],
+        name: r[2],
+        status: true
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
     });
+    ZodValidator.validate(KategoriRuanganValidation.IMPORT, kategoriRuangans);
+    await KategoriRuanganRepository.saveAll(kategoriRuangans);
+    return generateSuccessResponse("Berhasil import kategori ruangan");
   }
 
   static async getKategoriRuanganById(uuid) {
