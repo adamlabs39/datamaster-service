@@ -9,6 +9,7 @@ import { ValidationError, ValidationErrorItem } from "sequelize";
 import AuthorizationSdkException from "@adameds/authorization-sdk/sdkException";
 const { TokenExpiredError } = pkg;
 import "dotenv/config";
+import { HttpException } from "../errors/http-exception.js";
 
 const APPLICATION_MODE = process.env.APPLICATION_MODE;
 
@@ -88,6 +89,10 @@ const errorMiddleware = (error, request, response, next) => {
       status: false,
       message: error.message,
     });
+  }
+
+  if(error instanceof HttpException){
+    return response.status(error.code).json(error.message);
   }
 
   console.log({

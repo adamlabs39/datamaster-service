@@ -182,6 +182,7 @@ export default class RuanganService {
     let categoryNames = new Array();
     const ruangan = data[0].data.map(r => {
       categoryNames.push(r[3]);
+      console.log(r);
       return {
         faskes_uuid: faskesUuid,
         code: r[1],
@@ -193,18 +194,24 @@ export default class RuanganService {
       }
     });
     ZodValidator.validate(RuanganValidation.IMPORT, ruangan);
+    categoryNames = categoryNames.filter(c => (c !== undefined));
     const categoryRooms = await RuanganRepository.findCategoryRoomByNameIn(faskesUuid, categoryNames);
     const categories = categoryRooms.map(c => c.name);
     categoryNames = categoryNames.filter(c => (c !== undefined));
+    let index = 0;
     for(const c of categoryNames) {
       if(!categories.includes(c)){
         throw new HttpException(
           generateErrorResponse("Gagal", "invalid", `ruangan category ${c} tidak ada`), HttpStatus.NOT_FOUND
         )
+      }else {
+        ruangan[index].kategori_ruangan_uuid = categoryRooms.find(cr => cr.name === c).uuid;
+        delete ruangan[index].kategori_ruangan;
+        index++;
       }
     }
     await RuanganRepository.saveAll(ruangan);
-    return generateSuccessResponse("Berhasil import ruangan")
+    return generateSuccessResponse("Berhasil import ruangan");
   }
 
 

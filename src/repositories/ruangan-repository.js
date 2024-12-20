@@ -10,7 +10,9 @@ export default class RuanganRepository {
    * @param {Array<{}>} ruangans 
    */
   static async saveAll(ruangans) {
-
+    await db.transaction(async tr => {
+      await Ruangan.bulkCreate(ruangans, { transaction: tr });
+    });
   }
 
   /**
