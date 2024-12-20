@@ -29,7 +29,7 @@ import ConflictException from "../errors/conflict-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { error } from "console";
-
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 export default class PegawaiService {
   static async createPegawai(data) {
     const tanggal_lahir = parseDateString(data.tanggal_lahir);
@@ -170,84 +170,25 @@ export default class PegawaiService {
   }
 
   static async importPegawai(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const tipe = data[0].data[i][1];
-      const firstTitle = data[0].data[i][2];
-      const name = data[0].data[i][3];
-      const lastTitle = data[0].data[i][4];
-      const nik = data[0].data[i][5];
-      const tglLahir = data[0].data[i][6];
-      const gender = data[0].data[i][7];
-
-      try {
-        const data = {
-          name: name,
-          nik: String(nik),
-          tipe: tipe.toLowerCase() === "nakes" ? 1 : 2,
-          first_title: firstTitle,
-          last_title: lastTitle,
-          tanggal_lahir: parseDateString(tglLahir),
-          gender: gender,
-          status: true,
-        };
-
-        const validationResult = ZodValidator.validate(
-          PegawaiValidation.CREATE,
-          data
-        );
-
-        await PegawaiRepository.addPegawai({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: e.message ?? messageErrorSave,
-            });
-          }
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+    data[0].data.shift();
+    const pegawaiList = data[0].data.map((pegawai) => {
+      return {
+        faskes_uuid: faskesUuid,
+        tipe: pegawai[1] === "Nakes" ? 1 : 2,
+        first_title: pegawai[2],
+        name: pegawai[3],
+        last_title: pegawai[4],
+        nik: pegawai[5].toString(),
+        tanggal_lahir: parseDateString(pegawai[6]),
+        gender: pegawai[7],
+        status: true
+      };
     });
+    ZodValidator.validate(PegawaiValidation.IMPORT, pegawaiList);
+    await PegawaiRepository.saveAll(pegawaiList);
+    return generateSuccessResponse("Berhasil import pegawai");
   }
 
   static async deletePegawai(uuid) {

@@ -33,6 +33,7 @@ import KelurahanService from "./kelurahan-service.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { error, log } from "console";
+import { or } from "sequelize";
 
 export default class OrganizationService {
   static async createOrganization(data) {
@@ -76,132 +77,147 @@ export default class OrganizationService {
   }
 
   static async importOrganization(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const [
-        no,
-        code,
-        name,
-        noHp,
-        email,
-        url,
-        provinsi,
-        kabupaten,
-        kecamatan,
-        kelurahan,
-        kode_pos,
-        alamat,
-        partOf,
-      ] = data[0].data[i];
-
-      try {
-        // const partOfId = await OrganizationRepository.findOrganizationByCode(
-        //   partOf
-        // );
-        let addressCode = null;
-
-        // Menggunakan metode pencarian bertingkat
-        const prov = await ProvinceService.getProvinceByName(provinsi);
-        if (prov) {
-          const kab = await KabupatenService.getKabupatenByName(
-            kabupaten,
-            prov.code
-          );
-          if (kab) {
-            const kec = await KecamatanService.getKecamatanByName(
-              kecamatan,
-              kab.code
-            );
-            if (kec) {
-              const kel = await KelurahanService.getKelurahanByName(
-                kelurahan,
-                kec.code
-              );
-              if (kel) {
-                addressCode = kel.code;
-              }
-            }
-          }
-        }
-
-        // Validasi dan penyimpanan data
-        const validationResult = ZodValidator.validate(
-          OrganizationValidation.CREATE,
-          {
-            code,
-            name,
-            email,
-            phone: noHp,
-            address_code: addressCode,
-            url,
-            part_of: partOf,
-            status: true,
-          }
-        );
-
-        if (validationResult.part_of) {
-          const partOf = await OrganizationRepository.findOrganizationByName(
-            validationResult.part_of
-          );
-
-          if (partOf) {
-            validationResult.part_of = partOf.uuid;
-            validationResult.part_of_name = partOf.name;
-          } else {
-            validationResult.part_of = null;
-          }
-        }
-
-        await OrganizationRepository.addOrganization({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: e.message ?? messageErrorSave,
-            });
-          }
-        }
-        failed++;
+    data[0].data.shift();
+    data[0].data.map((org) => {
+      return {
+        faskes_uuid: faskesUuid,
+        code: org[1],
+        name: org[2],
+        phone: org[3],
+        email: org[4],
+        url: org[5],
+        address_code: org[6],
+        part_of: "",
+        status: true,
+        alamat: "",
+        kode_pos: "",
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
     });
+
+    // buatkan saya untuk import data organization dari file excel
+
+
+
+    // total_import = data[0].data.length - 1;
+
+    // for (let i = 1; i < data[0].data.length; i++) {
+    //   const [
+    //     no,
+    //     code,
+    //     name,
+    //     noHp,
+    //     email,
+    //     url,
+    //     provinsi,
+    //     kabupaten,
+    //     kecamatan,
+    //     kelurahan,
+    //     kode_pos,
+    //     alamat,
+    //     partOf,
+    //   ] = data[0].data[i];
+
+    //   try {
+    //     // const partOfId = await OrganizationRepository.findOrganizationByCode(
+    //     //   partOf
+    //     // );
+    //     let addressCode = null;
+
+    //     // Menggunakan metode pencarian bertingkat
+    //     const prov = await ProvinceService.getProvinceByName(provinsi);
+    //     if (prov) {
+    //       const kab = await KabupatenService.getKabupatenByName(
+    //         kabupaten,
+    //         prov.code
+    //       );
+    //       if (kab) {
+    //         const kec = await KecamatanService.getKecamatanByName(
+    //           kecamatan,
+    //           kab.code
+    //         );
+    //         if (kec) {
+    //           const kel = await KelurahanService.getKelurahanByName(
+    //             kelurahan,
+    //             kec.code
+    //           );
+    //           if (kel) {
+    //             addressCode = kel.code;
+    //           }
+    //         }
+    //       }
+    //     }
+
+    //     // Validasi dan penyimpanan data
+    //     const validationResult = ZodValidator.validate(
+    //       OrganizationValidation.CREATE,
+    //       {
+    //         code,
+    //         name,
+    //         email,
+    //         phone: noHp,
+    //         address_code: addressCode,
+    //         url,
+    //         part_of: partOf,
+    //         status: true,
+    //       }
+    //     );
+
+    //     if (validationResult.part_of) {
+    //       const partOf = await OrganizationRepository.findOrganizationByName(
+    //         validationResult.part_of
+    //       );
+
+    //       if (partOf) {
+    //         validationResult.part_of = partOf.uuid;
+    //         validationResult.part_of_name = partOf.name;
+    //       } else {
+    //         validationResult.part_of = null;
+    //       }
+    //     }
+
+    //     await OrganizationRepository.addOrganization({
+    //       faskes_uuid: faskesUuid,
+    //       ...validationResult,
+    //     });
+
+    //     success++;
+    //   } catch (e) {
+    //     if (e instanceof ZodError) {
+    //       e.errors.forEach((err) => {
+    //         mError.push({
+    //           row: no,
+    //           field: err.path.join("."),
+    //           message: err.message,
+    //         });
+    //       });
+    //     } else {
+    //       if (e.errors) {
+    //         e.errors.forEach((err) => {
+    //           mError.push({
+    //             row: no,
+    //             field: err.path ?? "Unknown",
+    //             message: err.message ?? messageErrorSave,
+    //           });
+    //         });
+    //       } else {
+    //         mError.push({
+    //           row: no,
+    //           message: e.message ?? messageErrorSave,
+    //         });
+    //       }
+    //     }
+    //     failed++;
+    //   }
+    // }
+
+    // return Result.responseMessagePayload(messageSuccessImport, {
+    //   total_import: total_import,
+    //   success: success,
+    //   failed: failed,
+    //   errors: mError,
+    // });
   }
 
   static async updateOrganization(uuid, data) {

@@ -3,6 +3,17 @@ import db from "../configurations/database.js";
 import Pegawai from "../models/pegawai-model.js";
 
 export default class PegawaiRepository {
+
+  /**
+   * 
+   * @param {Array<{}>} pegawaiList 
+   */
+  static async saveAll(pegawaiList) { 
+    return await db.transaction(async (tr) => {
+      return await Pegawai.bulkCreate(pegawaiList, { transaction: tr });
+    }); 
+  }
+
   static async addPegawai(data) {
     const result = await db.transaction(async (tr) => {
       return await Pegawai.create(data, { transaction: tr });

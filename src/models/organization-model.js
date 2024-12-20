@@ -16,14 +16,14 @@ const Organization = db.define(
       allowNull: false,
     },
     uuid: {
-      type: DataTypes.UUID,
+      type: DataTypes.STRING(255),
       defaultValue: () => uuidv7(),
       unique: true,
       primaryKey: true,
       allowNull: false,
     },
     faskes_uuid: {
-      type: DataTypes.UUID,
+      type: DataTypes.STRING(255),
       allowNull: false,
     },
     code: {

@@ -32,6 +32,8 @@ export default class PegawaiValidation {
     status: z.boolean({ required_error: statusRequired }),
   });
 
+  static IMPORT = z.array(this.CREATE);
+
   static UPDATE = z.object({
     name: z.string().min(1, nameRequired).max(255).optional(),
     nik: z.string().min(1, "NIK Required").max(255).optional(),
