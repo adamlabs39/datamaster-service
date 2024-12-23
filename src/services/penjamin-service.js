@@ -24,8 +24,8 @@ import ConflictException from "../errors/conflict-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import { ZodError } from "zod";
-import Result from "../response/result.js";
+import { uuidv7 } from "uuidv7";
+import { generateSuccessResponse } from "../helpers/generate-message.js"
 
 export default class PenjaminService {
   static async createPenjamin(data) {
@@ -152,75 +152,23 @@ export default class PenjaminService {
   }
 
   static async importPenjamin(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-      const phone = data[0].data[i][3];
-      const address = data[0].data[i][4];
-
-      try {
-        const validationResult = ZodValidator.validate(
-          PenjaminValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            phone: String(phone) ?? null,
-            address: address ?? null,
-            status: true,
-          }
-        );
-
-        await PenjaminRepository.addPenjamin({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: messageErrorSave,
-            });
-          }
-        }
-        failed++;
+    data[0].data.shift();
+    const penjaminList = data[0].data.map((penjamin) => { 
+      return {
+        uuid: uuidv7(),
+        faskes_uuid: faskesUuid,
+        code: penjamin[1],
+        name: penjamin[2],
+        phone: penjamin[3],
+        address: penjamin[4],
+        status: true,
       }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
     });
+    ZodValidator.validate(PenjaminValidation.IMPORT, penjaminList);
+    await PenjaminRepository.saveAll(penjaminList);
+    return generateSuccessResponse("Berhasil mengimport data penjamin");
   }
 
   static async deletePenjamin(uuid) {

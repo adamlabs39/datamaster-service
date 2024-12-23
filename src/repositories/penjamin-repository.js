@@ -3,6 +3,17 @@ import db from "../configurations/database.js";
 import Penjamin from "../models/penjamin-model.js";
 
 export default class PenjaminRepository {
+
+  /**
+   * 
+   * @param {Array<{uuid: string | uuid, faskes_uuid: string | uuid, name: string, code: string, phone: string, status: boolean}>} penjaminList 
+   */
+  static async saveAll(penjaminList){
+    await db.transaction(async (tr) => { 
+      await Penjamin.bulkCreate(penjaminList, {transaction: tr});
+    });
+  }
+
   static async addPenjamin(data) {
     const result = await db.transaction(async (tr) => {
       return await Penjamin.create(data, { transaction: tr });
