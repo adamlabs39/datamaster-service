@@ -22,6 +22,10 @@ export default class KategoriGigiValidation {
     status: z.boolean({ required_error: statusRequired }),
   });
 
+  static IMPORT = z.array(
+    this.CREATE
+  )
+
   static UPDATE = z.object({
     system: z
       .string({ required_error: "System tidak boleh kosong" })

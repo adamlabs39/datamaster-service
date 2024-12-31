@@ -3,6 +3,17 @@ import db from "../configurations/database.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
 
 export default class KategoriGigiRepository {
+
+  /**
+   * 
+   * @param {Array<{}>} categoryGigiList 
+   */
+  static async saveAll(categoryGigiList){
+    await db.transaction(async tr => {
+      await KategoriGigi.bulkCreate(categoryGigiList, { transaction: tr });
+    })
+  }
+
   static async addKategoriGigi(data) {
     const result = await db.transaction(async (tr) => {
       return await KategoriGigi.create(data, { transaction: tr });
