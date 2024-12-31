@@ -3,6 +3,40 @@ import db from "../configurations/database.js";
 import Role from "../models/role-model.js";
 
 export default class RoleRepository {
+
+  /**
+   * 
+   * @param { Array<{faskes_uuid: uuid | string, name: string, permission: string, code: string}> } roleList 
+   */
+  static async saveAll(roleList){
+    await db.transaction(async tr => {
+      await Role.bulkCreate(roleList, {transaction: tr});
+    })
+  }
+
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   */
+  static async finndAllRoleIn(faskesUuid, nameList){
+    const roles = await Role.findAll({
+      where: {
+        [Op.and]: [
+          {
+            name: {
+              [Op.in]: nameList
+            }
+          },
+          {
+            faskes_uuid: faskesUuid
+          }
+        ]
+      }
+    });
+    if(roles.length !== 0 || roles) return roles.map(r => r.toJSON());
+    else return [];
+  }
+
   static async addRole(data) {
     const result = await db.transaction(async (tr) => {
       return await Role.create(data, { transaction: tr });

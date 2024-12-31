@@ -25,7 +25,9 @@ import NotFoundException from "../errors/notfound-exception.js";
 import RoleValidation from "../validations/role-validation.js";
 import RoleRepository from "../repositories/role-repository.js";
 import Result from "../response/result.js";
-import { ZodError } from "zod";
+import { mapPermission } from "../helpers/permission-list.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
+import { HttpException, HttpStatus } from "../errors/http-exception.js"
 
 export default class RoleService {
   static async createRole(data) {
@@ -137,62 +139,32 @@ export default class RoleService {
   }
 
   static async importRole(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
-
     const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      try {
-        const validationResult = ZodValidator.validate(RoleValidation.CREATE, {
-          code: code,
-          name: name,
-          status: true,
-        });
-
-        await RoleRepository.addRole({
+    data[0].data.shift();
+    const roleNameList = new Array();
+    let roleList = data[0].data.map((role) => {
+      if(role.length == 0 || role == undefined || role == null) return;
+        roleNameList.push(role[2]);
+        return {
           faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
-            });
-          });
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+          code: role[1],
+          name: role[2],
+          permissions: role[3] !== undefined ? JSON.stringify(mapPermission(role[3].split(","))) : [],
+          status: true,
+        };
     });
+    roleList = roleList.filter((role) => role != undefined);
+    const roleAlredyExist = await RoleRepository.finndAllRoleIn(faskesUuid, roleNameList);
+    if(roleAlredyExist.length !== 0){
+      throw new HttpException(
+        generateErrorResponse("Gagal import", "conflic", roleAlredyExist.map(r => {
+          return `role ${r.name} sudah ada`
+        })), HttpStatus.CONFLIC
+      )
+    }
+    await RoleRepository.saveAll(roleList);
+    return generateSuccessResponse("Berhasil import role");
   }
 
   static async getRoleById(uuid) {
