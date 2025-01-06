@@ -236,7 +236,7 @@ export default class TarifValidation {
       .string({ required_error: codeRequired })
       .min(1, codeRequired)
       .max(255),
-    name: z.string(),
+    name: z.string({required_error: "nama tidak boleh kosong"}),
     unit_pelayanan: z.number({ required_error: unitPelayananRequired }).int(),
     ruangan_uuid: z
       .string({ required_error: "Ruangan tidak boleh kosong" })

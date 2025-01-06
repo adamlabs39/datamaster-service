@@ -17,7 +17,7 @@ export default class TarifController {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = {
         ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+        faskes_uuid: req.author.faskesUuid,
       };
       let result = null;
       if (body.jenis_tarif == "Tindakan") {
