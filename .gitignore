@@ -80,3 +80,5 @@ public.key
 !.env.vault
 
 *.vault
+
+src/uploads/*
