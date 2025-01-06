@@ -36,15 +36,26 @@ const TarifKomponenTindakanPoli = db.define(
         notEmpty: true,
       },
     },
+    // tarif komponen
     tarif_komponen_uuid: {
       type: DataTypes.UUID,
       allowNull: false,
     },
+
     tarif_per_komponen: {
       type: DataTypes.DOUBLE,
-      allowNull: false,
+      allowNull: true,
       defaultValue: 0,
     },
+    persen_per_komponen: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: 0,
+    },
+    presentase: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+    }
   },
   {
     tableName: "tarif_komponen_tindakan_poli",
@@ -52,5 +63,4 @@ const TarifKomponenTindakanPoli = db.define(
     timestamps: false,
   }
 );
-
 export default TarifKomponenTindakanPoli;

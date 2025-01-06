@@ -16,6 +16,7 @@ import Utils from "../helpers/utils.js";
 import TarifPenjaminRepository from "../repositories/tarif_penjamin-repository.js";
 
 export default class TarifPenjaminService {
+  
   static async createTarifPenjamin(data, transaction) {
     return await TarifPenjaminRepository.addTarifPenjamin(data, transaction);
   }

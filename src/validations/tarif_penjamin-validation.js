@@ -21,4 +21,15 @@ export default class TarifPenjaminValidation {
       .nullable()
       .optional(),
   });
+
+  static IMPORT = z.array(
+    z.object({
+      uuid: z.string().uuid({ required_error: "UUID is required" }),
+      faskes_uuid: z.string().uuid({ required_error: "Faskes UUID is required" }),
+      tarif_uuid: z.string().uuid({ required_error: "Tarif UUID is required" }),
+      penjamin_uuid: z.string().uuid({ required_error: "Penjamin UUID is required" }),
+      harga: z.number({ required_error: "Harga is required" }),
+    })
+
+  )
 }

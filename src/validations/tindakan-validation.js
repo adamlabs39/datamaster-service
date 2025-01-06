@@ -27,4 +27,7 @@ export default class TindakanValidation {
     icd9_uuid: z.string().max(255).optional().nullable(),
     status: z.boolean(statusRequired).optional(),
   });
+
+
+  static IMPORT = z.array(this.CREATE)
 }

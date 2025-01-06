@@ -13,6 +13,49 @@ export default class SnomedRepository {
       await Snomed.bulkCreate(snomeds, { transaction: tr });
     })
   }
+
+  static async findSnomedByName(name) {
+    const snomed = await Snomed.findOne({
+      where: {
+        name: name
+      }
+    });
+    if(!snomed) {
+      return null;
+    }
+    else return snomed.toJSON();
+  }
+
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   * @returns 
+   */
+  static async findByNameIn(nameList){
+    const snomedList =  await Snomed.findAll({
+      where: {
+        [Op.and]: [
+          {
+            name: {
+              [Op.in]: nameList
+            }
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
+    });
+    if(snomedList.length === 0){
+      return [];
+    }
+    else return snomedList.map(snomed => snomed.toJSON());
+  }
+
+
+
   static async addSnomed(data) {
     const result = await db.transaction(async (tr) => {
       return await Snomed.create(data, { transaction: tr });

@@ -1,8 +1,48 @@
-import db from "../configurations/database.js";
 import TarifKomponenTindakanPoli from "../models/tarif_komponen_tindakan_poli-model.js";
 import { Op } from "sequelize";
 
 export default class TarifKomponenTindakanPoliRepository {
+
+
+  /**
+   * 
+   * @param {Array{}} tarifKomponenTindakanPoliList 
+   * @param {import("sequelize").TransactionOptions} tr 
+   * @returns 
+   */
+
+  static async saveAll(tarifKomponenTindakanPoliList, tr) {
+    return await TarifKomponenTindakanPoli.bulkCreate(tarifKomponenTindakanPoliList, { transaction: tr });
+  }
+
+  /**
+   * 
+   * @param {Array<string>} names 
+   */
+  static async findByNameIn(names){
+    const tarifKomponenTindakanPoli = await TarifKomponenTindakanPoli.findAll({
+      where: {
+        [Op.and]: [
+          {
+            name: {
+              [Op.in]: names
+            }
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
+    });
+    if(!tarifKomponenTindakanPoli){
+      return null;
+    }
+    return tarifKomponenTindakanPoli.map(tarifKomponenTindakanPoli => tarifKomponenTindakanPoli.toJSON());
+  }
+
+
   static async addTarifKomponenTindakanPoli(data, transaction) {
     return await TarifKomponenTindakanPoli.create(data, { transaction });
   }

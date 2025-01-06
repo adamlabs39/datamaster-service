@@ -20,4 +20,13 @@ export default class TarifPelayananValidation {
       .int()
       .optional(),
   });
+
+  static IMPORT = z.array(
+    z.object({
+      uuid: z.string().uuid({ required_error: "UUID is required" }),
+      tarif_uuid: z.string().uuid({ required_error: "Tarif UUID is required" }),
+      faskes_uuid: z.string().uuid({ required_error: "Faskes UUID is required" }),
+      unit_pelayanan: z.number({ required_error: "Unit pelayanan is required" }),
+    })
+  );
 }

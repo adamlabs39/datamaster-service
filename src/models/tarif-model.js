@@ -43,7 +43,7 @@ const Tarif = db.define(
     },
     grand_total: {
       type: DataTypes.DOUBLE,
-      allowNull: true,
+      allowNull: false,
     },
     mode: {
       type: DataTypes.ENUM(["Single", "Multiple"]),

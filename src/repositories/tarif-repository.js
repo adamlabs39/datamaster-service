@@ -1,8 +1,19 @@
-import { Op, Sequelize } from "sequelize";
+import { Op, Sequelize, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import Tarif from "../models/tarif-model.js";
 
 export default class TarifRepository {
+
+  /**
+   * 
+   * @param {Array{}} tarifList 
+   * @param {Transaction} tr 
+   */
+  static async saveAll(tarifList, tr) {
+    await Tarif.bulkCreate(tarifList, { transaction: tr });
+  }
+
+
   static async addTarif(data, transaction) {
     return await Tarif.create(data, { transaction });
   }

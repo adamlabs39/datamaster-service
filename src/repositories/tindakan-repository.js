@@ -5,6 +5,51 @@ import Snomed from "../models/snomed-model.js";
 import ICD9 from "../models/icd9-model.js";
 
 export default class TindakanRepository {
+
+  /**
+   * 
+   * @param {Array<{uuid: string}>} tindakanList 
+   * @returns 
+   */
+  static async saveAll(tindakanList){
+    return await db.transaction(async tr => {
+      await Tindakan.bulkCreate(tindakanList, { transaction: tr });
+    });
+  }
+
+
+  /**
+   * 
+   * @param {Array<string>} names 
+   */
+  static async findAllByNameIn(names) {
+    const tindakanList = await Tindakan.findAll({
+      where: {
+        [Op.and]: [
+          {
+            [Op.or]: names.map(name => {
+              return {
+                name: {
+                  [Op.iLike]: `%${name}%`
+                }
+              }
+            })
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
+    });
+    if (!tindakanList) {
+      return [];
+    }
+    return tindakanList.map(tindakan => tindakan.toJSON());
+  }
+
+
   static async addTindakan(data) {
     const result = await db.transaction(async (tr) => {
       const tindakan = await Tindakan.create(data, { transaction: tr });

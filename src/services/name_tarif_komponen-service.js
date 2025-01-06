@@ -28,6 +28,9 @@ import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-rep
 import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { log } from "console";
+import { parseExcel } from "../helpers/helper.js"
+import { uuidv7 } from "uuidv7";
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class NameTarifKomponenService {
   static async createNameTarifKomponen(data, author) {
@@ -136,65 +139,21 @@ export default class NameTarifKomponenService {
     return successResponse(messageSuccessExport, result);
   }
   static async importNameTarifKomponen(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
-    const fileBuffer = await fs.readFile(filePath);
-
-    const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      try {
-        const validationResult = ZodValidator.validate(
-          NameTarifKomponenValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            status: true,
-          }
-        );
-
-        await NameTarifKomponenRepository.addNameTarifKomponen({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
-            });
-          });
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+    const data = await parseExcel(filePath);
+    const tarifKomponenList = new Array();
+    data.eachRow((row, index) => {
+      if(index == 1) return;
+      tarifKomponenList.push({
+        uuid: uuidv7(),
+        faskes_uuid: faskesUuid,
+        code: row.values[2],
+        name: row.values[3],
+        status: true,
+      })
     });
+    ZodValidator.validate(NameTarifKomponenValidation.IMPORT, tarifKomponenList);
+    await NameTarifKomponenRepository.saveAll(tarifKomponenList);
+    return generateSuccessResponse("Berhasil import komponen tarif");
   }
 
   static async deleteNameTarifKomponen(uuid) {

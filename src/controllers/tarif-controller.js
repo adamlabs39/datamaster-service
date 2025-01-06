@@ -101,7 +101,7 @@ export default class TarifController {
           messageErrorOnlyExcel
         );
       }
-      const result = await TarifService.importTarif(req.file.path);
+      const result = await TarifService.importTarif(req.file.path, req.author.faskesUuid);
 
       res
         .status(200)

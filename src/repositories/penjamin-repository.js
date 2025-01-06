@@ -6,6 +6,39 @@ export default class PenjaminRepository {
 
   /**
    * 
+   * @param {Array<string>} nameList 
+   * @returns 
+   */
+  static async findAllByNameIn(nameList) {
+    nameList = nameList.map((name) => name.toLowerCase());
+    const penjaminList = await Penjamin.findAll({
+      where: {
+        [Op.and]: [
+          {
+            [Op.or]: nameList.map((name) => {
+              return {
+                name: {
+                  [Op.iLike]: `%${name}%`,
+                },
+              };
+            }),
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+    });
+
+    if (penjaminList.length === 0) {
+      return [];
+    } else return penjaminList.map((penjamin) => penjamin.toJSON());
+  }
+
+  /**
+   * 
    * @param {Array<{uuid: string | uuid, faskes_uuid: string | uuid, name: string, code: string, phone: string, status: boolean}>} penjaminList 
    */
   static async saveAll(penjaminList){

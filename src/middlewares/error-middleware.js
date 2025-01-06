@@ -23,6 +23,7 @@ const APPLICATION_MODE = process.env.APPLICATION_MODE;
  * @param {import('express').NextFunction} next - Express NextFunction
  */
 const errorMiddleware = (error, request, response, next) => {
+  console.log(error);
   if (error instanceof AuthorizationSdkException) {
     return response.status(error.code).json(error.message);
   }

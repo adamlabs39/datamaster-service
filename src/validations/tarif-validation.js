@@ -14,6 +14,34 @@ const tarifPerKomponenRequired = "Tarif per komponen required";
 export default class TarifValidation {
   static #message = [];
   static #path = [];
+
+  static IMPORT = z.array(
+    z.object({
+      uuid: z.string().uuid({ required_error: "UUID is required" }),
+      faskes_uuid: z.string().uuid({ required_error: "Faskes UUID is required" }),
+      jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+      code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
+      name: z.string().max(255),
+      grand_total: z.number("Grand total required"),
+      mode: z.enum(["Single", "Multiple"], { message: "mode tidak valid", required_error: "Mode required"}),
+      is_mcu: z.boolean({message: "is_mcu tidak valid"}),
+      status: z.boolean(statusRequired),
+    })
+  );
+
+  static IMPORT_TARIF_KOMPONEN_TINDAKAN_POLI = z.array(
+    z.object({
+      uuid: z.string().uuid({ required_error: "UUID is required" }),
+      faskes_uuid: z.string().uuid({ required_error: "Faskes UUID is required" }),
+      tarif_uuid: z.string().uuid({ required_error: "Tarif UUID is required" }),
+      tindakan_uuid: z.string({ required_error: "Tindakan UUID is required" }).uuid({ required_error: "Tindakan UUID is required" }),
+      persen_per_komponen: z.number({ required_error: "Persen per komponen tidak boleh kosong" }),
+      tarif_uuid: z.string({ required_error: "Tarif UUID is required" }).uuid({ required_error: "Tarif UUID is required" }),
+      tarif_per_komponen: z.number({ required_error: "Tarif per komponen tidak boleh kosong" }),
+      presentase: z.boolean({ required_error: "Presentase tidak boleh kosong" }),
+    })
+  );
+
   static CREATE_TINDAKAN_IS_MCU_TRUE = z
     .object({
       jenis_tarif: z

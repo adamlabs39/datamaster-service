@@ -4,6 +4,42 @@ import ICD9 from "../models/icd9-model.js";
 import Faskes from "../models/faskes-model.js";
 
 export default class ICD9Repository {
+
+  static async findAllBynameIn(nameList) {
+
+    const icd9List = await ICD9.findAll({
+      where: {
+        [Op.and]: [
+          {
+            name: {
+              [Op.in]: nameList,
+            }
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            }
+          }
+        ]
+      },
+    });
+
+    if(icd9List.length === 0) {
+      return [];
+    } else return icd9List.map(icd9 => icd9.toJSON());
+  }
+
+  static async findByName(name) {
+    const idcd10 = await ICD9.findOne({
+      where: {
+        name: name,
+      },
+    });
+
+    if (!idcd10) {
+      return null;
+    } else return idcd10.toJSON();
+  } 
   static async addICD9(data) {
     const result = await db.transaction(async (tr) => {
       return await ICD9.create(data, { transaction: tr });

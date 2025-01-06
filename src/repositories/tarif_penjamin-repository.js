@@ -3,6 +3,17 @@ import TarifPenjamin from "../models/tarif_penjamin-model.js";
 import { Op } from "sequelize";
 
 export default class TarifPenjaminRepository {
+
+  /**
+   * 
+   * @param {Array<{}>} tarifPenjaminList 
+   * @param {import("sequelize").TransactionOptions} transaction 
+   */
+  static async saveAll(tarifPenjaminList, transaction) {
+    await TarifPenjamin.bulkCreate(tarifPenjaminList, { transaction });
+  }
+
+  
   static async addTarifPenjamin(data, transaction) {
     return await TarifPenjamin.create(data, { transaction });
   }

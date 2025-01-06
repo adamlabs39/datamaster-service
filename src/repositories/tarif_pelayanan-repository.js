@@ -3,6 +3,16 @@ import db from "../configurations/database.js";
 import TarifPelayanan from "../models/tarif_pelayanan-model.js";
 
 export default class TarifPelayananRepository {
+
+  /**
+   * 
+   * @param {Array<{}>} tarifPelayananList 
+   * @param {import("sequelize").TransactionOptions} transaction 
+   */
+  static async saveAll(tarifPelayananList, transaction) {
+    await TarifPelayanan.bulkCreate(tarifPelayananList, { transaction });
+  }
+
   static async addTarifPelayanan(data, transaction) {
     return await TarifPelayanan.create(data, { transaction });
   }

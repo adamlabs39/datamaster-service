@@ -2,10 +2,7 @@ import TindakanRepository from "../repositories/tindakan-repository.js";
 import TindakanValidation from "../validations/tindakan-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
-import successResponse from "../response/result-response.js";
-import xlsx from "node-xlsx";
-import fs from "fs/promises";
+import successResponse from "../response/result-response.js";;
 import ConflictException from "../errors/conflict-exception.js";
 import {
   messageErrorConflict,
@@ -28,8 +25,11 @@ import Utils from "../helpers/utils.js";
 import SnomedService from "./snomed-service.js";
 import ICD9Service from "./icd9-service.js";
 import Result from "../response/result.js";
-import { ZodError } from "zod";
-import { log } from "console";
+import { parseExcel } from "../helpers/helper.js";
+import { uuidv7 } from "uuidv7";
+import SnomedRepository from "../repositories/snomed-repository.js";
+import ICD9Repository from "../repositories/icd9-repository.js";
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class TindakanService {
   static async createTindakan(data) {
@@ -119,78 +119,54 @@ export default class TindakanService {
 
   // Import all Tindakan
   static async importTindakan(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
-    const fileBuffer = await fs.readFile(filePath);
-
-    const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-      const snomed = data[0].data[i][3];
-      const icd9 = data[0].data[i][4];
-
-      try {
-        const snomedUuid = await SnomedService.getSnomedByName(snomed);
-        const icd9Uuid = await ICD9Service.getICD9ByName(icd9);
-        const validationResult = ZodValidator.validate(
-          TindakanValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            snomed_uuid: snomedUuid ? snomedUuid.uuid : null,
-            icd9_uuid: icd9Uuid ? icd9Uuid.uuid : null,
-            status: true,
-          }
-        );
-
-        await TindakanRepository.addTindakan({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: e.message ?? messageErrorSave,
-            });
-          }
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+    const data = await parseExcel(filePath);
+    const tindakanList = new Array();
+    const snomedNamsList = new Array();
+    const icd9NamesList = new Array();
+    data.eachRow((t, index) => {
+      if(index === 1) return;
+      snomedNamsList.push(t.values[4]);
+      icd9NamesList.push(t.values[5]);
+      tindakanList.push({
+        uuid: uuidv7(),
+        faskes_uuid: faskesUuid,
+        code: t.values[2],
+        name: t.values[3],
+        snomed: t.values[4],
+        icd9: t.values[5],
+        status: true,
+      });
+      
     });
+    const snomedList = await SnomedRepository.findByNameIn(snomedNamsList);
+    tindakanList.forEach((t, index) => {
+      const snomed = snomedList.find(s => s.name === t.snomed);
+      if (snomed) {
+        t.snomed_uuid = snomed.uuid;
+        delete tindakanList[index].snomed;
+      }
+      else {
+        t.snomed_uuid = "-";
+        delete tindakanList[index].snomed;
+      }
+    });
+
+    const icd9List = await ICD9Repository.findAllBynameIn(icd9NamesList);
+    tindakanList.forEach((t, index) => {
+      const icd9 = icd9List.find(i => i.name === t.icd9);
+      if (icd9) {
+        t.icd9_uuid = icd9.uuid;
+        delete tindakanList[index].icd9;
+
+      }
+      else {
+        t.icd9_uuid = "-";
+        delete tindakanList[index].icd9;
+      }
+    });
+    ZodValidator.validate(TindakanValidation.IMPORT, tindakanList);
+    await TindakanRepository.saveAll(tindakanList);
+    return generateSuccessResponse("Tindakan berhasil diimport");
   }
 
   static async getAllTindakan(name, page = 1, pageSize = 10) {

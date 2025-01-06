@@ -3,6 +3,46 @@ import db from "../configurations/database.js";
 import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
 
 export default class NameTarifKomponenRepository {
+
+  /**
+   * 
+   * @param {Array<{faskes_uuid: uuid | string, uuid: uuid | string, code: string, name: string}>} komponenTartfList 
+   */
+  static async saveAll(komponenTartfList){
+    await db.transaction(async (tr) => {
+      await NameTarifKomponen.bulkCreate(komponenTartfList, { transaction: tr });
+    });
+  }
+
+  static async findByNameIn(names){
+    names = names.map(name => name.toLowerCase());
+  
+    const nameTarifKomponen = await NameTarifKomponen.findAll({
+      where: {
+        [Op.and]: [
+          {
+            [Op.or]: names.map(name => {
+              return {
+                name: {
+                  [Op.iLike]: `%${name}%`
+                }
+              }
+            })
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
+    });
+    if(!nameTarifKomponen){
+      return null;
+    }
+    return nameTarifKomponen.map(nameTarifKomponen => nameTarifKomponen.toJSON());
+  }
+
   static async addNameTarifKomponen(data) {
     const result = await db.transaction(async (tr) => {
       return await NameTarifKomponen.create(data, { transaction: tr });

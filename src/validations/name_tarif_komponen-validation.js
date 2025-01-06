@@ -31,4 +31,17 @@ export default class NameTarifKomponenValidation {
       .optional(),
     status: z.boolean(statusRequired).optional(),
   });
+
+  static IMPORT = z.array(
+    z.object({
+      code: z
+        .string({ required_error: codeRequired })
+        .min(1, codeRequired)
+        .max(255),
+      name: z.string({ required_error: nameRequired }).min(1, nameRequired).max(255),
+      status: z.boolean({ required_error: statusRequired }),
+      faskes_uuid: z.string().uuid({ required_error: "Faskes UUID is required" }),
+      uuid: z.string().uuid({ required_error: "UUID is required" }),
+    })
+  );
 }
