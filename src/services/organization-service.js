@@ -34,7 +34,12 @@ import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { error, log } from "console";
 import { or } from "sequelize";
-
+import { parseExcel } from "../helpers/helper.js"
+import { uuidv7 } from "uuidv7";
+import { AddressRepository } from "../repositories/address-repository.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
+import { HttpException, HttpStatus } from "../errors/http-exception.js"
+import db from "../configurations/database.js";
 export default class OrganizationService {
   static async createOrganization(data) {
     const validationResult = ZodValidator.validate(
@@ -77,147 +82,111 @@ export default class OrganizationService {
   }
 
   static async importOrganization(faskesUuid, filePath) {
-    const fileBuffer = await fs.readFile(filePath);
-    const data = xlsx.parse(fileBuffer);
-    data[0].data.shift();
-    data[0].data.map((org) => {
-      return {
+    const data = await parseExcel(filePath);
+    const organizationList = new Array();
+    data.eachRow((row, index) => {
+      if(index == 1) return;
+      organizationList.push({
+        uuid: uuidv7(),
         faskes_uuid: faskesUuid,
-        code: org[1],
-        name: org[2],
-        phone: org[3],
-        email: org[4],
-        url: org[5],
-        address_code: org[6],
-        part_of: "",
-        status: true,
-        alamat: "",
-        kode_pos: "",
-      }
+        code: row.values[2] !== undefined ? row.values[2].toString() : null,
+        name: row.values[3],
+        phone: row.values[4],
+        email: row.values[5],
+        url: row.values[6].text !== undefined? row.values[6].text : row.values[6],
+        province: row.values[7],
+        kabupaten: row.values[8],
+        kecamatan: row.values[9],
+        keluarahan: row.values[10],
+        kode_pos: row.values[11].toString(),
+        alamat: row.values[12],
+        part_of_name: row.values[13],
+        status: true
+      })      
     });
+    ZodValidator.validate(OrganizationValidation.IMPORT, organizationList);
+    const provinceNameList = [];
+    const kabupatenNameList = [];
+    const kecamatanNameList = [];
+    const partOfNameList = [];
+    const addressList = [];
+    organizationList.forEach(o => {
+      if(!provinceNameList.includes(o.province)) provinceNameList.push(o.province);
+      if(!kabupatenNameList.includes(o.kabupaten)) kabupatenNameList.push(o.kabupaten);
+      if(!kecamatanNameList.includes(o.kecamatan)) kecamatanNameList.push(o.kecamatan);
+      if(!partOfNameList.includes(o.kecamatan)) partOfNameList.push(o.part_of);
+      return;
+    })
+    const [ kabupatenList, kecamatanList, provinceList ] = await Promise.all([
+      KabupatenService.findAllByNameIn(kabupatenNameList),
+      KecamatanService.findAllByNameIn(kecamatanNameList),
+      ProvinceService.findAllByNameIn(provinceNameList),
+    ]);
 
-    // buatkan saya untuk import data organization dari file excel
+    const pNameList = provinceList.map(p => p.name.toLowerCase());
+    provinceNameList.forEach(p => {
+      if(!pNameList.includes(p.toLowerCase())){
+        throw new HttpException(
+          generateErrorResponse("Gagal", "bad request", `provinsi ${p} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST
+        )
+      }
+    })
 
+    const kNameList = kabupatenList.map(k => k.name.toLowerCase().replace(/kota|kab.?/gi, "").replace(/\s+/g, "").trim());
+    kabupatenNameList.forEach(kb => {
+      if(!kNameList.includes(kb.toLowerCase())){
+       throw new HttpException(
+         generateErrorResponse("Gagal", "bad request", `kabupaten/kota ${kb} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST
+       )
+      }
+    })
 
+    const kcNameList = kecamatanList.map(kcm => kcm.name.toLowerCase());
+    const kcCodeList = kecamatanList.map(kcm => kcm.code);
+    const kbCodeList = kabupatenList.map(kb => kb.code);
+    kecamatanNameList.forEach(kl => {
+      if(!kcNameList.includes(kl.toLowerCase())) {
+        kcCodeList.forEach(kc => {
+          if(!kbCodeList.includes(kc)){
+            throw new HttpException(
+              generateErrorResponse("Gagal", "bad request", `kecamatan ${kl} belum ada dalam sistem`)
+            )
+          }
+        })
+      }
+    })
 
-    // total_import = data[0].data.length - 1;
-
-    // for (let i = 1; i < data[0].data.length; i++) {
-    //   const [
-    //     no,
-    //     code,
-    //     name,
-    //     noHp,
-    //     email,
-    //     url,
-    //     provinsi,
-    //     kabupaten,
-    //     kecamatan,
-    //     kelurahan,
-    //     kode_pos,
-    //     alamat,
-    //     partOf,
-    //   ] = data[0].data[i];
-
-    //   try {
-    //     // const partOfId = await OrganizationRepository.findOrganizationByCode(
-    //     //   partOf
-    //     // );
-    //     let addressCode = null;
-
-    //     // Menggunakan metode pencarian bertingkat
-    //     const prov = await ProvinceService.getProvinceByName(provinsi);
-    //     if (prov) {
-    //       const kab = await KabupatenService.getKabupatenByName(
-    //         kabupaten,
-    //         prov.code
-    //       );
-    //       if (kab) {
-    //         const kec = await KecamatanService.getKecamatanByName(
-    //           kecamatan,
-    //           kab.code
-    //         );
-    //         if (kec) {
-    //           const kel = await KelurahanService.getKelurahanByName(
-    //             kelurahan,
-    //             kec.code
-    //           );
-    //           if (kel) {
-    //             addressCode = kel.code;
-    //           }
-    //         }
-    //       }
-    //     }
-
-    //     // Validasi dan penyimpanan data
-    //     const validationResult = ZodValidator.validate(
-    //       OrganizationValidation.CREATE,
-    //       {
-    //         code,
-    //         name,
-    //         email,
-    //         phone: noHp,
-    //         address_code: addressCode,
-    //         url,
-    //         part_of: partOf,
-    //         status: true,
-    //       }
-    //     );
-
-    //     if (validationResult.part_of) {
-    //       const partOf = await OrganizationRepository.findOrganizationByName(
-    //         validationResult.part_of
-    //       );
-
-    //       if (partOf) {
-    //         validationResult.part_of = partOf.uuid;
-    //         validationResult.part_of_name = partOf.name;
-    //       } else {
-    //         validationResult.part_of = null;
-    //       }
-    //     }
-
-    //     await OrganizationRepository.addOrganization({
-    //       faskes_uuid: faskesUuid,
-    //       ...validationResult,
-    //     });
-
-    //     success++;
-    //   } catch (e) {
-    //     if (e instanceof ZodError) {
-    //       e.errors.forEach((err) => {
-    //         mError.push({
-    //           row: no,
-    //           field: err.path.join("."),
-    //           message: err.message,
-    //         });
-    //       });
-    //     } else {
-    //       if (e.errors) {
-    //         e.errors.forEach((err) => {
-    //           mError.push({
-    //             row: no,
-    //             field: err.path ?? "Unknown",
-    //             message: err.message ?? messageErrorSave,
-    //           });
-    //         });
-    //       } else {
-    //         mError.push({
-    //           row: no,
-    //           message: e.message ?? messageErrorSave,
-    //         });
-    //       }
-    //     }
-    //     failed++;
-    //   }
-    // }
-
-    // return Result.responseMessagePayload(messageSuccessImport, {
-    //   total_import: total_import,
-    //   success: success,
-    //   failed: failed,
-    //   errors: mError,
-    // });
+    organizationList.forEach((o, index) => {
+      const addressUuid = uuidv7();
+      const province = provinceList.find(p => p.name.toLowerCase().includes(o.province.toLowerCase()));
+      const kabupaten = kabupatenList.find(k => k.name.toLowerCase().includes(o.kabupaten.toLowerCase()));
+      const kecamatan = kecamatanList.find(k => {
+        if(k.name.toLowerCase().includes(o.kecamatan.toLowerCase()) && k.kabupaten_code == kabupaten.code) return k;
+        else return;
+      });
+      organizationList[index].address_uuid = addressUuid;
+      addressList.push({
+        uuid: addressUuid,
+        faskesUuid: faskesUuid,
+        fullAddress: o.alamat,
+        prov: province.code,
+        distric: kecamatan.code,
+        city: kabupaten.code,
+        vilage: o.kelurahan,
+        postalCode: o.postal_code,
+        country: "Indonesia"
+      });
+      delete organizationList[index].province;
+      delete organizationList[index].kabupaten;
+      delete organizationList[index].kecamatan;
+    })
+    await db.transaction(async tr => {
+      await Promise.all([
+        OrganizationRepository.saveAll(organizationList, tr),
+        AddressRepository.saveAll(addressList, tr)
+      ]);
+    })
+    return generateSuccessResponse("Berhasil import organization");
   }
 
   static async updateOrganization(uuid, data) {

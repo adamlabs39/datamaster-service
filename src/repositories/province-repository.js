@@ -16,6 +16,28 @@ export default class ProvinceRepository {
     });
   }
 
+
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   * @returns { Promise<Array<{}>> }
+   */
+  static async findAllByNameIn(nameList){
+    const provinceList = await Province.findAll({
+      where: {
+        name: {
+         [Op.or]: nameList.map(nl => {
+          return {
+            [Op.iLike]: `%${nl}%`
+          }
+         })
+        }
+      }
+    });
+    if(!provinceList.length > 0) return [];
+    else return provinceList.map(p => p.toJSON());
+  }
+
   static async addProvince(data) {
     const result = await db.transaction(async (tr) => {
       return await Province.create(data, { transaction: tr });

@@ -1,4 +1,4 @@
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import Organization from "../models/organization-model.js";
 import Kelurahan from "../models/kelurahan-model.js";
@@ -7,6 +7,38 @@ import Kabupaten from "../models/kabupaten-model.js";
 import Province from "../models/province-model.js";
 
 export default class OrganizationRepository {
+
+  /**
+   * 
+   * @param {Array<{Organization}>} organizationList 
+   * @param { Transaction } tr
+   */
+  static async saveAll(organizationList, tr){
+    await Organization.bulkCreate(organizationList, { transaction: tr });
+  }
+
+
+  /**
+   * 
+   * @param { Array<string> } nameList 
+   * @returns { Promise<Array<{}>>}
+   */
+  static async findAllByNameIn(nameList){
+    const organizationList = await Organization.findAll({
+      where: {
+        name: {
+          [Op.or]: nameList.map(nl => {
+            return {
+              [Op.iLike]: `%${nl}%`
+            }
+          })
+        }
+      }
+    })
+    if(!organizationList.length > 0) return [];
+    else return organizationList.map(o => o.toJSON());
+  }
+
   static async addOrganization(data) {
     const result = await db.transaction(async (tr) => {
       return await Organization.create(data, {

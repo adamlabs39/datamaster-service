@@ -16,6 +16,26 @@ export default class KabupatenRepository {
     })
   }
 
+  /**
+   *
+   * @param {Array<string>} nameList 
+   */
+  static async findAllByNameIn(nameList){
+    const kabupatenList = await Kabupaten.findAll({
+      where: {
+        name: {
+          [Op.or]: nameList.map(nl => {
+            return {
+              [Op.iLike]: `%${nl}%`
+            }
+          })
+        }
+      }
+    })
+    if(!kabupatenList.length > 0) return [];
+    return kabupatenList.map(k => k.toJSON());
+  }
+
   static async addKabupaten(data) {
     const result = await db.transaction(async (tr) => {
       return await Kabupaten.create(data, { transaction: tr });

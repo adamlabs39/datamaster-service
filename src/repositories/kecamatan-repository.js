@@ -17,6 +17,28 @@ export default class KecamatanRepository {
     })
   }
 
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   */
+  static async findAllByNameIn(nameList) {
+    const kecamatanList = await Kecamatan.findAll({
+      where: {
+        name: {
+          [Op.or]: nameList.map(nl => {
+            return {
+              [Op.iLike]: `%${nl}%`
+            }
+          })
+        }
+      }
+    });
+
+    if(!kecamatanList.length > 0) return [];
+    else return kecamatanList.map(k => k.toJSON());
+  }
+
+
   static async addKecamatan(data) {
     const result = await db.transaction(async (tr) => {
       return await Kecamatan.create(data, { transaction: tr });

@@ -25,6 +25,16 @@ import Utils from "../helpers/utils.js";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class KabupatenService {
+
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   * @returns { Promise<Array<{}>>}
+   */
+  static async findAllByNameIn(nameList){
+    return await KabupatenRepository.findAllByNameIn(nameList);
+  }
+
   static async createKabupaten(data) {
     const validationResult = ZodValidator.validate(
       KabupatenValidation.CREATE,

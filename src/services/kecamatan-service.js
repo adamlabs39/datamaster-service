@@ -26,6 +26,16 @@ import { generateSuccessResponse } from "../helpers/generate-message.js";
 import { log } from "console";
 
 export default class KecamatanService {
+
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   * @returns { Promise<Array<{}>> }
+   */
+  static async findAllByNameIn(nameList){
+    return await KecamatanRepository.findAllByNameIn(nameList);
+  }
+
   static async createKecamatan(data) {
     const validationResult = ZodValidator.validate(
       KecamatanValidation.CREATE,

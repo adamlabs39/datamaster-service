@@ -146,4 +146,13 @@ export default class ProvinceService {
     await ProvinceRepository.deleteProvince(existingProvince);
     return successResponse(messageSuccessDelete);
   }
+
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   * @returns {Promise<{id: number, name: string, code: string}>}
+   */
+  static async findAllByNameIn(nameList){
+    return await ProvinceRepository.findAllByNameIn(nameList);
+  }
 }

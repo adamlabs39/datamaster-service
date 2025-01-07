@@ -5,6 +5,7 @@ import Kelurahan from "./kelurahan-model.js";
 import Kecamatan from "./kecamatan-model.js";
 import Kabupaten from "./kabupaten-model.js";
 import Province from "./province-model.js";
+import { AddressModel } from "@adameds/model-sdk/setting";
 
 const Organization = db.define(
   "Organization",
@@ -62,8 +63,8 @@ const Organization = db.define(
         notEmpty: true,
       },
     },
-    address_code: {
-      type: DataTypes.STRING(25),
+    address_uuid: {
+      type: DataTypes.STRING(255),
       allowNull: false,
       validate: {
         notEmpty: true,
@@ -113,12 +114,6 @@ const Organization = db.define(
     timestamps: false,
   }
 );
-
-Organization.belongsTo(Kelurahan, {
-  foreignKey: "address_code",
-  targetKey: "code",
-});
-
 Kelurahan.belongsTo(Kecamatan, {
   foreignKey: "kecamatan_code",
   targetKey: "code",
