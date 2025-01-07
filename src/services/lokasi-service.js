@@ -26,7 +26,11 @@ import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
-import { ZodError } from "zod";
+import { findDuplicateElement, parseExcel } from "../helpers/helper.js"
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
+import { HttpException, HttpStatus } from "../errors/http-exception.js"
+import { uuidv7 } from "uuidv7";
+import db from "../configurations/database.js";
 
 export default class LokasiService {
   static async createLokasi(data) {
@@ -161,113 +165,49 @@ export default class LokasiService {
   }
 
   static async importLokasi(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
-    const fileBuffer = await fs.readFile(filePath);
-
-    const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const [
-        no,
-        code,
-        name,
-        description,
-        telepon,
-        email,
-        url,
-        tipe,
-        statusOperasional,
-        kelas,
-        partOfName,
-      ] = data[0].data[i];
-
-      try {
-        let part_of = null;
-        if (partOfName) {
-          const partOfLokasi = await LokasiRepository.findLokasiByName(
-            partOfName
-          );
-          if (partOfLokasi) {
-            part_of = partOfLokasi.uuid;
-          }
-        }
-
-        const classMapping = {
-          "kelas 1": "1",
-          "Kelas 2": "2",
-          "Kelas 3": "3",
-          "Kelas VIP": "vip",
-          "Kelas VVIP": "vvip",
-          "Kelas Reguler": "reguler",
-          "Kelas Eksekutif": "eksekutif",
-        };
-
-        const validationResult = ZodValidator.validate(
-          LokasiValidation.CREATE,
-          {
-            code,
-            name,
-            description,
-            phone: telepon,
-            email,
-            url,
-            location_type: tipe,
-            status_operasional: statusOperasional ?? null,
-            class_code: classMapping[kelas],
-            class_name: kelas,
-            part_of,
-            is_poli: false,
-            status: true,
-          }
-        );
-
-        await LokasiRepository.addLokasi({
+    const data = await parseExcel(filePath);
+    const locationList = new Array();
+    data.eachRow((l, index) => {
+      if(index == 1) return;
+      if(l.values[2] !== undefined){
+        locationList.push({
+          uuid: uuidv7(),
           faskes_uuid: faskesUuid,
-          part_of_name: partOfName ?? null,
-          ...validationResult,
+          org_id: l.values[2].toString(),
+          code: l.values[3],
+          name: l.values[4],
+          description: l.values[5],
+          phone: l.values[6],
+          email: l.values[7],
+          url: l.values[8].hyperlink !== undefined ? l.values[8].hyperlink : null,
+          location_type: l.values[9],
+          status_operasional: l.values[10] == undefined || l.values[10] == null ? null : l.values[10],
+          class_name: l.values[11] !== undefined ? l.values[11] : null,
+          part_of_name: l.values[12] == null || l.values[12] == undefined ? null : l.values[12],
+          status: true,
+          is_poli: l.values[13],
+          code_antrian_poli: l.values[14] ? l.values[14] :  null
         });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: e.message ?? messageErrorSave,
-            });
-          }
-        }
-        failed++;
       }
+    })
+    const duplicatCodeList = findDuplicateElement(locationList.map(l => l.code.toLowerCase()));
+    if(duplicatCodeList.length !== 0) {
+      throw new HttpException(
+        generateErrorResponse("Gagal", "conflic", `kode lokasi ${duplicatCodeList.toString().toLocaleUpperCase()} sudah ada, gunakan kdoe lain`), HttpStatus.BAD_REQUEST
+      )
     }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+    
+    const duplicateAntrianCode = findDuplicateElement(locationList.map(l => l.code_antrian_poli).filter(d => d !== null).map(d => d.toLowerCase()));
+    if(duplicateAntrianCode.length !== 0){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "conflic", `kode antrian ${duplicateAntrianCode.toString().toLocaleUpperCase()} sudah ada, gunakan kdoe lain`), HttpStatus.BAD_REQUEST
+      )  
+    }
+    ZodValidator.validate(LokasiValidation.IMPORT, locationList);
+    await db.transaction(async tr => {
+      await LokasiRepository.saveAll(locationList, tr)
     });
+    return generateSuccessResponse("Berhasil import lokasi");
   }
 
   // Export all Lokasi

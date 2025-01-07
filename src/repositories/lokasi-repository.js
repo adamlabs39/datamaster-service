@@ -3,6 +3,16 @@ import db from "../configurations/database.js";
 import Lokasi from "../models/lokasi-model.js";
 
 export default class LokasiRepository {
+
+  /**
+   * 
+   * @param {Array<Lokasi>} locationList 
+   * 
+   */
+  static async saveAll(locationList, transaction){
+    await Lokasi.bulkCreate(locationList, {transaction})
+  }
+
   static async addLokasi(data) {
     const result = await db.transaction(async (tr) => {
       return await Lokasi.create(data, { transaction: tr });
