@@ -5,7 +5,6 @@ import Kelurahan from "./kelurahan-model.js";
 import Kecamatan from "./kecamatan-model.js";
 import Kabupaten from "./kabupaten-model.js";
 import Province from "./province-model.js";
-import { AddressModel } from "@adameds/model-sdk/setting";
 
 const Organization = db.define(
   "Organization",
