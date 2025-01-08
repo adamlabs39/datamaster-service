@@ -1,4 +1,6 @@
 import excel from "exceljs";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse } from "./generate-message.js";
 
 /**
  *
@@ -28,4 +30,19 @@ export function findDuplicateElement(elements) {
     }
   });
   return duplicates;
+}
+
+
+/**
+ * 
+ * @param {Array<string>} data 
+ * @param { string } keyName nama dari data yang tidak boleh duplikat
+ */
+export function isThereDuplicate(data, keyName){
+  const duplicateElement = findDuplicateElement(data);
+  if(duplicateElement.length !== 0) {
+    throw new HttpException(
+      generateErrorResponse("Gagal", "conflic", `${keyName} ${duplicateElement.toString().toUpperCase()} sudah ada, gunakan ${keyName} lain`), HttpStatus.BAD_REQUEST
+    )
+  }
 }

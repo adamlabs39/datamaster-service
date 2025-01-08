@@ -3,6 +3,14 @@ import db from "../configurations/database.js";
 import Voucher from "../models/voucher-model.js";
 
 export default class VoucherRepository {
+
+  /**
+   * @param {Array<Voucher>}
+   */
+  static async saveAll(voucherList, transaction){
+    await Voucher.bulkCreate(voucherList, {transaction})
+  }
+
   static async addVoucher(data) {
     const result = await db.transaction(async (tr) => {
       return await Voucher.create(data, { transaction: tr });

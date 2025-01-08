@@ -28,6 +28,7 @@ import SnomedValidation from "../validations/snomed-validation.js";
 import SnomedRepository from "../repositories/snomed-repository.js";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js"
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class SnomedService {
   static async createSnomed(data) {
@@ -117,7 +118,7 @@ export default class SnomedService {
     const fileBuffer = await fs.readFile(filePath);
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
-    const snomeds = data[0].data.map(snomed => {
+    const snomedList = data[0].data.map(snomed => {
       return {
         uuid: uuidv7(),
         code: snomed[1],
@@ -125,8 +126,9 @@ export default class SnomedService {
         status: true
       }
     });
-    ZodValidator.validate(SnomedValidation.IMPORT, snomeds);
-    await SnomedRepository.saveAll(snomeds);
+    isThereDuplicate(snomedList.map(s => s.code.toLowerCase()), "code");
+    ZodValidator.validate(SnomedValidation.IMPORT, snomedList);
+    await SnomedRepository.saveAll(snomedList);
     return generateSuccessResponse("Berhasil import snomed");
   }
 

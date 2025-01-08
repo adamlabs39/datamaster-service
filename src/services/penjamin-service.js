@@ -26,6 +26,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js"
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class PenjaminService {
   static async createPenjamin(data) {
@@ -165,7 +166,8 @@ export default class PenjaminService {
         address: penjamin[4],
         status: true,
       }
-    });
+    }).filter(d !== undefined);
+    isThereDuplicate(penjaminList.map(pl => pl.code.toLowerCase()), "code");
     ZodValidator.validate(PenjaminValidation.IMPORT, penjaminList);
     await PenjaminRepository.saveAll(penjaminList);
     return generateSuccessResponse("Berhasil mengimport data penjamin");

@@ -29,6 +29,7 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 
 import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class OklusiGigiService {
   static async createOklusiGigi(data) {
@@ -161,16 +162,17 @@ export default class OklusiGigiService {
     const fileBuffer = await fs.readFile(filePath);
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
-    const oklusiGigi = data[0].data.map(oklGi => {
+    const oklusiGigiList = data[0].data.map(oklGi => {
       return {
         system: oklGi[1].text || oklGi[1],
         code: oklGi[2].toString(),
         display: oklGi[3],
         name: oklGi[4]
       }
-    });
-    ZodValidator.validate(OklusiGigiValidation.IMPORT, oklusiGigi);
-    await OklusiGigiRepository.saveAll(oklusiGigi);
+    }).filter(d => d !== undefined);
+    isThereDuplicate(oklusiGigiList.map(ok => ok.code.toLowerCase()), "code");
+    ZodValidator.validate(OklusiGigiValidation.IMPORT, oklusiGigiList);
+    await OklusiGigiRepository.saveAll(oklusiGigiList);
     return generateSuccessResponse("Berhasil import oklusi gigi");
   }
 

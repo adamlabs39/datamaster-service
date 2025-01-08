@@ -24,9 +24,10 @@ import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
 import VoucherRepository from "../repositories/voucher-repository.js";
 import VoucherValidation from "../validations/voucher-validation.js";
-import { ZodError } from "zod";
-import Result from "../response/result.js";
-import { parseDateString } from "../helpers/date-parsing.js";
+import { findDuplicateElement, isThereDuplicate, parseExcel } from '../helpers/helper.js';
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
+import { uuidv7 } from "uuidv7";
 
 export default class VoucherService {
   static async createVoucher(data) {
@@ -92,85 +93,26 @@ export default class VoucherService {
 
   // Import all Voucher
   static async importVoucher(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
-    const fileBuffer = await fs.readFile(filePath);
-
-    const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-      const startDate = data[0].data[i][3];
-      const endDate = data[0].data[i][4];
-      const qty = data[0].data[i][5];
-      const type = data[0].data[i][6];
-      const value = data[0].data[i][7];
-
-      const startDateTime = new Date(parseDateString(startDate));
-      const endDateTime = new Date(parseDateString(endDate));
-
-      try {
-        const validationResult = ZodValidator.validate(
-          VoucherValidation.CREATE,
-          {
-            code: code,
-            name: name,
-            start_date: startDateTime.getTime(),
-            end_date: endDateTime.getTime(),
-            qty: qty,
-            type: type,
-            value: value,
-            status: true,
-          }
-        );
-
-        await VoucherRepository.addVoucher({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path ?? "Unknown",
-                message: err.message ?? messageErrorSave,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: messageErrorSave,
-            });
-          }
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+    const data = await parseExcel(filePath);
+    const vocherList = new Array();
+    data.eachRow((v, index) => {
+      if(index == 1) return;
+      vocherList.push({
+        uuid: uuidv7(),
+        faskes_uuid: faskesUuid,
+        code: v.values[2],
+        name: v.values[3],
+        start_date: v.values[4],
+        end_date: v.values[5],
+        qty: v.values[6],
+        type: v.values[7],
+        value: v.values[8],
+        status: true,
+      })
     });
+    isThereDuplicate(vocherList.map(v => v.code.toLowerCase()), "code");
+    
+   
   }
 
   static async getAllVoucher(name, page, pageSize) {

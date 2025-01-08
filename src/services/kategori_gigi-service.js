@@ -29,6 +29,7 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class KategoriGigiService {
   static async createKategoriGigi(data) {
@@ -171,11 +172,6 @@ export default class KategoriGigiService {
   }
 
   static async importKategoriGigi(faskesUuid, filePath) {
-    // let mError = [];
-    // let total_import = 0;
-    // let success = 0;
-    // let failed = 0;
-
     const fileBuffer = await fs.readFile(filePath);
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
@@ -192,6 +188,7 @@ export default class KategoriGigiService {
       }
     });
     kategoriGigiList = kategoriGigiList.filter(c => c !== undefined);
+    isThereDuplicate(kategoriGigiList.map(k => k.code.toLowerCase(), "code"));
     ZodValidator.validate(KategoriGigiValidation.IMPORT, kategoriGigiList);
     await KategoriGigiRepository.saveAll(kategoriGigiList);
     return generateSuccessResponse("Berhasil import kategori gigi");

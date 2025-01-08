@@ -30,6 +30,7 @@ import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { error } from "console";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { isThereDuplicate } from "../helpers/helper.js";
 export default class PegawaiService {
   static async createPegawai(data) {
     const tanggal_lahir = parseDateString(data.tanggal_lahir);
@@ -185,7 +186,8 @@ export default class PegawaiService {
         gender: pegawai[7],
         status: true
       };
-    });
+    }).filter(d => d !== undefined);
+    isThereDuplicate(pegawaiList.map(p => p.nik), "nik");
     ZodValidator.validate(PegawaiValidation.IMPORT, pegawaiList);
     await PegawaiRepository.saveAll(pegawaiList);
     return generateSuccessResponse("Berhasil import pegawai");

@@ -28,6 +28,7 @@ import Result from "../response/result.js";
 import { mapPermission } from "../helpers/permission-list.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
 import { HttpException, HttpStatus } from "../errors/http-exception.js"
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class RoleService {
   static async createRole(data) {
@@ -155,6 +156,7 @@ export default class RoleService {
         };
     });
     roleList = roleList.filter((role) => role != undefined);
+    isThereDuplicate(roleList.map(r => r.code.toLowerCase()), "code");
     const roleAlredyExist = await RoleRepository.finndAllRoleIn(faskesUuid, roleNameList);
     if(roleAlredyExist.length !== 0){
       throw new HttpException(

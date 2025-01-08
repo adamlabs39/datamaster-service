@@ -28,6 +28,7 @@ import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class KategoriRuanganService {
   static async createKategoriRuangan(data) {
@@ -134,7 +135,7 @@ export default class KategoriRuanganService {
     let data = xlsx.parse(fileBuffer);
     data[0].data.shift();
     data = data[0].data.filter(d => d.length !==0);
-    const kategoriRuangans = data.map(r => {
+    const kategoriRuanganList = data.map(r => {
       return {
         faskes_uuid: faskesUuid,
         code: r[1],
@@ -142,8 +143,9 @@ export default class KategoriRuanganService {
         status: true
       }
     });
-    ZodValidator.validate(KategoriRuanganValidation.IMPORT, kategoriRuangans);
-    await KategoriRuanganRepository.saveAll(kategoriRuangans);
+    isThereDuplicate(kategoriRuanganList.map(kl => kl.code.toLowerCase()), "code");
+    ZodValidator.validate(KategoriRuanganValidation.IMPORT, kategoriRuanganList);
+    await KategoriRuanganRepository.saveAll(kategoriRuanganList);
     return generateSuccessResponse("Berhasil import kategori ruangan");
   }
 

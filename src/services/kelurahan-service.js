@@ -23,6 +23,7 @@ import { z } from "zod";
 import Result from "../response/result.js";
 import Utils from "../helpers/utils.js";
 import { log } from "console";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class KelurahanService {
   static async createKelurahan(data) {
@@ -100,15 +101,16 @@ export default class KelurahanService {
     const fileBuffer = await fs.readFile(filePath);
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift()
-    const kelurahanBulk = data[0].data.map(kelurahan => {
+    const kelurahanList = data[0].data.map(kelurahan => {
       return {
         code: kelurahan[0],
         kecamatan_code: kelurahan[1],
         name: kelurahan[2]
       }
     })
-    ZodValidator.validate(KelurahanValidation.CREATE, kelurahanBulk);
-    await KelurahanRepository.createBulk(kelurahanBulk)
+    isThereDuplicate(kelurahanList.map(kl => kl.code.toLowerCase()), "code");
+    ZodValidator.validate(KelurahanValidation.CREATE, kelurahanList);
+    await KelurahanRepository.createBulk(kelurahanList)
     return {
       message: "Berhasil import kelurahan",
     }

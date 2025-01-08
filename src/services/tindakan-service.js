@@ -25,7 +25,7 @@ import Utils from "../helpers/utils.js";
 import SnomedService from "./snomed-service.js";
 import ICD9Service from "./icd9-service.js";
 import Result from "../response/result.js";
-import { parseExcel } from "../helpers/helper.js";
+import { isThereDuplicate, parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import SnomedRepository from "../repositories/snomed-repository.js";
 import ICD9Repository from "../repositories/icd9-repository.js";
@@ -164,6 +164,7 @@ export default class TindakanService {
         delete tindakanList[index].icd9;
       }
     });
+    isThereDuplicate(tindakanList.map(t => t.code.toLowerCase()), "code");
     ZodValidator.validate(TindakanValidation.IMPORT, tindakanList);
     await TindakanRepository.saveAll(tindakanList);
     return generateSuccessResponse("Tindakan berhasil diimport");
