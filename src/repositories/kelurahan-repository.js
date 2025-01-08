@@ -25,6 +25,26 @@ export default class KelurahanRepository {
     })
   }
 
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   */
+  static async findAllByNameIn(nameList){
+    const kelurahanList = await Kelurahan.findAll({
+      where: {
+        name: {
+          [Op.or]: nameList.map(nl => {
+            return {
+              [Op.iLike]: `%${nl}%`
+            }
+          })
+        }
+      }
+    });
+    if(kelurahanList.length < 0) return [];
+    else return kelurahanList.map(k => k.toJSON());
+  }
+
 
 
   static async addKelurahan(data) {

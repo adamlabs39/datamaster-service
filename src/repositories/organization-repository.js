@@ -5,38 +5,36 @@ import Kelurahan from "../models/kelurahan-model.js";
 import Kecamatan from "../models/kecamatan-model.js";
 import Kabupaten from "../models/kabupaten-model.js";
 import Province from "../models/province-model.js";
-
+import { AddressModel } from "@adameds/model-sdk/setting";
 export default class OrganizationRepository {
-
   /**
-   * 
-   * @param {Array<{Organization}>} organizationList 
+   *
+   * @param {Array<{Organization}>} organizationList
    * @param { Transaction } tr
    */
-  static async saveAll(organizationList, tr){
+  static async saveAll(organizationList, tr) {
     await Organization.bulkCreate(organizationList, { transaction: tr });
   }
 
-
   /**
-   * 
-   * @param { Array<string> } nameList 
+   *
+   * @param { Array<string> } nameList
    * @returns { Promise<Array<{}>>}
    */
-  static async findAllByNameIn(nameList){
+  static async findAllByNameIn(nameList) {
     const organizationList = await Organization.findAll({
       where: {
         name: {
-          [Op.or]: nameList.map(nl => {
+          [Op.or]: nameList.map((nl) => {
             return {
-              [Op.iLike]: `%${nl}%`
-            }
-          })
-        }
-      }
-    })
-    if(!organizationList.length > 0) return [];
-    else return organizationList.map(o => o.toJSON());
+              [Op.iLike]: `%${nl}%`,
+            };
+          }),
+        },
+      },
+    });
+    if (!organizationList.length > 0) return [];
+    else return organizationList.map((o) => o.toJSON());
   }
 
   static async addOrganization(data) {
@@ -58,6 +56,16 @@ export default class OrganizationRepository {
   }
 
   static async getAllOrganization(name = null, page = 1, limit = 10) {
+    Organization.hasOne(AddressModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      sourceKey: "address_uuid"
+    });
+    AddressModel.belongsTo(Organization, {
+      foreignKey: "address_uuid",
+      targetKey: "uuid",
+      constraints: false,
+    });
     const whereClause = {
       deletedAt: null,
     };
@@ -68,20 +76,31 @@ export default class OrganizationRepository {
       };
     }
     const offset = (page - 1) * limit;
-    const { count, rows } = await Organization.findAndCountAll({
+    let { count, rows } = await Organization.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
+      include: [
+        {
+          model: AddressModel,
+          required: true,
+          attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country"]
+        },
+      ],
       order: [["createdAt", "DESC"]],
     });
 
     return {
-      totalItems: count,
-      organizationList: rows,
-      currentPage: page,
+      organizationList: rows.map(o => {
+        const org = o.toJSON();
+        delete org.AddressModel;
+        org.address = o.toJSON().AddressModel;
+        return org;
+      }),
       paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
+        total_items: count,
+        current_page: page,
+        total_pages: Math.ceil(count / limit),
         limit: limit,
       },
     };

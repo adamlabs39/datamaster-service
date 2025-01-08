@@ -40,6 +40,7 @@ import { AddressRepository } from "../repositories/address-repository.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js"
 import db from "../configurations/database.js";
+import KelurahanRepository from "../repositories/kelurahan-repository.js";
 export default class OrganizationService {
   static async createOrganization(data) {
     const validationResult = ZodValidator.validate(
@@ -111,17 +112,20 @@ export default class OrganizationService {
     const kecamatanNameList = [];
     const partOfNameList = [];
     const addressList = [];
+    const vilageNameList = [];
     organizationList.forEach(o => {
       if(!provinceNameList.includes(o.province)) provinceNameList.push(o.province);
       if(!kabupatenNameList.includes(o.kabupaten)) kabupatenNameList.push(o.kabupaten);
       if(!kecamatanNameList.includes(o.kecamatan)) kecamatanNameList.push(o.kecamatan);
-      if(!partOfNameList.includes(o.kecamatan)) partOfNameList.push(o.part_of);
+      if(!partOfNameList.includes(o.part_of_name)) partOfNameList.push(o.part_of_name);
+      if(!vilageNameList.includes(o.keluarahan)) vilageNameList.push(o.keluarahan);
       return;
     })
-    const [ kabupatenList, kecamatanList, provinceList ] = await Promise.all([
+    const [ kabupatenList, kecamatanList, provinceList, keluarahanList ] = await Promise.all([
       KabupatenService.findAllByNameIn(kabupatenNameList),
       KecamatanService.findAllByNameIn(kecamatanNameList),
       ProvinceService.findAllByNameIn(provinceNameList),
+      KelurahanRepository.findAllByNameIn(vilageNameList)
     ]);
 
     const pNameList = provinceList.map(p => p.name.toLowerCase());
@@ -165,22 +169,28 @@ export default class OrganizationService {
         if(k.name.toLowerCase().includes(o.kecamatan.toLowerCase()) && k.kabupaten_code == kabupaten.code) return k;
         else return;
       });
+      const kelurahan = keluarahanList.find(k => {
+        if(k.kecamatan_code == kecamatan.code && k.name.toLowerCase().includes(o.keluarahan.toLowerCase())){
+          return k;
+        }
+        else return;
+      });
       organizationList[index].address_uuid = addressUuid;
       addressList.push({
         uuid: addressUuid,
         faskesUuid: faskesUuid,
         fullAddress: o.alamat,
         prov: province.code,
-        distric: kecamatan.code,
+        district: kecamatan.code,
         city: kabupaten.code,
-        vilage: o.kelurahan,
-        postalCode: o.postal_code,
+        village: kelurahan.code,
+        postalCode: o.kode_pos,
         country: "Indonesia"
       });
       delete organizationList[index].province;
       delete organizationList[index].kabupaten;
       delete organizationList[index].kecamatan;
-    })
+    });
     await db.transaction(async tr => {
       await Promise.all([
         OrganizationRepository.saveAll(organizationList, tr),
@@ -237,67 +247,8 @@ export default class OrganizationService {
 
   
   static async getAllOrganization(name, page, pageSize) {
-    const result = await OrganizationRepository.getAllOrganization(
-      name,
-      page,
-      pageSize
-    );
-
-    const organizationList = Utils.convertSequelizeResultToSnakeCase(
-      result.organizationList
-    );
-
-    const addressCodes = organizationList.map((org) => org.address_code);
-    const uniqueAddressCodes = [...new Set(addressCodes)];
-
-    
-    const addressDetails = await Promise.all(
-      uniqueAddressCodes.map(async (code) => {
-        const provinsiCode = code.slice(0, 2);
-        const kabupatenCode = code.slice(0, 4);
-        const kecamatanCode = code.slice(0, 6);
-        const kelurahanCode = code;
-
-        const [provinsi, kabupaten, kecamatan, kelurahan] = await Promise.all([
-          ProvinceService.getProvinceByCode(provinsiCode),
-          KabupatenService.getKabupatenByCode(kabupatenCode),
-          KecamatanService.getKecamatanByCode(kecamatanCode),
-          KelurahanService.getKelurahanByCode(kelurahanCode),
-        ]);
-
-        log(provinsi)
-        return {
-          code,
-          detail_alamat: {
-            provinsi: { code: provinsiCode, nama: provinsi.name },
-            kabupaten: { code: kabupatenCode, nama: kabupaten.name },
-            kecamatan: { code: kecamatanCode, nama: kecamatan.name },
-            kelurahan: { code: kelurahanCode, nama: kelurahan.name },
-          },
-        };
-      })
-    );
-
-    const addressMap = new Map(
-      addressDetails.map((detail) => [detail.code, detail.detail_alamat])
-    );
-
-    const data = organizationList.map((organization) => ({
-      ...organization,
-      detail_alamat: addressMap.get(organization.address_code),
-    }));
-
-    const paginationInfo = {
-      page: result.paginationInfo.totalPages,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    };
-
-    return Result.responseWithPaginate(
-      messageSuccessShow,
-      paginationInfo,
-      data
-    );
+    const result = await OrganizationRepository.getAllOrganization(name, page, pageSize);
+    return generateSuccessResponse("Berhasil menampilkan semua data organization", result.organizationList, result.paginationInfo);
   }
 
   static async getAllOrganizationAktif() {

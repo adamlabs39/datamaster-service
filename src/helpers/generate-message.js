@@ -1,6 +1,13 @@
-export function generateSuccessResponse(message, payload){
+/**
+ * 
+ * @param {string} message 
+ * @param {Object | Array} payload 
+ * @param {Object} properties for pagination info
+ * @returns 
+ */
+export function generateSuccessResponse(message, payload, properties){
     return {
-        message, payload
+        message, payload, properties
     }
 }
 
