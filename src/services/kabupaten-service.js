@@ -23,6 +23,7 @@ import Result from "../response/result.js";
 import { z } from "zod";
 import Utils from "../helpers/utils.js";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class KabupatenService {
 
@@ -110,15 +111,16 @@ export default class KabupatenService {
     const fileBuffer = await fs.readFile(filePath);
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
-    const kabupatens = data[0].data.map(kab => {
+    const kabupatenList = data[0].data.map(kab => {
       return {
         code: kab[0].toString(),
         provinsi_code: kab[1].toString(),
         name: kab[2]
       }
     });
-    ZodValidator.validate(KabupatenValidation.IMPORT, kabupatens);
-    await KabupatenRepository.saveAll(kabupatens);
+    isThereDuplicate(kabupatenList.map(k => k.code.toLowerCase(), "code"));
+    ZodValidator.validate(KabupatenValidation.IMPORT, kabupatenList);
+    await KabupatenRepository.saveAll(kabupatenList);
     return generateSuccessResponse("Berhasil import data kabupaten");
   }
 

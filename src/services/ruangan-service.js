@@ -30,6 +30,7 @@ import KategoriRuanganService from "./kategori_ruangan-service.js";
 import { log } from "console";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class RuanganService {
 
@@ -180,7 +181,7 @@ export default class RuanganService {
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
     let categoryNames = new Array();
-    const ruangan = data[0].data.map(r => {
+    const ruanganList = data[0].data.map(r => {
       categoryNames.push(r[3]);
       console.log(r);
       return {
@@ -193,7 +194,8 @@ export default class RuanganService {
         status: true
       }
     });
-    ZodValidator.validate(RuanganValidation.IMPORT, ruangan);
+    isThereDuplicate(ruanganList.map(r => r.code.toLowerCase()), "code");
+    ZodValidator.validate(RuanganValidation.IMPORT, ruanganList);
     categoryNames = categoryNames.filter(c => (c !== undefined));
     const categoryRooms = await RuanganRepository.findCategoryRoomByNameIn(faskesUuid, categoryNames);
     const categories = categoryRooms.map(c => c.name);

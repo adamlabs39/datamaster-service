@@ -34,7 +34,7 @@ import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { error, log } from "console";
 import { or } from "sequelize";
-import { parseExcel } from "../helpers/helper.js"
+import { isThereDuplicate, parseExcel } from "../helpers/helper.js"
 import { uuidv7 } from "uuidv7";
 import { AddressRepository } from "../repositories/address-repository.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
@@ -104,6 +104,7 @@ export default class OrganizationService {
         status: true
       })      
     });
+    isThereDuplicate(organizationList.map(o => o.code.toLowerCase()), "code");
     ZodValidator.validate(OrganizationValidation.IMPORT, organizationList);
     const provinceNameList = [];
     const kabupatenNameList = [];

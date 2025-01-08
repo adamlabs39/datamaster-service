@@ -1,8 +1,18 @@
-import { Sequelize } from "sequelize";
+import { Sequelize, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import ActionMenu from "../models/action_menu-model.js";
 
 export default class ActionMenuRepository {
+
+  /**
+   * 
+   * @param {Array<ActionMenu>} actionMenuList 
+   * @param { Transaction } transaction 
+   */
+  static async saveAll(actionMenuList, transaction){
+    await ActionMenu.bulkCreate(actionMenuList, { transaction });
+  }
+  
   static async addActionMenu(data) {
     const result = await db.transaction(async (tr) => {
       const dataActionMenu = await ActionMenu.create(data, { transaction: tr });

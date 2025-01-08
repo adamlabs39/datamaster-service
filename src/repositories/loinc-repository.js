@@ -1,8 +1,19 @@
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import Loinc from "../models/loinc-model.js";
 
 export default class LoincRepository {
+
+  /**
+   * 
+   * @param {Array<{Loinc}>} loincList 
+   * @param {Transaction} transaction 
+   */
+  static async saveAll(loincList, transaction){
+    await Loinc.bulkCreate(loincList, { transaction });
+  }
+
+
   static async addLoinc(data) {
     const result = await db.transaction(async (tr) => {
       return await Loinc.create(data, { transaction: tr });

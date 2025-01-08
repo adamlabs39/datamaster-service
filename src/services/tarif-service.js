@@ -32,7 +32,7 @@ import KategoriRuanganService from "./kategori_ruangan-service.js";
 import Result from "../response/result.js";
 import TindakanService from "./tindakan-service.js";
 import NameTarifKomponenService from "./name_tarif_komponen-service.js";
-import { parseExcel } from "../helpers/helper.js";
+import { isThereDuplicate, parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import TarifKomponenTindakanPoliRepository from "../repositories/tarif_komponen_tindakan_poli-repository.js";
 import TindakanRepository from "../repositories/tindakan-repository.js";
@@ -62,7 +62,7 @@ export default class TarifService {
       let tarifTindakanPoliUuid = uuidv7();
       let tarifPenjaminUuid = uuidv7();
       let tarifPelayananUuid = uuidv7();
-      if (!isTarifAlredyExist.includes(row.values[3])) {
+      if (!isTarifAlredyExist.includes(row.values[1])) {
         tarifuuid = uuidv7();
         tarif.push({
           uuid: tarifuuid,
@@ -77,7 +77,7 @@ export default class TarifService {
           list_tarif_lab: row.values[15],
           status: true,
         });
-        isTarifAlredyExist.push(row.values[3]);
+        isTarifAlredyExist.push(row.values[1]);
       }
       if(!isTindakanAlredyExist.includes(row.values[8])){
         tarifKomponenTindakanPoliList.push({
@@ -193,6 +193,7 @@ export default class TarifService {
         throw new HttpException(generateErrorResponse("Gagal", "invalid", "Penjamin tidak ditemukan"), HttpStatus.BAD_REQUEST);
       }
     });
+    isThereDuplicate(tarif.map(t => t.code.toLowerCase()), "code");
     ZodValidator.validate(TarifValidation.IMPORT, tarif);
     ZodValidator.validate(TarifPenjaminValidation.IMPORT, tarifPenjaminList);
     ZodValidator.validate(TarifPelayananValidation.IMPORT, tarifPelayananList);

@@ -28,6 +28,7 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class ICD9Service {
   static async createICD9(data) {
@@ -115,6 +116,7 @@ export default class ICD9Service {
         status: true
       }
     });
+    isThereDuplicate(icd9s.map(ic => ic.code.toLowerCase()), "code");
     ZodValidator.validate(ICD9Validation.IMPORT, icd9s);
     await ICD9Repository.saveAll(icd9s);
     return generateSuccessResponse("Berhasil import Icd9");

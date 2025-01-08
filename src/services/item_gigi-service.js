@@ -29,6 +29,7 @@ import KategoriGigiService from "./kategori_gigi-service.js";
 import Result from "../response/result.js";
 import excelJs from "exceljs";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class ItemGigiService {
   static async createItemGigi(data) {
@@ -209,8 +210,8 @@ export default class ItemGigiService {
       const buffer = Buffer.from(workbook.getImage(imageId).buffer, "utf-8");
       itemGigi[index].image = buffer.toString("base64");
     }
+    isThereDuplicate(itemGigi.map(it => it.code.toLowerCase()), "code");
     ZodValidator.validate(ItemGigiValidation.IMPORT, itemGigi);
-    console.log(itemGigi);
     await ItemGigiRepository.saveAll(itemGigi);
     return generateSuccessResponse("Berhasil import item gigi");
   }

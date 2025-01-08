@@ -30,6 +30,7 @@ import Result from "../response/result.js";
 import { log } from "console";
 
 import {generateSuccessResponse} from "../helpers/generate-message.js"
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class GigiService {
   static async createGigi(data) {
@@ -155,8 +156,8 @@ export default class GigiService {
         }
       }
     }).filter(gi => gi !== undefined);
+    isThereDuplicate(gigi.map(g => g.code.toLowerCase()), "code");
     ZodValidator.validate(GigiValidation.IMPORT, gigi);
-    console.log("BERHASIL")
     await GigiRepository.saveAll(gigi);
     return generateSuccessResponse("Berhasil import gigi");
   }

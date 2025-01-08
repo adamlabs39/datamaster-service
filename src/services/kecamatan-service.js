@@ -24,6 +24,7 @@ import Result from "../response/result.js";
 import Utils from "../helpers/utils.js";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
 import { log } from "console";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class KecamatanService {
 
@@ -110,14 +111,15 @@ export default class KecamatanService {
     const fileBuffer = await fs.readFile(filePath);
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
-    const kecamatans = data[0].data.map(k => {
+    const kecamatanList = data[0].data.map(k => {
       return {
         code: k[0].toString(),
         kabupaten_code: k[1].toString(),
         name: k[2]
       }
     });
-    ZodValidator.validate(KecamatanValidation.IMPORT, kecamatans);
+    isThereDuplicate(kecamatanList.map(k => k.code.toLowerCase()), "code");
+    ZodValidator.validate(KecamatanValidation.IMPORT, kecamatanList);
     await KecamatanRepository.saveAll(kecamatans);
     return generateSuccessResponse("Berhasil import data kecamatan");
   }

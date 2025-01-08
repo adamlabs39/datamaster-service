@@ -26,6 +26,10 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import LoincValidation from "../validations/loinc-validation.js";
 import LoincRepository from "../repositories/loinc-repository.js";
+import { isThereDuplicate, parseExcel } from "../helpers/helper.js";
+import { uuidv7 } from "uuidv7";
+import db from "../configurations/database.js";
+import { generateSuccessResponse } from "../helpers/generate-message.js";
 
 export default class LoincService {
   static async createLoinc(data) {
@@ -101,65 +105,23 @@ export default class LoincService {
   }
 
   static async importLoinc(filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
-    const fileBuffer = await fs.readFile(filePath);
-
-    const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-
-      try {
-        const validationResult = ZodValidator.validate(LoincValidation.CREATE, {
-          code: code,
-          name: name,
-          status: true,
-        });
-
-        await LoincRepository.addLoinc(validationResult);
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          if (e.errors) {
-            e.errors.forEach((err) => {
-              mError.push({
-                row: no,
-                field: err.path,
-                message: err.message,
-              });
-            });
-          } else {
-            mError.push({
-              row: no,
-              message: messageErrorSave,
-            });
-          }
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+    const data = await parseExcel(filePath);
+    const loincList = [];
+    data.eachRow((l, index) => {
+      if(index == 1) return;
+      loincList.push({
+        uuid: uuidv7(),
+        code: l.values[2],
+        name: l.values[3],
+        status: true
+      })
     });
+    isThereDuplicate(loincList.map(l => l.code.toLowerCase()), "code");
+    ZodValidator.validate(LoincValidation.IMPORT, loincList);
+    await db.transaction(async tr => {
+      await LoincRepository.saveAll(loincList, tr);
+    });
+    return generateSuccessResponse("Berhasil import loinc");
   }
 
   static async getAllLoincAktif() {
