@@ -24,10 +24,12 @@ import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
 import VoucherRepository from "../repositories/voucher-repository.js";
 import VoucherValidation from "../validations/voucher-validation.js";
+import { parseDateString } from "../helpers/date-parsing.js"
 import { findDuplicateElement, isThereDuplicate, parseExcel } from '../helpers/helper.js';
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
 import { uuidv7 } from "uuidv7";
+import db from "../configurations/database.js";
 
 export default class VoucherService {
   static async createVoucher(data) {
@@ -110,9 +112,20 @@ export default class VoucherService {
         status: true,
       })
     });
+    ZodValidator.validate(VoucherValidation.IMPORT, vocherList);
     isThereDuplicate(vocherList.map(v => v.code.toLowerCase()), "code");
-    
-   
+    vocherList.forEach((vl, index) => {
+      if(vl.start_date !== undefined && vl.start_date !== null){
+        vocherList[index].start_date = new Date(vl.start_date).getTime();
+      }
+      if(vl.end_date !== undefined && vl.end_date !== null){
+        vocherList[index].end_date = new Date(vl.end_date).getTime();
+      }
+    })
+    await db.transaction(async tr => {
+      await VoucherRepository.saveAll(vocherList, tr);
+    });
+    return generateSuccessResponse("Berhasil import voucher");
   }
 
   static async getAllVoucher(name, page, pageSize) {

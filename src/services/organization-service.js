@@ -235,6 +235,7 @@ export default class OrganizationService {
     return successResponse(messageSuccessEdit);
   }
 
+  
   static async getAllOrganization(name, page, pageSize) {
     const result = await OrganizationRepository.getAllOrganization(
       name,

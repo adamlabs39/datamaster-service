@@ -6,6 +6,9 @@ import {
 } from "./message-validation-error.js";
 
 export default class VoucherValidation {
+
+  static IMPORT = z.array()
+
   static CREATE = z.object({
     code: z
       .string({ required_error: codeRequired })
