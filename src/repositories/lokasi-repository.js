@@ -20,9 +20,10 @@ export default class LokasiRepository {
     return result;
   }
 
-  static async getAllLokasi(name = null, page = 1, limit = 10) {
+  static async getAllLokasi(name = null, page = 1, limit = 10, faskesUuid) {
     const whereClause = {
       deletedAt: null,
+      faskes_uuid: faskesUuid,
     };
 
     if (name) {

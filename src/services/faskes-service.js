@@ -30,6 +30,7 @@ import Result from "../response/result.js";
 import path from "path";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js"
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class FaskesService {
   static async createFaskes(data) {
@@ -138,6 +139,7 @@ export default class FaskesService {
         status: true
       }
     });
+    isThereDuplicate(faskeses.map(f => f.code.toLowerCase()), "code");
     ZodValidator.validate(FaskesValidation.IMPORT, faskeses);
     await FaskesRepository.saveAll(faskeses);
     return generateSuccessResponse("Berhasil import faskes");
