@@ -34,16 +34,16 @@ import { generateErrorResponse, generateSuccessResponse } from "../helpers/gener
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 
 export default class NameTarifKomponenService {
-  static async createNameTarifKomponen(data, author) {
+  static async createNameTarifKomponen(data) {
     ZodValidator.validate(NameTarifKomponenValidation.CREATE, data);
-    const komponenTarif = await NameTarifKomponenRepository.findNameTarifKomponenByCode(data.code, author.faskesUuid);
+    const komponenTarif = await NameTarifKomponenRepository.findNameTarifKomponenByCode(data.code, data.faskes_uuid);
     console.log(komponenTarif)
     if(komponenTarif){
       throw new HttpException(
         generateErrorResponse("Gagal", "confilic", `komponen tarif dengan kode ${komponenTarif.toJSON().code} sudah ada, gunakan code lain`), HttpStatus.BAD_REQUEST
       );
     }
-    const isNameExist = await NameTarifKomponenRepository.findByNameIlike(data.name, author.faskesUuid);
+    const isNameExist = await NameTarifKomponenRepository.findByNameIlike(data.name, data.faskes_uuid);
     if(isNameExist){
       throw new HttpException(
         generateErrorResponse("Gagal", "conflic", `komponen tarif dengan nama ${isNameExist.name} sudah ada, gunakan nama lain`), HttpStatus.BAD_REQUEST
