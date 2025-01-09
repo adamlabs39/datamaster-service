@@ -82,7 +82,7 @@ export default class LokasiController {
       const pageSize = parseInt(req.query.limit) || 10;
       const name = req.query.name;
 
-      const result = await LokasiService.getAllLokasi(name, page, pageSize);
+      const result = await LokasiService.getAllLokasi(name, page, pageSize, req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

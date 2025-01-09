@@ -55,7 +55,7 @@ export default class OrganizationRepository {
     });
   }
 
-  static async getAllOrganization(name = null, page = 1, limit = 10) {
+  static async getAllOrganization(name = null, page = 1, limit = 10, faskesUuid) {
     Organization.hasOne(AddressModel, {
       constraints: false,
       foreignKey: "uuid",
@@ -67,7 +67,16 @@ export default class OrganizationRepository {
       constraints: false,
     });
     const whereClause = {
-      deletedAt: null,
+      [Op.and]: [
+        {
+          faskes_uuid: faskesUuid
+        },
+        {
+          deletedAt: {
+            [Op.is]: null
+          }
+        }
+      ]
     };
 
     if (name) {

@@ -19,11 +19,7 @@ practitionerRouter.get(
   "/practitioner",
   PractitionerController.getAllPractitioner
 );
-practitionerRouter.post(
-  "/practitioner/import",
-  upload.single("file"),
-  PractitionerController.importPractitioner
-);
+
 practitionerRouter.get(
   "/practitioner/export",
   PractitionerController.exportPractitioner

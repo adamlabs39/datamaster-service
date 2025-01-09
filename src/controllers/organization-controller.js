@@ -45,7 +45,7 @@ export default class OrganizationController {
       const organizationList = await OrganizationService.getAllOrganization(
         name,
         page,
-        pageSize
+        pageSize, req.author.faskesUuid
       );
       res.status(200).json(organizationList);
     } catch (error) {

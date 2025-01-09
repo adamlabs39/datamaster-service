@@ -124,8 +124,8 @@ export default class LokasiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllLokasi(name, page, pageSize) {
-    const result = await LokasiRepository.getAllLokasi(name, page, pageSize);
+  static async getAllLokasi(name, page, pageSize, faskesUuid) {
+    const result = await LokasiRepository.getAllLokasi(name, page, pageSize, faskesUuid);
     return successResponse(messageSuccessShow, result.lokasiList, {
       page: result.paginationInfo.totalPages,
       page_size: result.paginationInfo.limit,

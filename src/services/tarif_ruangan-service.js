@@ -20,6 +20,7 @@ import TarifRuanganRepository from "../repositories/tarif_ruangan-repository.js"
 
 export default class TarifRuanganService {
   static async createTarifRuangan(data, transaction) {
+    
     return await TarifRuanganRepository.addTarifRuangan(data, transaction);
   }
 
