@@ -37,7 +37,6 @@ export default class NameTarifKomponenService {
   static async createNameTarifKomponen(data) {
     ZodValidator.validate(NameTarifKomponenValidation.CREATE, data);
     const komponenTarif = await NameTarifKomponenRepository.findNameTarifKomponenByCode(data.code, data.faskes_uuid);
-    console.log(komponenTarif)
     if(komponenTarif){
       throw new HttpException(
         generateErrorResponse("Gagal", "confilic", `komponen tarif dengan kode ${komponenTarif.toJSON().code} sudah ada, gunakan code lain`), HttpStatus.BAD_REQUEST

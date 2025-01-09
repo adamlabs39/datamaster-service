@@ -7,6 +7,7 @@ import {
 
 export default class NameTarifKomponenValidation {
   static CREATE = z.object({
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
     code: z
       .string({ required_error: codeRequired })
       .min(1, codeRequired)

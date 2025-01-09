@@ -14,10 +14,8 @@ export default class NameTarifKomponenController {
   static async createNameTarifKomponen(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: req.faskesUuid };
-      const result = await NameTarifKomponenService.createNameTarifKomponen(
-        body, req.author
-      );
+      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
+      const result = await NameTarifKomponenService.createNameTarifKomponen(body);
       res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
