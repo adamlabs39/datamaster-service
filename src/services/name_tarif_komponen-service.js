@@ -28,27 +28,27 @@ import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-rep
 import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { log } from "console";
-import { parseExcel } from "../helpers/helper.js"
+import { isThereDuplicate, parseExcel } from "../helpers/helper.js"
 import { uuidv7 } from "uuidv7";
-import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
 
 export default class NameTarifKomponenService {
   static async createNameTarifKomponen(data, author) {
-    const validationResult = ZodValidator.validate(
-      NameTarifKomponenValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
+    ZodValidator.validate(NameTarifKomponenValidation.CREATE, data);
+    const komponenTarif = await NameTarifKomponenRepository.findNameTarifKomponenByCode(data.code, author.faskesUuid);
+    console.log(komponenTarif)
+    if(komponenTarif){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "confilic", `komponen tarif dengan kode ${komponenTarif.toJSON().code} sudah ada, gunakan code lain`), HttpStatus.BAD_REQUEST
+      );
     }
-    log(author);
-    const existingCodeNameTarifKomponen =
-      await NameTarifKomponenRepository.findNameTarifKomponenByCode(data, author.faskesUuid);
-    if (existingCodeNameTarifKomponen) {
-      throw new ConflictException();
+    const isNameExist = await NameTarifKomponenRepository.findByNameIlike(data.name, author.faskesUuid);
+    if(isNameExist){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "conflic", `komponen tarif dengan nama ${isNameExist.name} sudah ada, gunakan nama lain`), HttpStatus.BAD_REQUEST
+      )
     }
-
     await NameTarifKomponenRepository.addNameTarifKomponen(data);
     return successResponse(messageSuccessSave);
   }
@@ -93,11 +93,11 @@ export default class NameTarifKomponenService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllNameTarifKomponen(name, page, pageSize) {
+  static async getAllNameTarifKomponen(name, page, pageSize, faskesUuid) {
     const result = await NameTarifKomponenRepository.getAllNameTarifKomponen(
       name,
       parseInt(page) || 1,
-      parseInt(pageSize) || 10
+      parseInt(pageSize) || 10, faskesUuid
     );
     return successResponse(messageSuccessShow, result.nameTarifKomponenList, {
       page: result.paginationInfo.currentPage,

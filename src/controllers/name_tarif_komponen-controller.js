@@ -45,7 +45,7 @@ export default class NameTarifKomponenController {
       const result = await NameTarifKomponenService.getAllNameTarifKomponen(
         name,
         page,
-        pageSize
+        pageSize, req.author.faskesUuid
       );
       res.status(200).json(result);
     } catch (error) {

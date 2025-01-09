@@ -50,7 +50,7 @@ export default class NameTarifKomponenRepository {
     return result;
   }
 
-  static async getAllNameTarifKomponen(name = null, page = 1, limit = 10) {
+  static async getAllNameTarifKomponen(name = null, page = 1, limit = 10, faskesuuid) {
     let whereClause = { deletedAt: null };
     if (name) {
       whereClause.name = {
@@ -60,7 +60,16 @@ export default class NameTarifKomponenRepository {
     const offset = (page - 1) * limit;
     const { count, rows } = await NameTarifKomponen.findAndCountAll({
       where: {
-        deletedAt: null,
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: faskesuuid
+          }
+        ]
       },
       limit: limit,
       offset: offset,
@@ -86,20 +95,58 @@ export default class NameTarifKomponenRepository {
     });
   }
 
-  static async findNameTarifKomponenByCode(request, faskesUuid) {
+  static async findNameTarifKomponenByCode(code, faskesUuid) {
     return await NameTarifKomponen.findOne({
       where: { 
         [Op.and]: [
-          { code: request.code },
-          { 
+          {
+            code: {
+              [Op.iLike]: `%${code}%`
+            }
+          },
+          {
             faskes_uuid: faskesUuid
           },
           {
-            name: request.name
+            deletedAt: {
+              [Op.is]: null
+            }
           }
         ]
       }
     });
+  }
+
+  /**
+   * 
+   * @param {string} name komponen tarif name
+   */
+  static async findByNameIlike(name, faskesUuid){
+    const komponenTarif = await NameTarifKomponen.findOne({
+      where: {
+        [Op.and]: [
+          {
+            name: {
+              [Op.iLike]: `%${name}%`
+            }
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: faskesUuid
+          }
+        ]
+      }
+    })
+    if(komponenTarif){
+      return komponenTarif.toJSON();
+    }
+    else {
+      return null;
+    }
   }
 
   static async getAllNameTarifKomponenAktif() {

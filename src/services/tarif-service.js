@@ -216,7 +216,6 @@ export default class TarifService {
   }
 
   static async createTarifTindakan(data) {
-    console.log("TRIGERRR: TINDAKAN");
     return db.transaction(async (transaction) => {
       if (data.is_mcu == true) {
         ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_TRUE, data);
@@ -282,8 +281,6 @@ export default class TarifService {
   }
 
   static async createTarifRuangan(data) {
-    console.log("TRIGERRR: RUANG");
-
     return db.transaction(async (transaction) => {
       const validationResult = ZodValidator.validate(TarifValidation.CREATE_RUANGAN, data);
       if (validationResult.errors) {

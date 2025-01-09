@@ -52,7 +52,7 @@ export default class TarifValidation {
         .string({ required_error: codeRequired })
         .min(1, codeRequired)
         .max(255),
-      name: z.string().max(255),
+      name: z.string({required_error: "nama tidak boleh kosong"}).min(3, "name tidak boleh kurang dari 3 karakter").max(255),
       mode: z.string().min(1, "Mode required").max(255),
       grand_total: z.number("Grand total required"),
       is_mcu: z.boolean(),
@@ -144,7 +144,7 @@ export default class TarifValidation {
         .string({ required_error: codeRequired })
         .min(1, codeRequired)
         .max(255),
-      name: z.string().max(255),
+      name: z.string({required_error: "name tidak boleh kosong"}).max(255).min(3, "nama harus lebih dari 3 karakter"),
       mode: z.string().min(1, "Mode required").max(255),
       grand_total: z.number("Grand total required"),
       is_mcu: z.boolean(),
