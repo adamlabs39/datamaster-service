@@ -25,7 +25,7 @@ const NameTarifKomponen = db.define(
     code: {
       type: DataTypes.STRING(255),
       allowNull: false,
-      unique: true,
+      unique: false,
       validate: {
         notEmpty: true,
       },
@@ -60,5 +60,4 @@ const NameTarifKomponen = db.define(
     underscored: true,
   }
 );
-
 export default NameTarifKomponen;
