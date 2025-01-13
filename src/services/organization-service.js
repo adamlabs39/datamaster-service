@@ -34,53 +34,56 @@ import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { error, log } from "console";
 import { or } from "sequelize";
-import { isThereDuplicate, parseExcel } from "../helpers/helper.js"
+import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js"
 import { uuidv7 } from "uuidv7";
 import { AddressRepository } from "../repositories/address-repository.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js"
 import db from "../configurations/database.js";
 import KelurahanRepository from "../repositories/kelurahan-repository.js";
+import { PartOfOrganizationRepository } from "../repositories/part-of-organization-repository.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
+import { OrganizationModel } from "@adameds/model-sdk/datamaster";
 export default class OrganizationService {
+
   static async createOrganization(data) {
-    const validationResult = ZodValidator.validate(
-      OrganizationValidation.CREATE,
-      data
-    );
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCode = await OrganizationRepository.findOrganizationByCode(
-      data.code
-    );
-    if (existingCode) {
-      throw new ConflictException();
-    }
-
-    if (data.part_of) {
-      const partOf = await OrganizationRepository.findOrganizationByUuid(
-        data.part_of
-      );
-
-      if (partOf) {
-        data.part_of_name = partOf.name;
+    await isCodeOrnameAlredyExist(data, OrganizationModel, ["id", "uuid", "faskes_uuid", "code", "name", "phone", "email", "url", "address_uuid", "satu_sehat_id", "status", "organization_ihs_number", "createdAt", "updatedAt", "deletedAt"]);
+    let partOfOrganization;
+    if(data?.part_of_name){
+      partOfOrganization = await OrganizationRepository.findByNameEqual(data.part_of_name, data.faskes_uuid);
+      if(partOfOrganization == null) {
+        partOfOrganization = await PartOfOrganizationRepository.findByName(data.part_of_name);
+        if(partOfOrganization == null) {
+          throw new HttpException(
+            generateErrorResponse("Gagal", "invalid", `part_of_name ${data.part_of_name} tidak ada dalam sistem`), HttpStatus.NOT_FOUND
+          )
+        }
       }
     }
 
-    // const existingSatuSehatId =
-    //   await OrganizationRepository.findOrganizationBySatuSehatID(data.code);
-    await OrganizationRepository.addOrganization({
-      ...data,
-      satu_sehat_id: null,
-    });
-    return successResponse(messageSuccessSave);
+    if(partOfOrganization !== undefined){
+      data.part_of = partOfOrganization.uuid;
+      delete data.part_of_name;
+      ZodValidator.validate(OrganizationValidation.CREATE_PART_OF_ORG, data);
+      await sequelizeInstance.transaction(async tr => {
+        await PartOfOrganizationRepository.save(data, tr);
+      });
+      return generateSuccessResponse(`Berhasil menambahkan part of dari organisasi ${partOfOrganization.name}`);
+    }
+    else {
+      ZodValidator.validate(OrganizationValidation.CREATE, data);
+      await sequelizeInstance.transaction(async tr => {
+        await OrganizationRepository.save(data, tr);
+      });
+      return generateSuccessResponse(`Berhasil menambahkan organisasi ${data.name}`);
+    }
   }
 
   static async exportOrganization() {
     const result = await OrganizationRepository.exportOrganization();
     return successResponse(messageSuccessExport, result);
   }
+
 
   static async importOrganization(faskesUuid, filePath) {
     const data = await parseExcel(filePath);
@@ -90,21 +93,23 @@ export default class OrganizationService {
       organizationList.push({
         uuid: uuidv7(),
         faskes_uuid: faskesUuid,
-        code: row.values[2] !== undefined ? row.values[2].toString() : null,
-        name: row.values[3],
-        phone: row.values[4],
-        email: row.values[5],
-        url: row.values[6].text !== undefined? row.values[6].text : row.values[6],
-        province: row.values[7],
-        kabupaten: row.values[8],
-        kecamatan: row.values[9],
-        keluarahan: row.values[10],
-        kode_pos: row.values[11].toString(),
-        alamat: row.values[12],
-        part_of_name: row.values[13],
+        organization_ihs_number: row.values[2].toString(),
+        code: row.values[3] !== undefined ? row.values[3].toString() : null,
+        name: row.values[4],
+        phone: row.values[5],
+        email: row.values[6],
+        url: row.values[7].text !== undefined? row.values[7].text : row.values[7],
+        province: row.values[8],
+        kabupaten: row.values[9],
+        kecamatan: row.values[10],
+        keluarahan: row.values[11],
+        kode_pos: row.values[12].toString(),
+        alamat: row.values[13],
+        part_of_name: row.values[14] == "-" || row.values[14] == undefined ? null : row.values[14],
         status: true
       })      
     });
+    ZodValidator.validate(OrganizationValidation.IMPORT, organizationList);
     isThereDuplicate(organizationList.map(o => o.code.toLowerCase()), "code");
     ZodValidator.validate(OrganizationValidation.IMPORT, organizationList);
     const provinceNameList = [];
@@ -191,10 +196,22 @@ export default class OrganizationService {
       delete organizationList[index].kabupaten;
       delete organizationList[index].kecamatan;
     });
+
+    const partOfOrganizationList = [];
+    organizationList.forEach((o, index) => {
+      if(o.part_of_name){
+        delete organizationList[index];
+      }
+      partOfOrganizationList.push({
+        name: o.name,
+        part_of: o.uuid
+      })
+    });
     await db.transaction(async tr => {
       await Promise.all([
-        OrganizationRepository.saveAll(organizationList, tr),
-        AddressRepository.saveAll(addressList, tr)
+        OrganizationRepository.saveAll(organizationList.filter(o => o !== undefined || o !== null), tr),
+        AddressRepository.saveAll(addressList, tr),
+        PartOfOrganizationRepository.saveAll(partOfOrganizationList, tr)
       ]);
     })
     return generateSuccessResponse("Berhasil import organization");

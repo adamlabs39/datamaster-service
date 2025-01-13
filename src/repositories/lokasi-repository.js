@@ -1,16 +1,54 @@
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import Lokasi from "../models/lokasi-model.js";
+import { LokasiModel } from "@adameds/model-sdk/datamaster";
 
 export default class LokasiRepository {
+  /**
+   *
+   * @param {string} name
+   * @param { string } faskes_uuid
+   * @returns {Promise<LokasiModel>}
+   */
+  static async findByName(name, faskes_uuid) {
+    const location = await LokasiModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            name: name,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+    });
+
+    if(location) return location.toJSON();
+    else return null;
+  }
 
   /**
-   * 
-   * @param {Array<Lokasi>} locationList 
-   * 
+   *
+   * @param {Array<Lokasi>} locationList
+   *
    */
-  static async saveAll(locationList, transaction){
-    await Lokasi.bulkCreate(locationList, {transaction})
+  static async saveAll(locationList, transaction) {
+    await LokasiModel.bulkCreate(locationList, { transaction });
+  }
+
+  /**
+   *
+   * @param {Object} location
+   * @param {Transaction} trsansaction
+   */
+  static async save(location, transaction) {
+    await LokasiModel.create(location, { transaction });
   }
 
   static async addLokasi(data) {
@@ -112,11 +150,7 @@ export default class LokasiRepository {
 
   static async updateLokasi(lokasi, data) {
     const result = await db.transaction(async (tr) => {
-      return await lokasi.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
+      return await lokasi.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
     });
     return result;
   }

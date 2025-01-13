@@ -13,10 +13,7 @@ import path from "path";
 export default class OrganizationController {
   static async createOrganization(req, res, nextFunction) {
     try {
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       const result = await OrganizationService.createOrganization(body);
       res.status(201).json(result);
     } catch (error) {

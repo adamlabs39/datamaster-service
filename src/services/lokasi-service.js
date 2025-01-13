@@ -26,51 +26,57 @@ import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
-import { findDuplicateElement, parseExcel } from "../helpers/helper.js"
+import { findDuplicateElement, isCodeOrnameAlredyExist, parseExcel } from "../helpers/helper.js"
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
 import { HttpException, HttpStatus } from "../errors/http-exception.js"
 import { uuidv7 } from "uuidv7";
 import db from "../configurations/database.js";
+import { LokasiModel, PartOfLokasi } from "@adameds/model-sdk/datamaster";
+import sequelizeInstance from "@adameds/model-sdk/instance";
+import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
 
 export default class LokasiService {
   static async createLokasi(data) {
-    const validationResult = ZodValidator.validate(
-      LokasiValidation.CREATE,
-      data
-    );
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
+    if(data.type?.toLowerCase() == "site"){
+      ZodValidator.validate(LokasiValidation.CREATE_MASTER_LOCATION, data);
+      await isCodeOrnameAlredyExist(data, LokasiModel);
+      await sequelizeInstance.transaction(async tr => {
+        await LokasiRepository.save(data, tr);
+      });
+      return generateSuccessResponse(`Berhasil menambahkan master lokasi ${data.name}`);
     }
 
-    const existingCode = await LokasiRepository.findLokasiByCode(data.code);
-    if (existingCode) {
-      throw new ConflictException();
+    else if(data?.part_of){
+      ZodValidator.validate(LokasiValidation.CREATE_PART_OF_LOCATION, data);
+      const partOfLokasi = await LokasiRepository.findByName(data.part_of, data.faskes_uuid);
+      if(!partOfLokasi) {
+        throw new HttpException(
+          generateErrorResponse("Gagal", "notfound", `lokasi ${data.part_of} tidak ada dalam sistem`), HttpStatus.NOT_FOUND
+        )
+      }
+      data.part_of = partOfLokasi.uuid;
+      await sequelizeInstance.transaction(async tr => {
+        await PartOfLocationRepository.save(data, tr);
+      })
+      return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
     }
-
-    if (data.code_antrian_poli) {
-      const existingCodeAntrianPoli =
-        await LokasiRepository.findLokasiByCodeAntrianPoli(
-          data.code_antrian_poli
-        );
-
-      if (existingCodeAntrianPoli) {
-        throw new ConflictException(
-          messageSuccessSave,
-          "Code Antrian Poli Sudah Ada"
-        );
+    else {
+      await isCodeOrnameAlredyExist(data, LokasiModel);
+      if(data.is_poli == true){
+        ZodValidator.validate(LokasiValidation.CREATE_WITH_IS_POLI_FALSE, data);
+        await sequelizeInstance.transaction(async tr => {
+          await LokasiRepository.save(data, tr);
+        });
+        return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
+      }
+      else {
+        ZodValidator.validate(LokasiValidation.CREATE_WITH_IS_POLI_FALSE, data);
+        await sequelizeInstance.transaction(async tr => {
+          await LokasiRepository.save(data, tr);
+        });
+        return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
       }
     }
-
-    if (data.part_of) {
-      const partOf = await LokasiRepository.findLokasiByUuid(data.part_of);
-
-      if (partOf) {
-        data.part_of_name = partOf.name;
-      }
-    }
-
-    await LokasiRepository.addLokasi({ ...data, satu_sehat_id: null });
-    return successResponse(messageSuccessSave);
   }
 
   static async updateLokasi(uuid, data) {
@@ -183,13 +189,14 @@ export default class LokasiService {
           location_type: l.values[9],
           status_operasional: l.values[10] == undefined || l.values[10] == null ? null : l.values[10],
           class_name: l.values[11] !== undefined ? l.values[11] : null,
-          part_of_name: l.values[12] == null || l.values[12] == undefined ? null : l.values[12],
+          part_of_name: l.values[12] || null,
           status: true,
           is_poli: l.values[13],
           code_antrian_poli: l.values[14] ? l.values[14] :  null
         });
       }
-    })
+    });
+    console.log(locationList);
     const duplicatCodeList = findDuplicateElement(locationList.map(l => l.code.toLowerCase()));
     if(duplicatCodeList.length !== 0) {
       throw new HttpException(

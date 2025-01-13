@@ -80,6 +80,7 @@ const Organization = db.define(
     satu_sehat_id: {
       type: DataTypes.STRING(255),
       allowNull: true,
+      unique: false
     },
     kode_pos: {
       type: DataTypes.STRING(255),

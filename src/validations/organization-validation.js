@@ -12,6 +12,8 @@ import {
 
 export default class OrganizationValidation {
   static CREATE = z.object({
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid(),
+    organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}).max(20, "organization_ihs_number tidak valid"),
     code: z
       .string({ required_error: codeRequired })
       .min(1, codeRequired)
@@ -29,21 +31,21 @@ export default class OrganizationValidation {
       .string({ required_error: phoneRequired })
       .min(1, phoneRequired)
       .max(255),
-    address_code: z
-      .string({ required_error: "Alamat tidak boleh kosong" })
-      .min(1)
-      .max(255),
+    address_uuid: z
+      .string({required_error: "address_uuid tidak boleh kososng"}),
     url: z
       .string({ required_error: "URL tidak boleh kosong" })
       .url(urlInvalid)
       .max(255),
     status: z.boolean({ required_error: statusRequired }),
-    part_of: z.string().min(1).max(255).optional().nullable(),
+    part_of_name: z.string().min(1).max(255).optional().nullable(),
+    satu_sehat_id: z.string({required_error: "satu_sehat_id tidak boleh kosong"}).min(1,"satu_sehat_id tidak valid").max(255, "satu_sehat_id tidak valid")
   });
 
   static IMPORT = z.array(z.object({
     uuid: z.string({required_error: "uuid required"}).uuid({message: "uuid tidak valid"}),
     faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid(),
+    organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}).max(20, "organization_ihs_number tidak valid"),
     code: z
       .string({ required_error: codeRequired })
       .min(1, codeRequired)
@@ -101,4 +103,11 @@ export default class OrganizationValidation {
     status: z.boolean({ required_error: statusRequired }).optional(),
     part_of: z.string().min(1).max(255).optional().nullable(),
   });
+
+  static CREATE_PART_OF_ORG = z.object({
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid(),
+    name: z.string({required_error: "name tidak boleh kosong"}).min(10).max(100),
+    satu_sehat_id: z.string().max(50).nullable().optional(),
+    part_of: z.string({required_error: "part_of tidak boleh kosong"})
+  })
 }

@@ -1,6 +1,7 @@
 import excel from "exceljs";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse } from "./generate-message.js";
+import { Model, Op, Sequelize, where } from "sequelize";
 
 /**
  *
@@ -32,17 +33,73 @@ export function findDuplicateElement(elements) {
   return duplicates;
 }
 
-
 /**
- * 
- * @param {Array<string>} data 
+ *
+ * @param {Array<string>} data
  * @param { string } keyName nama dari data yang tidak boleh duplikat
  */
-export function isThereDuplicate(data, keyName){
+export function isThereDuplicate(data, keyName) {
   const duplicateElement = findDuplicateElement(data);
-  if(duplicateElement.length !== 0) {
-    throw new HttpException(
-      generateErrorResponse("Gagal", "conflic", `${keyName} ${duplicateElement.toString().toUpperCase()} sudah ada, gunakan ${keyName} lain`), HttpStatus.BAD_REQUEST
-    )
+  if (duplicateElement.length !== 0) {
+    throw new HttpException(generateErrorResponse("Gagal", "conflic", `${keyName} ${duplicateElement.toString().toUpperCase()} sudah ada, gunakan ${keyName} lain`), HttpStatus.BAD_REQUEST);
+  }
+}
+
+/**
+ *
+ * @param { Object } object
+ * @param { Model | Sequelize } model
+ * @param { string } name
+ * @param { Array<string>} columns
+ * @returns { Promise<void>}
+ */
+export async function isCodeOrnameAlredyExist(object, model, columns) {
+  let attributes;
+
+  if ("name" in object && "faskes_uuid" in object) {
+    if (columns) {
+      attributes = {
+        attributes: columns,
+      };
+    }
+    const result = await model.findOne({
+      attributes: attributes,
+      where: {
+        [Op.and]: [
+          {
+            name: {
+              [Op.iLike]: `%${object.name}%`,
+            },
+          },
+          {
+            faskes_uuid: object.faskes_uuid,
+          },
+        ],
+      },
+    });
+    if (result) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `nama ${object.name} sudah ada gunakan nama lain`), HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  if ("code" in object && "faskes_uuid" in object) {
+    const result = await model.findOne({
+      attributes: attributes,
+      where: {
+        [Op.and]: [
+          {
+            code: {
+              [Op.iLike]: `%${object.code}%`,
+            },
+          },
+          {
+            faskes_uuid: object.faskes_uuid,
+          },
+        ],
+      },
+    });
+    if (result) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${object.code} sudah ada gunakan code lain`), HttpStatus.BAD_REQUEST);
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { Op, Transaction } from "sequelize";
+import { Op, or, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import Organization from "../models/organization-model.js";
 import Kelurahan from "../models/kelurahan-model.js";
@@ -6,14 +6,48 @@ import Kecamatan from "../models/kecamatan-model.js";
 import Kabupaten from "../models/kabupaten-model.js";
 import Province from "../models/province-model.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
+import { OrganizationModel } from "@adameds/model-sdk/datamaster";
 export default class OrganizationRepository {
+
+  static async save(organization, transaction){
+    await OrganizationModel.create(organization, { transaction });
+  }
+
+  
+  /**
+   * 
+   * @param {string} name 
+   * @param {string} faskes_uuid 
+   */
+  static async findByNameEqual(name, faskes_uuid) {
+    const org = await OrganizationModel.findOne({
+      attributes: ["id", "uuid", "faskes_uuid", "code", "name", "phone", "email", "url", "address_uuid", "satu_sehat_id", "status", "organization_ihs_number", "createdAt", "updatedAt", "deletedAt"],
+      [Op.and]: [
+        {
+          faskes_uuid: faskes_uuid,
+        },
+        {
+          name: name,
+        },
+        {
+          deletedAt: {
+            [Op.is]: null,
+          },
+        },
+      ],
+    });
+
+    if(org) return org.toJSON();
+    else return null;
+  }
+
   /**
    *
    * @param {Array<{Organization}>} organizationList
    * @param { Transaction } tr
    */
   static async saveAll(organizationList, tr) {
-    await Organization.bulkCreate(organizationList, { transaction: tr });
+    await OrganizationModel.bulkCreate(organizationList, { transaction: tr });
   }
 
   /**
@@ -59,7 +93,7 @@ export default class OrganizationRepository {
     Organization.hasOne(AddressModel, {
       constraints: false,
       foreignKey: "uuid",
-      sourceKey: "address_uuid"
+      sourceKey: "address_uuid",
     });
     AddressModel.belongsTo(Organization, {
       foreignKey: "address_uuid",
@@ -69,14 +103,14 @@ export default class OrganizationRepository {
     const whereClause = {
       [Op.and]: [
         {
-          faskes_uuid: faskesUuid
+          faskes_uuid: faskesUuid,
         },
         {
           deletedAt: {
-            [Op.is]: null
-          }
-        }
-      ]
+            [Op.is]: null,
+          },
+        },
+      ],
     };
 
     if (name) {
@@ -93,14 +127,14 @@ export default class OrganizationRepository {
         {
           model: AddressModel,
           required: true,
-          attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country"]
+          attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country"],
         },
       ],
       order: [["createdAt", "DESC"]],
     });
 
     return {
-      organizationList: rows.map(o => {
+      organizationList: rows.map((o) => {
         const org = o.toJSON();
         delete org.AddressModel;
         org.address = o.toJSON().AddressModel;
