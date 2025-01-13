@@ -1,7 +1,14 @@
 import { PartOfLokasi } from "@adameds/model-sdk/datamaster";
+import { Transaction } from "sequelize";
 
 export class PartOfLocationRepository {
-  static async save(partOfLocation, transaction) {
-    await PartOfLokasi.create(partOfLocation, { transaction });
+
+  /**
+   * 
+   * @param {Array<{}>} partOfLocationList 
+   * @param {Transaction} transaction 
+   */
+  static async saveAll(partOfLocationList, transaction) {
+    await PartOfLokasi.bulkCreate(partOfLocationList, { transaction });
   }
 }

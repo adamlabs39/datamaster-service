@@ -214,36 +214,39 @@ export default class LokasiService {
     
     let lokasiList = locationList.filter(l => l.part_of_name === null);
     let partOfLocationList = locationList.filter(l => l.part_of_name !== null);
-
-    // partOfLocationList = partOfLocationList.map(p => {
-
-
-
-    //   const result =  lokasiList.map(l => {
-    //     if(l.name === p.part_of_name) {
-    //       return {
-    //         faskes_uuid: l.faskes_uuid,
-    //         name: p.name,
-    //         code: p.code,
-    //         part_of: l.uuid
-    //       }
-    //     }
-    //     else {
-          
-    //     }
-    //   }).filter(l => l !== undefined);
-    //   return result;
-    // }).filter(p => p !== undefined);
-
-    console.log("part of list :", partOfLocationList);
-    console.log("lokasi list :", lokasiList);
-
-    
-
-    ZodValidator.validate(LokasiValidation.IMPORT, locationList.filter(l => l !== null));
-    // await db.transaction(async tr => {
-    //   await LokasiRepository.saveAll(locationList, tr)
-    // });
+    const partOfPli = partOfLocationList.map(p => {
+      const result =  lokasiList.map(l => {
+        if(l.name === p.part_of_name) {
+          return {
+            uuid: p.uuid,
+            faskes_uuid: l.faskes_uuid,
+            name: p.name,
+            code: p.code,
+            part_of: l.uuid
+          }
+        }
+        else {
+          const result = partOfLocationList.find(pl => p.name === pl.part_of_name);
+          if(result){
+            result.part_of = p.uuid;
+            delete result.part_of_name;
+            return {
+              uuid: p.uuid,
+              faskes_uuid: result.faskes_uuid,
+              name: result.name,
+              code: result.code,
+              part_of: result.uuid
+            };
+          }
+        }
+      }).filter(l => l !== undefined || l !== null)[0];
+      return result;
+    }).filter(p => p !== undefined || p !== null);
+    ZodValidator.validate(LokasiValidation.IMPORT, lokasiList.filter(l => l !== null));
+    await db.transaction(async tr => {
+      await LokasiRepository.saveAll(lokasiList, tr);
+      await PartOfLocationRepository.saveAll(partOfPli.filter(d => d !== null).filter(d => d !== undefined), tr);
+    });
     return generateSuccessResponse("Berhasil import lokasi");
   }
 
