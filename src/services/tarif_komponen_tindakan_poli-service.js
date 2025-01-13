@@ -18,10 +18,7 @@ import TarifKomponenTindakanPoliRepository from "../repositories/tarif_komponen_
 
 export default class TarifKomponenTindakanPoliService {
   static async createTarifKomponenTindakanPoli(data, transaction) {
-    return await TarifKomponenTindakanPoliRepository.addTarifKomponenTindakanPoli(
-      data,
-      transaction
-    );
+    return await TarifKomponenTindakanPoliRepository.addTarifKomponenTindakanPoli(data, transaction);
   }
 
   static async updateTarifKomponenTindakanPoli(uuid, data, transaction) {

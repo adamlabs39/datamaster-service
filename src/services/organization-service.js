@@ -197,19 +197,34 @@ export default class OrganizationService {
       delete organizationList[index].kecamatan;
     });
 
-    const partOfOrganizationList = [];
-    organizationList.forEach((o, index) => {
-      if(o.part_of_name){
-        delete organizationList[index];
+    let partOfOrganizationList = [];
+    const orgList = [];
+    organizationList.forEach((o) => {
+      if(o.part_of_name == null || o.part_of_name == "-"){
+        orgList.push(o);
+      }else {
+        partOfOrganizationList.push({
+          name: o.name,
+          part_of: o.part_of_name,
+          code: o.code
+        })
       }
-      partOfOrganizationList.push({
-        name: o.name,
-        part_of: o.uuid
-      })
     });
+    partOfOrganizationList = partOfOrganizationList.map((p) => {
+      return orgList.map(org => {
+        if(p.part_of === org.name){
+          return {
+            name: p.name,
+            faskes_uuid: org.faskes_uuid,
+            part_of: org.uuid,
+            code: p.code
+          }
+        }
+      }).filter(o => o !== undefined);
+    }).filter(p => p  !== undefined)[0];
     await db.transaction(async tr => {
       await Promise.all([
-        OrganizationRepository.saveAll(organizationList.filter(o => o !== undefined || o !== null), tr),
+        OrganizationRepository.saveAll(orgList, tr),
         AddressRepository.saveAll(addressList, tr),
         PartOfOrganizationRepository.saveAll(partOfOrganizationList, tr)
       ]);

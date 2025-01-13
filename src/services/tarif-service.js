@@ -32,7 +32,7 @@ import KategoriRuanganService from "./kategori_ruangan-service.js";
 import Result from "../response/result.js";
 import TindakanService from "./tindakan-service.js";
 import NameTarifKomponenService from "./name_tarif_komponen-service.js";
-import { isThereDuplicate, parseExcel } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import TarifKomponenTindakanPoliRepository from "../repositories/tarif_komponen_tindakan_poli-repository.js";
 import TindakanRepository from "../repositories/tindakan-repository.js";
@@ -44,6 +44,7 @@ import TarifPenjaminRepository from "../repositories/tarif_penjamin-repository.j
 import TarifPelayananRepository from "../repositories/tarif_pelayanan-repository.js";
 import TarifPenjaminValidation from "../validations/tarif_penjamin-validation.js";
 import TarifPelayananValidation from "../validations/tarif_pelayanan-validation.js";
+import { TarifModel } from "@adameds/model-sdk/datamaster";
 
 export default class TarifService {
   static async importTarif(pathFile, faskestUuid) {
@@ -215,6 +216,8 @@ export default class TarifService {
     return isNaN(number) ? 0 : number;
   }
 
+
+
   static async createTarifTindakan(data) {
     return db.transaction(async (transaction) => {
       if (data.is_mcu == true) {
@@ -222,10 +225,11 @@ export default class TarifService {
       } else {
         ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_FALSE, data);
       }
-      const existingCodeTarif = await TarifRepository.findTarifByCode(data.code, data.faskes_uuid);
-      if (existingCodeTarif) {
-        throw new ConflictException();
-      }
+      await isCodeOrnameAlredyExist(data, TarifModel);
+      // const existingCodeTarif = await TarifRepository.findTarifByCode(data.code, data.faskes_uuid);
+      // if (existingCodeTarif) {
+      //   throw new ConflictException();
+      // }
 
       const tarif = {
         faskes_uuid: data.faskes_uuid,
@@ -255,6 +259,7 @@ export default class TarifService {
       const tindakanPoli = tindakan_poli.flatMap((tPoli) =>
         tPoli.list_komponen_tarif.map((komponen) => ({
           tindakan_uuid: tPoli.tindakan_uuid,
+          presentase: tPoli.is_presentase,
           ...komponen,
           faskes_uuid,
           tarif_uuid,

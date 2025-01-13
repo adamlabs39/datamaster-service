@@ -172,14 +172,14 @@ export default class LokasiService {
 
   static async importLokasi(faskesUuid, filePath) {
     const data = await parseExcel(filePath);
-    const locationList = new Array();
+    let locationList = [];
     data.eachRow((l, index) => {
       if(index == 1) return;
       if(l.values[2] !== undefined){
         locationList.push({
           uuid: uuidv7(),
           faskes_uuid: faskesUuid,
-          org_id: l.values[2].toString(),
+          organization_ihs_number: l.values[2].toString(),
           code: l.values[3],
           name: l.values[4],
           description: l.values[5],
@@ -196,7 +196,6 @@ export default class LokasiService {
         });
       }
     });
-    console.log(locationList);
     const duplicatCodeList = findDuplicateElement(locationList.map(l => l.code.toLowerCase()));
     if(duplicatCodeList.length !== 0) {
       throw new HttpException(
@@ -208,14 +207,48 @@ export default class LokasiService {
     if(duplicateAntrianCode.length !== 0){
       throw new HttpException(
         generateErrorResponse("Gagal", "conflic", `kode antrian ${duplicateAntrianCode.toString().toLocaleUpperCase()} sudah ada, gunakan kdoe lain`), HttpStatus.BAD_REQUEST
-      )  
+      );
     }
-    ZodValidator.validate(LokasiValidation.IMPORT, locationList);
-    await db.transaction(async tr => {
-      await LokasiRepository.saveAll(locationList, tr)
-    });
+    
+    
+    
+    let lokasiList = locationList.filter(l => l.part_of_name === null);
+    let partOfLocationList = locationList.filter(l => l.part_of_name !== null);
+
+    // partOfLocationList = partOfLocationList.map(p => {
+
+
+
+    //   const result =  lokasiList.map(l => {
+    //     if(l.name === p.part_of_name) {
+    //       return {
+    //         faskes_uuid: l.faskes_uuid,
+    //         name: p.name,
+    //         code: p.code,
+    //         part_of: l.uuid
+    //       }
+    //     }
+    //     else {
+          
+    //     }
+    //   }).filter(l => l !== undefined);
+    //   return result;
+    // }).filter(p => p !== undefined);
+
+    console.log("part of list :", partOfLocationList);
+    console.log("lokasi list :", lokasiList);
+
+    
+
+    ZodValidator.validate(LokasiValidation.IMPORT, locationList.filter(l => l !== null));
+    // await db.transaction(async tr => {
+    //   await LokasiRepository.saveAll(locationList, tr)
+    // });
     return generateSuccessResponse("Berhasil import lokasi");
   }
+
+
+
 
   // Export all Lokasi
   static async exportLokasi() {

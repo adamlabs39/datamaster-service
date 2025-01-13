@@ -202,29 +202,29 @@ export default class TarifValidation {
           }).optional()
         ),
     })
-    .refine(values => {
-      let totalWrong = 0;
-      if(values.name){
-        if(values.name.trim().length === 0){
-          totalWrong++;
-          this.#message.push("name tidak boleh kosong");
-          this.#path.push("name");
-        }
-        return;
-      }
-      if(values.is_mcu) {
-        if(values.tarif_lab && values.tarif_lab.length <= 0){
-          totalWrong++;
-          this.#message.push("tarif_lab tidak boleh kosong")
-          this.#path.push("tarif_lab")
-        }
-        return;
-      }
-      return totalWrong >= 0 ? false : true;
-    },{
-      message: this.#message,
-      path: this.#path
-    });
+    // .refine(values => {
+    //   let totalWrong = 0;
+    //   if(values.name){
+    //     if(values.name.trim().length === 0){
+    //       totalWrong++;
+    //       this.#message.push("name tidak boleh kosong");
+    //       this.#path.push("name");
+    //     }
+    //     return;
+    //   }
+    //   if(values.is_mcu) {
+    //     if(values.tarif_lab && values.tarif_lab.length <= 0){
+    //       totalWrong++;
+    //       this.#message.push("tarif_lab tidak boleh kosong")
+    //       this.#path.push("tarif_lab")
+    //     }
+    //     return;
+    //   }
+    //   return totalWrong >= 0 ? false : true;
+    // },{
+    //   message: this.#message,
+    //   path: this.#path
+    // });
 
 
   static CREATE_RUANGAN = z.object({

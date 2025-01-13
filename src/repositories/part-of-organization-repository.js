@@ -1,4 +1,4 @@
-import { PartOfOrganization } from "@adameds/model-sdk/datamaster";
+import { PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
 
 export class PartOfOrganizationRepository {
@@ -8,7 +8,7 @@ export class PartOfOrganizationRepository {
    * @returns { Promise<PartOfOrganization> }
    */
   static async findByName(name) {
-    const partOfOrg = await PartOfOrganization.findOne({
+    const partOfOrg = await PartOfOrganizationModel.findOne({
       where: {
         [Op.and]: [
           {
@@ -32,7 +32,7 @@ export class PartOfOrganizationRepository {
    * @param {Transaction} transaction 
    */
   static async save(partOfOrganization, transaction){
-    await PartOfOrganization.create(partOfOrganization, { transaction });
+    await PartOfOrganizationModel.create(partOfOrganization, { transaction });
   }
   
   
@@ -42,6 +42,6 @@ export class PartOfOrganizationRepository {
      * @param {Transaction} transaction 
      */
   static async saveAll(partOfOrganizationList, transaction){
-    await PartOfOrganization.bulkCreate(partOfOrganizationList, { transaction });
+    await PartOfOrganizationModel.bulkCreate(partOfOrganizationList, { transaction });
   }
 }
