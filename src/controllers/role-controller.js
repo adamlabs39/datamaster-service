@@ -14,7 +14,7 @@ export default class RoleController {
   static async createRole(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = { ...req.body, faskes_uuid: faskes_uuid_dummy };
+      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
       const result = await RoleService.createRole(body);
       res.status(201).json(result);
     } catch (error) {
@@ -36,8 +36,9 @@ export default class RoleController {
       const page = req.query.page;
       const pageSize = req.query.limit;
       const name = req.query.name;
-
-      const result = await RoleService.getAllRole(name, page, pageSize);
+      const faskes_uuid = req.author.faskesUuid;
+      const order_by = req.query.order_by || "DESC";
+      const result = await RoleService.getAllRole(name, page, pageSize, order_by, faskes_uuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

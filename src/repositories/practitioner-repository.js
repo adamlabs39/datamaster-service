@@ -5,6 +5,34 @@ import Pegawai from "../models/pegawai-model.js";
 import { PractitionerModel } from "@adameds/model-sdk/datamaster";
 
 export default class PractitionerRepository {
+  /**
+   * 
+   * @param {string} bpjsCode 
+   * @param {string} faskes_uuid 
+   * @returns {Promise<PractitionerModel>}
+   */
+  static async findByBpjsCode(bpjsCode, faskes_uuid) {
+    const practitioner = await PractitionerModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            code_bpjs: bpjsCode,
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+    });
+    if (practitioner) return practitioner.toJSON();
+    else return null;
+  }
+
   static async addPractitioner(data, transaction) {
     return await PractitionerModel.create(data, { transaction });
   }
@@ -67,11 +95,7 @@ export default class PractitionerRepository {
   }
 
   static async updatePractitioner(practitioner, data, transaction) {
-    return await practitioner.update(
-      data,
-      { updatedAt: Math.floor(Date.now() / 1000) },
-      { transaction }
-    );
+    return await practitioner.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction });
   }
 
   static async getAllPractitionerAktif() {

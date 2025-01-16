@@ -11,9 +11,7 @@ export default class PractitionerController {
         const result = await PractitionerService.createPractitioner(body);
         res.status(201).json(result);
       } else {
-        const result = await PractitionerService.createPractitionerNonDoctor(
-          body
-        );
+        const result = await PractitionerService.createPractitionerNonDoctor(body);
         res.status(201).json(result);
       }
     } catch (error) {

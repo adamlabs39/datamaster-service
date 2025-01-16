@@ -6,6 +6,7 @@ import {
 
 export default class PractitionerValidation {
   static CREATE_DOKTER = z.object({
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
     pegawai_uuid: z
       .string({ required_error: "Pegawai uuid tidak boleh kosong" })
       .min(1, "Pegawai Required")

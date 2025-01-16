@@ -34,60 +34,40 @@ import LokasiService from "./lokasi-service.js";
 import { log } from "console";
 import { parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
+import PractitionerPoliRepository from "../repositories/practitioner_poli-repository.js";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
-    return db.transaction(async (transaction) => {
-      const validationResult = ZodValidator.validate(PractitionerValidation.CREATE_DOKTER, data);
-      if (validationResult.errors) {
-        throw new ValidationException({
-          message: messageErrorSave,
-          errors: validationResult.errors,
-        });
-      }
+    data.uuid = uuidv7();
+    ZodValidator.validate(PractitionerValidation.CREATE_DOKTER, data);
+    const isPractitioenrExist = await PractitionerRepository.findByBpjsCode(data.code_bpjs, data.faskes_uuid);
+    if (isPractitioenrExist) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `practisioner dengan kode bpjs ${data.code_bpjs} sudah terdaftar`), HttpStatus.CONFLIC);
+    }
+    const parctitonerPoliList = data.practitioner_poli
+      .map((p) => {
+        return {
+          lokasi_uuid: p.lokasi_uuid,
+          name: p.name,
+          practitioner_uuid: data.uuid,
+          status: data.status,
+          faskes_uuid: data.faskes_uuid,
+        };
+      })
+      .filter((d) => d !== null || d !== undefined);
 
-      const existingCodePractitioner =
-        await PractitionerRepository.findPractitionerByCodeBpjs(data.code_bpjs);
-
-      if (existingCodePractitioner) {
-        throw new ConflictException();
-      }
-
-      // const satu_sehat_id = await SatuSehatId.getSatuSehatIdByNik(pegawai.nik);
-
-      const { uuid: practitioner_uuid } =
-        await PractitionerRepository.addPractitioner(
-          {
-            ...data,
-            satu_sehat_id: null,
-          },
-          transaction
-        );
-
-      const { status, faskes_uuid, practitioner_poli } = data;
-      const practitionerPoli = practitioner_poli.map((pPoli) => ({
-        ...pPoli,
-        practitioner_uuid,
-        faskes_uuid,
-        status,
-      }));
-
-      await Promise.all([
-        ...practitionerPoli.map((pPoli) =>
-          PractitionerPoliService.createPractitionerPoli(pPoli, transaction)
-        ),
-      ]);
-
-      return successResponse(messageSuccessSave);
+    await sequelizeInstance.transaction(async (tr) => {
+      await Promise.all([PractitionerRepository.addPractitioner(data, tr), PractitionerPoliRepository.saveAll(parctitonerPoliList, tr)]);
     });
+    return generateSuccessResponse(`Berhasil menambahkan practisioner`);
   }
 
   static async createPractitionerNonDoctor(data) {
     return db.transaction(async (transaction) => {
-      const validationResult = ZodValidator.validate(
-        PractitionerValidation.CREATE_NON_DOKTER,
-        data
-      );
+      const validationResult = ZodValidator.validate(PractitionerValidation.CREATE_NON_DOKTER, data);
 
       if (validationResult.errors) {
         throw new ValidationException({
@@ -96,10 +76,7 @@ export default class PractitionerService {
         });
       }
       if (data.code_bpjs) {
-        const existingCodePractitioner =
-          await PractitionerRepository.findPractitionerByCodeBpjs(
-            data.code_bpjs
-          );
+        const existingCodePractitioner = await PractitionerRepository.findPractitionerByCodeBpjs(data.code_bpjs);
 
         if (existingCodePractitioner) {
           throw new ConflictException();
@@ -112,20 +89,14 @@ export default class PractitionerService {
   }
 
   static async updatePractitioner(uuid, data) {
-    log(data)
+    log(data);
     return db.transaction(async (transaction) => {
       const checkUUID = Utils.validateUUID(uuid);
       if (!checkUUID) {
-        throw new BadRequestException(
-          messageErrorEdit,
-          messageErrorUuidNotValid
-        );
+        throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
       }
 
-      const validationResult = ZodValidator.validate(
-        PractitionerValidation.UPDATE_DOKTER,
-        data
-      );
+      const validationResult = ZodValidator.validate(PractitionerValidation.UPDATE_DOKTER, data);
 
       if (validationResult.errors) {
         throw new ValidationException({
@@ -134,18 +105,14 @@ export default class PractitionerService {
         });
       }
 
-      const existingPractitioner =
-        await PractitionerRepository.findPractitionerById(uuid);
+      const existingPractitioner = await PractitionerRepository.findPractitionerById(uuid);
       if (!existingPractitioner) {
         throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
       }
 
       if (data.code_bpjs) {
         if (data.code_bpjs != existingPractitioner.code_bpjs) {
-          const existingCodeBpjsPractitioner =
-            await PractitionerRepository.findPractitionerByCodeBpjs(
-              data.code_bpjs
-            );
+          const existingCodeBpjsPractitioner = await PractitionerRepository.findPractitionerByCodeBpjs(data.code_bpjs);
           if (existingCodeBpjsPractitioner) {
             throw new ConflictException(messageErrorEdit, messageErrorConflict);
           }
@@ -158,31 +125,17 @@ export default class PractitionerService {
         await Promise.all(
           practitioner_poli.map((p) => {
             if (p.is_deleted) {
-              return PractitionerPoliService.deletePractitionerPoli(
-                p.uuid,
-                transaction
-              );
+              return PractitionerPoliService.deletePractitionerPoli(p.uuid, transaction);
             } else if (p.uuid) {
-              return PractitionerPoliService.updatePractitionerPoli(
-                p.uuid,
-                { lokasi_uuid: p.lokasi_uuid },
-                transaction
-              );
+              return PractitionerPoliService.updatePractitionerPoli(p.uuid, { lokasi_uuid: p.lokasi_uuid }, transaction);
             } else {
-              return PractitionerPoliService.createPractitionerPoli(
-                { practitioner_uuid: uuid, ...p, faskes_uuid, status: true },
-                transaction
-              );
+              return PractitionerPoliService.createPractitionerPoli({ practitioner_uuid: uuid, ...p, faskes_uuid, status: true }, transaction);
             }
           })
         );
       }
 
-      await PractitionerRepository.updatePractitioner(
-        existingPractitioner,
-        data,
-        transaction
-      );
+      await PractitionerRepository.updatePractitioner(existingPractitioner, data, transaction);
 
       return successResponse(messageSuccessEdit);
     });
@@ -192,16 +145,10 @@ export default class PractitionerService {
     return db.transaction(async (transaction) => {
       const checkUUID = Utils.validateUUID(uuid);
       if (!checkUUID) {
-        throw new BadRequestException(
-          messageErrorEdit,
-          messageErrorUuidNotValid
-        );
+        throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
       }
 
-      const validationResult = ZodValidator.validate(
-        PractitionerValidation.UPDATE_NON_DOKTER,
-        data
-      );
+      const validationResult = ZodValidator.validate(PractitionerValidation.UPDATE_NON_DOKTER, data);
 
       if (validationResult.errors) {
         throw new ValidationException({
@@ -210,36 +157,24 @@ export default class PractitionerService {
         });
       }
 
-      const existingPractitioner =
-        await PractitionerRepository.findPractitionerById(uuid);
+      const existingPractitioner = await PractitionerRepository.findPractitionerById(uuid);
       if (!existingPractitioner) {
         throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
       }
 
-      await PractitionerRepository.updatePractitioner(
-        existingPractitioner,
-        data,
-        transaction
-      );
+      await PractitionerRepository.updatePractitioner(existingPractitioner, data, transaction);
 
       return successResponse(messageSuccessEdit);
     });
   }
 
   static async getAllPractitioner(name, doctor, non_doctor, page, pageSize) {
-    const resultPractitioner =
-      await PractitionerRepository.getAllPractitioner();
+    const resultPractitioner = await PractitionerRepository.getAllPractitioner();
 
-    const practitionerList =
-      Utils.convertSequelizeResultToSnakeCase(resultPractitioner);
-    const practitionerUuids = practitionerList.map(
-      (practitioner) => practitioner.uuid
-    );
+    const practitionerList = Utils.convertSequelizeResultToSnakeCase(resultPractitioner);
+    const practitionerUuids = practitionerList.map((practitioner) => practitioner.uuid);
 
-    const practitionerPoli =
-      await PractitionerPoliService.getAllPractitionerPoliByPractitionerUuids(
-        practitionerUuids
-      );
+    const practitionerPoli = await PractitionerPoliService.getAllPractitionerPoliByPractitionerUuids(practitionerUuids);
 
     const lokasiUuids = practitionerPoli.map((poli) => poli.lokasi_uuid);
     const lokasi = await LokasiService.getLokasiNameByUuids(lokasiUuids);
@@ -247,15 +182,11 @@ export default class PractitionerService {
     const result = await Promise.all(
       practitionerList.map(async (practitioner) => {
         const relatedPoli = await this.mapPoli(
-          practitionerPoli.filter(
-            (poli) => poli.practitioner_uuid === practitioner.uuid
-          ),
+          practitionerPoli.filter((poli) => poli.practitioner_uuid === practitioner.uuid),
           lokasi
         );
 
-        const relatedPegawai = await PegawaiService.getPegawaiByUuid(
-          practitioner.pegawai_uuid
-        );
+        const relatedPegawai = await PegawaiService.getPegawaiByUuid(practitioner.pegawai_uuid);
 
         return {
           ...practitioner,
@@ -265,35 +196,17 @@ export default class PractitionerService {
       })
     );
 
-    let filteredResult = name
-      ? result.filter((practitioner) =>
-          practitioner.detail_pegawai?.name
-            .toLowerCase()
-            .includes(name.toLowerCase())
-        )
-      : result;
+    let filteredResult = name ? result.filter((practitioner) => practitioner.detail_pegawai?.name.toLowerCase().includes(name.toLowerCase())) : result;
 
     if (doctor == "true" && non_doctor != "true") {
-      filteredResult = filteredResult.filter(
-        (practitioner) => practitioner.is_doctor
-      );
+      filteredResult = filteredResult.filter((practitioner) => practitioner.is_doctor);
     } else if (non_doctor == "true" && doctor != "true") {
-      filteredResult = filteredResult.filter(
-        (practitioner) => !practitioner.is_doctor
-      );
+      filteredResult = filteredResult.filter((practitioner) => !practitioner.is_doctor);
     }
 
-    const { paginatedResult, paginationInfo } = this.paginateResults(
-      filteredResult,
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
+    const { paginatedResult, paginationInfo } = this.paginateResults(filteredResult, parseInt(page) || 1, parseInt(pageSize) || 10);
 
-    return Result.responseWithPaginate(
-      messageSuccessShow,
-      paginationInfo,
-      paginatedResult
-    );
+    return Result.responseWithPaginate(messageSuccessShow, paginationInfo, paginatedResult);
   }
 
   static mapPoli = (poli, lokasi) => {
@@ -332,19 +245,12 @@ export default class PractitionerService {
     if (!checkUUID) {
       throw new BadRequestException(messageErrorShow);
     }
-    const practitioner = await PractitionerRepository.findPractitionerById(
-      uuid
-    );
+    const practitioner = await PractitionerRepository.findPractitionerById(uuid);
     if (!practitioner) {
       throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
     }
-    const detailPegawai = await PegawaiService.getPegawaiByUuid(
-      practitioner.pegawai_uuid
-    );
-    const practitionerPoli =
-      await PractitionerPoliService.getAllPractitionerPoliByPractitionerUuid(
-        uuid
-      );
+    const detailPegawai = await PegawaiService.getPegawaiByUuid(practitioner.pegawai_uuid);
+    const practitionerPoli = await PractitionerPoliService.getAllPractitionerPoliByPractitionerUuid(uuid);
     const lokasiUuids = practitionerPoli.map((poli) => poli.lokasi_uuid);
     const lokasiInfo = await LokasiService.getLokasiNameByUuids(lokasiUuids);
     const practitionerPoliWithLokasi = practitionerPoli.map((poli) => {
@@ -369,8 +275,7 @@ export default class PractitionerService {
       throw new BadRequestException(messageErrorDelete);
     }
 
-    const existingPractitioner =
-      await PractitionerRepository.findPractitionerById(uuid);
+    const existingPractitioner = await PractitionerRepository.findPractitionerById(uuid);
     if (!existingPractitioner) {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }

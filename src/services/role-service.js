@@ -28,27 +28,24 @@ import Result from "../response/result.js";
 import { mapPermission } from "../helpers/permission-list.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
 import { HttpException, HttpStatus } from "../errors/http-exception.js"
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
+import { RoleModel } from "@adameds/model-sdk/datamaster";
 
 export default class RoleService {
+
   static async createRole(data) {
-    if (data.permissions) {
+    await isCodeOrnameAlredyExist(data, RoleModel);
+    ZodValidator.validate(RoleValidation.CREATE, data);
+    await sequelizeInstance.transaction(async tr => {
       data.permissions = JSON.stringify(data.permissions);
-    }
-    const validationResult = ZodValidator.validate(RoleValidation.CREATE, data);
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeRole = await RoleRepository.findRoleByCode(data.code);
-    if (existingCodeRole) {
-      throw new ConflictException();
-    }
-
-    await RoleRepository.addRole(data);
-    return successResponse(messageSuccessSave);
+      await RoleRepository.save(data, tr);
+    })
+    return generateSuccessResponse(`Berhasil menambahkan role ${data.name}`);
   }
+
+
+
 
   static async updateRole(uuid, data) {
     const checkUUID = Utils.validateUUID(uuid);
@@ -82,28 +79,13 @@ export default class RoleService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllRole(name, page, pageSize) {
-    const result = await RoleRepository.getAllRole(
-      name,
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
-
-    // Parsing permissions jika ada di dalam result
-    if (result && result.roleList) {
-      result.roleList = result.roleList.map((role) => {
-        if (role.permissions) {
-          role.permissions = JSON.parse(role.permissions);
-        }
-        return role;
-      });
+  static async getAllRole(name, page, pageSize, order_by, faskes_uuid) {
+    const { data, properties } = await RoleRepository.getAllRole(name, parseInt(page) || 1, parseInt(pageSize) || 10, order_by, faskes_uuid);
+    return {
+      message: "Berhasil menampilkan semua role",
+      payload: data ?? [],
+      properties
     }
-
-    return successResponse(messageSuccessShow, result.roleList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
   }
 
   static async getAllRoleAktif() {

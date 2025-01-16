@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Role from "../models/role-model.js";
+import { RoleModel } from "@adameds/model-sdk/datamaster";
 
 export default class RoleRepository {
 
@@ -13,6 +14,16 @@ export default class RoleRepository {
       await Role.bulkCreate(roleList, {transaction: tr});
     })
   }
+
+
+  /**
+   * 
+   * @param {string} role 
+   */
+  static async save(role, transaction) {
+    await RoleModel.create(role, { transaction });
+  }
+
 
   /**
    * 
@@ -44,36 +55,60 @@ export default class RoleRepository {
     return result;
   }
 
-  static async getAllRole(name = null, page = 1, limit = 10) {
+  static async getAllRole(name = null, page = 1, limit = 10, order_by, faskes_uuid) {
     let whereClause = {
-      deletedAt: null,
+      [Op.and]: [
+        {
+          faskes_uuid: faskes_uuid
+        },
+        {
+          deletedAt: {
+            [Op.is]: null
+          }
+        }
+      ]
     };
 
     if (name) {
-      whereClause.name = {
-        [Op.iLike]: `%${name}%`,
-      };
+      whereClause = {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            name: {
+              [Op.iLike]: `%${name}%`
+            }
+          }
+        ]
+      };   
     }
-
     const offset = (page - 1) * limit;
     const { count, rows } = await Role.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", order_by]],
     });
-
-    return {
-      totalItems: count,
-      roleList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
-  }
+  return {
+    data: rows.map(r => {
+      const role = r.toJSON();
+      role.permissions = JSON.parse(role.permissions)
+      return role;
+    }),
+    properties: {
+      total_item: count,
+      total_page: Math.ceil(count / limit),
+      current_page: page,
+      limit: limit
+    }
+  };
+}
 
   static async getAllRoleAktif() {
     return await Role.findAll({

@@ -1,8 +1,22 @@
-import { Op, Sequelize } from "sequelize";
+import { Op, Sequelize, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import PractitionerPoli from "../models/practitioner_poli-model.js";
+import { PractitionerPoliModel } from "@adameds/model-sdk/datamaster";
 
 export default class PractitionerPoliRepository {
+
+
+  /**
+   * 
+   * @param {Array<PractitionerPoliModel>} practitionerPoliList 
+   * @param {Transaction} transaction 
+   * @returns { Promise<void> } 
+   */
+  static async saveAll(practitionerPoliList, transaction){
+    await PractitionerPoliModel.bulkCreate(practitionerPoliList, { transaction });
+  }
+
+
   static async addPractitionerPoli(data, transaction) {
     return await PractitionerPoli.create(data, { transaction });
   }
