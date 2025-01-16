@@ -53,17 +53,9 @@ export function isThereDuplicate(data, keyName) {
  * @param { Array<string>} columns
  * @returns { Promise<void>}
  */
-export async function isCodeOrnameAlredyExist(object, model, columns) {
-  let attributes;
-
+export async function isCodeOrnameAlredyExist(object, model) {
   if ("name" in object && "faskes_uuid" in object) {
-    if (columns) {
-      attributes = {
-        attributes: columns,
-      };
-    }
     const result = await model.findOne({
-      attributes: attributes,
       where: {
         [Op.and]: [
           {
@@ -84,7 +76,6 @@ export async function isCodeOrnameAlredyExist(object, model, columns) {
 
   if ("code" in object && "faskes_uuid" in object) {
     const result = await model.findOne({
-      attributes: attributes,
       where: {
         [Op.and]: [
           {

@@ -1,14 +1,117 @@
-import { PartOfLokasi } from "@adameds/model-sdk/datamaster";
-import { Transaction } from "sequelize";
+import { PartOfLocationModel } from "@adameds/model-sdk/datamaster";
+import { Op, Transaction } from "sequelize";
 
 export class PartOfLocationRepository {
+  static async findAll(request) {
+    let whereClause;
+    if (request.name !== null) {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+          {
+            name: {
+              [Op.iLike]: `%${request.name}%`
+            }
+          }
+        ],
+      };
+    }
+    else {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+        ],
+      };
+    }
 
+    const { count, rows } = await PartOfLocationModel.findAndCountAll({
+      limit: request.limit,
+      offset: (request.offset - 1) * request.limit,
+      order: [["id", request.order_by]],
+      where: whereClause,
+    });
+
+    const partOfLocationList = rows.map(l => l.toJSON());
+    return {
+      data: partOfLocationList,
+      properties: {
+        total_item: count,
+        total_pages: Math.ceil(count / request.limit),
+        limit: request.limit,
+        current_page: request.offset,
+      }
+    }
+
+  }
   /**
-   * 
-   * @param {Array<{}>} partOfLocationList 
-   * @param {Transaction} transaction 
+   *
+   * @param {Array<{}>} partOfLocationList
+   * @param {Transaction} transaction
    */
   static async saveAll(partOfLocationList, transaction) {
-    await PartOfLokasi.bulkCreate(partOfLocationList, { transaction });
+    await PartOfLocationModel.bulkCreate(partOfLocationList, { transaction });
+  }
+
+  /**
+   *
+   * @param {string} name nama lokasi
+   * @param {string} faskes_uuid faskes uuid
+   * @returns {Promise<PartOfLocationModel>}
+   */
+  static async findByname(name, faskes_uuid) {
+    const partOfLocation = await PartOfLocationModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            name: name,
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
+      },
+    });
+    if (partOfLocation) return partOfLocation.toJSON();
+    else return null;
+  }
+
+  /**
+   *
+   * @param {PartOfLocationModel} PartOfLocationModel
+   * @param {Transaction} transaction
+   */
+  static async save(partofLokasi, transaction) {
+    await PartOfLocationModel.create(partofLokasi, { transaction });
+  }
+
+  static async update(update_request, transaction) {
+    const afectedRow = await PartOfLocationModel.update(update_request, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            uuid: update_request.uuid,
+          },
+          {
+            faskes_uuid: update_request.faskes_uuid,
+          },
+        ],
+      },
+    });
+    return afectedRow[0];
   }
 }

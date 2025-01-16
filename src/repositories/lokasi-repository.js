@@ -1,7 +1,7 @@
-import { Op, Transaction } from "sequelize";
+import { Op, QueryTypes, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import Lokasi from "../models/lokasi-model.js";
-import { LokasiModel } from "@adameds/model-sdk/datamaster";
+import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 
 export default class LokasiRepository {
   /**
@@ -29,7 +29,7 @@ export default class LokasiRepository {
       },
     });
 
-    if(location) return location.toJSON();
+    if (location) return location.toJSON();
     else return null;
   }
 
@@ -58,38 +58,107 @@ export default class LokasiRepository {
     return result;
   }
 
-  static async getAllLokasi(name = null, page = 1, limit = 10, faskesUuid) {
-    const whereClause = {
-      deletedAt: null,
-      faskes_uuid: faskesUuid,
-    };
+  static async findByFaskesUuid(faskes_uuid) {
+    const lokasi = await LokasiModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
+      },
+    });
+    if (lokasi) return lokasi.toJSON();
+    else return null;
+  }
 
-    if (name) {
-      whereClause.name = { [Op.iLike]: `%${name}%` };
-    }
-
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Lokasi.findAndCountAll({
-      where: whereClause,
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
+  static async getAllLokasi(request) {
+    LokasiModel.hasMany(PartOfLocationModel, {
+      foreignKey: "faskes_uuid",
+      constraints: false,
+      sourceKey: "faskes_uuid"
     });
 
+    PartOfLocationModel.belongsTo(LokasiModel, {
+      foreignKey: "faskes_uuid",
+      constraints: false,
+      targetKey: "faskes_uuid"
+    })
+    if(request.name !== null) {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+          {
+            name: {
+              [Op.iLike]: `%${request.name}%`
+            }
+          }
+        ]
+      }
+    }
+    else {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+        ]
+      }
+    }
+
+    const {count, rows} = await LokasiModel.findAndCountAll({
+      where: whereClause,
+      limit: request.limit,
+      offset: request.offset - 1,
+      order: [["id", request.order_by]],
+      include: [
+        {
+          model: PartOfLocationModel,
+          required: true
+        }
+      ]
+    });
     return {
-      totalItems: count,
-      lokasiList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
+      data: rows.map(l => {
+        let resp = [];
+        const lokasi = l.toJSON();
+        delete lokasi.PartOfLokasiModels;
+        resp.push(lokasi);
+        if(l.toJSON().PartOfLokasiModels?.length >= 0){
+          l.toJSON().PartOfLokasiModels.forEach(p => {
+            resp.push(p);
+          });
+        };
+        return resp;
+      })[0],
+      properties: {
+        total_item: count + 1,
+        total_pages: Math.ceil((count + 1) / request.limit),
+        limit: request.limit,
+        current_page: request.offset,
+      }
+    }
   }
 
   static async getAllLokasiByUuids(uuids) {
-    return await Lokasi.findAll({
+    return await LokasiModel.findAll({
       where: {
         deletedAt: null,
         uuid: { [Op.in]: uuids },
@@ -99,7 +168,7 @@ export default class LokasiRepository {
   }
 
   static async getLokasiByName(name) {
-    return await Lokasi.findOne({
+    return await LokasiModel.findOne({
       where: {
         deletedAt: null,
         name: name,
@@ -109,59 +178,147 @@ export default class LokasiRepository {
   }
 
   static async getLokasiNameByUuid(uuid) {
-    return await Lokasi.findOne({ where: { uuid }, attributes: ["name"] });
+    return await LokasiModel.findOne({ where: { uuid }, attributes: ["name"] });
   }
 
   static async findLokasiByCode(code) {
-    return await Lokasi.findOne({ where: { code } });
+    return await LokasiModel.findOne({ where: { code } });
   }
 
   static async findLokasiByCodeAntrianPoli(code_antrian_poli) {
-    return await Lokasi.findOne({ where: { code_antrian_poli } });
+    return await LokasiModel.findOne({ where: { code_antrian_poli } });
   }
 
   static async findLokasiBySatuSehatId(satu_sehat_id) {
-    return await Lokasi.findOne({
+    return await LokasiModel.findOne({
       where: { satu_sehat_id: satu_sehat_id },
     });
   }
 
-  static async findLokasiByOraganizationUuid(org_id) {
-    return await Lokasi.findOne({
-      where: { org_id },
+  static async findLokasiByOraganizatioIhsNumber(organization_ihs_number) {
+    return await LokasiModel.findOne({
+      where: { organization_ihs_number },
     });
   }
 
   static async findLokasiByUuid(uuid) {
-    return await Lokasi.findOne({ where: { uuid } });
+    return await LokasiModel.findOne({ where: { uuid } });
   }
 
   static async findLokasiByName(name) {
-    return await Lokasi.findOne({ where: { name } });
+    return await LokasiModel.findOne({ where: { name } });
   }
 
   static async exportLokasi() {
-    return await Lokasi.findAll({
+    return await LokasiModel.findAll({
       where: {
         deletedAt: null,
       },
     });
   }
 
-  static async updateLokasi(lokasi, data) {
-    const result = await db.transaction(async (tr) => {
-      return await lokasi.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
+  static async update(lokasi, transaction) {
+    const afectedRow = await LokasiModel.update(lokasi, {
+      where: {
+        [Op.and]: [
+          {
+            uuid: lokasi.uuid,
+          },
+          {
+            faskes_uuid: lokasi.faskes_uuid,
+          },
+        ],
+      },
+      transaction: transaction,
     });
-    return result;
+    return afectedRow[0];
   }
 
-  static async getAllLokasiAktif() {
-    return await Lokasi.findAll({
-      where: {
-        deletedAt: null,
-        status: true,
-      },
+  static async getAllLokasiAktif(request) {
+    let whereClause;
+    LokasiModel.hasMany(PartOfLocationModel, {
+      foreignKey: "faskes_uuid",
+      constraints: false,
+      sourceKey: "faskes_uuid"
     });
+
+    PartOfLocationModel.belongsTo(LokasiModel, {
+      foreignKey: "faskes_uuid",
+      constraints: false,
+      targetKey: "faskes_uuid"
+    })
+    if(request.name !== null) {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+          {
+            name: {
+              [Op.iLike]: `%${request.name}%`
+            }
+          },
+          {
+            status: request.isActive
+          }
+        ]
+      }
+    }
+    else {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+          {
+            status: request.isActive
+          }
+        ]
+      }
+    }
+
+    const {count, rows} = await LokasiModel.findAndCountAll({
+      where: whereClause,
+      limit: request.limit,
+      offset: request.offset - 1,
+      order: [["id", request.order_by]],
+      include: [
+        {
+          model: PartOfLocationModel,
+          required: true
+        }
+      ]
+    });
+    return {
+      data: rows.map(l => {
+        let resp = [];
+        const lokasi = l.toJSON();
+        delete lokasi.PartOfLokasiModels;
+        resp.push(lokasi);
+        if(l.toJSON().PartOfLokasiModels?.length >= 0){
+          l.toJSON().PartOfLokasiModels.forEach(p => {
+            resp.push(p);
+          });
+        };
+        return resp;
+      })[0],
+      properties: {
+        total_item: count + 1,
+        total_pages: Math.ceil((count + 1) / request.limit),
+        limit: request.limit,
+        current_page: request.offset,
+      }
+    }
   }
 
   static async deleteLokasi(lokasi) {

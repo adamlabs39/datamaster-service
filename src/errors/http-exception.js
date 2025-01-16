@@ -11,5 +11,6 @@ export class HttpStatus {
     static FOR_BIDEN = 403;
     static UNAUTHORIZED = 401;
     static CONFLIC = 409;
+    static INTERNAL_SERVER_ERROR =500;
     static BAD_REQUEST = 400;
 }

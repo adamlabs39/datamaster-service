@@ -31,7 +31,7 @@ import { generateErrorResponse, generateSuccessResponse } from "../helpers/gener
 import { HttpException, HttpStatus } from "../errors/http-exception.js"
 import { uuidv7 } from "uuidv7";
 import db from "../configurations/database.js";
-import { LokasiModel, PartOfLokasi } from "@adameds/model-sdk/datamaster";
+import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
 
@@ -48,6 +48,7 @@ export default class LokasiService {
 
     else if(data?.part_of){
       ZodValidator.validate(LokasiValidation.CREATE_PART_OF_LOCATION, data);
+      await isCodeOrnameAlredyExist(data, PartOfLocationModel)
       const partOfLokasi = await LokasiRepository.findByName(data.part_of, data.faskes_uuid);
       if(!partOfLokasi) {
         throw new HttpException(
@@ -79,72 +80,57 @@ export default class LokasiService {
     }
   }
 
-  static async updateLokasi(uuid, data) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
-    }
-
-    const validationResult = ZodValidator.validate(
-      LokasiValidation.UPDATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingLokasi = await LokasiRepository.findLokasiByUuid(uuid);
-    if (!existingLokasi) {
-      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-    }
-
-    if (data.code) {
-      if (data.code != existingLokasi.code) {
-        const existingCode = LokasiRepository.findLokasiByCode(data.code);
-        if (existingCode) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
+  static async updateLokasi(update_request) {
+    ZodValidator.validate(LokasiValidation.UPDATE, update_request);
+    let partOfLokasi;
+    if(update_request?.part_of){
+      partOfLokasi = await LokasiRepository.findByName(update_request.name, update_request.faskes_uuid);
+      if(!partOfLokasi) {
+        partOfLokasi = await PartOfLocationRepository.findByname(update_request.name, faskes_uuid);
+        if(!partOfLokasi) {
+          throw new HttpException(
+            generateErrorResponse("Gagal", "notfound", `part of lokasi ${update_request.part_of} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST
+          )
         }
+        update_request.part_of = partOfLokasi.uuid;
+        await sequelizeInstance.transaction(async tr => {
+          const afectedRow = await PartOfLocationRepository.update(update_request, tr);
+          if(afectedRow !== 1) {
+            throw new HttpException(
+              generateErrorResponse("Gagal", "error", `gagal update part of lokasi ${update_request.name}`), HttpStatus.INTERNAL_SERVER_ERROR
+            )
+          }
+          return generateSuccessResponse(`Berhasil update part of lokasi ${update_request.name}`);
+        })
       }
     }
-
-    if (data.code_antrian_poli) {
-      if (data.code_antrian_poli != existingLokasi.code_antrian_poli) {
-        const existingCodeAntrianPoli =
-          LokasiRepository.findLokasiByCodeAntrianPoli(data.code_antrian_poli);
-        if (existingCodeAntrianPoli) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
+    await sequelizeInstance.transaction(async tr => {
+      const afectedRow = await LokasiRepository.update(update_request, tr);
+      if(afectedRow !== 1){
+        throw HttpException(
+          generateErrorResponse("Gagal", "server error", `gagal update lokasi ${update_request.name}`)
+        )
       }
-    }
-
-    if (data.part_of) {
-      const partOf = await LokasiRepository.findLokasiByUuid(data.part_of);
-
-      if (partOf) {
-        data.part_of_name = partOf.name;
-      }
-    }
-
-    await LokasiRepository.updateLokasi(existingLokasi, data);
-    return successResponse(messageSuccessEdit);
-  }
-
-  static async getAllLokasi(name, page, pageSize, faskesUuid) {
-    const result = await LokasiRepository.getAllLokasi(name, page, pageSize, faskesUuid);
-    return successResponse(messageSuccessShow, result.lokasiList, {
-      page: result.paginationInfo.totalPages,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
     });
+    return generateSuccessResponse(`Berhasil update loksi ${update_request.name}`);
   }
 
-  static async getAllLokasiAktif() {
-    try {
-      const result = await LokasiRepository.getAllLokasiAktif();
-      return successResponse(messageSuccessShow, result);
-    } catch (error) {
-      throw new DatabaseException(error.message, error.statusCode);
+  static async getAllLokasi(request) {
+    const { data, properties } = await LokasiRepository.getAllLokasi(request);
+    return {
+      message: "Berhasil menampilkan semua lokasi",
+      payload: data,
+      properties: properties
+    }
+
+  }
+
+  static async getAllLokasiAktif(request) {
+    const { data, properties } = await LokasiRepository.getAllLokasiAktif(request);
+    return {
+      message: "Berhasil menampilkan semua lokasi",
+      payload: data,
+      properties: properties
     }
   }
 
@@ -186,7 +172,7 @@ export default class LokasiService {
           phone: l.values[6],
           email: l.values[7],
           url: l.values[8].hyperlink !== undefined ? l.values[8].hyperlink : null,
-          location_type: l.values[9],
+          type: l.values[9],
           status_operasional: l.values[10] == undefined || l.values[10] == null ? null : l.values[10],
           class_name: l.values[11] !== undefined ? l.values[11] : null,
           part_of_name: l.values[12] || null,
@@ -221,6 +207,7 @@ export default class LokasiService {
             uuid: p.uuid,
             faskes_uuid: l.faskes_uuid,
             name: p.name,
+            type: p.type,
             code: p.code,
             part_of: l.uuid
           }
@@ -234,6 +221,7 @@ export default class LokasiService {
               uuid: p.uuid,
               faskes_uuid: result.faskes_uuid,
               name: result.name,
+              type: result.type,
               code: result.code,
               part_of: result.uuid
             };

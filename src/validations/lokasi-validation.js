@@ -17,7 +17,7 @@ export default class LokasiValidation {
       url: z.string().url("URL tidak valid"),
       status_operasional: z.string().min(1).max(255).optional().nullable(),
       organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}),
-      location_type: z.string().min(1, "Tipe lokasi diperlukan").max(255),
+      type: z.string({required_error: "type tidak boleh kosong"}).min(1, "Tipe lokasi diperlukan").max(255),
       class_code: z.string().min(1, "Kode kelas diperlukan").max(255).optional().nullable(),
       class_name: z.string().min(1, "Nama kelas diperlukan").max(255).optional().nullable(),
       part_of_name: z.string().nullable(),
@@ -63,8 +63,10 @@ export default class LokasiValidation {
 
   static CREATE_PART_OF_LOCATION = z.object({
     name: z.string({required_error: "name tidak boleh kosong"}),
+    code: z.string({required_error: "code tidak boleh kosong"}),
     part_of: z.string({required_error: "part_of tidak boleh kosong"}),
-    satu_sehat_id: z.string().max(100, "satu_sehat_id tidak valid")
+    satu_sehat_id: z.string().max(100, "satu_sehat_id tidak valid"),
+    type: z.string({required_error: "type tidak boleh kosong"})
   })
 
 
@@ -140,6 +142,8 @@ export default class LokasiValidation {
   static UPDATE = z
     .object({
       code: z.string().min(1, "Kode diperlukan").max(255).optional(),
+      uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+      faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
       name: z.string().min(1, "Nama diperlukan").max(255).optional(),
       is_poli: z
         .boolean({
