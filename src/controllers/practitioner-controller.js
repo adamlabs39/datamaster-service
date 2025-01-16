@@ -6,10 +6,7 @@ export default class PractitionerController {
   static async createPractitioner(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       if (body.is_doctor) {
         const result = await PractitionerService.createPractitioner(body);
         res.status(201).json(result);

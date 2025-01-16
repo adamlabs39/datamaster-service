@@ -6,7 +6,7 @@ import Kecamatan from "../models/kecamatan-model.js";
 import Kabupaten from "../models/kabupaten-model.js";
 import Province from "../models/province-model.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
-import { OrganizationModel } from "@adameds/model-sdk/datamaster";
+import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 export default class OrganizationRepository {
 
   static async save(organization, transaction){
@@ -89,8 +89,8 @@ export default class OrganizationRepository {
     });
   }
 
-  static async getAllOrganization(name = null, page = 1, limit = 10, faskesUuid) {
-    Organization.hasOne(AddressModel, {
+  static async getAllOrganization(name = null, page = 1, limit = 10, order_by, faskesUuid) {
+    OrganizationModel.hasOne(AddressModel, {
       constraints: false,
       foreignKey: "uuid",
       sourceKey: "address_uuid",
@@ -100,6 +100,18 @@ export default class OrganizationRepository {
       targetKey: "uuid",
       constraints: false,
     });
+
+    OrganizationModel.hasMany(PartOfOrganizationModel, {
+      foreignKey: "faskes_uuid",
+      constraints: false,
+      sourceKey: "faskes_uuid"
+    })
+
+    PartOfOrganizationModel.belongsTo(Organization, {
+      constraints: false,
+      foreignKey: "faskes_uuid",
+      targetKey: "faskes_uuid"
+    })
     const whereClause = {
       [Op.and]: [
         {
@@ -119,7 +131,7 @@ export default class OrganizationRepository {
       };
     }
     const offset = (page - 1) * limit;
-    let { count, rows } = await Organization.findAndCountAll({
+    let { count, rows } = await OrganizationModel.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
@@ -129,8 +141,13 @@ export default class OrganizationRepository {
           required: true,
           attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country"],
         },
+        {
+          model: PartOfOrganizationModel,
+          required: false,
+          attributes: ["id", "uuid", "name", "type", "code", "satu_sehat_id"]
+        }
       ],
-      order: [["createdAt", "DESC"]],
+      order: [["createdAt", order_by]],
     });
 
     return {
@@ -138,6 +155,8 @@ export default class OrganizationRepository {
         const org = o.toJSON();
         delete org.AddressModel;
         org.address = o.toJSON().AddressModel;
+        org.has_list_org = o.toJSON().PartOfOrganizationModels;
+        delete org.PartOfOrganizationModels;
         return org;
       }),
       paginationInfo: {

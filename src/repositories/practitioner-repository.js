@@ -2,10 +2,11 @@ import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
+import { PractitionerModel } from "@adameds/model-sdk/datamaster";
 
 export default class PractitionerRepository {
   static async addPractitioner(data, transaction) {
-    return await Practitioner.create(data, { transaction });
+    return await PractitionerModel.create(data, { transaction });
   }
 
   static async getAllPractitioner(name = null) {

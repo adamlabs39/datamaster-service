@@ -28,26 +28,13 @@ import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { KategoriRuanganModel } from "@adameds/model-sdk/datamaster";
 
 export default class KategoriRuanganService {
   static async createKategoriRuangan(data) {
-    const validationResult = ZodValidator.validate(
-      KategoriRuanganValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeKR =
-      await KategoriRuanganRepository.findKategoriRuanganByCode(data.code);
-
-    if (existingCodeKR) {
-      ConflictException();
-    }
-
+    ZodValidator.validate(KategoriRuanganValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, KategoriRuanganModel);
     await KategoriRuanganRepository.addKategoriRuangan(data);
     return successResponse(messageSuccessSave);
   }
@@ -106,12 +93,8 @@ export default class KategoriRuanganService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
-  static async getAllKategoriRuangan(name, page, pageSize) {
-    const result = await KategoriRuanganRepository.getAllKategoriRuangan(
-      name,
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
+  static async getAllKategoriRuangan(name, page, pageSize, faskes_uuid) {
+    const result = await KategoriRuanganRepository.getAllKategoriRuangan(name, parseInt(page) || 1, parseInt(pageSize) || 10, faskes_uuid);
     return successResponse(messageSuccessShow, result.kategoriRuanganList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -119,9 +102,13 @@ export default class KategoriRuanganService {
     });
   }
 
-  static async getAllKategoriRuanganAktif() {
-    const result = await KategoriRuanganRepository.getAllKategoriRuanganAktif();
-    return successResponse(messageSuccessShow, result);
+  static async getAllKategoriRuanganAktif(request) {
+    const { data, properties } = await KategoriRuanganRepository.getAllKategoriRuanganAktif(request);
+    return {
+      message: "Berhasil menampilkan kategori ruangan aktif",
+      payload: data ?? [],
+      properties: properties
+    }
   }
 
   static async exportKategoriRuangan() {

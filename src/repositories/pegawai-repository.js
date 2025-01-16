@@ -1,17 +1,17 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Pegawai from "../models/pegawai-model.js";
+import { PegawaiModel } from "@adameds/model-sdk/datamaster";
 
 export default class PegawaiRepository {
-
   /**
-   * 
-   * @param {Array<{}>} pegawaiList 
+   *
+   * @param {Array<{}>} pegawaiList
    */
-  static async saveAll(pegawaiList) { 
+  static async saveAll(pegawaiList) {
     return await db.transaction(async (tr) => {
       return await Pegawai.bulkCreate(pegawaiList, { transaction: tr });
-    }); 
+    });
   }
 
   static async addPegawai(data) {
@@ -27,26 +27,73 @@ export default class PegawaiRepository {
     });
   }
 
-  static async findPegawaiByNIK(nik) {
-    return await Pegawai.findOne({
-      where: { nik: nik },
+  static async findPegawaiByNIK(nik, faskes_uuid) {
+    const pegawai = await PegawaiModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            nik: nik,
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
     });
+    if (pegawai) return pegawai.toJSON();
+    else return null;
   }
 
-  static async getAllPegawaiAktif() {
+  static async getAllPegawaiAktif(faskes_uuid) {
     return await Pegawai.findAll({
       where: {
-        deletedAt: null,
-        status: true,
+        [Op.and]: [
+          {
+            status: true
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: faskes_uuid
+          }
+        ]
       },
     });
   }
 
-  static async getAllPegawai(name = null, type = null, page = 1, limit = 10) {
-    let whereClause = { deletedAt: null };
+  static async getAllPegawai(name = null, type = null, page = 1, limit = 10, order_by, faskes_uuid) {
+    let whereClause = {
+      [Op.and]: [
+        {
+          deletedAt: {
+            [Op.is]: null,
+          },
+        },
+        {
+          faskes_uuid: faskes_uuid,
+        },
+      ],
+    };
     if (name) {
-      whereClause.name = {
-        [Op.iLike]: `%${name}%`,
+      whereClause = {
+        [Op.and]: [
+          {
+            name: {
+              [Op.iLike]: `%${name}%`,
+            },
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ]
       };
     }
 
@@ -55,11 +102,11 @@ export default class PegawaiRepository {
     }
 
     const offset = (page - 1) * limit;
-    const { count, rows } = await Pegawai.findAndCountAll({
+    const { count, rows } = await PegawaiModel.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", order_by]],
     });
 
     return {
@@ -81,31 +128,14 @@ export default class PegawaiRepository {
   static async findPegawaiByUuid(uuid) {
     return await Pegawai.findOne({
       where: { uuid },
-      attributes: [
-        "name",
-        "nik",
-        "tipe",
-        "first_title",
-        "last_title",
-        "tanggal_lahir",
-        "gender",
-      ],
+      attributes: ["name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender"],
     });
   }
 
   static async findPegawaiName(name) {
     return await Pegawai.findOne({
       where: { name },
-      attributes: [
-        "uuid",
-        "name",
-        "nik",
-        "tipe",
-        "first_title",
-        "last_title",
-        "tanggal_lahir",
-        "gender",
-      ],
+      attributes: ["uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender"],
     });
   }
 

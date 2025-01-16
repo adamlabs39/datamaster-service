@@ -13,10 +13,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 export default class KategoriRuanganController {
   static async createKategoriRuangan(req, res, nextFunction) {
     try {
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faksesUuid ?? faskes_uuid_dummy,
-      };
+      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
       const result = await KategoriRuanganService.createKategoriRuangan(body);
       res.status(201).json(result);
     } catch (error) {
@@ -41,12 +38,8 @@ export default class KategoriRuanganController {
       const page = req.query.page;
       const pageSize = req.query.limit;
       const name = req.query.name;
-
-      const result = await KategoriRuanganService.getAllKategoriRuangan(
-        name,
-        page,
-        pageSize
-      );
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await KategoriRuanganService.getAllKategoriRuangan(name, page, pageSize, faskes_uuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -97,7 +90,13 @@ export default class KategoriRuanganController {
 
   static async getAllKategoriRuanganAktif(req, res, nextFunction) {
     try {
-      const result = await KategoriRuanganService.getAllKategoriRuanganAktif();
+      const offset = req.query.offset || 1;
+      const limit = req.query.limit || 10;
+      const order_by = req.query.order_by || "ASC";
+      const search = req.query.search || null;
+      const faskes_uuid = req.author.faskesUuid;
+      const status = req.is_actice || true;
+      const result = await KategoriRuanganService.getAllKategoriRuanganAktif({limit, offset, order_by, search, faskes_uuid, status});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

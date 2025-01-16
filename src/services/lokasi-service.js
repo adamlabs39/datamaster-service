@@ -129,7 +129,7 @@ export default class LokasiService {
     const { data, properties } = await LokasiRepository.getAllLokasiAktif(request);
     return {
       message: "Berhasil menampilkan semua lokasi",
-      payload: data,
+      payload: data ?? [],
       properties: properties
     }
   }

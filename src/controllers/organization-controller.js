@@ -38,11 +38,12 @@ export default class OrganizationController {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
       const name = req.query.name;
+      const order_by = req.query.order_by || "ASC";
 
       const organizationList = await OrganizationService.getAllOrganization(
         name,
         page,
-        pageSize, req.author.faskesUuid
+        pageSize, order_by, req.author.faskesUuid
       );
       res.status(200).json(organizationList);
     } catch (error) {

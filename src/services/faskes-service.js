@@ -33,27 +33,9 @@ import { generateSuccessResponse } from "../helpers/generate-message.js"
 import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class FaskesService {
+
   static async createFaskes(data) {
-    const validationResult = ZodValidator.validate(
-      FaskesValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({
-        message: messageErrorSave,
-        error: validationResult.errors,
-      });
-    }
-
-    const existingCodeFaskes = await FaskesRepository.findFaskesByCode(
-      data.code
-    );
-
-    if (existingCodeFaskes) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(FaskesValidation.CREATE, data);
     await FaskesRepository.addFaskes(data);
     return successResponse(messageSuccessSave);
   }

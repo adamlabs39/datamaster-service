@@ -29,27 +29,20 @@ import ConflictException from "../errors/conflict-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
 import { error } from "console";
-import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { isThereDuplicate } from "../helpers/helper.js";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
 export default class PegawaiService {
+
   static async createPegawai(data) {
     const tanggal_lahir = parseDateString(data.tanggal_lahir);
     data.tanggal_lahir = tanggal_lahir;
-    const validationResult = ZodValidator.validate(
-      PegawaiValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingNikPegawai = await PegawaiRepository.findPegawaiByNIK(
-      data.nik
-    );
-
-    if (existingNikPegawai) {
-      throw new ConflictException();
+    ZodValidator.validate(PegawaiValidation.CREATE, data);
+    const isExist = await PegawaiRepository.findPegawaiByNIK(data.nik, data.faskes_uuid);
+    if(isExist){
+      throw new HttpException(
+        generateErrorResponse("Gagal", 'conflic', `nik ${data.nik} sudah terdaftar sebagai pegawai`), HttpStatus.CONFLIC
+      )
     }
     await PegawaiRepository.addPegawai(data);
     return successResponse(messageSuccessSave);
@@ -95,14 +88,8 @@ export default class PegawaiService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllPegawai(name, type, page, pageSize) {
-    const result = await PegawaiRepository.getAllPegawai(
-      name,
-      parseInt(type),
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
-
+  static async getAllPegawai(name, type, page, pageSize, order_by, faskes_uuid) {
+    const result = await PegawaiRepository.getAllPegawai(name, parseInt(type), parseInt(page) || 1, parseInt(pageSize) || 10, order_by, faskes_uuid);
     const data = result.pegawaiList.map((pegawai) => {
       const updatedPegawai = { ...pegawai.dataValues };
       updatedPegawai.tanggal_lahir = convertDateFormat(
@@ -123,8 +110,8 @@ export default class PegawaiService {
     );
   }
 
-  static async getAllPegawaiAktif() {
-    const result = await PegawaiRepository.getAllPegawaiAktif();
+  static async getAllPegawaiAktif(faskes_uuid) {
+    const result = await PegawaiRepository.getAllPegawaiAktif(faskes_uuid);
     const data = this.convertAllPegawaiDates(result);
     return Result.responseMessagePayload(messageSuccessShow, data);
   }

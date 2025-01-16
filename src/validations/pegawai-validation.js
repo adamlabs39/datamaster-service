@@ -4,6 +4,8 @@ import {
   statusRequired,
   titleInvalid,
 } from "./message-validation-error.js";
+import { PegawaiModel } from "@adameds/model-sdk/datamaster";
+PegawaiModel
 
 export default class PegawaiValidation {
   static CREATE = z.object({
@@ -25,10 +27,7 @@ export default class PegawaiValidation {
     tanggal_lahir: z.date({
       required_error: "Tanggal Lahir tidak boleh kosong",
     }),
-    gender: z
-      .string({ required_error: "Gender tidak boleh kosong" })
-      .min(1, "Gender Required")
-      .max(15),
+    gender: z.enum(["Laki-laki", "Perempuan"], {invalid_type_error: "gender tidak valid", required_error: "gender tidak boleh kosong"}),
     status: z.boolean({ required_error: statusRequired }),
   });
 

@@ -13,10 +13,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 export default class PegawaiController {
   static async createPegawai(req, res, nextFunction) {
     try {
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid };
       const result = await PegawaiService.createPegawai(body);
       res.status(201).json(result);
     } catch (error) {
@@ -42,13 +39,9 @@ export default class PegawaiController {
       const pageSize = req.query.limit;
       const name = req.query.name;
       const type = req.query.type;
-
-      const result = await PegawaiService.getAllPegawai(
-        name,
-        type,
-        page,
-        pageSize
-      );
+      const faskes_uuid = req.author.faskesUuid;
+      const order_by = req.query.order_by || "ASC";
+      const result = await PegawaiService.getAllPegawai(name, type, page, pageSize, order_by, faskes_uuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -57,7 +50,7 @@ export default class PegawaiController {
 
   static async getPegawaiAktif(req, res, nextFunction) {
     try {
-      const result = await PegawaiService.getAllPegawaiAktif();
+      const result = await PegawaiService.getAllPegawaiAktif(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

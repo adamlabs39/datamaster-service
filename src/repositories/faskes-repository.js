@@ -1,7 +1,8 @@
-import { Op, where } from "sequelize";
+import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Faskes from "../models/faskes-model.js";
 import Lokasi from "../models/lokasi-model.js";
+import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
 
 export default class FaskesRepository {
 
@@ -17,19 +18,18 @@ export default class FaskesRepository {
 
   static async addFaskes(data) {
     const result = await db.transaction(async (tr) => {
-      const faskes = await Faskes.create(data, { transaction: tr });
+      const faskes = await FaskesModel.create(data, { transaction: tr });
       return faskes;
     });
-
     return result;
   }
 
   static async findFaskesByCode(code) {
-    return await Faskes.findOne({ where: { code: code } });
+    return await FaskesModel.findOne({ where: { code: code } });
   }
 
   static async getAllFaskesAktif() {
-    return await Faskes.findAll({
+    return await FaskesModel.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -38,7 +38,7 @@ export default class FaskesRepository {
   }
 
   static async exportFaskes() {
-    return await Faskes.findAll({
+    return await FaskesModel.findAll({
       where: {
         deletedAt: null,
       },
@@ -57,7 +57,7 @@ export default class FaskesRepository {
     }
 
     const offset = (page - 1) * limit;
-    const { count, rows } = await Faskes.findAndCountAll({
+    const { count, rows } = await FaskesModel.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
@@ -77,7 +77,7 @@ export default class FaskesRepository {
   }
 
   static async findFaskesById(uuid) {
-    return await Faskes.findOne({ where: { uuid } });
+    return await FaskesModel.findOne({ where: { uuid } });
   }
 
   static async updateFaskes(faskes, data) {
@@ -116,17 +116,17 @@ export default class FaskesRepository {
 
 
   static async findAllFaskesIncludePoliAndAddress(page, pageSize, orderBy){
-    Faskes.hasMany(Lokasi, {
+    FaskesModel.hasMany(Lokasi, {
       constraints: false,
       foreignKey: "faskes_uuid",
       sourceKey: "uuid"
     });
-    Lokasi.belongsTo(Faskes, {
+    LokasiModel.belongsTo(Faskes, {
       constraints: false,
       foreignKey: "faskes_uuid",
       targetKey: "uuid",
     })
-    const { count, rows } = await Faskes.findAndCountAll({
+    const { count, rows } = await FaskesModel.findAndCountAll({
       where: {
         deletedAt: {
           [Op.is]: null

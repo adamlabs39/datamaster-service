@@ -15,6 +15,9 @@ export default class FaskesValidation {
       .string({ required_error: nameRequired })
       .min(1, nameRequired)
       .max(255),
+    organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}).min(1, "organization_ihs_number tidak valid"),
+    client_id: z.string({required_error: "client_id tidak boleh kosong"}).min(1, "client_id tidak valid"),
+    client_secret: z.string({required_error: "client_secret tidak boleh kosong"}).min(1, "client_secret tidak valid"),
     status: z.boolean({ required_error: statusRequired }),
   });
 

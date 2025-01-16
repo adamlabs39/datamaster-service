@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
+import { KategoriRuanganModel } from "@adameds/model-sdk/datamaster";
 
 export default class KategoriRuanganRepository {
 
@@ -23,10 +24,15 @@ export default class KategoriRuanganRepository {
     return result;
   }
 
-  static async getAllKategoriRuangan(name = null, page = 1, limit = 10) {
-    let whereClause = { deletedAt: null };
+  static async getAllKategoriRuangan(name = null, page = 1, limit = 10, faskes_uuid) {
+    let whereClause = { 
+      deletedAt: null,
+      faskes_uuid: faskes_uuid
+    };
     if (name) {
-      whereClause.name = { [Op.iLike]: `%${name}%` };
+      whereClause.name = { 
+        [Op.iLike]: `%${name}%`
+      };
     }
     const offset = (page - 1) * limit;
     const { count, rows } = await KategoriRuangan.findAndCountAll({
@@ -70,13 +76,93 @@ export default class KategoriRuanganRepository {
     });
   }
 
-  static async getAllKategoriRuanganAktif() {
-    return await KategoriRuangan.findAll({
-      where: {
-        deletedAt: null,
-        status: true,
-      },
+  static async getAllKategoriRuanganAktif(request) {
+    let whereClause;
+    if(request.name){
+      whereClause = {
+        [Op.or]: [
+          {
+            [Op.and]: [
+              {
+                deletedAt: {
+                  [Op.is]: null
+                }
+              },
+              {
+                status: true
+              },
+              {
+                faskes_uuid: request.faskes_uuid
+              },
+            ]
+          },
+          {
+            [Op.and]: [
+              {
+                name: {
+                  [Op.iLike]: `%${request.name}%`
+                }
+              },
+              {
+                faskes_uuid: request.faskes_uuid
+              }
+            ]
+          }
+        ]
+      }
+    }
+    else {
+      whereClause = {
+        [Op.or]: [
+          {
+            [Op.and]: [
+              {
+                deletedAt: {
+                  [Op.is]: null
+                }
+              },
+              {
+                status: true
+              },
+              {
+                faskes_uuid: request.faskes_uuid
+              },
+            ]
+          },
+          {
+            [Op.and]: [
+              {
+                name: {
+                  [Op.iLike]: `%${request.name}%`
+                }
+              },
+              {
+                faskes_uuid: request.faskes_uuid
+              }
+            ]
+          }
+        ]
+      }
+    }
+
+    const { count, rows } =  await KategoriRuanganModel.findAndCountAll({
+      limit: request.limit,
+      offset: request.offset,
+      order: [["id", request.order_by]],
+      where: whereClause
     });
+
+
+    return {
+      data: rows.map(k => k.toJSON()),
+      properties: {
+        total_item: count,
+        limit: request.limit,
+        total_page: (count / request.limit),
+        current_page: request.offset
+
+      }
+    }
   }
 
   static async findKategoriRuanganById(uuid) {

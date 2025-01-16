@@ -38,11 +38,7 @@ import { uuidv7 } from "uuidv7";
 export default class PractitionerService {
   static async createPractitioner(data) {
     return db.transaction(async (transaction) => {
-      const validationResult = ZodValidator.validate(
-        PractitionerValidation.CREATE_DOKTER,
-        data
-      );
-
+      const validationResult = ZodValidator.validate(PractitionerValidation.CREATE_DOKTER, data);
       if (validationResult.errors) {
         throw new ValidationException({
           message: messageErrorSave,

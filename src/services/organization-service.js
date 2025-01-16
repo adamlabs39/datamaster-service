@@ -278,8 +278,8 @@ export default class OrganizationService {
   }
 
   
-  static async getAllOrganization(name, page, pageSize, faskesUuid) {
-    const result = await OrganizationRepository.getAllOrganization(name, page, pageSize, faskesUuid);
+  static async getAllOrganization(name, page, pageSize,order_by, faskesUuid) {
+    const result = await OrganizationRepository.getAllOrganization(name, page, pageSize, order_by, faskesUuid);
     return generateSuccessResponse("Berhasil menampilkan semua data organization", result.organizationList, result.paginationInfo);
   }
 
