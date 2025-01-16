@@ -78,6 +78,7 @@ export default class LokasiRepository {
   }
 
   static async getAllLokasi(request) {
+    let whereClause;
     LokasiModel.hasMany(PartOfLocationModel, {
       foreignKey: "faskes_uuid",
       constraints: false,
