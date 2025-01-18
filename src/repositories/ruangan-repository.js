@@ -2,57 +2,54 @@ import { Op, Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import Ruangan from "../models/ruangan-model.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
+import { RuanganModel } from "@adameds/model-sdk/datamaster";
 
 export default class RuanganRepository {
-
   /**
-   * 
-   * @param {Array<{}>} ruangans 
+   *
+   * @param {Array<{}>} ruangans
    */
   static async saveAll(ruangans) {
-    await db.transaction(async tr => {
+    await db.transaction(async (tr) => {
       await Ruangan.bulkCreate(ruangans, { transaction: tr });
     });
   }
 
   /**
-   * 
-   * @param {Array<string>} names 
+   *
+   * @param {Array<string>} names
    */
-  static async findCategoryRoomByNameIn(faskesUuid, names){
+  static async findCategoryRoomByNameIn(faskesUuid, names) {
     const ruangans = await KategoriRuangan.findAll({
       where: {
         [Op.and]: [
           {
             name: {
-              [Op.in]: names
+              [Op.in]: names,
             },
           },
           {
-            faskes_uuid: faskesUuid
-          }
-        ]
-      }
-    })
-    if(ruangans.length !== 0){
-      return ruangans.map(r => r.toJSON());
-    }
-    else {
-      return []
+            faskes_uuid: faskesUuid,
+          },
+        ],
+      },
+    });
+    if (ruangans.length !== 0) {
+      return ruangans.map((r) => r.toJSON());
+    } else {
+      return [];
     }
   }
 
   /**
-   * 
-   * @param {Array<{faskes_uuid: string | uuid, code: string, name: string, kategori_ruangan_uuid: string, kelas_ruangan: string, no_rm: string}>} ruangan 
+   *
+   * @param {Array<{faskes_uuid: string | uuid, code: string, name: string, kategori_ruangan_uuid: string, kelas_ruangan: string, no_rm: string}>} ruangan
    */
-  static async saveAll(ruangan){
-    await db.transaction(async tr => {
-      await Ruangan.bulkCreate(ruangan, { transaction: tr  })
-    })
+  static async saveAll(ruangan) {
+    await db.transaction(async (tr) => {
+      await Ruangan.bulkCreate(ruangan, { transaction: tr });
+    });
   }
-
-
 
   static async addRuangan(data) {
     const result = await db.transaction(async (tr) => {
@@ -61,18 +58,35 @@ export default class RuanganRepository {
     return result;
   }
 
-  static async getAllRuangan(
-    name = null,
-    kategori_ruangan_uuid = null,
-    kelas_ruangan = null,
-    page = 1,
-    limit = 10
-  ) {
-    let whereClause = { deletedAt: null };
+  static async getAllRuangan(name = null, kategori_ruangan_uuid = null, kelas_ruangan = null, page = 1, limit = 10, faskes_uuid, order_by) {
+    let whereClause = { 
+      [Op.and]: [
+        {
+          deletedAt: {
+            [Op.is]: null
+          }
+        },
+        {
+          faskes_uuid: faskes_uuid
+        }
+      ]
+    };
 
     if (name) {
-      whereClause.name = {
-        [Sequelize.Op.iLike]: `%${name}%`,
+      whereClause = { 
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: faskes_uuid
+          },
+          {
+            name: `%${name}%`
+          }
+        ]
       };
     }
 
@@ -85,11 +99,11 @@ export default class RuanganRepository {
     }
 
     const offset = (page - 1) * limit;
-    const { count, rows } = await Ruangan.findAndCountAll({
+    const { count, rows } = await RuanganModel.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", order_by]],
     });
 
     return {
@@ -111,6 +125,26 @@ export default class RuanganRepository {
     });
   }
 
+  static async findAll(faskes_uuid) {
+    const ruanganList = await RuanganModel.findAll({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+    });
+
+    if (ruanganList.length >= 1) return ruanganList.map((r) => r.toJSON());
+    else return [];
+  }
+
   static async getAllRuanganAktif() {
     return await Ruangan.findAll({
       where: {
@@ -130,11 +164,7 @@ export default class RuanganRepository {
 
   static async updateRuangan(ruangan, data) {
     const result = await db.transaction(async (tr) => {
-      return await ruangan.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
+      return await ruangan.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
     });
     return result;
   }

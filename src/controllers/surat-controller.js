@@ -7,11 +7,7 @@ import { messageErrorFileNotFound } from "../validations/message-validation-erro
 export default class SuratController {
   static async createSurat(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
+      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
       const result = await SuratService.createSurat(body);
       res.status(201).json(result);
     } catch (error) {
@@ -30,11 +26,13 @@ export default class SuratController {
 
   static async getAllSurat(req, res, nextFunction) {
     try {
-      const page = req.query.page;
-      const pageSize = req.query.limit;
-      const name = req.query.name;
+      const page = req.query.page || 1;
+      const pageSize = req.query.limit || 10;
+      const name = req.query.name = null;
+      const order_by = req.query.order_by || "DESC";
+      const faskes_uuid = req.author.faskesUuid;
 
-      const result = await SuratService.getAllSurat(name, page, pageSize);
+      const result = await SuratService.getAllSurat({page, pageSize, name, order_by, faskes_uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

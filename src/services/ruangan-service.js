@@ -30,45 +30,19 @@ import KategoriRuanganService from "./kategori_ruangan-service.js";
 import { log } from "console";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { RuanganModel } from "@adameds/model-sdk/datamaster";
 
 export default class RuanganService {
 
 
 
   static async createRuangan(data) {
-    const validationResult = ZodValidator.validate(
-      RuanganValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeRuangan = await RuanganRepository.findRuanganByCode(
-      data.code
-    );
-    if (existingCodeRuangan) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(RuanganValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, RuanganModel);
     await RuanganRepository.addRuangan(data);
     return successResponse(messageSuccessSave);
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   static async updateRuangan(uuid, data) {
     const checkUUID = Utils.validateUUID(uuid);
@@ -110,13 +84,13 @@ export default class RuanganService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
-  static async getAllRuangan(
-    name,
-    kategori_ruangan_uuid,
-    kelas_ruangan,
-    page,
-    pageSize
-  ) {
+  static async findAll(faskes_uuid){
+    const ruanganList = await RuanganRepository.findAll(faskes_uuid);
+    return ruanganList;
+  }
+
+
+  static async getAllRuangan(name, kategori_ruangan_uuid, kelas_ruangan, page, pageSize, faskes_uuid, order_by) {
     if (kategori_ruangan_uuid) {
       const checkUUID = Utils.validateUUID(kategori_ruangan_uuid);
       if (!checkUUID) {
@@ -126,15 +100,7 @@ export default class RuanganService {
         );
       }
     }
-
-    const result = await RuanganRepository.getAllRuangan(
-      name,
-      kategori_ruangan_uuid,
-      kelas_ruangan,
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
-
+    const result = await RuanganRepository.getAllRuangan(name, kategori_ruangan_uuid, kelas_ruangan, parseInt(page) || 1, parseInt(pageSize) || 10, faskes_uuid, order_by);
     const resultRuangan = Utils.convertSequelizeResultToSnakeCase(
       result.ruanganList
     );

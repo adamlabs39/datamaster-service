@@ -14,10 +14,7 @@ export default class RuanganController {
   static async createRuangan(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       const result = await RuanganService.createRuangan(body);
       res.status(201).json(result);
     } catch (error) {
@@ -27,10 +24,7 @@ export default class RuanganController {
 
   static async updateRuangan(req, res, nextFunction) {
     try {
-      const result = await RuanganService.updateRuangan(
-        req.params.uuid,
-        req.body
-      );
+      const result = await RuanganService.updateRuangan(req.params.uuid, req.body);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -44,13 +38,14 @@ export default class RuanganController {
       const name = req.query.name;
       const kategori_ruangan_uuid = req.query.kategori_ruangan_uuid;
       const kelas_ruangan = req.query.kelas_ruangan;
-
+      const faskes_uuid = req.author.faskesUuid;
+      const order_by = req.query.order_by || "DESC";
       const result = await RuanganService.getAllRuangan(
         name,
         kategori_ruangan_uuid,
         kelas_ruangan,
         page,
-        pageSize
+        pageSize, faskes_uuid, order_by
       );
       res.status(200).json(result);
     } catch (error) {

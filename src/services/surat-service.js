@@ -26,26 +26,14 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
+import { isCodeOrnameAlredyExist } from "../helpers/helper.js";
+import { SuratModel } from "@adameds/model-sdk/datamaster";
 
 export default class SuratService {
+
   static async createSurat(data) {
-    const validationResult = ZodValidator.validate(
-      SuratValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({
-        errors: validationResult.errors,
-        statusCode: 400,
-      });
-    }
-
-    const existingCodeSurat = await SuratRepository.findSuratByCode(data.code);
-    if (existingCodeSurat) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(SuratValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, SuratModel);
     await SuratRepository.addSurat(data);
     return successResponse(messageSuccessSave);
   }
@@ -85,12 +73,8 @@ export default class SuratService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllSurat(name, page, pageSize) {
-    const result = await SuratRepository.getAllSurat(
-      name,
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
+  static async getAllSurat(request) {
+    const result = await SuratRepository.getAllSurat(request);
     return successResponse(messageSuccessShow, result.suratList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,

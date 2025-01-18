@@ -1,48 +1,74 @@
-import { Op } from "sequelize";
+import { Op, where } from "sequelize";
 import db from "../configurations/database.js";
 import Surat from "../models/surat-model.js";
+import { SuratModel } from "@adameds/model-sdk/datamaster";
 
 export default class SuratRepository {
   static async addSurat(data) {
     const result = await db.transaction(async (tr) => {
-      return await Surat.create(data, { transaction: tr });
+      return await SuratModel.create(data, { transaction: tr });
     });
     return result;
   }
 
   static async findSuratByCode(code) {
-    return await Surat.findOne({ where: { code: code } });
+    return await SuratModel.findOne({ where: { code: code } });
   }
 
-  static async getAllSurat(name = null, page = 1, limit = 10) {
-    let whereClause = {};
-    if (name) {
-      whereClause.name = {
-        [Op.iLike]: `%${name}%`,
+  static async getAllSurat(request) {
+    let whereClause = {
+      [Op.and]: [
+        {
+          faskes_uuid: request.faskes_uuid
+        },
+        {
+          deletedAt: {
+            [Op.is]: null
+          }
+        }
+      ]
+    };
+    if (request.name) {
+      whereClause = {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            name: {
+              [Op.iLike]: `%${request.name}%`
+            }
+          }
+        ]
       };
     }
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Surat.findAndCountAll({
+    const offset = (request.page - 1) * request.pageSize;
+    const { count, rows } = await SuratModel.findAndCountAll({
       where: whereClause,
-      limit: limit,
+      limit: request.pageSize,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", request.order_by]],
     });
 
     return {
       totalItems: count,
       suratList: rows,
-      currentPage: page,
+      currentPage: request.page,
       paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
+        currentPage: request.page,
+        totalPages: Math.ceil(count / request.limit),
+        limit: request.pageSize,
       },
     };
   }
 
   static async getAllSuratAktif() {
-    return await Surat.findAll({
+    return await SuratModel.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -51,7 +77,7 @@ export default class SuratRepository {
   }
 
   static async findSuratById(uuid) {
-    return await Surat.findOne({ where: { uuid } });
+    return await SuratModel.findOne({ where: { uuid } });
   }
 
   static async updateSurat(surat, data) {
