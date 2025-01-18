@@ -608,11 +608,11 @@ export default class TarifService {
   //   });
   // }
 
-  static async getAllTarif(page, pageSize, name, jenis, unit, penjamin) {
-    const filters = { name, unit, penjamin };
-    let result = await this.getAllGroupedTarifData(jenis, filters);
-    result = this.applyFilters(result, { name, unit, penjamin });
-    const { paginatedResult, paginationInfo } = this.paginateResults(result, page, pageSize);
+  static async getAllTarif(request) {
+    const filters = { name: request.name, unit: request.unit, penjamin: request.penjamin };
+    let result = await this.getAllGroupedTarifData(request.jenis, filters, request.faskes_uuid);
+    result = this.applyFilters(result, { name: request.name, unit: request.unit, penjamin: request.penjamin });
+    const { paginatedResult, paginationInfo } = this.paginateResults(result, request.page, request.pageSize);
 
     return Result.responseWithPaginate(messageSuccessShow, paginationInfo, paginatedResult);
   }
@@ -762,11 +762,11 @@ export default class TarifService {
     });
   }
 
-  static async getAllGroupedTarifData(jenis, filters = {}) {
+  static async getAllGroupedTarifData(jenis, filters = {}, faskes_uuid) {
     const { name, unit, penjamin } = filters;
 
     // Fetch tarif data
-    const resultTarif = await TarifRepository.getAllTarif(jenis, name);
+    const resultTarif = await TarifRepository.getAllTarif(jenis, name, faskes_uuid);
     const tarifList = Utils.convertSequelizeResultToSnakeCase(resultTarif);
     const tarifUuids = resultTarif.map((tarif) => tarif.uuid);
 
@@ -809,8 +809,8 @@ export default class TarifService {
     return { paginatedResult, paginationInfo };
   }
 
-  static async getAllTarifAktif() {
-    const result = await TarifRepository.getAllTarifAktif();
+  static async getAllTarifAktif(faskes_uuid) {
+    const result = await TarifRepository.getAllTarifAktif(faskes_uuid);
     return successResponse(messageSuccessShow, result);
   }
 
@@ -1101,8 +1101,8 @@ export default class TarifService {
     }));
   };
 
-  static async searchTarif(query, page, pageSize) {
-    const result = await TarifRepository.searchTarif(query, page, pageSize);
+  static async searchTarif(request) {
+    const result = await TarifRepository.searchTarif(request.query, request.page, request.pageSize, request.faskes_uuid);
     return successResponse(messageSuccessShow, result.tarifList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,

@@ -1,54 +1,108 @@
 import { Op, Sequelize, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import Tarif from "../models/tarif-model.js";
+import { TarifModel } from "@adameds/model-sdk/datamaster";
 
 export default class TarifRepository {
-
   /**
-   * 
-   * @param {Array{}} tarifList 
-   * @param {Transaction} tr 
+   *
+   * @param {Array{}} tarifList
+   * @param {Transaction} tr
    */
   static async saveAll(tarifList, tr) {
     await Tarif.bulkCreate(tarifList, { transaction: tr });
   }
 
-
   static async addTarif(data, transaction) {
     return await Tarif.create(data, { transaction });
   }
 
-  static async getAllTarif(jenis = null, name = null) {
-    const whereClause = {};
-    if (jenis) whereClause.jenis_tarif = jenis;
-    if (name) whereClause.name = { [Op.iLike]: `%${name}%` };
-    return await Tarif.findAll({ where: whereClause });
-  }
-
-  static async findTarifByCode(code, faskesUuid) {
-    return await Tarif.findOne({ where: { 
+  static async getAllTarif(jenis = null, name = null, faskes_uuid) {
+    const whereClause = {
       [Op.and]: [
         {
-          code
-        },
-        {
-          faskes_uuid: faskesUuid
+          faskes_uuid: faskes_uuid,
         },
         {
           deletedAt: {
-            [Op.is]: null
-          }
-        }
-      ]
-     }
+            [Op.is]: null,
+          },
+        },
+      ],
+    };
+    if (jenis) {
+      whereClause = {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            jenis: jenis,
+          },
+        ],
+      };
+    }
+    if (name) {
+      whereClause = {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            name: `%${name}%`,
+          },
+        ],
+      };
+    }
+    return await TarifModel.findAll({ where: whereClause });
+  }
+
+  static async findTarifByCode(code, faskesUuid) {
+    return await Tarif.findOne({
+      where: {
+        [Op.and]: [
+          {
+            code,
+          },
+          {
+            faskes_uuid: faskesUuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
     });
   }
 
-  static async getAllTarifAktif() {
+  static async getAllTarifAktif(faskes_uuid) {
     return await Tarif.findAll({
       where: {
-        deletedAt: null,
-        status: true,
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            status: true
+          },
+          {
+            faskes_uuid: faskes_uuid
+          }
+        ]
       },
     });
   }
@@ -67,14 +121,23 @@ export default class TarifRepository {
     );
   }
 
-  static async searchTarif(query, page = 1, limit = 10) {
+  static async searchTarif(query, page = 1, limit = 10, faskes_uuid) {
     const offset = (page - 1) * limit;
-    const { count, rows } = await Tarif.findAndCountAll({
+    const { count, rows } = await TarifModel.findAndCountAll({
       where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
+        [Op.and]: [
+          {
+            name: `%${query}%`
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: faskes_uuid
+          }
+        ]
       },
       limit: limit,
       offset: offset,

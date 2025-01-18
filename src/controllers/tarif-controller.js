@@ -14,11 +14,7 @@ import { log } from "console";
 export default class TarifController {
   static async createTarif(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid,
-      };
+      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
       let result = null;
       if (body.jenis_tarif == "Tindakan") {
         result = await TarifService.createTarifTindakan(body);
@@ -57,19 +53,14 @@ export default class TarifController {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
-      const name = req.query.name;
+      const name = req.query.name || null;
       const jenis = req.query.jenis;
       const unit = req.query.unit;
       const penjamin = req.query.penjamin;
-
-      const tarifList = await TarifService.getAllTarif(
-        page,
-        pageSize,
-        name,
-        jenis,
-        unit,
-        penjamin
-      );
+      const faskes_uuid = req.author.faskesUuid;
+      const order_by = req.query.order_by || "DESC"
+      console.log(faskes_uuid)
+      const tarifList = await TarifService.getAllTarif({page, pageSize, name, jenis, unit, penjamin, faskes_uuid, order_by});
       res.status(200).json(tarifList);
     } catch (error) {
       nextFunction(error);
@@ -78,7 +69,7 @@ export default class TarifController {
 
   static async getAllTarifAktif(req, res, nextFunction) {
     try {
-      const tarifList = await TarifService.getAllTarifAktif();
+      const tarifList = await TarifService.getAllTarifAktif(req.author.faskesUuid);
       res.status(200).json(tarifList);
     } catch (error) {
       nextFunction(error);

@@ -17,12 +17,13 @@ import Utils from "../helpers/utils.js";
 import TarifKomponenTindakanLabItemRepository from "../repositories/tarif_komponen_tindakan_lab_item-repository.js";
 
 export default class TarifKomponenTindakanLabItemService {
+
   static async createTarifKomponenTindakanLabItem(data, transaction) {
-    return await TarifKomponenTindakanLabItemRepository.addTarifKomponenTindakanLabItem(
-      data,
-      transaction
-    );
+    const tarifKomponenLabItem = await TarifKomponenTindakanLabItemRepository.addTarifKomponenTindakanLabItem(data, transaction);
+
   }
+
+
 
   static async updateTarifKomponenTindakanLabItem(uuid, data) {
     const checkUUID = Utils.validateUUID(uuid);
@@ -44,6 +45,8 @@ export default class TarifKomponenTindakanLabItemService {
     );
     return successResponse(messageSuccessEdit);
   }
+
+
 
   static async exportTarifKomponenTindakanLabItem() {
     const result =

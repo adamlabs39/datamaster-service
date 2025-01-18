@@ -41,7 +41,7 @@ export default class SuratController {
 
   static async getAllSuratAktif(req, res, nextFunction) {
     try {
-      const result = await SuratService.getAllSuratAktif();
+      const result = await SuratService.getAllSuratAktif(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -53,7 +53,7 @@ export default class SuratController {
         throw new NotFoundException(messageErrorFileNotFound, 404);
       }
       const result = await SuratService.importSurat(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
+        req.author.faskesUuid ,
         req.file.path
       );
       await deleteFile(req.file.path);

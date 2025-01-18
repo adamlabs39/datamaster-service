@@ -1,15 +1,15 @@
+import { Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import TarifKomponenTindakanLabItem from "../models/tarif_komponen_tindakan_lab_item-model.js";
 
 export default class TarifKomponenTindakanLabItemRepository {
+  /**
+   * 
+   * @param {TrifKomponenLanItem} data 
+   * @param {Transaction} transaction 
+   */
   static async addTarifKomponenTindakanLabItem(data, transaction) {
-    // const result = await db.transaction(async (tr) => {
-    //   return await TarifKomponenTindakanLabItem.create(data, {
-    //     transaction: tr,
-    //   });
-    // });
-    // return result;
-    return await TarifKomponenTindakanLabItem.create(data, { transaction });
+    await TarifKomponenTindakanLabItem.create(data, { transaction });
   }
 
   static async getAllTarifKomponenTindakanLabItem() {

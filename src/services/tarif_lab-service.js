@@ -76,17 +76,13 @@ export default class TarifLabService {
     return successResponse(messageSuccessShow, existingTarifLab);
   }
 
-  static async searchTarifLab(query, page, pageSize) {
-    const result = await TarifLabRepository.searchTarifLab(
-      query,
-      page,
-      pageSize
-    );
-    return successResponse(messageSuccessShow, result.TarifLabList, {
-      page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
-      total: result.totalItems,
-    });
+  static async searchTarifLab(query, page, pageSize, faskes_uuid) {
+    const {data, properties} = await TarifLabRepository.searchTarifLab(query, page, pageSize, faskes_uuid);
+    return {
+      message: "Berhasil menampilkan semua tarif lab",
+      payload: data ?? [],
+      properties
+    }
   }
 
   static async deleteTarifLab(uuid, transaction) {

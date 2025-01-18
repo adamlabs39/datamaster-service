@@ -1,8 +1,44 @@
+import { TarifLabModel } from "@adameds/model-sdk/datamaster";
 import db from "../configurations/database.js";
 import TarifLab from "../models/tarif_lab-model.js";
 import { Op } from "sequelize";
 
 export default class TarifLabRepository {
+
+  static async searchTarifLab(request){
+    const { count ,rows } = await TarifLabModel.findAndCountAll({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+          {
+            name: {
+              [Op.iLike]: `%${request.name}%`
+            }
+          }
+        ]
+      },
+      limit: request.limit,
+      offset: request.page
+    });
+    const tarifList = rows.map(t => t.toJSON());
+    return {
+      data: tarifList,
+      properties: {
+        current_page: request.page,
+        total_item: count,
+        total_page: (request.limit / count),
+        limit: request.limit
+      }
+    }
+  }
+
   static async addTarifLab(data, transaction) {
     return await TarifLab.create(data, { transaction });
   }

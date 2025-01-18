@@ -82,8 +82,8 @@ export default class SuratService {
     });
   }
 
-  static async getAllSuratAktif() {
-    const result = await SuratRepository.getAllSuratAktif();
+  static async getAllSuratAktif(faskes_uuid) {
+    const result = await SuratRepository.getAllSuratAktif(faskes_uuid);
     return successResponse(messageSuccessShow, result);
   }
 

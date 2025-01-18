@@ -19,32 +19,32 @@ export default class SuratRepository {
     let whereClause = {
       [Op.and]: [
         {
-          faskes_uuid: request.faskes_uuid
+          faskes_uuid: request.faskes_uuid,
         },
         {
           deletedAt: {
-            [Op.is]: null
-          }
-        }
-      ]
+            [Op.is]: null,
+          },
+        },
+      ],
     };
     if (request.name) {
       whereClause = {
         [Op.and]: [
           {
-            faskes_uuid: request.faskes_uuid
+            faskes_uuid: request.faskes_uuid,
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
             name: {
-              [Op.iLike]: `%${request.name}%`
-            }
-          }
-        ]
+              [Op.iLike]: `%${request.name}%`,
+            },
+          },
+        ],
       };
     }
     const offset = (request.page - 1) * request.pageSize;
@@ -67,11 +67,22 @@ export default class SuratRepository {
     };
   }
 
-  static async getAllSuratAktif() {
+  static async getAllSuratAktif(faskes_uuid) {
     return await SuratModel.findAll({
       where: {
-        deletedAt: null,
-        status: true,
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            status: true,
+          },
+        ],
       },
     });
   }
