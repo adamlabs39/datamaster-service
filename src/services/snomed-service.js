@@ -27,64 +27,32 @@ import Result from "../response/result.js";
 import SnomedValidation from "../validations/snomed-validation.js";
 import SnomedRepository from "../repositories/snomed-repository.js";
 import { uuidv7 } from "uuidv7";
-import { generateSuccessResponse } from "../helpers/generate-message.js"
-import { isThereDuplicate } from "../helpers/helper.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
+import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { SnomedModel } from "@adameds/model-sdk/datamaster";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class SnomedService {
   static async createSnomed(data) {
-    const validationResult = ZodValidator.validate(
-      SnomedValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeSnomed = await SnomedRepository.findSnomedByCode(
-      data.code
-    );
-
-    if (existingCodeSnomed) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(SnomedValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, SnomedModel);
     await SnomedRepository.addSnomed(data);
     return successResponse(messageSuccessSave);
   }
 
-  static async updateSnomed(uuid, data) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+  static async updateSnomed(request) {
+    ZodValidator.validate(SnomedValidation.UPDATE, request);
+    const snomed = await SnomedRepository.findByuuid(request.uuid);
+    if(!snomed) {
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", `snomed tidak ditemukan dalam sistem`), HttpStatus.NOT_FOUND
+      )
     }
-
-    const validationResult = ZodValidator.validate(
-      SnomedValidation.UPDATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingSnomed = await SnomedRepository.findSnomedById(uuid);
-    if (!existingSnomed) {
-      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-    }
-
-    if (data.code) {
-      if (data.code != existingSnomed.code) {
-        const existingCodeSnomed = await SnomedRepository.findSnomedByCode(
-          data.code
-        );
-        if (existingCodeSnomed) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
-      }
-    }
-    await SnomedRepository.updateSnomed(existingSnomed, data);
-    return successResponse(messageSuccessEdit);
+    await sequelizeInstance.transaction(async tr => {
+      await SnomedRepository.update({...snomed, ...request}, tr);
+    });
+    return generateSuccessResponse(`Berhasil memperbarui snomed`);
   }
 
   static async getAllSnomed(name, page, pageSize) {
@@ -126,7 +94,23 @@ export default class SnomedService {
         status: true
       }
     });
-    isThereDuplicate(snomedList.map(s => s.code.toLowerCase()), "code");
+    isThereDuplicate(snomedList.map(s => {
+      if(s.code){
+        return s.code;
+      }
+      else {
+        return null
+      }
+    }).filter(d => d !== null), "code");
+    
+    isThereDuplicate(snomedList.map(s => {
+      if(s.name){
+        return s.name;
+      }
+      else {
+        return null
+      }
+    }).filter(d => d !== null), "name");
     ZodValidator.validate(SnomedValidation.IMPORT, snomedList);
     await SnomedRepository.saveAll(snomedList);
     return generateSuccessResponse("Berhasil import snomed");
@@ -161,17 +145,20 @@ export default class SnomedService {
   }
 
   static async deleteSnomed(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorDelete);
+    if(!uuid){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "badrequest", "uuid tidak boleh kosong"), HttpStatus.BAD_REQUEST
+      )
     }
-
-    const existingSnomed = await SnomedRepository.findSnomedById(uuid);
-    if (!existingSnomed) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    const snomed = await SnomedRepository.findByuuid(uuid);
+    if(!snomed){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", "snomed tidak ada didalam sistem"), HttpStatus.NOT_FOUND
+      )
     }
-
-    await SnomedRepository.deleteSnomed(existingSnomed);
+    await sequelizeInstance.transaction(async tr => {
+      await SnomedRepository.delete(snomed, tr);
+    })
     return successResponse(messageSuccessDelete);
   }
 }

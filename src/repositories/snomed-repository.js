@@ -1,60 +1,115 @@
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import Snomed from "../models/snomed-model.js";
+import { SnomedModel } from "@adameds/model-sdk/datamaster";
 
 export default class SnomedRepository {
 
   /**
    * 
-   * @param {Array<{uuid: string, code: string, name: string, status: boolean}>} snomeds 
+   * @param {SnomedModel} snomed 
+   * @param {Transaction} transaction 
+   * @returns {Promise<number>}
+   */
+  static async delete(snomed, transaction) {
+    snomed.deletedAt = Math.floor(new Date().getTime() / 1000.0);
+    const affected = await SnomedModel.update(snomed, {
+      transaction: transaction,
+      where: {
+        uuid: snomed.uuid,
+      },
+    });
+    return affected[0];
+  }
+
+  /**
+   *
+   * @param {SnomedModel} request
+   * @param {Transaction} transaction
+   * @returns {Promise<number>}
+   */
+  static async update(request, transaction) {
+    request.updatedAt = Math.floor(new Date().getTime() / 1000.0);
+    const snomed = await SnomedModel.update(request, {
+      where: {
+        uuid: request.uuid,
+      },
+      transaction: transaction,
+    });
+    return snomed[0];
+  }
+
+  /**
+   *
+   * @param {string} uuid
+   * @returns {Promise<SnomedModel | null>}
+   */
+  static async findByuuid(uuid) {
+    const snomed = await SnomedModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            uuid: uuid,
+          },
+        ],
+      },
+    });
+    if (snomed) return snomed.toJSON();
+    else return null;
+  }
+
+  /**
+   *
+   * @param {Array<{uuid: string, code: string, name: string, status: boolean}>} snomeds
    */
   static async saveAll(snomeds) {
-    return await db.transaction(async tr => {
+    return await db.transaction(async (tr) => {
       await Snomed.bulkCreate(snomeds, { transaction: tr });
-    })
+    });
   }
 
   static async findSnomedByName(name) {
     const snomed = await Snomed.findOne({
       where: {
-        name: name
-      }
+        name: name,
+      },
     });
-    if(!snomed) {
+    if (!snomed) {
       return null;
-    }
-    else return snomed.toJSON();
+    } else return snomed.toJSON();
   }
 
   /**
-   * 
-   * @param {Array<string>} nameList 
-   * @returns 
+   *
+   * @param {Array<string>} nameList
+   * @returns
    */
-  static async findByNameIn(nameList){
-    const snomedList =  await Snomed.findAll({
+  static async findByNameIn(nameList) {
+    const snomedList = await Snomed.findAll({
       where: {
         [Op.and]: [
           {
             name: {
-              [Op.in]: nameList
-            }
+              [Op.in]: nameList,
+            },
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
-          }
-        ]
-      }
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
     });
-    if(snomedList.length === 0){
+    if (snomedList.length === 0) {
       return [];
-    }
-    else return snomedList.map(snomed => snomed.toJSON());
+    } else return snomedList.map((snomed) => snomed.toJSON());
   }
-
-
 
   static async addSnomed(data) {
     const result = await db.transaction(async (tr) => {
@@ -119,11 +174,7 @@ export default class SnomedRepository {
 
   static async updateSnomed(snomed, data) {
     const result = await db.transaction(async (tr) => {
-      return await snomed.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
+      return await snomed.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
     });
 
     return result;

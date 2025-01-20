@@ -27,26 +27,17 @@ import NotFoundException from "../errors/notfound-exception.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
 import { uuidv7 } from "uuidv7";
+import { isCodeOrnameAlredyExist } from '../helpers/helper.js';
+import { DiagnosisModel } from "@adameds/model-sdk/datamaster";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse } from "../helpers/generate-message.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class DiagnosisService {
+
   static async createDiagnosis(data) {
-    const validationResult = ZodValidator.validate(
-      DiagnosisValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeDiagnosis = await DiagnosisRepository.findDiagnosisByCode(
-      data.code
-    );
-
-    if (existingCodeDiagnosis) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(DiagnosisValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, DiagnosisModel);
     await DiagnosisRepository.addDiagnosis(data);
     return successResponse(messageSuccessSave);
   }
@@ -147,17 +138,25 @@ export default class DiagnosisService {
   }
 
   static async deleteDiagnosis(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorDelete);
+    if(!uuid) {
+      throw new HttpException(
+        generateErrorResponse("Gagal", "badreques", "uuid tidak boleh kosong"), HttpStatus.BAD_REQUEST
+      )
     }
-
-    const existingDiagnosis = await DiagnosisRepository.findDiagnosisById(uuid);
-    if (!existingDiagnosis) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
+    const diagnosis = await DiagnosisRepository.findByuuid(uuid);
+    if(!diagnosis){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", "diagnosis/icd10 tidak ada dalam sistem"), HttpStatus.NOT_FOUND
+      )
     }
-
-    await DiagnosisRepository.deleteDiagnosis(existingDiagnosis);
+    await sequelizeInstance.transaction(async tr => {
+      const affected = await DiagnosisRepository.delete(diagnosis, tr);
+      if(affected !== 1) {
+        throw new HttpException(
+          generateErrorResponse("Gagal", "internal server error", "gagal hapus diagnosis/icd10"), HttpStatus.INTERNAL_SERVER_ERROR
+        )
+      }
+    })
     return successResponse(messageSuccessDelete);
   }
 }

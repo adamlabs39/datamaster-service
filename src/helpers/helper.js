@@ -41,7 +41,7 @@ export function findDuplicateElement(elements) {
 export function isThereDuplicate(data, keyName) {
   const duplicateElement = findDuplicateElement(data);
   if (duplicateElement.length !== 0) {
-    throw new HttpException(generateErrorResponse("Gagal", "conflic", `${keyName} ${duplicateElement.toString().toUpperCase()} sudah ada, gunakan ${keyName} lain`), HttpStatus.BAD_REQUEST);
+    throw new HttpException(generateErrorResponse("Gagal", "conflic", `${keyName} ${duplicateElement.toString().toUpperCase()} sudah ada, gunakan ${keyName} lain`), HttpStatus.CONFLIC);
   }
 }
 
@@ -69,7 +69,22 @@ export async function isCodeOrnameAlredyExist(object, model) {
       },
     });
     if (result) {
-      throw new HttpException(generateErrorResponse("Gagal", "conflic", `nama ${object.name} sudah ada gunakan nama lain`), HttpStatus.BAD_REQUEST);
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `nama ${object.name} sudah ada gunakan nama lain`), HttpStatus.CONFLIC);
+    }
+  }else if("name" in object) {
+    const result = await model.findOne({
+      where: {
+        [Op.and]: [
+          {
+            name: {
+              [Op.iLike]: `%${object.name}%`,
+            },
+          },
+        ],
+      },
+    });
+    if (result) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `nama ${object.name} sudah ada gunakan nama lain`), HttpStatus.CONFLIC);
     }
   }
 
@@ -89,10 +104,27 @@ export async function isCodeOrnameAlredyExist(object, model) {
       },
     });
     if (result) {
-      throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${object.code} sudah ada gunakan code lain`), HttpStatus.BAD_REQUEST);
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${object.code} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
+    }
+  }else if("code" in object){
+    const result = await model.findOne({
+      where: {
+        [Op.and]: [
+          {
+            code: {
+              [Op.iLike]: `%${object.code}%`,
+            },
+          },
+        ],
+      },
+    });
+    if (result) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${object.code} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
     }
   }
 }
+
+
 
 export function validateExcel(file) {
   if (!file) {

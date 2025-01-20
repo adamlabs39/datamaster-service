@@ -21,6 +21,7 @@ export default class SnomedValidation {
   static IMPORT = z.array(this.CREATE);
 
   static UPDATE = z.object({
+    uuid: z.string({required_error: "uuid tidak tidak boleh kosong"}),
     code: z.string().min(1, codeRequired).max(255).optional(),
     name: z.string().min(1, nameRequired).max(255).optional(),
     status: z.boolean(statusRequired).optional(),

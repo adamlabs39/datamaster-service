@@ -23,10 +23,8 @@ export default class SnomedController {
 
   static async updateSnomed(req, res, nextFunction) {
     try {
-      const result = await SnomedService.updateSnomed(
-        req.params.uuid,
-        req.body
-      );
+      req.body.uuid = req.params.uuid
+      const result = await SnomedService.updateSnomed(req.body);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

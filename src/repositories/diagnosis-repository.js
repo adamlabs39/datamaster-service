@@ -4,6 +4,43 @@ import db from "../configurations/database.js";
 import { DiagnosisModel } from "@adameds/model-sdk/datamaster";
 
 export default class DiagnosisRepository {
+
+  static async delete(diagnosis, transaction) {
+    diagnosis.deletedAt = Math.floor(new Date().getTime() / 1000.0)
+    const affected = await DiagnosisModel.update(diagnosis, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            id: diagnosis.id,
+          },
+          {
+            uuid: diagnosis.uuid
+          }
+        ]
+      }
+    });
+    return affected[0];
+  }
+
+  static async findByuuid(uuid){
+    const diagnosis = await DiagnosisModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            status: true
+          },
+          {
+            uuid: uuid
+          }
+        ]
+      }
+    });
+    if(diagnosis) return diagnosis.toJSON();
+    else return null;
+  }
+
+
   /**
    *
    * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} icd10s

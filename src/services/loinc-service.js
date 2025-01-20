@@ -26,28 +26,16 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import LoincValidation from "../validations/loinc-validation.js";
 import LoincRepository from "../repositories/loinc-repository.js";
-import { isThereDuplicate, parseExcel } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import db from "../configurations/database.js";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { LoincModel } from "@adameds/model-sdk/datamaster";
 
 export default class LoincService {
   static async createLoinc(data) {
-    const validationResult = ZodValidator.validate(
-      LoincValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeLoinc = await LoincRepository.findLoincByCode(data.code);
-
-    if (existingCodeLoinc) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(LoincValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, LoincModel);
     await LoincRepository.addLoinc(data);
     return successResponse(messageSuccessSave);
   }

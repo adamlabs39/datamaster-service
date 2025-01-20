@@ -28,22 +28,13 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { Icd9Model } from "@adameds/model-sdk/datamaster";
 
 export default class ICD9Service {
   static async createICD9(data) {
-    const validationResult = ZodValidator.validate(ICD9Validation.CREATE, data);
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeIcd9 = await ICD9Repository.findICD9ByCode(data.code);
-
-    if (existingCodeIcd9) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(ICD9Validation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, Icd9Model);
     await ICD9Repository.addICD9(data);
     return successResponse(messageSuccessSave);
   }
@@ -116,7 +107,18 @@ export default class ICD9Service {
         status: true
       }
     });
-    isThereDuplicate(icd9s.map(ic => ic.code.toLowerCase()), "code");
+    isThereDuplicate(icd9s.map(ic => {
+      if(ic.code){
+        return ic.code.toLowerCase()
+      }
+      else return null;
+    }).filter(d => d !== null), "code");
+    isThereDuplicate(icd9s.map(ic => {
+      if(ic.name){
+        return ic.name.toLowerCase();
+      }
+      else return null;
+    }).filter(d => d !== null), "name");
     ZodValidator.validate(ICD9Validation.IMPORT, icd9s);
     await ICD9Repository.saveAll(icd9s);
     return generateSuccessResponse("Berhasil import Icd9");
