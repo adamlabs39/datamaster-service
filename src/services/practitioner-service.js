@@ -168,8 +168,8 @@ export default class PractitionerService {
     });
   }
 
-  static async getAllPractitioner(name, doctor, non_doctor, page, pageSize) {
-    const resultPractitioner = await PractitionerRepository.getAllPractitioner();
+  static async getAllPractitioner(name, doctor, non_doctor, page, pageSize, faskes_uuid) {
+    const resultPractitioner = await PractitionerRepository.getAllPractitioner(faskes_uuid);
 
     const practitionerList = Utils.convertSequelizeResultToSnakeCase(resultPractitioner);
     const practitionerUuids = practitionerList.map((practitioner) => practitioner.uuid);
@@ -235,8 +235,8 @@ export default class PractitionerService {
     return successResponse(messageSuccessExport, result);
   }
 
-  static async getAllPractitionerAktif() {
-    const result = await PractitionerRepository.getAllPractitionerAktif();
+  static async getAllPractitionerAktif(request) {
+    const result = await PractitionerRepository.getAllPractitionerAktif(request);
     return successResponse(messageSuccessShow, result);
   }
 

@@ -1,8 +1,8 @@
-import { Op } from "sequelize";
+import { Op, where } from "sequelize";
 import db from "../configurations/database.js";
 import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
-import { PractitionerModel } from "@adameds/model-sdk/datamaster";
+import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
 
 export default class PractitionerRepository {
   /**
@@ -98,20 +98,27 @@ export default class PractitionerRepository {
     return await practitioner.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction });
   }
 
-  static async getAllPractitionerAktif() {
-    return await Practitioner.findAll({
-      where: {
-        deletedAt: null,
-        status: true,
+  static async getAllPractitionerAktif(request) {
+    let whereClause = {
+      deletedAt: {
+        [Op.is]: null
       },
+      faskes_uuid: request.faskes_uuid
+    };
+    if(request.name) whereClause.name = `%${request.name}$`;
+    if(request.is_doctor) whereClause.is_doctor = request.is_doctor;
+
+    return await PractitionerModel.findAll({
+      where: whereClause,
       include: [
         {
-          model: Pegawai,
-          as: "Pegawai", // Optional: specify alias if needed
-          required: true, // Ensures only Practitioners with associated Pegawai are included
+          model: PegawaiModel,
+          required: false,
+          as: "pegawai",
           attributes: ["name", "nik", "tipe", "tanggal_lahir", "gender"],
         },
       ],
+      order: [["id", request.order_by]]
     });
   }
 
