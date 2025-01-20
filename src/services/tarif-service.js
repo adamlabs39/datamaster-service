@@ -183,7 +183,7 @@ export default class TarifService {
       }
     });
 
-    const tarifPenjamain = await PenjaminRepository.findAllByNameIn(tarifPenjaminList.map((t) => t.metode_pembayaran));
+    const tarifPenjamain = await PenjaminRepository.findAllByNameIn(tarifPenjaminList.map((t) => t.metode_pembayaran), faskestUuid);
     tarifPenjaminList.forEach((t, index) => {
       const penjamin = tarifPenjamain.find((penjamin) => penjamin.name === t.metode_pembayaran);
       if (penjamin) {

@@ -85,12 +85,8 @@ export default class DiagnosisService {
     return successResponse(messageSuccessEdit);
   }
 
-  static async getAllDiagnosis(name, page = 1, pageSize = 10) {
-    const result = await DiagnosisRepository.getAllDiagnosis(
-      name,
-      parseInt(page),
-      parseInt(pageSize)
-    );
+  static async getAllDiagnosis(request) {
+    const result = await DiagnosisRepository.getAllDiagnosis(request);
     return successResponse(messageSuccessShow, result.diagnosisList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,

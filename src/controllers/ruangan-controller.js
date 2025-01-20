@@ -9,6 +9,7 @@ import {
 } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class RuanganController {
   static async createRuangan(req, res, nextFunction) {
@@ -33,20 +34,14 @@ export default class RuanganController {
 
   static async getAllRuangan(req, res, nextFunction) {
     try {
-      const page = req.query.page;
-      const pageSize = req.query.limit;
-      const name = req.query.name;
-      const kategori_ruangan_uuid = req.query.kategori_ruangan_uuid;
-      const kelas_ruangan = req.query.kelas_ruangan;
-      const faskes_uuid = req.author.faskesUuid;
-      const order_by = req.query.order_by || "DESC";
-      const result = await RuanganService.getAllRuangan(
-        name,
-        kategori_ruangan_uuid,
-        kelas_ruangan,
-        page,
-        pageSize, faskes_uuid, order_by
-      );
+      const page = req.query.page ?? 1;
+      const pageSize = req.query.limit ?? 10;
+      const name = req.query.name ??  null;
+      const kategori_ruangan_uuid = req.query.kategori_ruangan_uuid ?? null;
+      const kelas_ruangan = req.query.kelas_ruangan ?? null;
+      const faskes_uuid = req.author.faskesUuid ?? null;
+      const order_by = req.query.order_by ?? "DESC";
+      const result = await RuanganService.getAllRuangan(name, kategori_ruangan_uuid, kelas_ruangan, page, pageSize, faskes_uuid, order_by);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -55,26 +50,8 @@ export default class RuanganController {
 
   static async importRuangan(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
-      const result = await RuanganService.importRuangan(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
+     validateExcel(req.file);
+      const result = await RuanganService.importRuangan(req.author.faskesUuid, req.file.path);
       await deleteFile(req.file.path);
 
       res.status(200).json(result);

@@ -1,6 +1,7 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import SubMenuService from "../services/sub_menu-service.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class SubMenuController {
   static async createSubMenu(req, res, nextFunction) {
@@ -14,10 +15,7 @@ export default class SubMenuController {
 
   static async updateSubMenu(req, res, nextFunction) {
     try {
-      const updatedSubMenu = await SubMenuService.updateSubMenu(
-        req.params.uuid,
-        req.body
-      );
+      const updatedSubMenu = await SubMenuService.updateSubMenu(req.params.uuid, req.body);
       res.status(200).json(updatedSubMenu);
     } catch (error) {
       nextFunction(error);
@@ -31,11 +29,7 @@ export default class SubMenuController {
       const query = req.query.name;
 
       if (query) {
-        const listSubMenu = await SubMenuService.searchSubMenu(
-          query,
-          page,
-          pageSize
-        );
+        const listSubMenu = await SubMenuService.searchSubMenu(query, page, pageSize);
         res.status(200).json(listSubMenu);
       } else {
         const listSubMenu = await SubMenuService.getAllSubMenu(page, pageSize);
@@ -48,10 +42,7 @@ export default class SubMenuController {
 
   static async importSubMenu(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
-      }
-
+      validateExcel(req.file);
       const result = await SubMenuService.importSubMenu(req.file.path);
 
       await deleteFile(req.file.path);

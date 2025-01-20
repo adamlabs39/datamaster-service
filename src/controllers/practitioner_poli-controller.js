@@ -9,16 +9,13 @@ import {
 } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class PractitionerPoliController {
   static async createPractitionerPoli(req, res, nextFunction) {
     try {
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
-
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       const result = await PractitionerPoliService.createPractitionerPoli(body);
       res.status(201).json(result);
     } catch (error) {
@@ -66,27 +63,9 @@ export default class PractitionerPoliController {
 
   static async importPractitionerPoli(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
-      const result = await PractitionerPoliService.importPractitionerPoli(
-        req.file.path
-      );
-
+      validateExcel(req.file);
+      const result = await PractitionerPoliService.importPractitionerPoli(req.file.path);
       await deleteFile(req.file.path);
-
       res.status(200).json(result);
     } catch (error) {
       if (req.file && req.file.path) {

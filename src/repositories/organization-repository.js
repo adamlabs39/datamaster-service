@@ -8,16 +8,14 @@ import Province from "../models/province-model.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
 import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 export default class OrganizationRepository {
-
-  static async save(organization, transaction){
+  static async save(organization, transaction) {
     await OrganizationModel.create(organization, { transaction });
   }
 
-  
   /**
-   * 
-   * @param {string} name 
-   * @param {string} faskes_uuid 
+   *
+   * @param {string} name
+   * @param {string} faskes_uuid
    */
   static async findByNameEqual(name, faskes_uuid) {
     const org = await OrganizationModel.findOne({
@@ -37,7 +35,7 @@ export default class OrganizationRepository {
       ],
     });
 
-    if(org) return org.toJSON();
+    if (org) return org.toJSON();
     else return null;
   }
 
@@ -80,11 +78,22 @@ export default class OrganizationRepository {
     return result;
   }
 
-  static async getAllOrganizationAktif() {
+  static async getAllOrganizationAktif(faskes_uuid) {
     return await Organization.findAll({
       where: {
-        deletedAt: null,
-        status: true,
+        [Op.and]: [
+          {
+            status: true,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
       },
     });
   }
@@ -104,14 +113,14 @@ export default class OrganizationRepository {
     OrganizationModel.hasMany(PartOfOrganizationModel, {
       foreignKey: "faskes_uuid",
       constraints: false,
-      sourceKey: "faskes_uuid"
-    })
+      sourceKey: "faskes_uuid",
+    });
 
     PartOfOrganizationModel.belongsTo(Organization, {
       constraints: false,
       foreignKey: "faskes_uuid",
-      targetKey: "faskes_uuid"
-    })
+      targetKey: "faskes_uuid",
+    });
     const whereClause = {
       [Op.and]: [
         {
@@ -144,8 +153,8 @@ export default class OrganizationRepository {
         {
           model: PartOfOrganizationModel,
           required: false,
-          attributes: ["id", "uuid", "name", "type", "code", "satu_sehat_id"]
-        }
+          attributes: ["id", "uuid", "name", "type", "code", "satu_sehat_id"],
+        },
       ],
       order: [["createdAt", order_by]],
     });
@@ -169,7 +178,7 @@ export default class OrganizationRepository {
   }
 
   static async findOrganizationByCode(code) {
-    return await Organization.findOne({ where: { code } });
+    return await OrganizationModel.findOne({ where: { code } });
   }
 
   static async findOrganizationBySatuSehatID(satu_sehat_id) {
@@ -179,7 +188,43 @@ export default class OrganizationRepository {
   }
 
   static async findOrganizationByUuid(uuid) {
-    return await Organization.findOne({ where: { uuid } });
+    OrganizationModel.hasOne(AddressModel, {
+      foreignKey: "uuid",
+      constraints: false,
+      sourceKey: "address_uuid",
+    });
+    AddressModel.belongsTo(OrganizationModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      targetKey: "uuid",
+    });
+    const organization = await OrganizationModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            uuid: uuid,
+          },
+        ],
+      },
+      include: [
+        {
+          model: AddressModel,
+          required: false,
+        },
+      ],
+    });
+    if(organization){
+      const data = organization.toJSON();
+      delete data.AddressModel;
+      data.address = organization.toJSON().AddressModel;
+      return data;
+    }
+    else return null;
   }
 
   static async findOrganizationByName(name) {
@@ -203,7 +248,7 @@ export default class OrganizationRepository {
 
   static async searchOrganization(query, page, limit) {
     const offset = (page - 1) * limit;
-    const { count, rows } = await Organization.findAndCountAll({
+    const { count, rows } = await OrganizationModel.findAndCountAll({
       where: {
         deletedAt: null,
         name: {
@@ -212,7 +257,7 @@ export default class OrganizationRepository {
       },
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", "DESC"]],
     });
 
     return {
@@ -275,15 +320,19 @@ export default class OrganizationRepository {
     });
   }
 
-  static async deleteOrganization(organization) {
-    const result = await db.transaction(async (tr) => {
-      return await organization.update(
-        {
-          deletedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
+  static async deleteOrganization(organization, transaction) {
+    const deleted = await OrganizationModel.update(organization, {
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: organization.faskes_uuid
+          },
+          {
+            uuid: organization.uuid
+          }
+        ]
+      }
     });
-    return result;
+    return deleted[0];
   }
 }

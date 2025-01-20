@@ -71,6 +71,7 @@ export default class OrganizationValidation {
     kabupaten: z.string({required_error: "kabupaten tidak boleh kosong"}).min(5).max(50),
     kecamatan: z.string({required_error: "kecamatan tidak boleh kosong"}).min(5).max(50),
     alamat: z.string({required_error: "alamat tidak boleh kosong"}).min(10).max(255),
+    kode_pos: z.string({required_error: "kode_pos tidak boleh kosong", invalid_type_error: "kode pos tidak valid"}).max(10),
     part_of_name: z.string().min(1).max(255).optional().nullable(),
   }));
 

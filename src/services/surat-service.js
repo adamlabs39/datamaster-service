@@ -26,8 +26,8 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
-import { isCodeOrnameAlredyExist } from "../helpers/helper.js";
-import { SuratModel } from "@adameds/model-sdk/datamaster";
+import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js";
+import { GeneralConsenMasterModel, SuratModel } from "@adameds/model-sdk/datamaster";
 
 export default class SuratService {
 
@@ -93,65 +93,80 @@ export default class SuratService {
   }
 
   static async importSurat(faskesUuid, filePath) {
-    let mError = [];
-    let total_import = 0;
-    let success = 0;
-    let failed = 0;
-
-    const fileBuffer = await fs.readFile(filePath);
-
-    const data = xlsx.parse(fileBuffer);
-    total_import = data[0].data.length - 1;
-
-    for (let i = 1; i < data[0].data.length; i++) {
-      const no = data[0].data[i][0];
-      const code = data[0].data[i][1];
-      const name = data[0].data[i][2];
-      const isiSurat = data[0].data[i][3];
-      const status = data[0].data[i][4];
-
-      try {
-        const validationResult = ZodValidator.validate(SuratValidation.CREATE, {
-          code: code,
-          name: name,
-          isi_surat: isiSurat,
-          status: status != undefined ? status : true,
-        });
-
-        await SuratRepository.addSurat({
-          faskes_uuid: faskesUuid,
-          ...validationResult,
-        });
-
-        success++;
-      } catch (e) {
-        if (e instanceof ZodError) {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path.join("."),
-              message: err.message,
-            });
-          });
-        } else {
-          e.errors.forEach((err) => {
-            mError.push({
-              row: no,
-              field: err.path ?? "Unknown",
-              message: err.message ?? messageErrorSave,
-            });
-          });
-        }
-        failed++;
-      }
-    }
-
-    return Result.responseMessagePayload(messageSuccessImport, {
-      total_import: total_import,
-      success: success,
-      failed: failed,
-      errors: mError,
+    const data = await parseExcel(filePath);
+    const generalConsenList = [];
+    data.eachRow((g, index) => {
+      if(index == 1) return;
+      generalConsenList.push({
+        faskes_uuid: faskesUuid,
+        code: g.values[2],
+        name: g.values[3],
+        isi_surat: g.values[4],
+        status: true,
+      })
     });
+    isThereDuplicate(generalConsenList.map(g => g.name.toLowerCase()).filter(g => g !== null || g !== undefined), "name");
+    isThereDuplicate(generalConsenList.map(g => g.code.toLowerCase()).filter(g => g !== null || g !== undefined), "code");
+    
+    // // let mError = [];
+    // // let total_import = 0;
+    // // let success = 0;
+    // // let failed = 0;
+
+    // // const fileBuffer = await fs.readFile(filePath);
+
+    // // const data = xlsx.parse(fileBuffer);
+    // // total_import = data[0].data.length - 1;
+
+    // // for (let i = 1; i < data[0].data.length; i++) {
+    // //   const no = data[0].data[i][0];
+    // //   const code = data[0].data[i][1];
+    // //   const name = data[0].data[i][2];
+    // //   const isiSurat = data[0].data[i][3];
+    // //   const status = data[0].data[i][4];
+
+    // //   try {
+    // //     const validationResult = ZodValidator.validate(SuratValidation.CREATE, {
+    // //       code: code,
+    // //       name: name,
+    // //       isi_surat: isiSurat,
+    // //       status: status != undefined ? status : true,
+    // //     });
+
+    // //     await SuratRepository.addSurat({
+    // //       faskes_uuid: faskesUuid,
+    // //       ...validationResult,
+    // //     });
+
+    // //     success++;
+    // //   } catch (e) {
+    // //     if (e instanceof ZodError) {
+    // //       e.errors.forEach((err) => {
+    // //         mError.push({
+    // //           row: no,
+    // //           field: err.path.join("."),
+    // //           message: err.message,
+    // //         });
+    // //       });
+    // //     } else {
+    // //       e.errors.forEach((err) => {
+    // //         mError.push({
+    // //           row: no,
+    // //           field: err.path ?? "Unknown",
+    // //           message: err.message ?? messageErrorSave,
+    // //         });
+    // //       });
+    // //     }
+    // //     failed++;
+    // //   }
+    // }
+
+    // return Result.responseMessagePayload(messageSuccessImport, {
+    //   total_import: total_import,
+    //   success: success,
+    //   failed: failed,
+    //   errors: mError,
+    // });
   }
 
   static async getSuratById(uuid) {

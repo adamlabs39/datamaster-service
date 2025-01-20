@@ -152,8 +152,8 @@ export default class FaskesService {
   }
 
 
-  static async findAllFaskesIncludeAddressAndPoli(page, pageSize, orderBy){
-    const faskesList = await FaskesRepository.findAllFaskesIncludePoliAndAddress(page, pageSize, orderBy);
+  static async findAllFaskesIncludeAddressAndPoli(request){
+    const faskesList = await FaskesRepository.findAllFaskesIncludePoliAndAddress(request);
     return {
       message: "Berhasil menampilkan semua faskes",
       payload: faskesList.faskesList,

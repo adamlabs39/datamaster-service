@@ -8,6 +8,7 @@ import {
   messageErrorImport,
   messageErrorOnlyExcel,
 } from "../validations/message-validation-error.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class KelurahanController {
   static async createKelurahan(req, res, nextFunction) {
@@ -65,22 +66,7 @@ export default class KelurahanController {
 
   static async importKelurahan(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
+     validateExcel(req.file);
       const result = await KelurahanService.importKelurahan(req.file.path);
       await deleteFile(req.file.path);
 

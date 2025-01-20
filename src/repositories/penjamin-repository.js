@@ -9,7 +9,7 @@ export default class PenjaminRepository {
    * @param {Array<string>} nameList 
    * @returns 
    */
-  static async findAllByNameIn(nameList) {
+  static async findAllByNameIn(nameList, faskes_uuid) {
     nameList = nameList.map((name) => name.toLowerCase());
     const penjaminList = await Penjamin.findAll({
       where: {
@@ -27,6 +27,9 @@ export default class PenjaminRepository {
             deletedAt: {
               [Op.is]: null,
             },
+          },
+          {
+            faskes_uuid: faskes_uuid
           },
         ],
       },

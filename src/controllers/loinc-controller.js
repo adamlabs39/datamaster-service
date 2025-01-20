@@ -8,6 +8,7 @@ import {
 import LoincService from "../services/loinc-service.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import path from "path";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class LoincController {
   static async createLoinc(req, res, nextFunction) {
@@ -43,22 +44,7 @@ export default class LoincController {
 
   static async importLoinc(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
+     validateExcel(req.file);
       const result = await LoincService.importLoinc(req.file.path);
       await deleteFile(req.file.path);
 

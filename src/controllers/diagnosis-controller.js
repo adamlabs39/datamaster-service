@@ -33,15 +33,12 @@ export default class DiagnosisController {
 
   static async getAllDiagnosis(req, res, nextFunction) {
     try {
-      const page = req.query.page;
-      const pageSize = req.query.limit;
-      const name = req.query.name;
-
-      const result = await DiagnosisService.getAllDiagnosis(
-        name,
-        page,
-        pageSize
-      );
+      const page = req.query.page ?? 1;
+      const pageSize = req.query.limit ?? 10;
+      const name = req.query.name ?? null;
+      const order_by = req.query.order_by ?? "DESC";
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await DiagnosisService.getAllDiagnosis({name, page, pageSize, order_by, faskes_uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

@@ -50,7 +50,6 @@ export function isThereDuplicate(data, keyName) {
  * @param { Object } object
  * @param { Model | Sequelize } model
  * @param { string } name
- * @param { Array<string>} columns
  * @returns { Promise<void>}
  */
 export async function isCodeOrnameAlredyExist(object, model) {
@@ -93,4 +92,12 @@ export async function isCodeOrnameAlredyExist(object, model) {
       throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${object.code} sudah ada gunakan code lain`), HttpStatus.BAD_REQUEST);
     }
   }
+}
+
+export function validateExcel(file) {
+  if (!file) {
+    throw new HttpException(generateErrorResponse("Gagal import", "required", "file harus di sertakan"), HttpStatus.BAD_REQUEST);
+  }
+  const allowExtentions = ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel"];
+  if (!allowExtentions.includes(file.mimetype)) throw new HttpException(generateErrorResponse("Gagal import", "invalid", "file yang di import harus file excel"), HttpStatus.BAD_REQUEST);
 }

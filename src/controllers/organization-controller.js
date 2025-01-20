@@ -1,19 +1,16 @@
 import OrganizationService from "../services/organization-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
+import { messageErrorFileNotFound, messageErrorImport, messageErrorOnlyExcel } from "../validations/message-validation-error.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import path from "path";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class OrganizationController {
   static async createOrganization(req, res, nextFunction) {
     try {
-      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
+      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
       const result = await OrganizationService.createOrganization(body);
       res.status(201).json(result);
     } catch (error) {
@@ -23,10 +20,7 @@ export default class OrganizationController {
 
   static async updateOrganization(req, res, nextFunction) {
     try {
-      const result = await OrganizationService.updateOrganization(
-        req.params.uuid,
-        req.body
-      );
+      const result = await OrganizationService.updateOrganization(req.params.uuid, req.body);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -40,11 +34,7 @@ export default class OrganizationController {
       const name = req.query.name;
       const order_by = req.query.order_by || "ASC";
 
-      const organizationList = await OrganizationService.getAllOrganization(
-        name,
-        page,
-        pageSize, order_by, req.author.faskesUuid
-      );
+      const organizationList = await OrganizationService.getAllOrganization(name, page, pageSize, order_by, req.author.faskesUuid);
       res.status(200).json(organizationList);
     } catch (error) {
       nextFunction(error);
@@ -53,7 +43,7 @@ export default class OrganizationController {
 
   static async getAllOrganizationAktif(req, res, nextFunction) {
     try {
-      const result = await OrganizationService.getAllOrganizationAktif();
+      const result = await OrganizationService.getAllOrganizationAktif(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -62,29 +52,9 @@ export default class OrganizationController {
 
   static async importOrganization(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
-      const result = await OrganizationService.importOrganization(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
-
+      validateExcel(req.file);
+      const result = await OrganizationService.importOrganization(req.author.faskesUuid, req.file.path);
       await deleteFile(req.file.path);
-
       res.status(200).json(result);
     } catch (error) {
       if (req.file && req.file.path) {
@@ -106,9 +76,7 @@ export default class OrganizationController {
 
   static async getOrganizationById(req, res, nextFunction) {
     try {
-      const result = await OrganizationService.getOrganizationById(
-        req.params.uuid
-      );
+      const result = await OrganizationService.getOrganizationById(req.params.uuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -117,9 +85,7 @@ export default class OrganizationController {
 
   static async deleteOrganization(req, res, nextFunction) {
     try {
-      const result = await OrganizationService.deleteOrganization(
-        req.params.uuid
-      );
+      const result = await OrganizationService.deleteOrganization(req.params.uuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

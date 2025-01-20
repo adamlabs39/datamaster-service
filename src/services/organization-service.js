@@ -47,7 +47,7 @@ import { OrganizationModel } from "@adameds/model-sdk/datamaster";
 export default class OrganizationService {
 
   static async createOrganization(data) {
-    await isCodeOrnameAlredyExist(data, OrganizationModel, ["id", "uuid", "faskes_uuid", "code", "name", "phone", "email", "url", "address_uuid", "satu_sehat_id", "status", "organization_ihs_number", "createdAt", "updatedAt", "deletedAt"]);
+    await isCodeOrnameAlredyExist(data, OrganizationModel);
     let partOfOrganization;
     if(data?.part_of_name){
       partOfOrganization = await OrganizationRepository.findByNameEqual(data.part_of_name, data.faskes_uuid);
@@ -103,7 +103,7 @@ export default class OrganizationService {
         kabupaten: row.values[9],
         kecamatan: row.values[10],
         keluarahan: row.values[11],
-        kode_pos: row.values[12].toString(),
+        kode_pos: row.values[12] === undefined ? null : row.values[12].toString(),
         alamat: row.values[13],
         part_of_name: row.values[14] == "-" || row.values[14] == undefined ? null : row.values[14],
         status: true
@@ -283,8 +283,8 @@ export default class OrganizationService {
     return generateSuccessResponse("Berhasil menampilkan semua data organization", result.organizationList, result.paginationInfo);
   }
 
-  static async getAllOrganizationAktif() {
-    const result = await OrganizationRepository.getAllOrganizationAktif();
+  static async getAllOrganizationAktif(faskes_uuid) {
+    const result = await OrganizationRepository.getAllOrganizationAktif(faskes_uuid);
     return successResponse(messageSuccessShow, result);
   }
 
@@ -293,49 +293,13 @@ export default class OrganizationService {
     if (!checkUUID) {
       throw new BadRequestException(messageErrorShow);
     }
-
-    const result = await OrganizationRepository.findOrganizationByUuid(uuid);
-    if (!result) {
-      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
+    const org = await OrganizationRepository.findOrganizationByUuid(uuid);
+    if(!org) {
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", "Organisasi tidak ditemukan"), HttpStatus.NOT_FOUND
+      );
     }
-    const detailOrganization = Utils.convertSequelizeResultToSnakeCase(result);
-    const code = detailOrganization.address_code;
-
-    const provinsiCode = code.slice(0, 2);
-    const kabupatenCode = code.slice(0, 4);
-    const kecamatanCode = code.slice(0, 6);
-    const kelurahanCode = code;
-
-    // Mengambil data dari repository
-    const [provinsi, kabupaten, kecamatan, kelurahan] = await Promise.all([
-      ProvinceService.getProvinceByCode(provinsiCode),
-      KabupatenService.getKabupatenByCode(kabupatenCode),
-      KecamatanService.getKecamatanByCode(kecamatanCode),
-      KelurahanService.getKelurahanByCode(kelurahanCode),
-    ]);
-
-    const detailAlamat = {
-      provinsi: {
-        code: provinsiCode,
-        nama: provinsi.name,
-      },
-      kabupaten: {
-        code: kabupatenCode,
-        nama: kabupaten.name,
-      },
-      kecamatan: {
-        code: kecamatanCode,
-        nama: kecamatan.name,
-      },
-      kelurahan: {
-        code: kelurahanCode,
-        nama: kelurahan.name,
-      },
-    };
-
-    const data = { ...detailOrganization, detail_alamat: detailAlamat };
-
-    return Result.responseMessagePayload(messageSuccessShow, data);
+    return Result.responseMessagePayload(messageSuccessShow, org);
   }
 
   static async deleteOrganization(uuid) {
@@ -351,7 +315,10 @@ export default class OrganizationService {
     if (!result) {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
-    await OrganizationRepository.deleteOrganization(result);
+    await sequelizeInstance.transaction(async tr => {
+      result.deletedAt = Math.floor(new Date().getTime() / 1000.0);
+      await OrganizationRepository.deleteOrganization(result, tr);
+    })
     return successResponse(messageSuccessDelete);
   }
 }

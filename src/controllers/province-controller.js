@@ -2,11 +2,8 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import ProvinceService from "../services/province-service.js";
 import path from "path";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
+import { messageErrorFileNotFound, messageErrorImport, messageErrorOnlyExcel } from "../validations/message-validation-error.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class ProvinceController {
   static async createProvince(req, res, nextFunction) {
@@ -20,10 +17,7 @@ export default class ProvinceController {
 
   static async updateProvince(req, res, nextFunction) {
     try {
-      const result = await ProvinceService.updateProvince(
-        req.params.id,
-        req.body
-      );
+      const result = await ProvinceService.updateProvince(req.params.id, req.body);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -45,11 +39,7 @@ export default class ProvinceController {
       const pageSize = parseInt(req.query.limit) || 10;
       const name = req.query.name;
 
-      const result = await ProvinceService.getAllProvincePaginate(
-        name,
-        page,
-        pageSize
-      );
+      const result = await ProvinceService.getAllProvincePaginate(name, page, pageSize);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -58,22 +48,7 @@ export default class ProvinceController {
 
   static async importProvince(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
+      validateExcel(req.file);
       const result = await ProvinceService.importProvince(req.file.path);
       await deleteFile(req.file.path);
 

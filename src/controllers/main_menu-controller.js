@@ -1,6 +1,7 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import MainMenuService from "../services/main_menu-service.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class MainMenuController {
   static async createMainMenu(req, res, nextFunction) {
@@ -51,10 +52,7 @@ export default class MainMenuController {
 
   static async importMainMenu(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
-      }
-
+     validateExcel(req.file);
       const result = await MainMenuService.importMainMenu(req.file.path);
 
       await deleteFile(req.file.path);

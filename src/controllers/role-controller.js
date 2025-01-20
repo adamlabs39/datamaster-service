@@ -9,6 +9,7 @@ import {
 } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class RoleController {
   static async createRole(req, res, nextFunction) {
@@ -47,22 +48,7 @@ export default class RoleController {
 
   static async importRole(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
+      validateExcel(req.file);
       // const faskesUuid = res.locals.jwtData.faskesUuid;
       const result = await RoleService.importRole(
         req.author.faskesUuid ?? faskes_uuid_dummy,

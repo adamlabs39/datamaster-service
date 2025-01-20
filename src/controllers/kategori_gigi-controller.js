@@ -2,6 +2,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import deleteFile from "../helpers/delete-file.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import { validateExcel } from "../helpers/helper.js";
 import KategoriGigiService from "../services/kategori_gigi-service.js";
 import {
   messageErrorFileNotFound,
@@ -13,10 +14,7 @@ import path from "path";
 export default class KategoriGigiController {
   static async createKategoriGigi(req, res, nextFunction) {
     try {
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       const result = await KategoriGigiService.createKategoriGigi(body);
       res.status(201).json(result);
     } catch (error) {
@@ -75,28 +73,9 @@ export default class KategoriGigiController {
 
   static async importKategoriGigi(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-      const result = await KategoriGigiService.importKategoriGigi(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
-
+      validateExcel(req.file);
+      const result = await KategoriGigiService.importKategoriGigi(req.author.faskesUuid, req.file.path);
       await deleteFile(req.file.path);
-
       res.status(200).json(result);
     } catch (error) {
       if (req.file && req.file.path) {

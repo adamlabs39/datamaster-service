@@ -1,6 +1,7 @@
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import BedService from "../services/bed-service.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class BedController {
   static async createBed(req, res, nextFunction) {
@@ -26,12 +27,12 @@ export default class BedController {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
       const query = req.query.name;
-
+      const faskes_uuid = req.author.faskesUuid;
       if (query) {
-        const bedList = await BedService.searchBed(query, page, pageSize);
+        const bedList = await BedService.searchBed(query, page, pageSize, faskes_uuid);
         res.status(200).json(bedList);
       } else {
-        const bedList = await BedService.getAllBed(page, pageSize);
+        const bedList = await BedService.getAllBed(page, pageSize, faskes_uuid);
         res.status(200).json(bedList);
       }
     } catch (error) {
@@ -41,7 +42,7 @@ export default class BedController {
 
   static async getAllBedAktif(req, res, nextFunction) {
     try {
-      const bedList = await BedService.getAllBedAktif();
+      const bedList = await BedService.getAllBedAktif(req.author.faskesUuid);
       res.status(200).json(bedList);
     } catch (error) {
       nextFunction(error);
@@ -50,14 +51,9 @@ export default class BedController {
 
   static async importBed(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException("File tidak ditemukan dalam request.", 404);
-      }
-
+      validateExcel(req.file);
       const result = await BedService.importBed(req.file.path);
-
       await deleteFile(req.file.path);
-
       res.status(200).json(result);
     } catch (error) {
       if (req.file && req.file.path) {

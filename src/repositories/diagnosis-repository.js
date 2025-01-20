@@ -1,17 +1,17 @@
 import { Op } from "sequelize";
 import Diagnosis from "../models/diagnosis-model.js";
 import db from "../configurations/database.js";
+import { DiagnosisModel } from "@adameds/model-sdk/datamaster";
 
 export default class DiagnosisRepository {
-  
   /**
-   * 
-   * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} icd10s 
+   *
+   * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} icd10s
    */
-  static async saveAll(icd10s){
-    await db.transaction(async tr => {
+  static async saveAll(icd10s) {
+    await db.transaction(async (tr) => {
       await Diagnosis.bulkCreate(icd10s, { transaction: tr });
-    })
+    });
   }
 
   static async addDiagnosis(data) {
@@ -33,38 +33,63 @@ export default class DiagnosisRepository {
   static async getAllDiagnosisAktif() {
     return await Diagnosis.findAll({
       where: {
-        deletedAt: null,
-        status: true,
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            status: true,
+          },
+        ],
       },
     });
   }
 
-  static async getAllDiagnosis(name = null, page = 1, limit = 10) {
+  static async getAllDiagnosis(request) {
     let whereClause = {
-      deletedAt: null,
+      [Op.and]: [
+        {
+          deletedAt: {
+            [Op.is]: null,
+          },
+        },
+      ],
     };
 
-    if (name) {
-      whereClause.name = {
-        [Op.iLike]: `%${name}%`,
+    if (request.name) {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            name: {
+              [Op.iLike]: `%%${request.name}`,
+            },
+          },
+        ],
       };
     }
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Diagnosis.findAndCountAll({
+    const offset = (request.page - 1) * request.pageSize;
+    const { count, rows } = await DiagnosisModel.findAndCountAll({
       where: whereClause,
-      limit: limit,
+      limit: request.pageSize,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", request.order_by]],
     });
 
     return {
       totalItems: count,
       diagnosisList: rows,
-      currentPage: page,
+      currentPage: request.page,
       paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
+        currentPage: request.page,
+        totalPage: Math.ceil(count / request.pageSize),
+        limit: request.pageSize,
       },
     };
   }

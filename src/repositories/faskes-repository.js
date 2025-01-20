@@ -5,15 +5,14 @@ import Lokasi from "../models/lokasi-model.js";
 import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
 
 export default class FaskesRepository {
-
   /**
-   * 
-   * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} faskeses 
+   *
+   * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} faskeses
    */
-  static async saveAll(faskeses){
-    await db.transaction(async tr => {
+  static async saveAll(faskeses) {
+    await db.transaction(async (tr) => {
       await Faskes.bulkCreate(faskeses, { transaction: tr });
-    })
+    });
   }
 
   static async addFaskes(data) {
@@ -82,11 +81,7 @@ export default class FaskesRepository {
 
   static async updateFaskes(faskes, data) {
     const result = await db.transaction(async (tr) => {
-      const updatedFaskes = await faskes.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
+      const updatedFaskes = await faskes.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
       return updatedFaskes;
     });
     return result;
@@ -114,52 +109,68 @@ export default class FaskesRepository {
     return result;
   }
 
-
-  static async findAllFaskesIncludePoliAndAddress(page, pageSize, orderBy){
-    FaskesModel.hasMany(Lokasi, {
+  static async findAllFaskesIncludePoliAndAddress(request) {
+    FaskesModel.hasMany(LokasiModel, {
       constraints: false,
       foreignKey: "faskes_uuid",
-      sourceKey: "uuid"
+      sourceKey: "uuid",
     });
-    LokasiModel.belongsTo(Faskes, {
+    LokasiModel.belongsTo(FaskesModel, {
       constraints: false,
       foreignKey: "faskes_uuid",
       targetKey: "uuid",
-    })
+    });
+    let whereClause;
+    if (request.search) {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            name: {
+              [Op.iLike]: `%${request.search}%`,
+            },
+          },
+          {
+            code: {
+              [Op.iLike]: `%${request.search}%`,
+            },
+          },
+        ],
+      };
+    }
     const { count, rows } = await FaskesModel.findAndCountAll({
-      where: {
-        deletedAt: {
-          [Op.is]: null
-        }
-      },
-      limit: pageSize,
-      offset: page,
-      order: [["id", orderBy]],
+      where: whereClause,
+      limit: request.pageSize,
+      offset: request.page,
+      order: [["id", request.orderBy]],
       include: [
         {
-          model: Lokasi,
-          required: true
-        }
-      ]
+          model: LokasiModel,
+          required: false,
+        },
+      ],
     });
-    if(count == 0) {
-      return []
-    }
-    else {
+    if (count == 0) {
+      return [];
+    } else {
       return {
-        faskesList: rows.map(faskes => {
+        faskesList: rows.map((faskes) => {
           let resp = faskes.toJSON();
-          delete resp.Lokasis;
-          resp.poli = faskes.toJSON().Lokasis
+          delete resp.LokasiModels;
+          resp.poli = faskes.toJSON().LokasiModels;
           return resp;
         }),
         paginationInfo: {
-          totalPage: Math.ceil(pageSize/count),
+          totalPage: Math.ceil(request.pageSize / count),
           totalItem: count,
-          currentPage: page,
-          limit: pageSize
+          currentPage: request.page,
+          limit: request.pageSize,
         },
-      }
+      };
     }
   }
 }

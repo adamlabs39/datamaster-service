@@ -2,20 +2,17 @@ import TindakanService from "../services/tindakan-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
+import { messageErrorFileNotFound, messageErrorImport, messageErrorOnlyExcel } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class TindakanController {
   static async createTindakan(req, res, nextFunction) {
     try {
       const body = {
         ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
+        faskes_uuid: req.author.faskesUuid,
       };
       const result = await TindakanService.createTindakan(body);
       res.status(201).json(result);
@@ -26,10 +23,7 @@ export default class TindakanController {
 
   static async updateTindakan(req, res, nextFunction) {
     try {
-      const result = await TindakanService.updateTindakan(
-        req.params.uuid,
-        req.body
-      );
+      const result = await TindakanService.updateTindakan(req.params.uuid, req.body);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -59,26 +53,9 @@ export default class TindakanController {
 
   static async importTindakan(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
+      validateExcel(req.file);
 
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
-      const result = await TindakanService.importTindakan(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
+      const result = await TindakanService.importTindakan(req.author.faskesUuid ?? faskes_uuid_dummy, req.file.path);
       await deleteFile(req.file.path);
 
       res.status(200).json(result);

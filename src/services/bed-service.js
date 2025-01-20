@@ -50,9 +50,9 @@ export default class BedService {
   }
 
   // Get all Bed
-  static async getAllBed(page, pageSize) {
+  static async getAllBed(page, pageSize, faskes_uuid) {
     try {
-      const result = await BedRepository.getAllBed(page, pageSize);
+      const result = await BedRepository.getAllBed(page, pageSize, faskes_uuid);
       return successResponse("Bed berhasil didapatkan!", result.bedList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,
@@ -64,9 +64,9 @@ export default class BedService {
     }
   }
   // Get all Bed
-  static async getAllBedAktif() {
+  static async getAllBedAktif(faskes_uuid) {
     try {
-      const result = await BedRepository.getAllBedAktif();
+      const result = await BedRepository.getAllBedAktif(faskes_uuid);
       return successResponse("Kategori Ruangan berhasil didapatkan!", result);
     } catch (error) {
       throw new DatabaseException(error.message, error.statusCode);
@@ -93,9 +93,9 @@ export default class BedService {
   }
 
   // Search a Bed by Name
-  static async searchBed(query, page, pageSize) {
+  static async searchBed(query, page, pageSize, faskes_uuid) {
     try {
-      const result = await BedRepository.searchBed(query, page, pageSize);
+      const result = await BedRepository.searchBed(query, page, pageSize, faskes_uuid);
       return successResponse("Bed berhasil didapatkan!", result.bedList, {
         currentPage: result.paginationInfo.currentPage,
         totalPages: result.paginationInfo.totalPages,

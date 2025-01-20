@@ -194,9 +194,7 @@ export default class LokasiService {
       throw new HttpException(
         generateErrorResponse("Gagal", "conflic", `kode antrian ${duplicateAntrianCode.toString().toLocaleUpperCase()} sudah ada, gunakan kdoe lain`), HttpStatus.BAD_REQUEST
       );
-    }
-    
-    
+    }    
     
     let lokasiList = locationList.filter(l => l.part_of_name === null);
     let partOfLocationList = locationList.filter(l => l.part_of_name !== null);

@@ -1,4 +1,4 @@
-import { Sequelize } from "sequelize";
+import { Op, Sequelize } from "sequelize";
 import db from "../configurations/database.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import DatabaseException from "../errors/database-exception.js";
@@ -14,21 +14,41 @@ export default class BedRepository {
     return result;
   }
 
-  static async getAllBedAktif() {
+  static async getAllBedAktif(faskes_uuid) {
     return await Bed.findAll({
       where: {
-        deletedAt: null,
-        status: true,
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            status: true,
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
       },
     });
   }
 
   // Get all Bed
-  static async getAllBed(page = 1, limit = 10) {
+  static async getAllBed(page = 1, limit = 10, faskes_uuid) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Bed.findAndCountAll({
       where: {
-        deletedAt: null,
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
       },
       limit: limit,
       offset: offset,
@@ -86,14 +106,25 @@ export default class BedRepository {
     return result;
   }
 
-  static async searchBed(query, page, limit) {
+  static async searchBed(name, page, limit, faskes_uuid) {
     const offset = (page - 1) * limit;
     const { count, rows } = await Bed.findAndCountAll({
       where: {
-        deletedAt: null,
-        name: {
-          [Sequelize.Op.iLike]: `%${query}%`,
-        },
+        [Op.and]: [
+          {
+            name: {
+              [Op.iLike]: `%${name}%`,
+            },
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
       },
       limit: limit,
       offset: offset,

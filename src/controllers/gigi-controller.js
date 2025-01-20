@@ -2,6 +2,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import deleteFile from "../helpers/delete-file.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
+import { validateExcel } from "../helpers/helper.js";
 import GigiService from "../services/gigi-service.js";
 import {
   messageErrorFileNotFound,
@@ -13,10 +14,7 @@ import path from "path";
 export default class GigiController {
   static async createGigi(req, res, nextFunction) {
     try {
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       const result = await GigiService.createGigi(body);
       res.status(201).json(result);
     } catch (error) {
@@ -66,22 +64,7 @@ export default class GigiController {
 
   static async importGigi(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
+      validateExcel(req.file);
       const result = await GigiService.importGigi(req.file.path);
 
       await deleteFile(req.file.path);

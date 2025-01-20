@@ -3,6 +3,7 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import { messageErrorFileNotFound } from "../validations/message-validation-error.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class SuratController {
   static async createSurat(req, res, nextFunction) {
@@ -49,9 +50,7 @@ export default class SuratController {
   }
   static async importSurat(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(messageErrorFileNotFound, 404);
-      }
+      validateExcel(req.file);
       const result = await SuratService.importSurat(
         req.author.faskesUuid ,
         req.file.path

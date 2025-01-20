@@ -2,18 +2,15 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import PegawaiService from "../services/pegawai-service.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
+import { messageErrorFileNotFound, messageErrorImport, messageErrorOnlyExcel } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class PegawaiController {
   static async createPegawai(req, res, nextFunction) {
     try {
-      const body = {...req.body, faskes_uuid: req.author.faskesUuid };
+      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
       const result = await PegawaiService.createPegawai(body);
       res.status(201).json(result);
     } catch (error) {
@@ -23,10 +20,7 @@ export default class PegawaiController {
 
   static async updatePegawai(req, res, nextFunction) {
     try {
-      const result = await PegawaiService.updatePegawai(
-        req.params.uuid,
-        req.body
-      );
+      const result = await PegawaiService.updatePegawai(req.params.uuid, req.body);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -35,12 +29,12 @@ export default class PegawaiController {
 
   static async getAllPegawai(req, res, nextFunction) {
     try {
-      const page = req.query.page;
-      const pageSize = req.query.limit;
-      const name = req.query.name;
-      const type = req.query.type;
-      const faskes_uuid = req.author.faskesUuid;
-      const order_by = req.query.order_by || "ASC";
+      const page = req.query.page ?? 1;
+      const pageSize = req.query.limit ?? 10;
+      const name = req.query.name ?? null;
+      const type = req.query.type ?? null;
+      const faskes_uuid = req.author.faskesUuid ?? null;
+      const order_by = req.query.order_by ?? "ASC";
       const result = await PegawaiService.getAllPegawai(name, type, page, pageSize, order_by, faskes_uuid);
       res.status(200).json(result);
     } catch (error) {
@@ -68,23 +62,8 @@ export default class PegawaiController {
 
   static async importPegawai(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound
-        );
-      }
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-      const result = await PegawaiService.importPegawai(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
+      validateExcel(req.file);
+      const result = await PegawaiService.importPegawai(req.author.faskesUuid ?? faskes_uuid_dummy, req.file.path);
       await deleteFile(req.file.path);
       res.status(200).json(result);
     } catch (error) {
