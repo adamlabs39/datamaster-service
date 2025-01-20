@@ -14,9 +14,7 @@ export default class KategoriRuanganValidation {
     name: z
       .string({ required_error: nameRequired })
       .min(1, nameRequired)
-      .max(255)
-      .optional()
-      .nullable(),
+      .max(255),
     status: z.boolean({ required_error: statusRequired }),
   });
 

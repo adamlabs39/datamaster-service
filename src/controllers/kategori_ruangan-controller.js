@@ -63,7 +63,8 @@ export default class KategoriRuanganController {
 
   static async exportKategoriRuangan(req, res, nextFunction) {
     try {
-      const result = await KategoriRuanganService.exportKategoriRuangan();
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await KategoriRuanganService.exportKategoriRuangan(faskes_uuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -76,7 +77,7 @@ export default class KategoriRuanganController {
       const limit = req.query.limit || 10;
       const order_by = req.query.order_by || "ASC";
       const search = req.query.search || null;
-      const faskes_uuid = req.author.faskesUuid;
+      const faskes_uuid = req.author.faskesUuid ?? null;
       const status = req.is_actice || true;
       const result = await KategoriRuanganService.getAllKategoriRuanganAktif({limit, offset, order_by, search, faskes_uuid, status});
       res.status(200).json(result);
@@ -87,9 +88,9 @@ export default class KategoriRuanganController {
 
   static async getKategoriRuanganById(req, res, nextFunction) {
     try {
-      const result = await KategoriRuanganService.getKategoriRuanganById(
-        req.params.uuid
-      );
+      const faskes_uuid = req.author.faskesUuid;
+      const uuid = req.params.uuid;
+      const result = await KategoriRuanganService.getKategoriRuanganById({faskes_uuid, uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -98,9 +99,9 @@ export default class KategoriRuanganController {
 
   static async deleteKategoriRuangan(req, res, nextFunction) {
     try {
-      const result = await KategoriRuanganService.deleteKategoriRuangan(
-        req.params.uuid
-      );
+      const faskes_uuid = req.author.faskesUuid;
+      const uuid = req.params.uuid;
+      const result = await KategoriRuanganService.deleteKategoriRuangan({faskes_uuid, uuid});
       res.status(200).send(result);
     } catch (error) {
       nextFunction(error);

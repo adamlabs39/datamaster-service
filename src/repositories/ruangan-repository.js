@@ -5,6 +5,28 @@ import KategoriRuangan from "../models/kategori_ruangan-model.js";
 import { RuanganModel } from "@adameds/model-sdk/datamaster";
 
 export default class RuanganRepository {
+  static async findByUuid(uuid, faskes_uuid) {
+    const ruangan = await RuanganModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            uuid: uuid,
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
+      },
+    });
+    if(ruangan) return ruangan.toJSON();
+    else return null;
+  }
+
   /**
    *
    * @param {Array<{}>} ruangans
@@ -59,34 +81,34 @@ export default class RuanganRepository {
   }
 
   static async getAllRuangan(name = null, kategori_ruangan_uuid = null, kelas_ruangan = null, page = 1, limit = 10, faskes_uuid, order_by) {
-    let whereClause = { 
+    let whereClause = {
       [Op.and]: [
         {
           deletedAt: {
-            [Op.is]: null
-          }
+            [Op.is]: null,
+          },
         },
         {
-          faskes_uuid: faskes_uuid
-        }
-      ]
+          faskes_uuid: faskes_uuid,
+        },
+      ],
     };
 
     if (name) {
-      whereClause = { 
+      whereClause = {
         [Op.and]: [
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            faskes_uuid: faskes_uuid
+            faskes_uuid: faskes_uuid,
           },
           {
-            name: `%${name}%`
-          }
-        ]
+            name: `%${name}%`,
+          },
+        ],
       };
     }
 
@@ -145,11 +167,22 @@ export default class RuanganRepository {
     else return [];
   }
 
-  static async getAllRuanganAktif() {
+  static async getAllRuanganAktif(faskes_uuid) {
     return await Ruangan.findAll({
       where: {
-        deletedAt: null,
-        status: true,
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            status: true,
+          },
+        ],
       },
     });
   }
@@ -188,14 +221,21 @@ export default class RuanganRepository {
     });
   }
 
-  static async deleteRuangan(ruangan) {
-    return await db.transaction(async (tr) => {
-      return await ruangan.update(
-        {
-          deletedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
+  static async deleteRuangan(request, transaction) {
+    request.deletedAt = Math.floor(new Date().getTime() / 1000.0);
+    const affected = await RuanganModel.update(request, {
+      where: {
+        [Op.and]: [
+          {
+            uuid: request.uuid
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          }
+        ]
+      },
+      transaction: transaction
     });
+    return affected[0];
   }
 }

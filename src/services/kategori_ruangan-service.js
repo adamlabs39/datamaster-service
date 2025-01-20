@@ -27,12 +27,15 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
-import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
 import { KategoriRuanganModel } from "@adameds/model-sdk/datamaster";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class KategoriRuanganService {
   static async createKategoriRuangan(data) {
+
     ZodValidator.validate(KategoriRuanganValidation.CREATE, data);
     await isCodeOrnameAlredyExist(data, KategoriRuanganModel);
     await KategoriRuanganRepository.addKategoriRuangan(data);
@@ -130,45 +133,49 @@ export default class KategoriRuanganService {
         status: true
       }
     });
-    isThereDuplicate(kategoriRuanganList.map(kl => kl.code.toLowerCase()), "code");
+    isThereDuplicate(kategoriRuanganList.map(kl => {
+      if(kl.code){
+        return kl.code.toLowerCase();
+      }
+      return null;
+    }).filter(d => d !== null), "code");
+
+    isThereDuplicate(kategoriRuanganList.map(kl => {
+      if(kl.name){
+        return kl.name.toLowerCase();
+      }
+      return null;
+    }).filter(d => d !== null), "name");
     ZodValidator.validate(KategoriRuanganValidation.IMPORT, kategoriRuanganList);
     await KategoriRuanganRepository.saveAll(kategoriRuanganList);
     return generateSuccessResponse("Berhasil import kategori ruangan");
   }
 
-  static async getKategoriRuanganById(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorShow, messageErrorUuidNotValid);
-    }
-
-    const existingKR = await KategoriRuanganRepository.findKategoriRuanganById(
-      uuid
-    );
-
-    if (!existingKR) {
-      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
-    }
-    return successResponse(messageSuccessShow, existingKR);
+  static async getKategoriRuanganById(request) {
+   const kategoriruangan = await KategoriRuanganRepository.findKategoriRuanganById(request);
+   if(!kategoriruangan) {
+    throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", "kategori ruangan tidak ada dalam sistem"), HttpStatus.NOT_FOUND
+    )
+   }
+   return generateSuccessResponse("Berhasil menampilkan ruangan", kategoriruangan);
   }
 
-  static async deleteKategoriRuangan(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
+  static async deleteKategoriRuangan(request) {
+   const ruangan = await KategoriRuanganRepository.findKategoriRuanganById(request);
+    if(!ruangan) {
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", "kategori ruangan tidak ada dalam sistem"), HttpStatus.NOT_FOUND
+      )
     }
-
-    const existingKR = await KategoriRuanganRepository.findKategoriRuanganById(
-      uuid
-    );
-    if (!existingKR) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-
-    await KategoriRuanganRepository.deleteKategoriRuangan(existingKR);
-    return successResponse(messageSuccessDelete);
+    await sequelizeInstance.transaction(async tr => {
+      const affected = await KategoriRuanganRepository.delete(ruangan, tr);
+      if(affected !== 1){
+        throw new HttpException(
+          generateErrorResponse("Gagal", "internal server error", "gagal menghapus kategori ruangan"), HttpStatus.INTERNAL_SERVER_ERROR
+        )
+      }
+    })
+    return generateSuccessResponse("Berhasil menghapus kategori ruangan")
   }
 }

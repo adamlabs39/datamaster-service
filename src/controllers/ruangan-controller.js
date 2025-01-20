@@ -1,14 +1,5 @@
 import RuanganService from "../services/ruangan-service.js";
 import deleteFile from "../helpers/delete-file.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
-import path from "path";
-import BadRequestException from "../errors/bad_request-exception.js";
 import { validateExcel } from "../helpers/helper.js";
 
 export default class RuanganController {
@@ -53,7 +44,6 @@ export default class RuanganController {
      validateExcel(req.file);
       const result = await RuanganService.importRuangan(req.author.faskesUuid, req.file.path);
       await deleteFile(req.file.path);
-
       res.status(200).json(result);
     } catch (error) {
       if (req.file && req.file.path) {
@@ -65,7 +55,7 @@ export default class RuanganController {
 
   static async exportRuangan(req, res, nextFunction) {
     try {
-      const data = await RuanganService.exportRuangan();
+      const data = await RuanganService.exportRuangan(req.author.faskesUuid);
       res.status(200).json(data);
     } catch (error) {
       console.log(error);
@@ -75,7 +65,7 @@ export default class RuanganController {
 
   static async getAllRuanganAktif(req, res, nextFunction) {
     try {
-      const ruanganList = await RuanganService.getAllRuanganAktif();
+      const ruanganList = await RuanganService.getAllRuanganAktif(req.author.faskesUuid);
       res.status(200).json(ruanganList);
     } catch (error) {
       nextFunction(error);
@@ -93,7 +83,9 @@ export default class RuanganController {
 
   static async deleteRuangan(req, res, nextFunction) {
     try {
-      const ruangan = await RuanganService.deleteRuangan(req.params.uuid);
+      const faskes_uuid = req.author.faskesUuid ?? null;
+      const uuid = req.params.uuid;
+      const ruangan = await RuanganService.deleteRuangan({faskes_uuid, uuid});
       res.status(200).json(ruangan);
     } catch (error) {
       nextFunction(error);

@@ -77,4 +77,9 @@ export default class RuanganValidation {
       })
       .optional(),
   });
+
+  static DELETE = z.object({
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "faskes_uuid tidak valid"}),
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"})
+  })
 }

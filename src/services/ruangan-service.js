@@ -32,6 +32,7 @@ import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
 import { RuanganModel } from "@adameds/model-sdk/datamaster";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class RuanganService {
 
@@ -131,8 +132,8 @@ export default class RuanganService {
     return Result.responseWithPaginate(messageErrorShow, paginationInfo, data);
   }
 
-  static async getAllRuanganAktif() {
-    const result = await RuanganRepository.getAllRuanganAktif();
+  static async getAllRuanganAktif(faskes_uuid) {
+    const result = await RuanganRepository.getAllRuanganAktif(faskes_uuid);
     return successResponse(messageSuccessShow, result);
   }
 
@@ -151,16 +152,29 @@ export default class RuanganService {
       categoryNames.push(r[3]);
       console.log(r);
       return {
-        faskes_uuid: faskesUuid,
-        code: r[1],
-        name: r[2],
-        no_room: r[4],
-        kategori_ruangan: r[3],
-        kelas_ruangan: r[5],
+        faskes_uuid: faskesUuid ?? null,
+        code: r[1] ?? null,
+        name: r[2] ?? null,
+        no_room: r[4] ?? null,
+        kategori_ruangan: r[3] ?? null,
+        kelas_ruangan: r[5] ?? null,
         status: true
       }
     });
-    isThereDuplicate(ruanganList.map(r => r.code.toLowerCase()), "code");
+    isThereDuplicate(ruanganList.map(r => {
+      if(r.code){
+        return r.code.toLowerCase()
+      }
+      return null
+    }).filter(c => c !== null), "code");
+    
+    isThereDuplicate(ruanganList.map(r => {
+      if(r.name){
+        return r.name.toLowerCase()
+      }
+      return null
+    }).filter(n => n !== null), "name");
+
     ZodValidator.validate(RuanganValidation.IMPORT, ruanganList);
     categoryNames = categoryNames.filter(c => (c !== undefined));
     const categoryRooms = await RuanganRepository.findCategoryRoomByNameIn(faskesUuid, categoryNames);
@@ -197,21 +211,22 @@ export default class RuanganService {
     return successResponse(messageSuccessShow, existingRuangan);
   }
 
-  static async deleteRuangan(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
+  static async deleteRuangan(request) {
+    ZodValidator.validate(RuanganValidation.DELETE, request);
+    const ruangan = await RuanganRepository.findByUuid(request.uuid, request.faskes_uuid);
+    if(!ruangan){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", "gagal menghapus ruangan"), HttpStatus.NOT_FOUND
+      )
     }
-
-    const existingRuangan = await RuanganRepository.findRuanganById(uuid);
-    if (!existingRuangan) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-
-    await RuanganRepository.deleteRuangan(existingRuangan);
-    return successResponse(messageSuccessDelete);
+    await sequelizeInstance.transaction(async tr => {
+      const affected = await RuanganRepository.deleteRuangan(ruangan, tr);
+      if(affected !== 1) {
+        throw new HttpException(
+          generateErrorResponse("Gagal", "internal server error", "gagal menghapus ruangan"), HttpStatus.INTERNAL_SERVER_ERROR
+        )
+      }
+    })
+    return generateSuccessResponse(`Berhasil menghapus ruangan ${ruangan.name}`);
   }
 }
