@@ -2,9 +2,6 @@ import PractitionerValidation from "../validations/practitioner-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
-import xlsx from "node-xlsx";
-import fs from "fs/promises";
-import SatuSehatId from "../helpers/axios-instance.js";
 import PractitionerRepository from "../repositories/practitioner-repository.js";
 import {
   messageErrorConflict,
@@ -32,7 +29,6 @@ import db from "../configurations/database.js";
 import PegawaiService from "./pegawai-service.js";
 import LokasiService from "./lokasi-service.js";
 import { log } from "console";
-import { parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";

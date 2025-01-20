@@ -37,15 +37,20 @@ export default class PractitionerRepository {
     return await PractitionerModel.create(data, { transaction });
   }
 
-  static async getAllPractitioner(name = null) {
-    let whereClause = { deletedAt: null };
-    if (name) {
-      whereClause.name = {
-        [Op.iLike]: `%${name}%`,
-      };
-    }
+  static async getAllPractitioner(faskes_uuid) {
     return await Practitioner.findAll({
-      where: whereClause,
+      where:  {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      },
     });
   }
 

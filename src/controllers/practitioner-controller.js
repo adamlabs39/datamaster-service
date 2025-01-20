@@ -23,10 +23,7 @@ export default class PractitionerController {
     try {
       const uuid = req.params.uuid;
       // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = {
-        ...req.body,
-        faskes_uuid: faskes_uuid_dummy,
-      };
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
 
       if (body.is_doctor) {
         const result = await PractitionerService.updatePractitioner(uuid, body);
