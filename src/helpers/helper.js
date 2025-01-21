@@ -71,7 +71,7 @@ export async function isCodeOrnameAlredyExist(object, model) {
     if (result) {
       throw new HttpException(generateErrorResponse("Gagal", "conflic", `nama ${object.name} sudah ada gunakan nama lain`), HttpStatus.CONFLIC);
     }
-  }else if("name" in object) {
+  } else if ("name" in object) {
     const result = await model.findOne({
       where: {
         [Op.and]: [
@@ -106,7 +106,7 @@ export async function isCodeOrnameAlredyExist(object, model) {
     if (result) {
       throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${object.code} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
     }
-  }else if("code" in object){
+  } else if ("code" in object) {
     const result = await model.findOne({
       where: {
         [Op.and]: [
@@ -124,7 +124,20 @@ export async function isCodeOrnameAlredyExist(object, model) {
   }
 }
 
-
+export async function isCodeUnique(object, model) {
+  if ("code" in object) {
+    const result = model.findOne({
+      where: {
+        code: {
+          [Op.iLike]: `%${object.code}%`,
+        },
+      },
+    });
+    if (result) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${code} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
+    }
+  }
+}
 
 export function validateExcel(file) {
   if (!file) {

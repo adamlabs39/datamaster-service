@@ -30,7 +30,7 @@ import Result from "../response/result.js";
 import path from "path";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js"
-import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isCodeUnique, isThereDuplicate } from "../helpers/helper.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel } from "@adameds/model-sdk/datamaster";
 
@@ -38,7 +38,7 @@ export default class FaskesService {
 
   static async createFaskes(data) {
     ZodValidator.validate(FaskesValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, FaskesModel);
+    await isCodeUnique(data, FaskesModel);
     await sequelizeInstance.transaction(async tr => {
       await FaskesRepository.addFaskes(data, tr);
     })

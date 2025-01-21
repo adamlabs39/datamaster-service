@@ -28,9 +28,11 @@ import ItemGigiRepository from "../repositories/item_gigi-repository.js";
 import KategoriGigiService from "./kategori_gigi-service.js";
 import Result from "../response/result.js";
 import excelJs from "exceljs";
-import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
 import { ItemGigiModel } from "@adameds/model-sdk/datamaster";
+import KategoriGigiRepository from "../repositories/kategori_gigi-repository.js";
+import { HttpException } from "../errors/http-exception.js";
 
 export default class ItemGigiService {
   
@@ -196,9 +198,18 @@ export default class ItemGigiService {
     }).filter(d => d !== undefined), "name");
 
     ZodValidator.validate(ItemGigiValidation.IMPORT, itemGigi);
-    
-    // await ItemGigiRepository.saveAll(itemGigi);
-    return itemGigi;
+    const kategoriGigiList = await KategoriGigiRepository.findAllByNameIn(itemGigi.map(it => it.kategori).filter(d => d !== undefined));
+    itemGigi.forEach((it, index) => {
+      const kategoriGigi = kategoriGigiList.find(k => k.name === it.kategori);
+      if (kategoriGigi) {
+        itemGigi[index].kategori_gigi_uuid = kategoriGigi.uuid;
+        delete itemGigi[index].kategori;
+      }
+      else {
+        throw new HttpException(generateErrorResponse("Gagal", "notfound", "Kategori Gigi tidak ditemukan"));
+      }
+    });
+    await ItemGigiRepository.saveAll(itemGigi);
     return generateSuccessResponse("Berhasil import item gigi");
   }
 
