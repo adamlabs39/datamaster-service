@@ -10,8 +10,7 @@ import path from "path";
 export default class OklusiGigiController {
   static async createOklusiGigi(req, res, nextFunction) {
     try {
-      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
-      const result = await OklusiGigiService.createOklusiGigi(body);
+      const result = await OklusiGigiService.createOklusiGigi(req.body);
       res.status(201).json(result);
     } catch (error) {
       nextFunction(error);

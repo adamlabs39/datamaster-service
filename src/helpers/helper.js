@@ -126,7 +126,7 @@ export async function isCodeOrnameAlredyExist(object, model) {
 
 export async function isCodeUnique(object, model) {
   if ("code" in object) {
-    const result = model.findOne({
+    const result = await model.findOne({
       where: {
         code: {
           [Op.iLike]: `%${object.code}%`,
@@ -134,7 +134,7 @@ export async function isCodeUnique(object, model) {
       },
     });
     if (result) {
-      throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${code} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${object.code} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
     }
   }
 }
