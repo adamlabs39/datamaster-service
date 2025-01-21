@@ -15,12 +15,8 @@ export default class FaskesRepository {
     });
   }
 
-  static async addFaskes(data) {
-    const result = await db.transaction(async (tr) => {
-      const faskes = await FaskesModel.create(data, { transaction: tr });
-      return faskes;
-    });
-    return result;
+  static async addFaskes(data, transaction) {
+    return await FaskesModel.create(data, { transaction });
   }
 
   static async findFaskesByCode(code) {

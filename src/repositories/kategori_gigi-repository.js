@@ -1,9 +1,22 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
+import { CategoriGigiModel } from "@adameds/model-sdk/datamaster";
 
 export default class KategoriGigiRepository {
 
+
+  static async findAllByNameIn(nameList){
+    const kateGoriGigiList = await CategoriGigiModel.findAll({
+      where: {
+        name: {
+          [Op.in]: nameList
+        }
+      }
+    });
+    if(kateGoriGigiList.length > 0) return kateGoriGigiList.map(k => k.toJSON())
+    return [];
+  }
   
 
   /**
