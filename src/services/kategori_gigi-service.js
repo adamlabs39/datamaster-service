@@ -29,34 +29,14 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { CategoriGigiModel } from "@adameds/model-sdk/datamaster";
 
 export default class KategoriGigiService {
+
   static async createKategoriGigi(data) {
-    const validationResult = ZodValidator.validate(
-      KategoriGigiValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeKategoriGigi =
-      await KategoriGigiRepository.findKategoriGigiByCode(data.code);
-    const existingDisplayKategoriGigi =
-      await KategoriGigiRepository.findKategoriGigiByDisplay(data.display);
-    const existingNameKategoriGigi =
-      await KategoriGigiRepository.findKategoriGigiByName(data.name);
-
-    if (
-      existingCodeKategoriGigi ||
-      existingDisplayKategoriGigi ||
-      existingNameKategoriGigi
-    ) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(KategoriGigiValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, CategoriGigiModel)
     await KategoriGigiRepository.addKategoriGigi(data);
     return successResponse(messageSuccessSave);
   }
@@ -178,17 +158,24 @@ export default class KategoriGigiService {
     let kategoriGigiList = data[0].data.map(kategori => {
       if(kategori.length == 0) return;
       return {
-        faske_uuid: faskesUuid,
+        faske_uuid: faskesUuid ?? null,
         uuid: uuidv7(),
-        system: kategori[1],
-        code: kategori[2].toString(),
+        system: kategori[1] ?? null,
+        code: kategori[2] !== undefined ? kategori[2].toString() : null,
         display: kategori[3],
-        name: kategori[4],
+        name: kategori[4] !== undefined ? kategori[4].toString() : null,
         status: true
       }
     });
     kategoriGigiList = kategoriGigiList.filter(c => c !== undefined);
-    isThereDuplicate(kategoriGigiList.map(k => k.code.toLowerCase(), "code"));
+    isThereDuplicate(kategoriGigiList.map(k => {
+      if(k.code) return k.code.toLowerCase();
+    }).filter(c => c !== undefined), "code");
+
+    isThereDuplicate(kategoriGigiList.map(k => {
+      if(k.name) return k.name.toLowerCase();
+    }).filter(c => c !== undefined), "name");
+
     ZodValidator.validate(KategoriGigiValidation.IMPORT, kategoriGigiList);
     await KategoriGigiRepository.saveAll(kategoriGigiList);
     return generateSuccessResponse("Berhasil import kategori gigi");

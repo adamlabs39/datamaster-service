@@ -14,8 +14,7 @@ import path from "path";
 export default class KategoriGigiController {
   static async createKategoriGigi(req, res, nextFunction) {
     try {
-      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
-      const result = await KategoriGigiService.createKategoriGigi(body);
+      const result = await KategoriGigiService.createKategoriGigi(req.body);
       res.status(201).json(result);
     } catch (error) {
       nextFunction(error);

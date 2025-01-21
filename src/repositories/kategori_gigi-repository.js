@@ -4,6 +4,8 @@ import KategoriGigi from "../models/kategori_gigi-model.js";
 
 export default class KategoriGigiRepository {
 
+  
+
   /**
    * 
    * @param {Array<{}>} categoryGigiList 

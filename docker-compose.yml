@@ -16,6 +16,7 @@ services:
       API_BASE: ${API_BASE}
       API_VERSION: ${API_VERSION}
       API_MODULE: ${API_MODULE}
+      APPLICATION_MODE: ${APPLICATION_MODE}
     volumes:
       - type: bind
         source: /home/admin/adameds/.env.vault

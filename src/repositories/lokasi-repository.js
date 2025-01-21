@@ -6,6 +6,34 @@ import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster"
 export default class LokasiRepository {
   /**
    *
+   * @param {Array<string>} uuidList
+   */
+  static async findAllByUuidIn(uuidLis, faskes_uuid) {
+    const lokasiList = await LokasiModel.findAll({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            uuid: {
+              [Op.in]: uuidLis,
+            },
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
+      },
+    });
+    if (lokasiList.length > 0) return lokasiList.map((l) => l.toJSON());
+    else return [];
+  }
+
+  /**
+   *
    * @param {string} name
    * @param { string } faskes_uuid
    * @returns {Promise<LokasiModel>}
@@ -82,49 +110,48 @@ export default class LokasiRepository {
     LokasiModel.hasMany(PartOfLocationModel, {
       foreignKey: "faskes_uuid",
       constraints: false,
-      sourceKey: "faskes_uuid"
+      sourceKey: "faskes_uuid",
     });
 
     PartOfLocationModel.belongsTo(LokasiModel, {
       foreignKey: "faskes_uuid",
       constraints: false,
-      targetKey: "faskes_uuid"
-    })
-    if(request.name !== null) {
+      targetKey: "faskes_uuid",
+    });
+    if (request.name !== null) {
       whereClause = {
         [Op.and]: [
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            faskes_uuid: request.faskes_uuid
+            faskes_uuid: request.faskes_uuid,
           },
           {
             name: {
-              [Op.iLike]: `%${request.name}%`
-            }
-          }
-        ]
-      }
-    }
-    else {
+              [Op.iLike]: `%${request.name}%`,
+            },
+          },
+        ],
+      };
+    } else {
       whereClause = {
         [Op.and]: [
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            faskes_uuid: request.faskes_uuid
+            faskes_uuid: request.faskes_uuid,
           },
-        ]
-      }
+        ],
+      };
     }
 
-    const {count, rows} = await LokasiModel.findAndCountAll({
+    const { count, rows } = await LokasiModel.findAndCountAll({
       where: whereClause,
       limit: request.limit,
       offset: request.offset - 1,
@@ -132,21 +159,21 @@ export default class LokasiRepository {
       include: [
         {
           model: PartOfLocationModel,
-          required: true
-        }
-      ]
+          required: true,
+        },
+      ],
     });
     return {
-      data: rows.map(l => {
+      data: rows.map((l) => {
         let resp = [];
         const lokasi = l.toJSON();
         delete lokasi.PartOfLokasiModels;
         resp.push(lokasi);
-        if(l.toJSON().PartOfLokasiModels?.length >= 0){
-          l.toJSON().PartOfLokasiModels.forEach(p => {
+        if (l.toJSON().PartOfLokasiModels?.length >= 0) {
+          l.toJSON().PartOfLokasiModels.forEach((p) => {
             resp.push(p);
           });
-        };
+        }
         return resp;
       })[0],
       properties: {
@@ -154,8 +181,8 @@ export default class LokasiRepository {
         total_pages: Math.ceil((count + 1) / request.limit),
         limit: request.limit,
         current_page: request.offset,
-      }
-    }
+      },
+    };
   }
 
   static async getAllLokasiByUuids(uuids) {
@@ -240,55 +267,54 @@ export default class LokasiRepository {
     LokasiModel.hasMany(PartOfLocationModel, {
       foreignKey: "faskes_uuid",
       constraints: false,
-      sourceKey: "faskes_uuid"
+      sourceKey: "faskes_uuid",
     });
 
     PartOfLocationModel.belongsTo(LokasiModel, {
       foreignKey: "faskes_uuid",
       constraints: false,
-      targetKey: "faskes_uuid"
-    })
-    if(request.name !== null) {
+      targetKey: "faskes_uuid",
+    });
+    if (request.name !== null) {
       whereClause = {
         [Op.and]: [
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            faskes_uuid: request.faskes_uuid
+            faskes_uuid: request.faskes_uuid,
           },
           {
             name: {
-              [Op.iLike]: `%${request.name}%`
-            }
+              [Op.iLike]: `%${request.name}%`,
+            },
           },
           {
-            status: request.isActive
-          }
-        ]
-      }
-    }
-    else {
+            status: request.isActive,
+          },
+        ],
+      };
+    } else {
       whereClause = {
         [Op.and]: [
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            faskes_uuid: request.faskes_uuid
+            faskes_uuid: request.faskes_uuid,
           },
           {
-            status: request.isActive
-          }
-        ]
-      }
+            status: request.isActive,
+          },
+        ],
+      };
     }
 
-    const {count, rows} = await LokasiModel.findAndCountAll({
+    const { count, rows } = await LokasiModel.findAndCountAll({
       where: whereClause,
       limit: request.limit,
       offset: request.offset - 1,
@@ -296,21 +322,21 @@ export default class LokasiRepository {
       include: [
         {
           model: PartOfLocationModel,
-          required: true
-        }
-      ]
+          required: true,
+        },
+      ],
     });
     return {
-      data: rows.map(l => {
+      data: rows.map((l) => {
         let resp = [];
         const lokasi = l.toJSON();
         delete lokasi.PartOfLokasiModels;
         resp.push(lokasi);
-        if(l.toJSON().PartOfLokasiModels?.length >= 0){
-          l.toJSON().PartOfLokasiModels.forEach(p => {
+        if (l.toJSON().PartOfLokasiModels?.length >= 0) {
+          l.toJSON().PartOfLokasiModels.forEach((p) => {
             resp.push(p);
           });
-        };
+        }
         return resp;
       })[0],
       properties: {
@@ -318,8 +344,8 @@ export default class LokasiRepository {
         total_pages: Math.ceil((count + 1) / request.limit),
         limit: request.limit,
         current_page: request.offset,
-      }
-    }
+      },
+    };
   }
 
   static async deleteLokasi(lokasi) {

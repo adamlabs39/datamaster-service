@@ -30,26 +30,13 @@ import Result from "../response/result.js";
 import { log } from "console";
 
 import {generateSuccessResponse} from "../helpers/generate-message.js"
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { GigiModel } from "@adameds/model-sdk/datamaster";
 
 export default class GigiService {
   static async createGigi(data) {
-    const validationResult = ZodValidator.validate(GigiValidation.CREATE, data);
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeGigi = await GigiRepository.findGigiByCode(data.code);
-    const existingDisplayGigi = await GigiRepository.findGigiByDisplay(
-      data.display
-    );
-    const existingNameGigi = await GigiRepository.findGigiByName(data.name);
-
-    if (existingCodeGigi || existingDisplayGigi || existingNameGigi) {
-      throw new ConflictException();
-    }
-
+    ZodValidator.validate(GigiValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, GigiModel);
     await GigiRepository.addGigi(data);
     return successResponse(messageSuccessSave);
   }
@@ -150,13 +137,30 @@ export default class GigiService {
     const gigi = data[0].data.map(gi => {
       if(gi[1] !== undefined){
         return {
-          code: gi[1].toString(),
+          code: gi[1] !== undefined ? gi[1].toString() : null,
           display: gi[2],
-          name: gi[3]
+          name: gi[3] !== undefined ? gi[3].toString() : null,
         }
       }
     }).filter(gi => gi !== undefined);
-    isThereDuplicate(gigi.map(g => g.code.toLowerCase()), "code");
+    isThereDuplicate(gigi.map(g => {
+      if(g.code !== undefined){
+        return g.code;
+      }
+    }).filter(d => d !== undefined), "code");
+
+    isThereDuplicate(gigi.map(g => {
+      if(g.name !== undefined){
+        return g.name;
+      }
+    }).filter(d => d !== undefined), "name");
+
+    isThereDuplicate(gigi.map(g => {
+      if(g.display !== undefined){
+        return g.display;
+      }
+    }).filter(d => d !== undefined), "display");
+
     ZodValidator.validate(GigiValidation.IMPORT, gigi);
     await GigiRepository.saveAll(gigi);
     return generateSuccessResponse("Berhasil import gigi");

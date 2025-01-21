@@ -34,6 +34,9 @@ import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import PractitionerPoliRepository from "../repositories/practitioner_poli-repository.js";
+import LokasiRepository from "../repositories/lokasi-repository.js";
+import { isCodeOrnameAlredyExist } from "../helpers/helper.js";
+import { PractitionerModel } from "@adameds/model-sdk/datamaster";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
@@ -64,7 +67,6 @@ export default class PractitionerService {
   static async createPractitionerNonDoctor(data) {
     return db.transaction(async (transaction) => {
       const validationResult = ZodValidator.validate(PractitionerValidation.CREATE_NON_DOKTER, data);
-
       if (validationResult.errors) {
         throw new ValidationException({
           message: messageErrorSave,
@@ -84,84 +86,73 @@ export default class PractitionerService {
     });
   }
 
-  static async updatePractitioner(uuid, data) {
-    log(data);
-    return db.transaction(async (transaction) => {
-      const checkUUID = Utils.validateUUID(uuid);
-      if (!checkUUID) {
-        throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
-      }
-
-      const validationResult = ZodValidator.validate(PractitionerValidation.UPDATE_DOKTER, data);
-
-      if (validationResult.errors) {
-        throw new ValidationException({
-          message: messageErrorSave,
-          errors: validationResult.errors,
-        });
-      }
-
-      const existingPractitioner = await PractitionerRepository.findPractitionerById(uuid);
-      if (!existingPractitioner) {
-        throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-      }
-
-      if (data.code_bpjs) {
-        if (data.code_bpjs != existingPractitioner.code_bpjs) {
-          const existingCodeBpjsPractitioner = await PractitionerRepository.findPractitionerByCodeBpjs(data.code_bpjs);
-          if (existingCodeBpjsPractitioner) {
-            throw new ConflictException(messageErrorEdit, messageErrorConflict);
-          }
-        }
-      }
-
-      const { practitioner_poli, faskes_uuid } = data;
-
-      if (practitioner_poli) {
-        await Promise.all(
-          practitioner_poli.map((p) => {
-            if (p.is_deleted) {
-              return PractitionerPoliService.deletePractitionerPoli(p.uuid, transaction);
-            } else if (p.uuid) {
-              return PractitionerPoliService.updatePractitionerPoli(p.uuid, { lokasi_uuid: p.lokasi_uuid }, transaction);
-            } else {
-              return PractitionerPoliService.createPractitionerPoli({ practitioner_uuid: uuid, ...p, faskes_uuid, status: true }, transaction);
-            }
-          })
-        );
-      }
-
-      await PractitionerRepository.updatePractitioner(existingPractitioner, data, transaction);
-
-      return successResponse(messageSuccessEdit);
+  static async updatePractitioner(updateRequest) {
+    ZodValidator.validate(PractitionerValidation.UPDATE_DOKTER, updateRequest);
+    const isPractitioenrExist = await PractitionerRepository.findByBpjsCode(updateRequest.code_bpjs, updateRequest.faskes_uuid);
+    if (!isPractitioenrExist) {
+      throw new HttpException(generateErrorResponse("Gagal", "notfound", `practisioner dengan kode bpjs ${updateRequest.code_bpjs} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    }
+    let parctitonerPoliList = updateRequest.practitioner_poli.map((p) => {
+      return {
+        lokasi_uuid: p.lokasi_uuid,
+        practitioner_uuid: updateRequest.uuid,
+        status: updateRequest.status,
+        faskes_uuid: updateRequest.faskes_uuid,
+      };
     });
+    const practitionerPolis = await PractitionerPoliRepository.findAllIn(parctitonerPoliList);
+    // priksa praktisioner poli valid
+    practitionerPolis.forEach((p) => {
+      const isExist = parctitonerPoliList.find((pl) => pl.practitioner_uuid === p.practitioner_uuid);
+      if (!isExist) {
+        throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${p.lokasi_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      }
+    });
+
+    // prisksa apkah lokasi valid
+    const lokasiList = await LokasiRepository.findAllByUuidIn(
+      parctitonerPoliList.map((p) => p.lokasi_uuid),
+      updateRequest.faskes_uuid
+    );
+    parctitonerPoliList.forEach((l) => {
+      const isExist = lokasiList.find((pl) => pl.uuid === l.lokasi_uuid);
+      if (!isExist) {
+        throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${l.lokasi_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      }
+    });
+
+    await sequelizeInstance.transaction(async (tr) => {
+      parctitonerPoliList = parctitonerPoliList.map(async (p) => {
+        const practitionerPoli = practitionerPolis.find((pp) => pp.practitioner_uuid === p.practitioner_uuid);
+        if (!practitionerPoli) {
+          throw new HttpException(generateErrorResponse("Gagal", "notfound", `praktisioner poli tidak ditemukan`), HttpStatus.NOT_FOUND);
+        }
+        await PractitionerPoliRepository.updete({ ...practitionerPoli, ...p }, tr);
+      });
+      const affected = await PractitionerRepository.update({ ...updateRequest, ...isPractitioenrExist }, tr);
+
+      if (affected !== 1) {
+        throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal update practisioner"), HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    });
+    return generateSuccessResponse("Berhasil update practisioner");
   }
 
-  static async updatePractitionerNonDokter(uuid, data) {
-    return db.transaction(async (transaction) => {
-      const checkUUID = Utils.validateUUID(uuid);
-      if (!checkUUID) {
-        throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+  static async updatePractitionerNonDokter(updateRequest) {
+    ZodValidator.validate(PractitionerValidation.UPDATE_NON_DOKTER, updateRequest);
+    const practitioner = await PractitionerRepository.findByUuid(updateRequest.uuid, updateRequest.faskes_uuid);
+    if (!practitioner) {
+      throw new HttpException(generateErrorResponse("Gagal", "notfound", `practisioner dengan uuid ${updateRequest.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    }
+    await sequelizeInstance.transaction(async tr => {
+      console.log({...practitioner, ...updateRequest})
+      const affected = await PractitionerRepository.update({...updateRequest, ...practitioner}, tr);
+      if(affected !== 1){
+        throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal update practisioner non dokter"), HttpStatus.INTERNAL_SERVER_ERROR);
       }
-
-      const validationResult = ZodValidator.validate(PractitionerValidation.UPDATE_NON_DOKTER, data);
-
-      if (validationResult.errors) {
-        throw new ValidationException({
-          message: messageErrorSave,
-          errors: validationResult.errors,
-        });
-      }
-
-      const existingPractitioner = await PractitionerRepository.findPractitionerById(uuid);
-      if (!existingPractitioner) {
-        throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-      }
-
-      await PractitionerRepository.updatePractitioner(existingPractitioner, data, transaction);
-
-      return successResponse(messageSuccessEdit);
-    });
+      console.log(affected)
+    })
+    return generateSuccessResponse("Berhasil update practisioner non dokter");
   }
 
   static async getAllPractitioner(name, doctor, non_doctor, page, pageSize, faskes_uuid) {

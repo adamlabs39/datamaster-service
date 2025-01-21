@@ -22,18 +22,13 @@ export default class PractitionerController {
   static async updatePractitioner(req, res, nextFunction) {
     try {
       const uuid = req.params.uuid;
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
-      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
-
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid, uuid };
       if (body.is_doctor) {
-        const result = await PractitionerService.updatePractitioner(uuid, body);
+        const result = await PractitionerService.updatePractitioner(body);
         res.status(200).json(result);
       }
       if (!body.is_doctor) {
-        const result = await PractitionerService.updatePractitionerNonDokter(
-          uuid,
-          body
-        );
+        const result = await PractitionerService.updatePractitionerNonDokter(body);
         res.status(200).json(result);
       }
     } catch (error) {

@@ -8,14 +8,55 @@ export default class PractitionerPoliRepository {
 
   /**
    * 
-   * @param {Array<PractitionerPoliModel>} practitionerPoliList 
+   * @param {PractitionerPoliModel} updateRequest 
    * @param {Transaction} transaction 
-   * @returns { Promise<void> } 
+   * @returns 
    */
-  static async saveAll(practitionerPoliList, transaction){
-    await PractitionerPoliModel.bulkCreate(practitionerPoliList, { transaction });
+  static async updete(updateRequest, transaction) {
+    updateRequest.updatedAt = Math.floor(Date.now() / 1000.0);
+    const affectedRows = await PractitionerPoliModel.update(updateRequest, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            uuid: updateRequest.uuid,
+          },
+          {
+            faskes_uuid: updateRequest.faskes_uuid,
+          },
+        ],
+      },
+    });
+    return affectedRows[0];
   }
 
+
+  /**
+   *
+   * @param {Array<{practitioner_uuid: string | uuid, faskes_uuid: string | uuid}>} request
+   * @return {Promise<Array<PractitionerPoliModel>>}
+   */
+  static async findAllIn(request) {
+    const practitionerPoliList = await PractitionerPoliModel.findAll({
+      where: {
+        practitioner_uuid: {
+          [Op.in]: request.map((r) => r.practitioner_uuid),
+        }
+      },
+    });
+    if (practitionerPoliList.length > 0) return practitionerPoliList.map((p) => p.toJSON());
+    else return [];
+  }
+
+  /**
+   *
+   * @param {Array<PractitionerPoliModel>} practitionerPoliList
+   * @param {Transaction} transaction
+   * @returns { Promise<void> }
+   */
+  static async saveAll(practitionerPoliList, transaction) {
+    await PractitionerPoliModel.bulkCreate(practitionerPoliList, { transaction });
+  }
 
   static async addPractitionerPoli(data, transaction) {
     return await PractitionerPoli.create(data, { transaction });
@@ -80,12 +121,28 @@ export default class PractitionerPoliRepository {
     });
   }
 
-  static async updatePractitionerPoli(practitionerPoli, data, transaction) {
-    return await practitionerPoli.update(
-      data,
-      { updatedAt: Math.floor(Date.now() / 1000) },
-      { transaction }
-    );
+  /**
+   * 
+   * @param {PractitionerPoliModel} updateRequest 
+   * @param {Transaction} transaction 
+   * @returns {Promise<number>}
+   */
+  static async updatePractitionerPoli(updateRequest, transaction) {
+    updateRequest.updatedAt = Math.floor(Date.now() / 1000.0);
+    const affectedRows = await PractitionerPoli.update(updateRequest, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            uuid: updateRequest.uuid,
+          },
+          {
+            faskes_uuid: updateRequest.faskes_uuid,
+          },
+        ],
+      },
+    });
+    return affectedRows[0];
   }
 
   static async getAllPractitionerPoliAktif() {

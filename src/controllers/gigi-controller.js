@@ -14,8 +14,7 @@ import path from "path";
 export default class GigiController {
   static async createGigi(req, res, nextFunction) {
     try {
-      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
-      const result = await GigiService.createGigi(body);
+      const result = await GigiService.createGigi(req.body);
       res.status(201).json(result);
     } catch (error) {
       nextFunction(error);

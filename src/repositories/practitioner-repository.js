@@ -1,4 +1,4 @@
-import { Op, where } from "sequelize";
+import { Op, Transaction, where } from "sequelize";
 import db from "../configurations/database.js";
 import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
@@ -7,8 +7,60 @@ import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
 export default class PractitionerRepository {
   /**
    * 
-   * @param {string} bpjsCode 
+   * @param {string} uuid 
    * @param {string} faskes_uuid 
+   * @returns 
+   */
+  static async findByUuid(uuid, faskes_uuid) {
+    const practitioenr = await PractitionerModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            uuid: uuid,
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+    });
+    if(practitioenr) return practitioenr.toJSON();
+    else return null;
+  }
+
+  /**
+   *
+   * @param {PractitionerModel} updateRequest
+   * @param {Transaction} transaction
+   * @returns
+   */
+  static async update(updateRequest, transaction) {
+    updateRequest.updatedAt = Math.floor(Date.now() / 1000.0);
+    const affectedRows = await PractitionerModel.update(updateRequest, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            uuid: updateRequest.uuid,
+          },
+          {
+            faskes_uuid: updateRequest.faskes_uuid,
+          },
+        ],
+      },
+    });
+    return affectedRows[0];
+  }
+
+  /**
+   *
+   * @param {string} bpjsCode
+   * @param {string} faskes_uuid
    * @returns {Promise<PractitionerModel>}
    */
   static async findByBpjsCode(bpjsCode, faskes_uuid) {
@@ -39,17 +91,17 @@ export default class PractitionerRepository {
 
   static async getAllPractitioner(faskes_uuid) {
     return await Practitioner.findAll({
-      where:  {
+      where: {
         [Op.and]: [
           {
-            faskes_uuid: faskes_uuid
+            faskes_uuid: faskes_uuid,
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
-          }
-        ]
+              [Op.is]: null,
+            },
+          },
+        ],
       },
     });
   }
@@ -106,12 +158,12 @@ export default class PractitionerRepository {
   static async getAllPractitionerAktif(request) {
     let whereClause = {
       deletedAt: {
-        [Op.is]: null
+        [Op.is]: null,
       },
-      faskes_uuid: request.faskes_uuid
+      faskes_uuid: request.faskes_uuid,
     };
-    if(request.name) whereClause.name = `%${request.name}$`;
-    if(request.is_doctor) whereClause.is_doctor = request.is_doctor;
+    if (request.name) whereClause.name = `%${request.name}$`;
+    if (request.is_doctor) whereClause.is_doctor = request.is_doctor;
 
     return await PractitionerModel.findAll({
       where: whereClause,
@@ -123,7 +175,7 @@ export default class PractitionerRepository {
           attributes: ["name", "nik", "tipe", "tanggal_lahir", "gender"],
         },
       ],
-      order: [["id", request.order_by]]
+      order: [["id", request.order_by]],
     });
   }
 

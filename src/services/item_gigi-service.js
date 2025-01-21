@@ -29,38 +29,15 @@ import KategoriGigiService from "./kategori_gigi-service.js";
 import Result from "../response/result.js";
 import excelJs from "exceljs";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { ItemGigiModel } from "@adameds/model-sdk/datamaster";
 
 export default class ItemGigiService {
+  
   static async createItemGigi(data) {
-    const validationResult = ZodValidator.validate(
-      ItemGigiValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingCodeItemGigi = await ItemGigiRepository.findItemGigiByCode(
-      data.code
-    );
-    // const existingDisplayItemGigi =
-    //   await ItemGigiRepository.findItemGigiByDisplay(data.display);
-    // const existingNameItemGigi = await ItemGigiRepository.findItemGigiByName(
-    //   data.name
-    // );
-
-    if (
-      existingCodeItemGigi
-      // ||
-      // existingDisplayItemGigi ||
-      // existingNameItemGigi
-    ) {
-      throw new ConflictException();
-    }
-
-    await ItemGigiRepository.addItemGigi(data);
+    ZodValidator.validate(ItemGigiValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, ItemGigiModel);
+    await ItemGigiRepository.save(data);
     return successResponse(messageSuccessSave);
   }
 
@@ -198,10 +175,10 @@ export default class ItemGigiService {
       itemGigi.push({
         kategori: row.values[2],
         system: row.values[3].text !== undefined? row.values[3].text : row.values[3],
-        code: row.values[4].toString(),
-        display: row.values[5],
-        name: row.values[6],
-        catatan: row.values[7]
+        code: row.values[4] !== undefined ? row.values[4].toString() : row.values[4],
+        display: row.values[5] !== undefined ? row.values[5] : null,
+        name: row.values[6] !== undefined ? row.values[6] : null,
+        catatan: row.values[7] !== undefined ? row.values[7] : null,
       })
     });
     itemGigi.shift();
@@ -210,9 +187,18 @@ export default class ItemGigiService {
       const buffer = Buffer.from(workbook.getImage(imageId).buffer, "utf-8");
       itemGigi[index].image = buffer.toString("base64");
     }
-    isThereDuplicate(itemGigi.map(it => it.code.toLowerCase()), "code");
+    isThereDuplicate(itemGigi.map(it => {
+      if (it.code) return it.code;
+    }).filter(d => d !== undefined), "code");
+
+    isThereDuplicate(itemGigi.map(it => {
+      if (it.name) return it.name;
+    }).filter(d => d !== undefined), "name");
+
     ZodValidator.validate(ItemGigiValidation.IMPORT, itemGigi);
-    await ItemGigiRepository.saveAll(itemGigi);
+    
+    // await ItemGigiRepository.saveAll(itemGigi);
+    return itemGigi;
     return generateSuccessResponse("Berhasil import item gigi");
   }
 

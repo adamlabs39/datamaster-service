@@ -15,11 +15,7 @@ import path from "path";
 export default class ItemGigiController {
   static async createItemGigi(req, res, nextFunction) {
     try {
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid ?? faskes_uuid_dummy,
-      };
-      const result = await ItemGigiService.createItemGigi(body);
+      const result = await ItemGigiService.createItemGigi(req.body);
       res.status(201).json(result);
     } catch (error) {
       nextFunction(error);

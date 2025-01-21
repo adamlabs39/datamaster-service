@@ -1,21 +1,29 @@
-import { Op, Sequelize } from "sequelize";
+import { Op, Sequelize, Transaction } from "sequelize";
 import db from "../configurations/database.js";
 import ItemGigi from "../models/item_gigi-model.js";
 import KategoriGigiRepository from "./kategori_gigi-repository.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
+import { ItemGigiModel } from "@adameds/model-sdk/datamaster";
 
 export default class ItemGigiRepository {
+
+
+  /**
+   * 
+   * @param {Object} itemGigi 
+   * @param {Transaction} transaction 
+   */
+  static async save(itemGigi, transaction){
+    await ItemGigiModel.create(itemGigi, { transaction: transaction })
+  }
+
   
   /**
    * 
    * @param {Array<{code: string, system: string, name: string, image: string, display: string, catatan: string}>} itemGigi 
    */
-  static async saveAll(itemGigi){
-    await db.transaction(async tr => {
-      await ItemGigi.bulkCreate(itemGigi, {
-        transaction: tr
-      })
-    })
+  static async saveAll(itemGigiList, transaction){
+    await ItemGigiModel.bulkCreate(itemGigiList, { transaction: transaction })
   }
 
 
