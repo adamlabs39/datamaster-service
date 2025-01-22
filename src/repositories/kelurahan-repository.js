@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Kelurahan from "../models/kelurahan-model.js";
+import { KelurahanModel } from "@adameds/model-sdk/datamaster";
 
 export default class KelurahanRepository {
 
@@ -14,15 +15,8 @@ export default class KelurahanRepository {
    *  }
    * @param { array } kelurahan 
    */
-  static async createBulk(kelurahan){
-    return db.transaction(async tr => {
-      await Kelurahan.bulkCreate(
-        kelurahan, {
-          transaction: tr,
-          returning: true
-        }
-      )
-    })
+  static async saveAll(kelurahanList, transaction){
+    await KelurahanModel.bulkCreate(kelurahanList, { transaction });
   }
 
   /**

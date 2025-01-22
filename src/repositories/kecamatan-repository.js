@@ -1,20 +1,16 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Kecamatan from "../models/kecamatan-model.js";
+import { KecamatanModel } from "@adameds/model-sdk/datamaster";
 
 export default class KecamatanRepository {
 
   /**
    * 
-   * @param {Array<{code: string, kabupaten_code: string, name: string}>} kecamatans 
+   * @param {Array<{code: string, kabupaten_code: string, name: string}>} kecamatanList 
    */
-  static async saveAll(kecamatans){
-    await db.transaction(async tr => {
-      await Kecamatan.bulkCreate(kecamatans, {
-        transaction: tr,
-        logging: console.warn
-      });
-    })
+  static async saveAll(kecamatanList, transaction){
+   await KecamatanModel.bulkCreate(kecamatanList, {transaction})
   }
 
   /**

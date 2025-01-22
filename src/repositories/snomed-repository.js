@@ -5,6 +5,31 @@ import { SnomedModel } from "@adameds/model-sdk/datamaster";
 
 export default class SnomedRepository {
 
+
+  /**
+   * 
+   * @param {string} uuid 
+   * @returns {Promise<SnomedModel | null>}
+   */
+  static async findByUuid(uuid){
+    const snomed = await SnomedModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            uuid: uuid,
+          },
+        ],
+      },
+    });
+    if (snomed) return snomed.toJSON();
+    else return null;
+  }
+
   /**
    * 
    * @param {SnomedModel} snomed 

@@ -37,4 +37,11 @@ export default class SuratValidation {
       })
       .optional(),
   });
+
+
+  static FIND_BY_UUID = z.object({
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "faskes_uuid tidak valid"}),
+    
+  })
 }

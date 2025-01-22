@@ -9,11 +9,6 @@ const upload = multer({ dest: "src/uploads/" });
 suratRouter.post("/general-consent", SuratController.createSurat);
 suratRouter.put("/general-consent/:uuid", SuratController.updateSurat);
 suratRouter.get("/general-consent", SuratController.getAllSurat);
-suratRouter.post(
-  "/general-consent/import",
-  upload.single("file"),
-  SuratController.importSurat
-);
 suratRouter.get("/general-consent/export", SuratController.exportSurat);
 suratRouter.get("/general-consent/aktif", SuratController.getAllSuratAktif);
 suratRouter.get("/general-consent/:uuid", SuratController.getSuratById);

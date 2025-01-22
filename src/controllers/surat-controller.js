@@ -48,22 +48,6 @@ export default class SuratController {
       nextFunction(error);
     }
   }
-  static async importSurat(req, res, nextFunction) {
-    try {
-      validateExcel(req.file);
-      const result = await SuratService.importSurat(
-        req.author.faskesUuid ,
-        req.file.path
-      );
-      await deleteFile(req.file.path);
-      res.status(200).json(result);
-    } catch (error) {
-      if (req.file && req.file.path) {
-        await deleteFile(req.file.path);
-      }
-      nextFunction(error);
-    }
-  }
 
   static async exportSurat(req, res, nextFunction) {
     try {
@@ -76,7 +60,9 @@ export default class SuratController {
 
   static async getSuratById(req, res, nextFunction) {
     try {
-      const result = await SuratService.getSuratById(req.params.uuid);
+      const faskes_uuid = req.author.faskesUuid ?? null;
+      const uuid = req.params.uuid ?? null;
+      const result = await SuratService.getSuratById({uuid, faskes_uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -85,7 +71,9 @@ export default class SuratController {
 
   static async deleteSurat(req, res, nextFunction) {
     try {
-      const result = await SuratService.deleteSurat(req.params.uuid);
+      const faskes_uuid = req.author.faskesUuid ?? null;
+      const uuid = req.params.uuid ?? null;
+      const result = await SuratService.deleteSurat({uuid, faskes_uuid});
       res.status(200).send(result);
     } catch (error) {
       nextFunction(error);

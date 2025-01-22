@@ -23,7 +23,8 @@ import Result from "../response/result.js";
 import { z } from "zod";
 import Utils from "../helpers/utils.js";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeAlredyExistIn, isCodesAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { KabupatenModel } from "@adameds/model-sdk/datamaster";
 
 export default class KabupatenService {
 
@@ -113,13 +114,14 @@ export default class KabupatenService {
     data[0].data.shift();
     const kabupatenList = data[0].data.map(kab => {
       return {
-        code: kab[0].toString(),
-        provinsi_code: kab[1].toString(),
+        code: kab[0] !== undefined ? kab[0].toString() : null,
+        provinsi_code: kab[1] !== undefined ? kab[1].toString() : null,
         name: kab[2]
       }
     });
-    isThereDuplicate(kabupatenList.map(k => k.code.toLowerCase(), "code"));
     ZodValidator.validate(KabupatenValidation.IMPORT, kabupatenList);
+    isThereDuplicate(kabupatenList.map(k => k.code.toLowerCase(), "code"));
+    await isCodeAlredyExistIn(kabupatenList.map(k => k.code), null, KabupatenModel);
     await KabupatenRepository.saveAll(kabupatenList);
     return generateSuccessResponse("Berhasil import data kabupaten");
   }

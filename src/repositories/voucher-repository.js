@@ -1,14 +1,14 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Voucher from "../models/voucher-model.js";
+import { VoucherModel } from "@adameds/model-sdk/datamaster";
 
 export default class VoucherRepository {
-
   /**
    * @param {Array<Voucher>}
    */
-  static async saveAll(voucherList, transaction){
-    await Voucher.bulkCreate(voucherList, {transaction})
+  static async saveAll(voucherList, transaction) {
+    await Voucher.bulkCreate(voucherList, { transaction });
   }
 
   static async addVoucher(data) {
@@ -18,37 +18,41 @@ export default class VoucherRepository {
     return result;
   }
 
-  static async getAllVoucher(name = null, page = 1, limit = 10) {
-    let whereClause = { deletedAt: null };
-    if (name) {
+  static async getAllVoucher(request) {
+    console.log(request);
+    let whereClause = {
+      deletedAt: null,
+      faskes_uuid: request.faskes_uuid,
+    };
+    if (request.name) {
       whereClause.name = {
-        [Op.iLike]: `%${name}%`,
+        [Op.iLike]: `%${request.name}%`,
       };
     }
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Voucher.findAndCountAll({
+    const { count, rows } = await VoucherModel.findAndCountAll({
       where: whereClause,
-      limit: limit,
-      offset: offset,
-      order: [["createdAt", "DESC"]],
+      limit: request.limit,
+      offset: request.offset - 1,
+      order: [["id", request.order_by]],
     });
 
     return {
       totalItems: count,
       voucherList: rows,
-      currentPage: page,
+      currentPage: request.offset,
       paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
+        currentPage: request.offset,
+        totalPages: Math.ceil(count / request.limit),
+        limit: request.limit,
       },
     };
   }
 
-  static async getAllVoucherAktif() {
+  static async getAllVoucherAktif(faskes_uuid) {
     return await Voucher.findAll({
       where: {
         deletedAt: null,
+        faskes_uuid: faskes_uuid,
         status: true,
       },
     });

@@ -1,9 +1,35 @@
-import { Op, where } from "sequelize";
+import { Op, Transaction, where } from "sequelize";
 import db from "../configurations/database.js";
 import Surat from "../models/surat-model.js";
 import { SuratModel } from "@adameds/model-sdk/datamaster";
 
 export default class SuratRepository {
+
+
+  /**
+   * @param {SuratModel} surat
+   * @param {Transaction} transaction
+   * @returns {Promise<number>}
+   */
+  static async delete(surat, transaction){
+    surat.deletedAt = Math.floor(Date.now() / 1000.0);
+    const affected = await SuratModel.update(surat, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            uuid: surat.uuid
+          },
+          {
+            faskes_uuid: surat.faskes_uuid
+          }
+        ]
+      }
+    });
+    return affected[0];
+  }
+
+
   static async addSurat(data) {
     const result = await db.transaction(async (tr) => {
       return await SuratModel.create(data, { transaction: tr });
@@ -87,8 +113,21 @@ export default class SuratRepository {
     });
   }
 
-  static async findSuratById(uuid) {
-    return await SuratModel.findOne({ where: { uuid } });
+  static async findSuratById(uuid, faskes_uuid) {
+    const surat =  await SuratModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            uuid: uuid,
+          },
+          {
+            faskes_uuid: faskes_uuid,
+          },
+        ],
+      },
+    });
+    if(surat) return surat.toJSON();
+    else return null;
   }
 
   static async updateSurat(surat, data) {

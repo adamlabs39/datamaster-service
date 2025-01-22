@@ -23,7 +23,9 @@ import { z } from "zod";
 import Result from "../response/result.js";
 import Utils from "../helpers/utils.js";
 import { log } from "console";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeAlredyExistIn, isThereDuplicate } from "../helpers/helper.js";
+import { KelurahanModel } from "@adameds/model-sdk/datamaster";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class KelurahanService {
   static async createKelurahan(data) {
@@ -108,9 +110,12 @@ export default class KelurahanService {
         name: kelurahan[2]
       }
     })
-    isThereDuplicate(kelurahanList.map(kl => kl.code.toLowerCase()), "code");
     ZodValidator.validate(KelurahanValidation.CREATE, kelurahanList);
-    await KelurahanRepository.createBulk(kelurahanList)
+    isThereDuplicate(kelurahanList.map(kl => kl.code.toString().toLowerCase()), "code");
+    await isCodeAlredyExistIn(kelurahanList.map(k => k.code.toString().toLowerCase()), null, KelurahanModel);
+    await sequelizeInstance.transaction(async tr => {
+      await KelurahanRepository.saveAll(kelurahanList, tr);
+    })
     return {
       message: "Berhasil import kelurahan",
     }

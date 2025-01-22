@@ -2,8 +2,34 @@ import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import ICD9 from "../models/icd9-model.js";
 import Faskes from "../models/faskes-model.js";
+import { Icd9Model } from "@adameds/model-sdk/datamaster";
 
 export default class ICD9Repository {
+
+
+  /**
+   * 
+   * @param {string} uuid 
+   * @returns {Promise<Icd9Model | null>}
+   */
+  static async findByUuid(uuid) {
+    const icd9 = await ICD9.findOne({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            uuid: uuid,
+          },
+        ],
+      },
+    });
+    if (icd9) return icd9.toJSON();
+    else return null;
+  }
 
   static async findAllBynameIn(nameList) {
 

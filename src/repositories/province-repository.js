@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../configurations/database.js";
 import Province from "../models/province-model.js";
+import { ProvinceModel } from "@adameds/model-sdk/datamaster";
 
 export default class ProvinceRepository {
 
@@ -8,12 +9,8 @@ export default class ProvinceRepository {
    * 
    * @param {Array<{code: string, name: string}>} provinces 
    */
-  static async saveAll(provinces){
-    await db.transaction(async tr => {
-      await Province.bulkCreate(provinces, {
-        transaction: tr
-      })
-    });
+  static async saveAll(provinceList, transaction){
+   await ProvinceModel.bulkCreate(provinceList, {transaction});
   }
 
 

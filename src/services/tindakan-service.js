@@ -2,7 +2,7 @@ import TindakanRepository from "../repositories/tindakan-repository.js";
 import TindakanValidation from "../validations/tindakan-validation.js";
 import ZodValidator from "../validations/validator.js";
 import ValidationException from "../errors/validation-exception.js";
-import successResponse from "../response/result-response.js";;
+import successResponse from "../response/result-response.js";
 import ConflictException from "../errors/conflict-exception.js";
 import {
   messageErrorConflict,
@@ -25,51 +25,36 @@ import Utils from "../helpers/utils.js";
 import SnomedService from "./snomed-service.js";
 import ICD9Service from "./icd9-service.js";
 import Result from "../response/result.js";
-import { isThereDuplicate, parseExcel } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isCodesAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import SnomedRepository from "../repositories/snomed-repository.js";
 import ICD9Repository from "../repositories/icd9-repository.js";
-import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
+import { TindakanModel } from "@adameds/model-sdk/datamaster";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class TindakanService {
+
   static async createTindakan(data) {
-    const validationResult = ZodValidator.validate(
-      TindakanValidation.CREATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-    if (data.snomed_uuid || data.snomed_uuid == "") {
-      const checkUUID = Utils.validateUUID(data.snomed_uuid);
-      if (!checkUUID) {
-        throw new BadRequestException(
-          messageErrorSave,
-          messageErrorUuidNotValid
-        );
+    ZodValidator.validate(TindakanValidation.CREATE, data);
+    await isCodeOrnameAlredyExist(data, TindakanModel);
+    if (data.snomed_uuid) {
+      const snomed = await SnomedRepository.findByUuid(data.snomed_uuid);
+      if (!snomed) {
+        throw new HttpException(generateErrorResponse("Gagal", "not found", `Snomed dengan uuid ${data.snomed_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
       }
     }
 
-    if (data.icd9_uuid || data.icd9_uuid == "") {
-      const checkUUID = Utils.validateUUID(data.icd9_uuid);
-      if (!checkUUID) {
-        throw new BadRequestException(
-          messageErrorSave,
-          messageErrorUuidNotValid
-        );
+    if (data.icd9_uuid) {
+      const icd9 = await ICD9Repository.findByUuid(data.icd9_uuid);
+      if (!icd9) {
+        throw new HttpException(generateErrorResponse("Gagal", "not found", `ICD9 dengan uuid ${data.icd9_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
       }
     }
-
-    const existingCodeTindakan = await TindakanRepository.findTindakanByCode(
-      data.code, data.faskes_uuid
-    );
-
-    if (existingCodeTindakan) {
-      throw new ConflictException();
-    }
-
-    await TindakanRepository.addTindakan(data);
+    await sequelizeInstance.transaction(async (t) => {
+      await TindakanRepository.save(data, t);
+    });
     return successResponse(messageSuccessSave);
   }
 
@@ -79,10 +64,7 @@ export default class TindakanService {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
     }
 
-    const validationResult = ZodValidator.validate(
-      TindakanValidation.UPDATE,
-      data
-    );
+    const validationResult = ZodValidator.validate(TindakanValidation.UPDATE, data);
 
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
@@ -95,8 +77,7 @@ export default class TindakanService {
 
     if (data.code) {
       if (data.code != existingTindakan.code) {
-        const existingCodeTindakan =
-          await TindakanRepository.findTindakanByCode(data.code);
+        const existingCodeTindakan = await TindakanRepository.findTindakanByCode(data.code);
         if (existingCodeTindakan) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
@@ -124,7 +105,7 @@ export default class TindakanService {
     const snomedNamsList = new Array();
     const icd9NamesList = new Array();
     data.eachRow((t, index) => {
-      if(index === 1) return;
+      if (index === 1) return;
       snomedNamsList.push(t.values[4]);
       icd9NamesList.push(t.values[5]);
       tindakanList.push({
@@ -136,58 +117,52 @@ export default class TindakanService {
         icd9: t.values[5],
         status: true,
       });
-      
     });
     const snomedList = await SnomedRepository.findByNameIn(snomedNamsList);
     tindakanList.forEach((t, index) => {
-      const snomed = snomedList.find(s => s.name === t.snomed);
+      const snomed = snomedList.find((s) => s.name === t.snomed);
       if (snomed) {
         t.snomed_uuid = snomed.uuid;
         delete tindakanList[index].snomed;
-      }
-      else {
-        t.snomed_uuid = "-";
+      } else {
+        t.snomed_uuid = null;
         delete tindakanList[index].snomed;
       }
     });
 
     const icd9List = await ICD9Repository.findAllBynameIn(icd9NamesList);
     tindakanList.forEach((t, index) => {
-      const icd9 = icd9List.find(i => i.name === t.icd9);
+      const icd9 = icd9List.find((i) => i.name === t.icd9);
       if (icd9) {
         t.icd9_uuid = icd9.uuid;
         delete tindakanList[index].icd9;
-
-      }
-      else {
-        t.icd9_uuid = "-";
+      } else {
+        t.icd9_uuid = null;
         delete tindakanList[index].icd9;
       }
     });
-    isThereDuplicate(tindakanList.map(t => t.code.toLowerCase()), "code");
+    isThereDuplicate(
+      tindakanList.map((t) => {
+        if(t.code) return t.code.toLowerCase();
+      }).filter(d => d !== undefined), "code");
+
+    await isCodesAlredyExist(tindakanList.map(t => {
+      if(t.code) return t.code.toLowerCase();
+    }).filter(d => d !== undefined), faskesUuid, TindakanModel);
     ZodValidator.validate(TindakanValidation.IMPORT, tindakanList);
     await TindakanRepository.saveAll(tindakanList);
     return generateSuccessResponse("Tindakan berhasil diimport");
   }
 
-  static async getAllTindakan(name, page = 1, pageSize = 10) {
-    const result = await TindakanRepository.getAllTindakan(
-      name,
-      parseInt(page),
-      parseInt(pageSize)
-    );
+  static async getAllTindakan(name, page = 1, pageSize = 10, faskes_uuid) {
+    const result = await TindakanRepository.getAllTindakan(name, parseInt(page), parseInt(pageSize), faskes_uuid);
 
-    const listTindakan = Utils.convertSequelizeResultToSnakeCase(
-      result.tindakanList
-    );
+    const listTindakan = Utils.convertSequelizeResultToSnakeCase(result.tindakanList);
 
     const snomedUuids = new Set(listTindakan.map((t) => t.snomed_uuid));
     const icd9Uuids = new Set(listTindakan.map((t) => t.icd_9_uuid));
 
-    const [listSnomed, listIcd9] = await Promise.all([
-      SnomedService.getAllSnomedByUuids([...snomedUuids]),
-      ICD9Service.getAllICD9ByUuids([...icd9Uuids]),
-    ]);
+    const [listSnomed, listIcd9] = await Promise.all([SnomedService.getAllSnomedByUuids([...snomedUuids]), ICD9Service.getAllICD9ByUuids([...icd9Uuids])]);
 
     const snomedMap = new Map(listSnomed.map((s) => [s.uuid, s]));
     const icd9Map = new Map(listIcd9.map((i) => [i.uuid, i]));
@@ -212,11 +187,7 @@ export default class TindakanService {
       total: result.totalItems,
     };
 
-    return Result.responseWithPaginate(
-      messageSuccessShow,
-      paginationInfo,
-      data
-    );
+    return Result.responseWithPaginate(messageSuccessShow, paginationInfo, data);
   }
 
   static async getAllTindakanAktif() {
@@ -241,10 +212,7 @@ export default class TindakanService {
   static async deleteTindakan(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
+      throw new BadRequestException(messageErrorDelete, messageErrorUuidNotValid);
     }
 
     const existingTindakan = await TindakanRepository.findTindakanById(uuid);

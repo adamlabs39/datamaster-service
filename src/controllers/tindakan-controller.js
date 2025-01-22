@@ -10,10 +10,7 @@ import { validateExcel } from "../helpers/helper.js";
 export default class TindakanController {
   static async createTindakan(req, res, nextFunction) {
     try {
-      const body = {
-        ...req.body,
-        faskes_uuid: req.author.faskesUuid,
-      };
+      const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       const result = await TindakanService.createTindakan(body);
       res.status(201).json(result);
     } catch (error) {
@@ -35,8 +32,8 @@ export default class TindakanController {
       const page = req.query.page;
       const pageSize = req.query.limit;
       const name = req.query.name;
-
-      const result = await TindakanService.getAllTindakan(name, page, pageSize);
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await TindakanService.getAllTindakan(name, page, pageSize, faskes_uuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

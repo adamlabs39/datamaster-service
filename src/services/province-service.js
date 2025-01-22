@@ -25,7 +25,9 @@ import Result from "../response/result.js";
 import { z } from "zod";
 import { log } from "console";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeAlredyExistIn, isCodesAlredyExist, isCodeUnique, isThereDuplicate } from "../helpers/helper.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
+import { ProvinceModel } from "@adameds/model-sdk/datamaster";
 
 export default class ProvinceService {
   static async createProvince(data) {
@@ -103,14 +105,17 @@ export default class ProvinceService {
     data[0].data.shift();
     const provinceList = data[0].data.map(prov => {
       return {
-        code: prov[0].toString(),
+        code: prov[0] !== undefined ? prov[0].toString() : null,
         name: prov[1]
       }
-    })
-    isThereDuplicate(provinceList.map(p => p.code.toLowerCase()), "code");
+    }).filter(d => d !== undefined);
     ZodValidator.validate(ProvinceValidation.IMPORT_PROVINCE, provinceList);
-    await ProvinceRepository.saveAll(provinceList);
-    return generateSuccessResponse("Berhasil import data provinsi", { status: "berhasil"})
+    isThereDuplicate(provinceList.map(p => p.code.toLowerCase()), "code");
+    await isCodeAlredyExistIn(provinceList.map(p => p.code), null, ProvinceModel);
+    await sequelizeInstance.transaction(async (t) => {
+      await ProvinceRepository.saveAll(provinceList, t);
+    });
+    return generateSuccessResponse("Berhasil import data provinsi")
     
   }
 

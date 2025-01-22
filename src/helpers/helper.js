@@ -146,3 +146,82 @@ export function validateExcel(file) {
   const allowExtentions = ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel"];
   if (!allowExtentions.includes(file.mimetype)) throw new HttpException(generateErrorResponse("Gagal import", "invalid", "file yang di import harus file excel"), HttpStatus.BAD_REQUEST);
 }
+
+/**
+ *
+ * @param {Array<string>} codes
+ * @param {string | null | undefined} faskes_uuid
+ * @param {Model} model
+ */
+export async function isCodesAlredyExist(codes, faskes_uuid, model) {
+  let whereClause;
+  if (faskes_uuid) {
+    whereClause = {
+      [Op.and]: [
+        {
+          code: {
+            [Op.or]: codes.map((code) => ({
+              [Op.iLike]: `%${code}%`,
+            })),
+          },
+        },
+        {
+          faskes_uuid: faskes_uuid,
+        },
+      ],
+    };
+  } else {
+    whereClause = {
+      code: {
+        [Op.or]: codes.map((code) => ({
+          [Op.iLike]: `%${code}%`,
+        })),
+      },
+    };
+  }
+  const result = await model.findAll({
+    where: whereClause,
+  });
+  if (result.length !== 0) {
+    throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${result.map((res) => res.code).toString()} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
+  }
+}
+
+/**
+ *
+ * @param {Array<string>} codeList
+ * @param {string | null | undefined} faskes_uuid
+ * @param {Model} model
+ */
+export async function isCodeAlredyExistIn(codeList, faskes_uuid, model) {
+  let whereClause;
+  if (faskes_uuid) {
+    whereClause = {
+      [Op.and]: [
+        {
+          faskes_uuid: faskes_uuid,
+        },
+        {
+          code: {
+            [Op.in]: codeList,
+          },
+        },
+      ],
+    };
+  } else {
+    whereClause = {
+      code: {
+        [Op.in]: codeList,
+      },
+    };
+  }
+
+  const result = await model.findAll({
+    where: whereClause,
+  });
+
+  if(result.length !== 0){
+    throw new HttpException(
+      generateErrorResponse("Gagal", "conflic", `code ${result.map((res) => res.code).toString()} sudah ada gunakan code lain`), HttpStatus.CONFLIC)
+  }
+}

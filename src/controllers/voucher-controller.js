@@ -2,13 +2,6 @@ import deleteFile from "../helpers/delete-file.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import VoucherService from "../services/voucher-service.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
-import path from "path";
-import BadRequestException from "../errors/bad_request-exception.js";
 import { validateExcel } from "../helpers/helper.js";
 
 export default class VoucherController {
@@ -36,11 +29,12 @@ export default class VoucherController {
 
   static async getAllVoucher(req, res, nextFunction) {
     try {
-      const page = req.query.page;
-      const pageSize = req.query.limit;
-      const name = req.query.name;
-
-      const result = await VoucherService.getAllVoucher(name, page, pageSize);
+      const offset = req.query.page ?? 1;
+      const limit = req.query.limit ?? 10;
+      const name = req.query.name ?? null;
+      const faskes_uuid = req.author.faskesUuid ?? null;
+      const order_by = req.query.sort_by ?? "DESC";
+      const result = await VoucherService.getAllVoucher({offset, limit, name, faskes_uuid, order_by});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -48,7 +42,7 @@ export default class VoucherController {
   }
   static async getAllVoucherAktif(req, res, nextFunction) {
     try {
-      const result = await VoucherService.getAllVoucherAktif();
+      const result = await VoucherService.getAllVoucherAktif(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

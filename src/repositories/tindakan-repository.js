@@ -1,54 +1,61 @@
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import Tindakan from "../models/tindakan-model.js";
 import db from "../configurations/database.js";
 import Snomed from "../models/snomed-model.js";
 import ICD9 from "../models/icd9-model.js";
+import { TindakanModel } from "@adameds/model-sdk/datamaster";
 
 export default class TindakanRepository {
+  /**
+   *
+   * @param {TindakanModel} tindakan
+   * @param {Transaction} transaction
+   */
+  static async save(tindakan, transaction) {
+    await TindakanModel.create(tindakan, { transaction });
+  }
 
   /**
-   * 
-   * @param {Array<{uuid: string}>} tindakanList 
-   * @returns 
+   *
+   * @param {Array<{uuid: string}>} tindakanList
+   * @returns
    */
-  static async saveAll(tindakanList){
-    return await db.transaction(async tr => {
+  static async saveAll(tindakanList) {
+    return await db.transaction(async (tr) => {
       await Tindakan.bulkCreate(tindakanList, { transaction: tr });
     });
   }
 
-
   /**
-   * 
-   * @param {Array<string>} names 
+   *
+   * @param {Array<string>} names
    */
   static async findAllByNameIn(names) {
     const tindakanList = await Tindakan.findAll({
       where: {
         [Op.and]: [
           {
-            [Op.or]: names.map(name => {
+            [Op.or]: names.map((name) => {
               return {
                 name: {
-                  [Op.iLike]: `%${name}%`
-                }
-              }
-            })
+                  [Op.iLike]: `%${name}%`,
+                },
+              };
+            }),
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
-          }
-        ]
-      }
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
     });
     if (!tindakanList) {
       return [];
     }
-    return tindakanList.map(tindakan => tindakan.toJSON());
+    return tindakanList.map((tindakan) => tindakan.toJSON());
   }
-
 
   static async addTindakan(data) {
     const result = await db.transaction(async (tr) => {
@@ -58,8 +65,11 @@ export default class TindakanRepository {
     return result;
   }
 
-  static async getAllTindakan(name = null, page = 1, limit = 10) {
-    let whereClause = { deletedAt: null };
+  static async getAllTindakan(name = null, page = 1, limit = 10, faskes_uuid) {
+    let whereClause = {
+      deletedAt: null,
+      faskes_uuid: faskes_uuid,
+    };
     if (name) {
       whereClause.name = { [Op.iLike]: `%${name}%` };
     }
@@ -68,7 +78,7 @@ export default class TindakanRepository {
       where: whereClause,
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", "DESC"]],
     });
 
     return {
@@ -116,18 +126,18 @@ export default class TindakanRepository {
   }
 
   static async findTindakanByCode(code, faskesUuid) {
-    return await Tindakan.findOne({ 
+    return await Tindakan.findOne({
       where: {
         [Op.and]: [
           { code },
-          { faskes_uuid: faskesUuid},
+          { faskes_uuid: faskesUuid },
           {
             deletedAt: {
-              [Op.is]: null
-            }
-          }
-        ]
-      }
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
     });
   }
 

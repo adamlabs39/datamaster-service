@@ -24,7 +24,9 @@ import Result from "../response/result.js";
 import Utils from "../helpers/utils.js";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
 import { log } from "console";
-import { isThereDuplicate } from "../helpers/helper.js";
+import { isCodeAlredyExistIn, isCodesAlredyExist, isThereDuplicate } from "../helpers/helper.js";
+import { KecamatanModel } from "@adameds/model-sdk/datamaster";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class KecamatanService {
 
@@ -118,9 +120,12 @@ export default class KecamatanService {
         name: k[2]
       }
     });
-    isThereDuplicate(kecamatanList.map(k => k.code.toLowerCase()), "code");
     ZodValidator.validate(KecamatanValidation.IMPORT, kecamatanList);
-    await KecamatanRepository.saveAll(kecamatans);
+    isThereDuplicate(kecamatanList.map(k => k.code.toLowerCase()), "code");
+    await isCodeAlredyExistIn(kecamatanList.map(k => k.code), null, KecamatanModel);
+    await sequelizeInstance.transaction(async tr => {
+      await KecamatanRepository.saveAll(kecamatanList, tr);
+    })
     return generateSuccessResponse("Berhasil import data kecamatan");
   }
 

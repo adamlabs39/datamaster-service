@@ -25,7 +25,7 @@ import Utils from "../helpers/utils.js";
 import VoucherRepository from "../repositories/voucher-repository.js";
 import VoucherValidation from "../validations/voucher-validation.js";
 import { parseDateString } from "../helpers/date-parsing.js"
-import { findDuplicateElement, isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from '../helpers/helper.js';
+import { findDuplicateElement, isCodeOrnameAlredyExist, isCodesAlredyExist, isCodeUnique, isThereDuplicate, parseExcel } from '../helpers/helper.js';
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
 import { uuidv7 } from "uuidv7";
@@ -33,6 +33,7 @@ import db from "../configurations/database.js";
 import { VoucherModel } from "@adameds/model-sdk/datamaster";
 
 export default class VoucherService {
+
   static async createVoucher(data) {
     ZodValidator.validate(VoucherValidation.CREATE, data);
     await isCodeOrnameAlredyExist(data, VoucherModel)
@@ -103,24 +104,21 @@ export default class VoucherService {
     isThereDuplicate(vocherList.map(v => v.code.toLowerCase()), "code");
     vocherList.forEach((vl, index) => {
       if(vl.start_date !== undefined && vl.start_date !== null){
-        vocherList[index].start_date = new Date(vl.start_date).getTime();
+        vocherList[index].start_date = new Date(vl.start_date).getTime() / 1000.0;
       }
       if(vl.end_date !== undefined && vl.end_date !== null){
-        vocherList[index].end_date = new Date(vl.end_date).getTime();
+        vocherList[index].end_date = new Date(vl.end_date).getTime() / 1000.0;
       }
-    })
+    });
+    await isCodesAlredyExist(vocherList.map(v => v.code.toLowerCase()),faskesUuid, VoucherModel);
     await db.transaction(async tr => {
       await VoucherRepository.saveAll(vocherList, tr);
     });
     return generateSuccessResponse("Berhasil import voucher");
   }
 
-  static async getAllVoucher(name, page, pageSize) {
-    const result = await VoucherRepository.getAllVoucher(
-      name,
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
+  static async getAllVoucher(request) {
+    const result = await VoucherRepository.getAllVoucher(request);
     return successResponse(messageSuccessShow, result.voucherList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -128,8 +126,8 @@ export default class VoucherService {
     });
   }
 
-  static async getAllVoucherAktif() {
-    const result = await VoucherRepository.getAllVoucherAktif();
+  static async getAllVoucherAktif(faskes_uuid) {
+    const result = await VoucherRepository.getAllVoucherAktif(faskes_uuid);
     return successResponse(messageSuccessShow, result);
   }
 

@@ -47,9 +47,8 @@ export default class VoucherValidation {
     qty: z.number().int(),
     using: z.number().int().nullable().optional(),
     start_date: z
-      .number({ required_error: "Start date tidak boleh kosong" })
-      .int(),
-    end_date: z.number({ required_error: "End date tidak boleh kosong" }).int(),
+      .date({ required_error: "Start date tidak boleh kosong" }),
+    end_date: z.date({ required_error: "End date tidak boleh kosong" }),
     type: z
       .string({ required_error: "Type tidak boleh kosong" })
       .min(1)
