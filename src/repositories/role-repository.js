@@ -5,6 +5,26 @@ import { RoleModel } from "@adameds/model-sdk/datamaster";
 
 export default class RoleRepository {
 
+
+  /**
+   * 
+   * @param {string} name 
+   * @param {string} faskes_uuid 
+   * @returns {Promise<RoleModel>}
+   */
+  static async findByName(name, faskes_uuid){
+    const role = await Role.findOne({ 
+      where: {
+        name: name,
+        faskes_uuid: faskes_uuid
+      }
+    });
+    if(role) return role.toJSON();
+    else return null;
+  }
+
+
+
   /**
    * 
    * @param { Array<{faskes_uuid: uuid | string, name: string, permission: string, code: string}> } roleList 

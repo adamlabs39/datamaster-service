@@ -47,13 +47,13 @@ export default class OrganizationService {
   static async createOrganization(data) {
     await isCodeOrnameAlredyExist(data, OrganizationModel);
     let partOfOrganization;
-    if(data?.part_of_name){
-      partOfOrganization = await OrganizationRepository.findByNameEqual(data.part_of_name, data.faskes_uuid);
+    if(data?.part_of){
+      partOfOrganization = await OrganizationRepository.findByNameEqual(data.part_of, data.faskes_uuid);
       if(partOfOrganization == null) {
-        partOfOrganization = await PartOfOrganizationRepository.findByName(data.part_of_name);
+        partOfOrganization = await PartOfOrganizationRepository.findByName(data.part_of);
         if(partOfOrganization == null) {
           throw new HttpException(
-            generateErrorResponse("Gagal", "invalid", `part_of_name ${data.part_of_name} tidak ada dalam sistem`), HttpStatus.NOT_FOUND
+            generateErrorResponse("Gagal", "invalid", `part_of ${data.part_of} tidak ada dalam sistem`), HttpStatus.NOT_FOUND
           )
         }
       }
@@ -61,7 +61,6 @@ export default class OrganizationService {
 
     if(partOfOrganization !== undefined){
       data.part_of = partOfOrganization.uuid;
-      delete data.part_of_name;
       ZodValidator.validate(OrganizationValidation.CREATE_PART_OF_ORG, data);
       await sequelizeInstance.transaction(async tr => {
         await PartOfOrganizationRepository.save(data, tr);

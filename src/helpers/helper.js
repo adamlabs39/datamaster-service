@@ -220,8 +220,32 @@ export async function isCodeAlredyExistIn(codeList, faskes_uuid, model) {
     where: whereClause,
   });
 
-  if(result.length !== 0){
-    throw new HttpException(
-      generateErrorResponse("Gagal", "conflic", `code ${result.map((res) => res.code).toString()} sudah ada gunakan code lain`), HttpStatus.CONFLIC)
+  if (result.length !== 0) {
+    throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${result.map((res) => res.code).toString()} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
+  }
+}
+
+/**
+ * @param {Date} date
+ * @returns {number}
+ */
+export function toEpochDate(date) {
+  return Math.floor(date.getTime() / 1000.0);
+}
+
+/**
+ *
+ * @param {Date | string} date
+ * @returns
+ */
+export function parseDateString(date) {
+  try {
+    if (date instanceof Date) {
+      return date;
+    } else {
+      return new Date(date);
+    }
+  } catch (error) {
+    throw (new HttpException("Gagal", "invalid", "tanggal tidak valid"), HttpStatus.BAD_REQUEST);
   }
 }

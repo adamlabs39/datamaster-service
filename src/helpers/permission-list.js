@@ -1,3 +1,6 @@
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse } from "./generate-message.js";
+
 export const antrianPermission = {
   module: "Antrian",
   subModules: [
@@ -1206,7 +1209,7 @@ export function mapPermission(permissionList) {
     dashboard: dashboardPermission,
     setting: settingPermission,
     profile: profilePermission,
-    laporan: laporanPermission
+    laporan: laporanPermission,
   };
 
   cleanedPermissionList.forEach((permission) => {
@@ -1225,4 +1228,17 @@ export function mapPermission(permissionList) {
  */
 export function removeLeadingSpaces(arrayOfArrays) {
   return arrayOfArrays.map((innerArray) => innerArray.trimStart());
+}
+
+/**
+ *
+ * @param {Array<string>} role
+ * @param {Array<string>} targetRole
+ */
+export function checkRole(role, targetRole) {
+  role.forEach((r) => {
+    if (!targetRole.includes(r)) {
+      throw new HttpException(generateErrorResponse("Gagal", "invalid", `Role ${r} tidak ada dalam daftar role yang tersedia.`), HttpStatus.BAD_REQUEST);
+    }
+  });
 }

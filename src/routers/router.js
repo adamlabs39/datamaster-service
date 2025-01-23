@@ -29,6 +29,7 @@ import kabupatenRouter from "./kabupaten-router.js";
 import kecamatanRouter from "./kecamatan-router.js";
 import kelurahanRouter from "./kelurahan-router.js";
 import roleRouter from "./role-router.js";
+import userRouter from "./user-router.js";
 
 const router = express.Router();
 
@@ -61,5 +62,6 @@ router.use(gigiRouter);
 router.use(kategoriGigiRouter);
 router.use(itemGigiRouter);
 router.use(oklusiGigiRouter);
+router.use(userRouter);
 
 export default router;
