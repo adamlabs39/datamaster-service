@@ -1,11 +1,70 @@
 import { PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
-
 export class PartOfOrganizationRepository {
+
+  /**
+   * 
+   * @param {{limit: number | string, offset: number | string, name: string, faskes_uuid: string, order_by: string}} request 
+   * @returns {Promise<{data: Array<{}>, properties: {total: number, total_page: number, current_page: number, limit: number}}>}
+   */
+  static async findAll(request){
+    let whereClause = null;
+    if(request.name){
+      whereClause = {
+        [Op.and]: [
+          {
+            name: {
+              [Op.iLike]: `%${request.name}%`
+            }
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          }
+        ]
+      }
+    }
+    else {
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          }
+        ]
+      }
+    }
+    const {count, rows} = await PartOfOrganizationModel.findAndCountAll({
+      where: whereClause,
+      limit: request.limit,
+      offset: request.offset - 1,
+      order: [
+        ["id", request.order_by]
+      ]
+    });
+    return {
+      data : rows.map(p => p.toJSON()),
+      properties: {
+        total: count,
+        total_page: Math.ceil(count / request.limit),
+        current_page: request.offset,
+        limit: request.limit
+      }
+    }
+  }
+
   /**
    *
    * @param {string} name
-   * @returns { Promise<PartOfOrganization> }
+   * @returns { Promise<PartOfOrganizationModel> }
    */
   static async findByName(name) {
     const partOfOrg = await PartOfOrganizationModel.findOne({

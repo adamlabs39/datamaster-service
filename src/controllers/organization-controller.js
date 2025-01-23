@@ -1,13 +1,32 @@
 import OrganizationService from "../services/organization-service.js";
 import deleteFile from "../helpers/delete-file.js";
-import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import { messageErrorFileNotFound, messageErrorImport, messageErrorOnlyExcel } from "../validations/message-validation-error.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import BadRequestException from "../errors/bad_request-exception.js";
-import path from "path";
 import { validateExcel } from "../helpers/helper.js";
 
 export default class OrganizationController {
+
+
+  /**
+   * 
+   * @param {Request} req 
+   * @param {Response} resp 
+   * @param {import("express").NextFunction} nextFunction 
+   */
+  static async findAllPartOf(req, resp, nextFunction) {
+    try {
+      const offset = req.query.offset || 1;
+      const limit = req.query.limit || 10;
+      const name = req.query.name || null;
+      const order_by = req.query.order_by || "ASC";
+      const faskes_uuid = req.author.faskesUuid || null;
+      const result = await OrganizationService.findAllPartOf({ limit, offset, name, faskes_uuid, order_by });
+      resp.status(200).json(result);
+    }catch(error){
+      nextFunction(error);
+    }
+  }
+
+
+
   static async createOrganization(req, res, nextFunction) {
     try {
       const body = { ...req.body, faskes_uuid: req.author.faskesUuid };

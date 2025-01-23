@@ -147,7 +147,7 @@ export default class OrganizationRepository {
       include: [
         {
           model: AddressModel,
-          required: true,
+          required: false,
           attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country"],
         },
         {

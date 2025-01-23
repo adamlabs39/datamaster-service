@@ -25,11 +25,7 @@ import NotFoundException from "../errors/notfound-exception.js";
 import ProvinceService from "./province-service.js";
 import KabupatenService from "./kabupaten-service.js";
 import KecamatanService from "./kecamatan-service.js";
-import KelurahanService from "./kelurahan-service.js";
 import Result from "../response/result.js";
-import { ZodError } from "zod";
-import { error, log } from "console";
-import { or } from "sequelize";
 import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js"
 import { uuidv7 } from "uuidv7";
 import { AddressRepository } from "../repositories/address-repository.js";
@@ -41,6 +37,13 @@ import { PartOfOrganizationRepository } from "../repositories/part-of-organizati
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { OrganizationModel } from "@adameds/model-sdk/datamaster";
 export default class OrganizationService {
+
+
+  static async findAllPartOf(request) {
+    const { data, properties } = await PartOfOrganizationRepository.findAll(request);
+    return generateSuccessResponse("Berhasil menampilkan semua data part of organization", data, properties);
+  }
+
 
   static async createOrganization(data) {
     await isCodeOrnameAlredyExist(data, OrganizationModel);

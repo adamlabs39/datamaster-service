@@ -1,13 +1,13 @@
 import { Op, Sequelize } from "sequelize";
-import db from "../configurations/database.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import DatabaseException from "../errors/database-exception.js";
 import Bed from "../models/bed-model.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class BedRepository {
   // Create a new Bed
   static async addBed(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const bed = await Bed.create(data, { transaction: tr });
       return bed;
     });
@@ -91,7 +91,7 @@ export default class BedRepository {
 
   // Update a Bed by UUID
   static async updateBed(uuid, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const bed = await this.findBed(uuid);
 
       const updatedBed = await bed.update(
@@ -145,7 +145,7 @@ export default class BedRepository {
 
   // Delete a Bed by UUID
   static async deleteBed(uuid) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const bed = await this.findBed(uuid);
       await bed.update(
         {

@@ -6,7 +6,6 @@ import cors from "cors";
 import snakeCaseKeys from "./middlewares/snake_case-middleware.js";
 import bodyParser from "body-parser";
 import authorizationSdk from "@adameds/authorization-sdk";
-import db from "./configurations/database.js";
 import morgan from "morgan";
 const APPLICATION_PORT = process.env.APPLICATION_PORT || 5000;
 const APPLICATION_HOST = process.env.APPLICATION_HOST ||'127.0.0.1';
@@ -25,7 +24,6 @@ app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, router);
 app.use(errorMiddleware);
 
 app.listen(APPLICATION_PORT, APPLICATION_HOST, async () => {
-  // await db.sync({force: true});
   console.log(`The server running on http://${APPLICATION_HOST}:${APPLICATION_PORT}`);
 });
 
