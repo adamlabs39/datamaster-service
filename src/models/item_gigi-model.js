@@ -1,9 +1,9 @@
 import { DataTypes } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import { uuidv7 } from "uuidv7";
 import KategoriGigi from "./kategori_gigi-model.js";
 
-const ItemGigi = db.define(
+const ItemGigi = sequelizeInstance.define(
   "ItemGigi",
   {
     id: {

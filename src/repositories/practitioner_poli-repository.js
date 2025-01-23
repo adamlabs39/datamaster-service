@@ -1,5 +1,5 @@
 import { Op, Sequelize, Transaction } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import PractitionerPoli from "../models/practitioner_poli-model.js";
 import { PractitionerPoliModel } from "@adameds/model-sdk/datamaster";
 

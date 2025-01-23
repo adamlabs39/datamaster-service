@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import OklusiGigi from "../models/oklusi_gigi-model.js";
 
 export default class OklusiGigiRepository {
@@ -9,13 +9,13 @@ export default class OklusiGigiRepository {
    * @param {Array<{}>} oklusiGigi 
    */
   static async saveAll(oklusiGigi){
-    await db.transaction(async tr => {
+    await sequelizeInstance.transaction(async tr => {
       await OklusiGigi.bulkCreate(oklusiGigi, { transaction: tr});
     })
   }
 
   static async addOklusiGigi(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await OklusiGigi.create(data, { transaction: tr });
     });
 
@@ -68,7 +68,7 @@ export default class OklusiGigiRepository {
   }
 
   static async updateOklusiGigi(OklusiGigi, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await OklusiGigi.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -80,7 +80,7 @@ export default class OklusiGigiRepository {
   }
 
   static async deleteOklusiGigi(oklusiGigi) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await oklusiGigi.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

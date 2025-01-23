@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Penjamin from "../models/penjamin-model.js";
 
 export default class PenjaminRepository {
@@ -45,13 +45,13 @@ export default class PenjaminRepository {
    * @param {Array<{uuid: string | uuid, faskes_uuid: string | uuid, name: string, code: string, phone: string, status: boolean}>} penjaminList 
    */
   static async saveAll(penjaminList){
-    await db.transaction(async (tr) => { 
+    await sequelizeInstance.transaction(async (tr) => { 
       await Penjamin.bulkCreate(penjaminList, {transaction: tr});
     });
   }
 
   static async addPenjamin(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Penjamin.create(data, { transaction: tr });
     });
     return result;
@@ -120,7 +120,7 @@ export default class PenjaminRepository {
   }
 
   static async updatePenjamin(penjamin, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const updatedPenjamin = await penjamin.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -134,7 +134,7 @@ export default class PenjaminRepository {
   }
 
   static async deletePenjamin(penjamin) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const date = Math.floor(Date.now() / 1000);
       const code = penjamin.code + "_" + date;
       await penjamin.update(

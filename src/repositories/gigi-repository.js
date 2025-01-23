@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Gigi from "../models/gigi-model.js";
+
 
 export default class GigiRepository {
 
@@ -9,13 +10,13 @@ export default class GigiRepository {
    * @param {Array<{code: string, display: string, name: string}>} gigi 
    */
   static async saveAll(gigi) {
-    await db.transaction(async tr => {
+    await sequelizeInstance.transaction(async tr => {
       await Gigi.bulkCreate(gigi, { transaction: tr });
     })
   }
 
   static async addGigi(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Gigi.create(data, { transaction: tr });
     });
 
@@ -65,7 +66,7 @@ export default class GigiRepository {
   }
 
   static async updateGigi(gigi, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await gigi.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -77,7 +78,7 @@ export default class GigiRepository {
   }
 
   static async deleteGigi(gigi) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await gigi.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

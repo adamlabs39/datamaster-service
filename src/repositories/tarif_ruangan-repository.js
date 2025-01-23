@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifRuangan from "../models/tarif_ruangan-model.js";
 
 export default class TarifRuanganRepository {
@@ -50,7 +50,7 @@ export default class TarifRuanganRepository {
   }
 
   static async deleteTarifRuangan(tarifRuangan) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await tarifRuangan.destroy({ transaction: tr });
     });
     return result;

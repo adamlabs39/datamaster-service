@@ -1,10 +1,10 @@
 import { DataTypes } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import { uuidv7 } from "uuidv7";
 import Snomed from "./snomed-model.js";
 import ICD9 from "./icd9-model.js";
 
-const Tindakan = db.define(
+const Tindakan = sequelizeInstance.define(
   "Tindakan",
   {
     id: {

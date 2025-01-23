@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
 
 export default class NameTarifKomponenRepository {
@@ -9,7 +9,7 @@ export default class NameTarifKomponenRepository {
    * @param {Array<{faskes_uuid: uuid | string, uuid: uuid | string, code: string, name: string}>} komponenTartfList 
    */
   static async saveAll(komponenTartfList){
-    await db.transaction(async (tr) => {
+    await sequelizeInstance.transaction(async (tr) => {
       await NameTarifKomponen.bulkCreate(komponenTartfList, { transaction: tr });
     });
   }
@@ -44,7 +44,7 @@ export default class NameTarifKomponenRepository {
   }
 
   static async addNameTarifKomponen(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await NameTarifKomponen.create(data, { transaction: tr });
     });
     return result;
@@ -163,7 +163,7 @@ export default class NameTarifKomponenRepository {
   }
 
   static async updateNameTarifKomponen(nameTarifKomponen, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await nameTarifKomponen.update(
         data,
         {
@@ -185,7 +185,7 @@ export default class NameTarifKomponenRepository {
   }
 
   static async deleteNameTarifKomponen(nameTarifKomponen) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await nameTarifKomponen.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

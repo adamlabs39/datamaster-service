@@ -1,7 +1,6 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Kabupaten from "../models/kabupaten-model.js";
-
 export default class KabupatenRepository {
 
   /**
@@ -9,7 +8,7 @@ export default class KabupatenRepository {
    * @param {Array<{code: string, provinsi_code: string, name: string}>} kabupatens 
    */
   static async saveAll(kabupatens) {
-    await db.transaction(async tr => {
+    await sequelizeInstance.transaction(async tr => {
       await Kabupaten.bulkCreate(kabupatens, {
         transaction: tr
       })
@@ -37,7 +36,7 @@ export default class KabupatenRepository {
   }
 
   static async addKabupaten(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Kabupaten.create(data, { transaction: tr });
     });
     return result;
@@ -92,14 +91,14 @@ export default class KabupatenRepository {
   }
 
   static async updateKabupaten(kabupaten, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await kabupaten.update(data, { transaction: tr });
     });
     return result;
   }
 
   static async deleteKabupaten(kabupaten) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await kabupaten.destory({ transaction: tr });
     });
 

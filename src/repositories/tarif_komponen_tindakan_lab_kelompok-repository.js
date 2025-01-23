@@ -1,4 +1,4 @@
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifKomponenTindakanLabKelompok from "../models/tarif_komponen_tindakan_lab_kelompok-model.js";
 
 export default class TarifKomponenTindakanLabKelompokRepository {
@@ -24,7 +24,7 @@ export default class TarifKomponenTindakanLabKelompokRepository {
     tarifKomponenTindakanLabKelompok,
     data
   ) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await tarifKomponenTindakanLabKelompok.update(data, {
         transaction: tr,
       });
@@ -40,7 +40,7 @@ export default class TarifKomponenTindakanLabKelompokRepository {
   static async deleteTarifKomponenTindakanLabKelompok(
     tarifKomponenTindakanLabKelompok
   ) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await tarifKomponenTindakanLabKelompok.destroy({
         transaction: tr,
       });

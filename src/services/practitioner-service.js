@@ -25,14 +25,13 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import Result from "../response/result.js";
 import { ZodError } from "zod";
 import PractitionerPoliService from "./practitioner_poli-service.js";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import PegawaiService from "./pegawai-service.js";
 import LokasiService from "./lokasi-service.js";
 import { log } from "console";
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
-import sequelizeInstance from "@adameds/model-sdk/instance";
 import PractitionerPoliRepository from "../repositories/practitioner_poli-repository.js";
 import LokasiRepository from "../repositories/lokasi-repository.js";
 import { isCodeOrnameAlredyExist } from "../helpers/helper.js";
@@ -65,7 +64,7 @@ export default class PractitionerService {
   }
 
   static async createPractitionerNonDoctor(data) {
-    return db.transaction(async (transaction) => {
+    return sequelizeInstance.transaction(async (transaction) => {
       const validationResult = ZodValidator.validate(PractitionerValidation.CREATE_NON_DOKTER, data);
       if (validationResult.errors) {
         throw new ValidationException({

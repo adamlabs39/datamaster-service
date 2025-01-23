@@ -1,8 +1,8 @@
 import { DataTypes } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Kecamatan from "./kecamatan-model.js";
 
-const Kelurahan = db.define(
+const Kelurahan = sequelizeInstance.define(
   "Kelurahan",
   {
     id: {

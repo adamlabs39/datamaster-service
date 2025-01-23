@@ -23,7 +23,7 @@ import NotFoundException from "../errors/notfound-exception.js";
 import TarifPelayananService from "./tarif_pelayanan-service.js";
 import TarifPenjaminService from "./tarif_penjamin-service.js";
 import TarifKomponenTindakanPoliService from "./tarif_komponen_tindakan_poli-service.js";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifLabService from "./tarif_lab-service.js";
 import TarifRuanganService from "./tarif_ruangan-service.js";
 import PenjaminService from "./penjamin-service.js";
@@ -199,7 +199,7 @@ export default class TarifService {
     ZodValidator.validate(TarifPenjaminValidation.IMPORT, tarifPenjaminList);
     ZodValidator.validate(TarifPelayananValidation.IMPORT, tarifPelayananList);
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_KOMPONEN_TINDAKAN_POLI, tarifKomponenTindakanPoliList);
-    await db.transaction(async (transaction) => {
+    await sequelizeInstance.transaction(async (transaction) => {
       await Promise.all([
         TarifRepository.saveAll(tarif, transaction),
         TarifKomponenTindakanPoliRepository.saveAll(tarifKomponenTindakanPoliList, transaction),
@@ -219,7 +219,7 @@ export default class TarifService {
 
 
   static async createTarifTindakan(data) {
-    return db.transaction(async (transaction) => {
+    return sequelizeInstance.transaction(async (transaction) => {
       if (data.is_mcu == true) {
         ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_TRUE, data);
       } else {
@@ -286,7 +286,7 @@ export default class TarifService {
   }
 
   static async createTarifRuangan(data) {
-    return db.transaction(async (transaction) => {
+    return sequelizeInstance.transaction(async (transaction) => {
       const validationResult = ZodValidator.validate(TarifValidation.CREATE_RUANGAN, data);
       if (validationResult.errors) {
         throw new ValidationException({ errors: validationResult.errors });
@@ -338,7 +338,7 @@ export default class TarifService {
   }
 
   static async updateTarifTindakan(uuid, data) {
-    return db.transaction(async (transaction) => {
+    return sequelizeInstance.transaction(async (transaction) => {
       // 1. Validasi UUID
       const checkUUID = Utils.validateUUID(uuid);
       if (!checkUUID) {
@@ -462,7 +462,7 @@ export default class TarifService {
   }
 
   static async updateTarifRuangan(uuid, data) {
-    return db.transaction(async (transaction) => {
+    return sequelizeInstance.transaction(async (transaction) => {
       // 1. Validasi UUID
       const checkUUID = Utils.validateUUID(uuid);
       if (!checkUUID) {
@@ -531,7 +531,7 @@ export default class TarifService {
   }
 
   // static async updateTarifTindakan(uuid, data) {
-  //   return db.transaction(async (transaction) => {
+  //   return sequelizeInstance.transaction(async (transaction) => {
   //     const checkUUID = Utils.validateUUID(uuid);
   //     if (!checkUUID) {
   //       throw new BadRequestException(
@@ -1111,7 +1111,7 @@ export default class TarifService {
   }
 
   static async deleteTarif(uuid) {
-    return db.transaction(async (transaction) => {
+    return sequelizeInstance.transaction(async (transaction) => {
       const checkUUID = Utils.validateUUID(uuid);
       if (!checkUUID) {
         throw new BadRequestException(messageErrorDelete, messageErrorUuidNotValid);

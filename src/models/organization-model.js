@@ -1,12 +1,12 @@
 import { DataTypes } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import { uuidv7 } from "uuidv7";
 import Kelurahan from "./kelurahan-model.js";
 import Kecamatan from "./kecamatan-model.js";
 import Kabupaten from "./kabupaten-model.js";
 import Province from "./province-model.js";
 
-const Organization = db.define(
+const Organization = sequelizeInstance.define(
   "Organization",
   {
     id: {

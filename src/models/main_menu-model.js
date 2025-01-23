@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
-const MainMenu = db.define(
+const MainMenu = sequelizeInstance.define(
   "MainMenu",
   {
     id: {

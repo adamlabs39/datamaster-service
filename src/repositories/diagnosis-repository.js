@@ -1,7 +1,8 @@
 import { Op } from "sequelize";
 import Diagnosis from "../models/diagnosis-model.js";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import { DiagnosisModel } from "@adameds/model-sdk/datamaster";
+
 
 export default class DiagnosisRepository {
 
@@ -46,13 +47,13 @@ export default class DiagnosisRepository {
    * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} icd10s
    */
   static async saveAll(icd10s) {
-    await db.transaction(async (tr) => {
+    await sequelizeInstance.transaction(async (tr) => {
       await Diagnosis.bulkCreate(icd10s, { transaction: tr });
     });
   }
 
   static async addDiagnosis(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Diagnosis.create(data, { transaction: tr });
     });
 
@@ -140,7 +141,7 @@ export default class DiagnosisRepository {
   }
 
   static async updateDiagnosis(diagnosis, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await diagnosis.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -154,7 +155,7 @@ export default class DiagnosisRepository {
   }
 
   static async deleteDiagnosis(diagnosis) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await diagnosis.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Province from "../models/province-model.js";
 import { ProvinceModel } from "@adameds/model-sdk/datamaster";
 
@@ -36,7 +36,7 @@ export default class ProvinceRepository {
   }
 
   static async addProvince(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Province.create(data, { transaction: tr });
     });
     return result;
@@ -89,14 +89,14 @@ export default class ProvinceRepository {
   }
 
   static async updateProvince(province, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await province.update(data, { transaction: tr });
     });
     return result;
   }
 
   static async deleteProvince(province) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await province.destory({ transaction: tr });
     });
 

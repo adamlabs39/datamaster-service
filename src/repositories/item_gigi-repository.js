@@ -1,5 +1,5 @@
 import { Op, Sequelize, Transaction } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import ItemGigi from "../models/item_gigi-model.js";
 import KategoriGigiRepository from "./kategori_gigi-repository.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
@@ -28,7 +28,7 @@ export default class ItemGigiRepository {
 
 
   static async addItemGigi(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await ItemGigi.create(data, { transaction: tr });
     });
 
@@ -83,7 +83,7 @@ export default class ItemGigiRepository {
   }
 
   static async updateItemGigi(itemGigi, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await itemGigi.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -95,7 +95,7 @@ export default class ItemGigiRepository {
   }
 
   static async deleteItemGigi(itemGigi) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await itemGigi.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

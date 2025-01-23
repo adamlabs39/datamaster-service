@@ -1,21 +1,20 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
 import { KategoriRuanganModel } from "@adameds/model-sdk/datamaster";
-
+import sequelizeInstance from "@adameds/model-sdk/instance";
 export default class KategoriRuanganRepository {
   /**
    *
    * @param {Array<{faskes_uuid: uuid | string, code: string, name: string, status: boolean}>} categories
    */
   static async saveAll(categories) {
-    await db.transaction(async (tr) => {
+    await sequelizeInstance.transaction(async (tr) => {
       await KategoriRuangan.bulkCreate(categories, { transaction: tr });
     });
   }
 
   static async addKategoriRuangan(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await KategoriRuangan.create(data, {
         transaction: tr,
       });
@@ -211,7 +210,7 @@ export default class KategoriRuanganRepository {
   }
 
   static async updateKategoriRuangan(kategoriRuangan, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await kategoriRuangan.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -224,7 +223,7 @@ export default class KategoriRuanganRepository {
   }
 
   static async deleteKategoriRuangan(kategoriRuangan) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await kategoriRuangan.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

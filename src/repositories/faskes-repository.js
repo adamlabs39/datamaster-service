@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Faskes from "../models/faskes-model.js";
 import Lokasi from "../models/lokasi-model.js";
 import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
@@ -10,7 +10,7 @@ export default class FaskesRepository {
    * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} faskeses
    */
   static async saveAll(faskeses) {
-    await db.transaction(async (tr) => {
+    await sequelizeInstance.transaction(async (tr) => {
       await Faskes.bulkCreate(faskeses, { transaction: tr });
     });
   }
@@ -76,7 +76,7 @@ export default class FaskesRepository {
   }
 
   static async updateFaskes(faskes, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const updatedFaskes = await faskes.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
       return updatedFaskes;
     });
@@ -84,7 +84,7 @@ export default class FaskesRepository {
   }
 
   static async deleteFaskes(faskes) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       await faskes.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
@@ -98,7 +98,7 @@ export default class FaskesRepository {
   }
 
   static async restoreFaskes(uuid) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return true;
     });
 

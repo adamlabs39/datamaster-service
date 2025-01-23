@@ -1,8 +1,7 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
 import Kelurahan from "../models/kelurahan-model.js";
 import { KelurahanModel } from "@adameds/model-sdk/datamaster";
-
+import sequelizeInstance from "@adameds/model-sdk/instance";
 export default class KelurahanRepository {
 
   /**
@@ -42,7 +41,7 @@ export default class KelurahanRepository {
 
 
   static async addKelurahan(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Kelurahan.create(data, { transaction: tr });
     });
     return result;
@@ -97,14 +96,14 @@ export default class KelurahanRepository {
   }
 
   static async updateKelurahan(Kelurahan, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Kelurahan.update(data, { transaction: tr });
     });
     return result;
   }
 
   static async deleteKelurahan(Kelurahan) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Kelurahan.destory({ transaction: tr });
     });
 

@@ -30,9 +30,8 @@ import { findDuplicateElement, isCodeOrnameAlredyExist, parseExcel } from "../he
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { uuidv7 } from "uuidv7";
-import db from "../configurations/database.js";
-import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import sequelizeInstance from "@adameds/model-sdk/instance";
+import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
 
 export default class LokasiService {
@@ -227,7 +226,7 @@ export default class LokasiService {
       LokasiValidation.IMPORT,
       lokasiList.filter((l) => l !== null)
     );
-    await db.transaction(async (tr) => {
+    await sequelizeInstance.transaction(async (tr) => {
       await LokasiRepository.saveAll(lokasiList, tr);
       await PartOfLocationRepository.saveAll(
         partOfPli.filter((d) => d !== null).filter((d) => d !== undefined),

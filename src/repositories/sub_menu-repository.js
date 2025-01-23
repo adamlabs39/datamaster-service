@@ -1,10 +1,10 @@
 import { Sequelize } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import SubMenu from "../models/sub_menu-model.js";
 
 export default class SubMenuRepository {
   static async addSubMenu(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const dataSubMenu = await SubMenu.create(data, { transaction: tr });
       return dataSubMenu;
     });
@@ -48,7 +48,7 @@ export default class SubMenuRepository {
   }
 
   static async updateSubMenu(subMenu, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const updatedSubMenu = await subMenu.update(data, {
         transaction: tr,
       });
@@ -59,7 +59,7 @@ export default class SubMenuRepository {
   }
 
   static async deleteSubMenu(subMenu) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       await subMenu.destory({ transaction: tr });
       return true;
     });

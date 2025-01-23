@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Pegawai from "../models/pegawai-model.js";
 import { PegawaiModel } from "@adameds/model-sdk/datamaster";
 
@@ -9,13 +9,13 @@ export default class PegawaiRepository {
    * @param {Array<{}>} pegawaiList
    */
   static async saveAll(pegawaiList) {
-    return await db.transaction(async (tr) => {
+    return await sequelizeInstance.transaction(async (tr) => {
       return await Pegawai.bulkCreate(pegawaiList, { transaction: tr });
     });
   }
 
   static async addPegawai(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Pegawai.create(data, { transaction: tr });
     });
     return result;
@@ -148,7 +148,7 @@ export default class PegawaiRepository {
   }
 
   static async updatePegawai(pegawai, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await pegawai.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -161,7 +161,7 @@ export default class PegawaiRepository {
   }
 
   static async deletePegawai(pegawai) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await pegawai.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

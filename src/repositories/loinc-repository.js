@@ -1,5 +1,5 @@
 import { Op, Transaction } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Loinc from "../models/loinc-model.js";
 
 export default class LoincRepository {
@@ -15,7 +15,7 @@ export default class LoincRepository {
 
 
   static async addLoinc(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Loinc.create(data, { transaction: tr });
     });
 
@@ -62,7 +62,7 @@ export default class LoincRepository {
   }
 
   static async updateLoinc(loinc, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await loinc.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -74,7 +74,7 @@ export default class LoincRepository {
   }
 
   static async deleteLoinc(loinc) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const date = Math.floor(Date.now() / 1000);
       const code = loinc.code + "_" + date;
       return await loinc.update(

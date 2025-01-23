@@ -1,4 +1,4 @@
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifPenjamin from "../models/tarif_penjamin-model.js";
 import { Op } from "sequelize";
 

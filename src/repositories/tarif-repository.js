@@ -1,5 +1,5 @@
 import { Op, Sequelize, Transaction } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Tarif from "../models/tarif-model.js";
 import { TarifModel } from "@adameds/model-sdk/datamaster";
 

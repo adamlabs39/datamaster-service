@@ -1,5 +1,5 @@
 import { Op, Transaction, where } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
 import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
@@ -180,7 +180,7 @@ export default class PractitionerRepository {
   }
 
   static async deletePractitioner(practitioner) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await practitioner.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

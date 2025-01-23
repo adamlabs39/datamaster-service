@@ -1,5 +1,5 @@
 import { Transaction } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifKomponenTindakanLabItem from "../models/tarif_komponen_tindakan_lab_item-model.js";
 
 export default class TarifKomponenTindakanLabItemRepository {
@@ -30,7 +30,7 @@ export default class TarifKomponenTindakanLabItemRepository {
     tarifKomponenTindakanLabItem,
     data
   ) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await tarifKomponenTindakanLabItem.update(data, {
         transaction: tr,
       });
@@ -46,7 +46,7 @@ export default class TarifKomponenTindakanLabItemRepository {
   static async deleteTarifKomponenTindakanLabItem(
     tarifKomponenTindakanLabItem
   ) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await tarifKomponenTindakanLabItem.destroy({ transaction: tr });
     });
     return result;

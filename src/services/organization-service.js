@@ -31,10 +31,9 @@ import { uuidv7 } from "uuidv7";
 import { AddressRepository } from "../repositories/address-repository.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js"
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import KelurahanRepository from "../repositories/kelurahan-repository.js";
 import { PartOfOrganizationRepository } from "../repositories/part-of-organization-repository.js";
-import sequelizeInstance from "@adameds/model-sdk/instance";
 import { OrganizationModel } from "@adameds/model-sdk/datamaster";
 export default class OrganizationService {
 
@@ -224,7 +223,7 @@ export default class OrganizationService {
         }
       }).filter(o => o !== undefined);
     }).filter(p => p  !== undefined)[0];
-    await db.transaction(async tr => {
+    await sequelizeInstance.transaction(async tr => {
       await Promise.all([
         OrganizationRepository.saveAll(orgList, tr),
         AddressRepository.saveAll(addressList, tr),

@@ -29,7 +29,7 @@ import { findDuplicateElement, isCodeOrnameAlredyExist, isCodesAlredyExist, isCo
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
 import { uuidv7 } from "uuidv7";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import { VoucherModel } from "@adameds/model-sdk/datamaster";
 
 export default class VoucherService {
@@ -111,7 +111,7 @@ export default class VoucherService {
       }
     });
     await isCodesAlredyExist(vocherList.map(v => v.code.toLowerCase()),faskesUuid, VoucherModel);
-    await db.transaction(async tr => {
+    await sequelizeInstance.transaction(async tr => {
       await VoucherRepository.saveAll(vocherList, tr);
     });
     return generateSuccessResponse("Berhasil import voucher");

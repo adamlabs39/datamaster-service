@@ -41,7 +41,7 @@ import Role from "../models/role-model.js";
 
 export default async function syncDB() {
   try {
-    await db.authenticate();
+    await sequelizeInstance.authenticate();
 
     const models = [
       SNOMED,
@@ -84,7 +84,7 @@ export default async function syncDB() {
       Kelurahan,
     ];
 
-    // await db.transaction(async (tr) => {
+    // await sequelizeInstance.transaction(async (tr) => {
     //   await User.findOrCreate({
     //     transaction: tr,
     //     where: {

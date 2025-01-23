@@ -1,8 +1,8 @@
 import { DataTypes } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import { uuidv7 } from "uuidv7";
 
-const User = db.define(
+const User = sequelizeInstance.define(
   "User",
   {
     id: {

@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Voucher from "../models/voucher-model.js";
 import { VoucherModel } from "@adameds/model-sdk/datamaster";
 
@@ -12,7 +12,7 @@ export default class VoucherRepository {
   }
 
   static async addVoucher(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Voucher.create(data, { transaction: tr });
     });
     return result;
@@ -75,7 +75,7 @@ export default class VoucherRepository {
   }
 
   static async updateVoucher(voucher, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await voucher.update(
         data,
         {
@@ -90,7 +90,7 @@ export default class VoucherRepository {
   }
 
   static async deleteVoucher(voucher) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await voucher.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Kecamatan from "../models/kecamatan-model.js";
 import { KecamatanModel } from "@adameds/model-sdk/datamaster";
 
@@ -36,7 +36,7 @@ export default class KecamatanRepository {
 
 
   static async addKecamatan(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Kecamatan.create(data, { transaction: tr });
     });
     return result;
@@ -93,14 +93,14 @@ export default class KecamatanRepository {
   }
 
   static async updateKecamatan(Kecamatan, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Kecamatan.update(data, { transaction: tr });
     });
     return result;
   }
 
   static async deleteKecamatan(Kecamatan) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Kecamatan.destory({ transaction: tr });
     });
 

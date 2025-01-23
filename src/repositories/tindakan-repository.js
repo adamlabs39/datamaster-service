@@ -1,6 +1,6 @@
 import { Op, Transaction } from "sequelize";
 import Tindakan from "../models/tindakan-model.js";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Snomed from "../models/snomed-model.js";
 import ICD9 from "../models/icd9-model.js";
 import { TindakanModel } from "@adameds/model-sdk/datamaster";
@@ -21,7 +21,7 @@ export default class TindakanRepository {
    * @returns
    */
   static async saveAll(tindakanList) {
-    return await db.transaction(async (tr) => {
+    return await sequelizeInstance.transaction(async (tr) => {
       await Tindakan.bulkCreate(tindakanList, { transaction: tr });
     });
   }
@@ -58,7 +58,7 @@ export default class TindakanRepository {
   }
 
   static async addTindakan(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const tindakan = await Tindakan.create(data, { transaction: tr });
       return tindakan;
     });
@@ -142,7 +142,7 @@ export default class TindakanRepository {
   }
 
   static async updateTindakan(tindakan, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const updatedTindakan = await tindakan.update(
         data,
         {
@@ -158,7 +158,7 @@ export default class TindakanRepository {
   }
 
   static async deleteTindakan(tindakan) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await tindakan.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

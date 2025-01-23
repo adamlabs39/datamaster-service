@@ -1,5 +1,5 @@
 import { Op, Transaction, where } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Surat from "../models/surat-model.js";
 import { SuratModel } from "@adameds/model-sdk/datamaster";
 
@@ -31,7 +31,7 @@ export default class SuratRepository {
 
 
   static async addSurat(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await SuratModel.create(data, { transaction: tr });
     });
     return result;
@@ -131,7 +131,7 @@ export default class SuratRepository {
   }
 
   static async updateSurat(surat, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await surat.update(
         data,
         {
@@ -153,7 +153,7 @@ export default class SuratRepository {
   }
 
   static async deleteSurat(surat) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await surat.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

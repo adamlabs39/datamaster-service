@@ -28,7 +28,7 @@ import LoincValidation from "../validations/loinc-validation.js";
 import LoincRepository from "../repositories/loinc-repository.js";
 import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import { generateSuccessResponse } from "../helpers/generate-message.js";
 import { LoincModel } from "@adameds/model-sdk/datamaster";
 
@@ -106,7 +106,7 @@ export default class LoincService {
     });
     isThereDuplicate(loincList.map(l => l.code.toLowerCase()), "code");
     ZodValidator.validate(LoincValidation.IMPORT, loincList);
-    await db.transaction(async tr => {
+    await sequelizeInstance.transaction(async tr => {
       await LoincRepository.saveAll(loincList, tr);
     });
     return generateSuccessResponse("Berhasil import loinc");

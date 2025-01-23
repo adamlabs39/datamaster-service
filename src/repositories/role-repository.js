@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Role from "../models/role-model.js";
 import { RoleModel } from "@adameds/model-sdk/datamaster";
 
@@ -10,7 +10,7 @@ export default class RoleRepository {
    * @param { Array<{faskes_uuid: uuid | string, name: string, permission: string, code: string}> } roleList 
    */
   static async saveAll(roleList){
-    await db.transaction(async tr => {
+    await sequelizeInstance.transaction(async tr => {
       await Role.bulkCreate(roleList, {transaction: tr});
     })
   }
@@ -49,7 +49,7 @@ export default class RoleRepository {
   }
 
   static async addRole(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Role.create(data, { transaction: tr });
     });
     return result;
@@ -128,7 +128,7 @@ export default class RoleRepository {
   }
 
   static async updateRole(role, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await role.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },

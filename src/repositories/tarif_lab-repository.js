@@ -1,5 +1,5 @@
 import { TarifLabModel } from "@adameds/model-sdk/datamaster";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifLab from "../models/tarif_lab-model.js";
 import { Op } from "sequelize";
 

@@ -1,5 +1,5 @@
 import { Op, or, Transaction } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Organization from "../models/organization-model.js";
 import Kelurahan from "../models/kelurahan-model.js";
 import Kecamatan from "../models/kecamatan-model.js";
@@ -70,7 +70,7 @@ export default class OrganizationRepository {
   }
 
   static async addOrganization(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Organization.create(data, {
         transaction: tr,
       });
@@ -234,7 +234,7 @@ export default class OrganizationRepository {
   }
 
   static async updateOrganization(organization, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await organization.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },

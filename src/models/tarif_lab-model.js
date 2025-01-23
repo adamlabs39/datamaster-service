@@ -1,8 +1,8 @@
 import { DataTypes } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import { uuidv7 } from "uuidv7";
 
-const TarifLab = db.define(
+const TarifLab = sequelizeInstance.define(
   "TarifLab",
   {
     id: {

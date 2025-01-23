@@ -1,7 +1,6 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import ICD9 from "../models/icd9-model.js";
-import Faskes from "../models/faskes-model.js";
 import { Icd9Model } from "@adameds/model-sdk/datamaster";
 
 export default class ICD9Repository {
@@ -67,7 +66,7 @@ export default class ICD9Repository {
     } else return idcd10.toJSON();
   } 
   static async addICD9(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await ICD9.create(data, { transaction: tr });
     });
 
@@ -128,7 +127,7 @@ export default class ICD9Repository {
   }
 
   static async updateICD9(icd9, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await icd9.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -140,7 +139,7 @@ export default class ICD9Repository {
   }
 
   static async deleteICD9(icd9) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await icd9.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
@@ -175,7 +174,7 @@ export default class ICD9Repository {
    * @returns { Promise<void> }
    */
   static async saveAll(icd9s){
-    return db.transaction(async tr => {
+    return sequelizeInstance.transaction(async tr => {
       await ICD9.bulkCreate(icd9s, { transaction: tr });
     })
   }

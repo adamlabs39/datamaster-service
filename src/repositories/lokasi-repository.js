@@ -1,5 +1,5 @@
 import { Op, QueryTypes, Transaction } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Lokasi from "../models/lokasi-model.js";
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 
@@ -85,7 +85,7 @@ export default class LokasiRepository {
   }
 
   static async addLokasi(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Lokasi.create(data, { transaction: tr });
     });
     return result;
@@ -354,7 +354,7 @@ export default class LokasiRepository {
   }
 
   static async deleteLokasi(lokasi) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await lokasi.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

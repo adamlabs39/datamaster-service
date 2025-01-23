@@ -1,8 +1,7 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
 import { CategoriGigiModel } from "@adameds/model-sdk/datamaster";
-
+import sequelizeInstance from "@adameds/model-sdk/instance";
 export default class KategoriGigiRepository {
 
 
@@ -24,13 +23,13 @@ export default class KategoriGigiRepository {
    * @param {Array<{}>} categoryGigiList 
    */
   static async saveAll(categoryGigiList){
-    await db.transaction(async tr => {
+    await sequelizeInstance.transaction(async tr => {
       await KategoriGigi.bulkCreate(categoryGigiList, { transaction: tr });
     })
   }
 
   static async addKategoriGigi(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await KategoriGigi.create(data, { transaction: tr });
     });
 
@@ -95,7 +94,7 @@ export default class KategoriGigiRepository {
   }
 
   static async updateKategoriGigi(kategoriGigi, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await kategoriGigi.update(
         data,
         { updatedAt: Math.floor(Date.now() / 1000) },
@@ -107,7 +106,7 @@ export default class KategoriGigiRepository {
   }
 
   static async deleteKategoriGigi(kategoriGigi) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await kategoriGigi.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

@@ -1,5 +1,5 @@
 import { DataTypes, Model } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 class Kecamatan extends Model {}
 Kecamatan.init(
@@ -29,7 +29,7 @@ Kecamatan.init(
     tableName: "kecamatan",
     underscored: false,
     timestamps: false,
-    sequelize: db,
+    sequelize: sequelizeInstance,
   }
 );
 

@@ -1,10 +1,10 @@
 import { Sequelize } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import MainMenu from "../models/main_menu-model.js";
 
 export default class MainMenuRepository {
   static async addMainMenu(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       this.findMainMenuByName(data.name);
       const dataMainMenu = await MainMenu.create(data, { transaction: tr });
       return dataMainMenu;
@@ -49,7 +49,7 @@ export default class MainMenuRepository {
   }
 
   static async updateMainMenu(mainMenu, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       const updatedMainMenu = await mainMenu.update(data, {
         transaction: tr,
       });
@@ -60,7 +60,7 @@ export default class MainMenuRepository {
   }
 
   static async deleteMainMenu(mainMenu) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       await mainMenu.destroy({ transaction: tr });
       return true;
     });

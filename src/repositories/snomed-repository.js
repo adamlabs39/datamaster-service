@@ -1,5 +1,5 @@
 import { Op, Transaction } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Snomed from "../models/snomed-model.js";
 import { SnomedModel } from "@adameds/model-sdk/datamaster";
 
@@ -93,7 +93,7 @@ export default class SnomedRepository {
    * @param {Array<{uuid: string, code: string, name: string, status: boolean}>} snomeds
    */
   static async saveAll(snomeds) {
-    return await db.transaction(async (tr) => {
+    return await sequelizeInstance.transaction(async (tr) => {
       await Snomed.bulkCreate(snomeds, { transaction: tr });
     });
   }
@@ -137,7 +137,7 @@ export default class SnomedRepository {
   }
 
   static async addSnomed(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Snomed.create(data, { transaction: tr });
     });
 
@@ -198,7 +198,7 @@ export default class SnomedRepository {
   }
 
   static async updateSnomed(snomed, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await snomed.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
     });
 
@@ -206,7 +206,7 @@ export default class SnomedRepository {
   }
 
   static async deleteSnomed(snomed) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await snomed.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),

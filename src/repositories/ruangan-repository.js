@@ -1,5 +1,5 @@
 import { Op, Sequelize } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import Ruangan from "../models/ruangan-model.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
 import { RuanganModel } from "@adameds/model-sdk/datamaster";
@@ -32,7 +32,7 @@ export default class RuanganRepository {
    * @param {Array<{}>} ruangans
    */
   static async saveAll(ruangans) {
-    await db.transaction(async (tr) => {
+    await sequelizeInstance.transaction(async (tr) => {
       await Ruangan.bulkCreate(ruangans, { transaction: tr });
     });
   }
@@ -68,13 +68,13 @@ export default class RuanganRepository {
    * @param {Array<{faskes_uuid: string | uuid, code: string, name: string, kategori_ruangan_uuid: string, kelas_ruangan: string, no_rm: string}>} ruangan
    */
   static async saveAll(ruangan) {
-    await db.transaction(async (tr) => {
+    await sequelizeInstance.transaction(async (tr) => {
       await Ruangan.bulkCreate(ruangan, { transaction: tr });
     });
   }
 
   static async addRuangan(data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await Ruangan.create(data, { transaction: tr });
     });
     return result;
@@ -196,7 +196,7 @@ export default class RuanganRepository {
   }
 
   static async updateRuangan(ruangan, data) {
-    const result = await db.transaction(async (tr) => {
+    const result = await sequelizeInstance.transaction(async (tr) => {
       return await ruangan.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
     });
     return result;

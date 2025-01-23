@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import db from "../configurations/database.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifPelayanan from "../models/tarif_pelayanan-model.js";
 
 export default class TarifPelayananRepository {
