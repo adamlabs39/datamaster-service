@@ -2,11 +2,7 @@ import ValidationException from "../errors/validation-exception.js";
 import OrganizationRepository from "../repositories/organization-repository.js";
 import OrganizationValidation from "../validations/organization-validation.js";
 import ZodValidator from "../validations/validator.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
-import xlsx from "node-xlsx";
-import fs from "fs/promises";
-import SatuSehatId from "../helpers/axios-instance.js";
 import {
   messageErrorConflict,
   messageErrorDataNotFound,
@@ -110,7 +106,10 @@ export default class OrganizationService {
       })      
     });
     ZodValidator.validate(OrganizationValidation.IMPORT, organizationList);
-    isThereDuplicate(organizationList.map(o => o.code.toLowerCase()), "code");
+    isThereDuplicate(organizationList.map(o => {
+      if(o.code) return o.code.toLowerCase();
+    }).filter(d => d !== undefined), "code");
+    
     ZodValidator.validate(OrganizationValidation.IMPORT, organizationList);
     const provinceNameList = [];
     const kabupatenNameList = [];

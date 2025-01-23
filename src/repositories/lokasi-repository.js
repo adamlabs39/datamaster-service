@@ -4,6 +4,11 @@ import Lokasi from "../models/lokasi-model.js";
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 
 export default class LokasiRepository {
+
+
+
+
+
   /**
    *
    * @param {Array<string>} uuidList
@@ -86,6 +91,11 @@ export default class LokasiRepository {
     return result;
   }
 
+  /**
+   * 
+   * @param {string} faskes_uuid 
+   * @returns {Promise<LokasiModel | null>}
+   */
   static async findByFaskesUuid(faskes_uuid) {
     const lokasi = await LokasiModel.findOne({
       where: {
@@ -159,25 +169,20 @@ export default class LokasiRepository {
       include: [
         {
           model: PartOfLocationModel,
-          required: true,
+          required: false,
         },
       ],
     });
     return {
       data: rows.map((l) => {
-        let resp = [];
+        console.log(l.toJSON());
         const lokasi = l.toJSON();
         delete lokasi.PartOfLokasiModels;
-        resp.push(lokasi);
-        if (l.toJSON().PartOfLokasiModels?.length >= 0) {
-          l.toJSON().PartOfLokasiModels.forEach((p) => {
-            resp.push(p);
-          });
-        }
-        return resp;
-      })[0],
+        lokasi.part_of = l.toJSON().PartOfLokasiModels;
+        return lokasi;
+      }),
       properties: {
-        total_item: count + 1,
+        total_item: count,
         total_pages: Math.ceil((count + 1) / request.limit),
         limit: request.limit,
         current_page: request.offset,

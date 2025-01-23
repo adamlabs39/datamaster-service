@@ -26,9 +26,9 @@ import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Result from "../response/result.js";
-import { findDuplicateElement, isCodeOrnameAlredyExist, parseExcel } from "../helpers/helper.js"
-import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
-import { HttpException, HttpStatus } from "../errors/http-exception.js"
+import { findDuplicateElement, isCodeOrnameAlredyExist, parseExcel } from "../helpers/helper.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { uuidv7 } from "uuidv7";
 import db from "../configurations/database.js";
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
@@ -36,44 +36,42 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
 
 export default class LokasiService {
+
+
+  static async findAllPartOf(request){
+    const {data, properties} = await PartOfLocationRepository.findAll(request);
+    return {
+      message: "Berhasil menampilkan semua part of lokasi",
+      payload: data ?? [],
+      properties: properties
+    }
+  }
+
+
   static async createLokasi(data) {
-    if(data.type?.toLowerCase() == "site"){
+    if (data?.location_type === "site") {
       ZodValidator.validate(LokasiValidation.CREATE_MASTER_LOCATION, data);
       await isCodeOrnameAlredyExist(data, LokasiModel);
-      await sequelizeInstance.transaction(async tr => {
+      const isExist = await LokasiRepository.findByFaskesUuid(data.faskes_uuid);
+      if (isExist) {
+        throw new HttpException(generateErrorResponse("Gagal", "conflic", `lokasi dengan tipe site hanya bisa dubuat satu faskes kali`), HttpStatus.CONFLIC);
+      }
+      await sequelizeInstance.transaction(async (tr) => {
         await LokasiRepository.save(data, tr);
       });
       return generateSuccessResponse(`Berhasil menambahkan master lokasi ${data.name}`);
-    }
-
-    else if(data?.part_of){
-      ZodValidator.validate(LokasiValidation.CREATE_PART_OF_LOCATION, data);
-      await isCodeOrnameAlredyExist(data, PartOfLocationModel)
-      const partOfLokasi = await LokasiRepository.findByName(data.part_of, data.faskes_uuid);
-      if(!partOfLokasi) {
-        throw new HttpException(
-          generateErrorResponse("Gagal", "notfound", `lokasi ${data.part_of} tidak ada dalam sistem`), HttpStatus.NOT_FOUND
-        )
-      }
-      data.part_of = partOfLokasi.uuid;
-      await sequelizeInstance.transaction(async tr => {
-        await PartOfLocationRepository.save(data, tr);
-      })
-      return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
-    }
-    else {
-      await isCodeOrnameAlredyExist(data, LokasiModel);
-      if(data.is_poli == true){
-        ZodValidator.validate(LokasiValidation.CREATE_WITH_IS_POLI_FALSE, data);
-        await sequelizeInstance.transaction(async tr => {
-          await LokasiRepository.save(data, tr);
-        });
-        return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
-      }
-      else {
-        ZodValidator.validate(LokasiValidation.CREATE_WITH_IS_POLI_FALSE, data);
-        await sequelizeInstance.transaction(async tr => {
-          await LokasiRepository.save(data, tr);
+    } else {
+      console.log("part of lokasi")
+      if (data?.part_of) {
+        ZodValidator.validate(LokasiValidation.CREATE_PART_OF_LOCATION, data);
+        await isCodeOrnameAlredyExist(data, PartOfLocationModel);
+        const partOfLokasi = await LokasiRepository.findByName(data.part_of, data.faskes_uuid);
+        if (!partOfLokasi) {
+          throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${data.part_of} tidak ada dalam sistem`), HttpStatus.NOT_FOUND);
+        }
+        data.part_of = partOfLokasi.uuid;
+        await sequelizeInstance.transaction(async (tr) => {
+          await PartOfLocationRepository.save(data, tr);
         });
         return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
       }
@@ -83,33 +81,27 @@ export default class LokasiService {
   static async updateLokasi(update_request) {
     ZodValidator.validate(LokasiValidation.UPDATE, update_request);
     let partOfLokasi;
-    if(update_request?.part_of){
+    if (update_request?.part_of) {
       partOfLokasi = await LokasiRepository.findByName(update_request.name, update_request.faskes_uuid);
-      if(!partOfLokasi) {
+      if (!partOfLokasi) {
         partOfLokasi = await PartOfLocationRepository.findByname(update_request.name, faskes_uuid);
-        if(!partOfLokasi) {
-          throw new HttpException(
-            generateErrorResponse("Gagal", "notfound", `part of lokasi ${update_request.part_of} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST
-          )
+        if (!partOfLokasi) {
+          throw new HttpException(generateErrorResponse("Gagal", "notfound", `part of lokasi ${update_request.part_of} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST);
         }
         update_request.part_of = partOfLokasi.uuid;
-        await sequelizeInstance.transaction(async tr => {
+        await sequelizeInstance.transaction(async (tr) => {
           const afectedRow = await PartOfLocationRepository.update(update_request, tr);
-          if(afectedRow !== 1) {
-            throw new HttpException(
-              generateErrorResponse("Gagal", "error", `gagal update part of lokasi ${update_request.name}`), HttpStatus.INTERNAL_SERVER_ERROR
-            )
+          if (afectedRow !== 1) {
+            throw new HttpException(generateErrorResponse("Gagal", "error", `gagal update part of lokasi ${update_request.name}`), HttpStatus.INTERNAL_SERVER_ERROR);
           }
           return generateSuccessResponse(`Berhasil update part of lokasi ${update_request.name}`);
-        })
+        });
       }
     }
-    await sequelizeInstance.transaction(async tr => {
+    await sequelizeInstance.transaction(async (tr) => {
       const afectedRow = await LokasiRepository.update(update_request, tr);
-      if(afectedRow !== 1){
-        throw HttpException(
-          generateErrorResponse("Gagal", "server error", `gagal update lokasi ${update_request.name}`)
-        )
+      if (afectedRow !== 1) {
+        throw HttpException(generateErrorResponse("Gagal", "server error", `gagal update lokasi ${update_request.name}`));
       }
     });
     return generateSuccessResponse(`Berhasil update loksi ${update_request.name}`);
@@ -120,9 +112,8 @@ export default class LokasiService {
     return {
       message: "Berhasil menampilkan semua lokasi",
       payload: data ?? [],
-      properties: properties
-    }
-
+      properties: properties,
+    };
   }
 
   static async getAllLokasiAktif(request) {
@@ -130,8 +121,8 @@ export default class LokasiService {
     return {
       message: "Berhasil menampilkan semua lokasi",
       payload: data ?? [],
-      properties: properties
-    }
+      properties: properties,
+    };
   }
 
   static async getLokasiById(uuid) {
@@ -160,8 +151,8 @@ export default class LokasiService {
     const data = await parseExcel(filePath);
     let locationList = [];
     data.eachRow((l, index) => {
-      if(index == 1) return;
-      if(l.values[2] !== undefined){
+      if (index == 1) return;
+      if (l.values[2] !== undefined) {
         locationList.push({
           uuid: uuidv7(),
           faskes_uuid: faskesUuid,
@@ -178,66 +169,73 @@ export default class LokasiService {
           part_of_name: l.values[12] || null,
           status: true,
           is_poli: l.values[13],
-          code_antrian_poli: l.values[14] ? l.values[14] :  null
+          code_antrian_poli: l.values[14] ? l.values[14] : null,
         });
       }
     });
-    const duplicatCodeList = findDuplicateElement(locationList.map(l => l.code.toLowerCase()));
-    if(duplicatCodeList.length !== 0) {
-      throw new HttpException(
-        generateErrorResponse("Gagal", "conflic", `kode lokasi ${duplicatCodeList.toString().toLocaleUpperCase()} sudah ada, gunakan kdoe lain`), HttpStatus.BAD_REQUEST
-      )
+    const duplicatCodeList = findDuplicateElement(locationList.map((l) => l.code.toLowerCase()));
+    if (duplicatCodeList.length !== 0) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `kode lokasi ${duplicatCodeList.toString().toLocaleUpperCase()} sudah ada, gunakan kdoe lain`), HttpStatus.BAD_REQUEST);
     }
-    
-    const duplicateAntrianCode = findDuplicateElement(locationList.map(l => l.code_antrian_poli).filter(d => d !== null).map(d => d.toLowerCase()));
-    if(duplicateAntrianCode.length !== 0){
-      throw new HttpException(
-        generateErrorResponse("Gagal", "conflic", `kode antrian ${duplicateAntrianCode.toString().toLocaleUpperCase()} sudah ada, gunakan kdoe lain`), HttpStatus.BAD_REQUEST
-      );
-    }    
-    
-    let lokasiList = locationList.filter(l => l.part_of_name === null);
-    let partOfLocationList = locationList.filter(l => l.part_of_name !== null);
-    const partOfPli = partOfLocationList.map(p => {
-      const result =  lokasiList.map(l => {
-        if(l.name === p.part_of_name) {
-          return {
-            uuid: p.uuid,
-            faskes_uuid: l.faskes_uuid,
-            name: p.name,
-            type: p.type,
-            code: p.code,
-            part_of: l.uuid
-          }
-        }
-        else {
-          const result = partOfLocationList.find(pl => p.name === pl.part_of_name);
-          if(result){
-            result.part_of = p.uuid;
-            delete result.part_of_name;
-            return {
-              uuid: p.uuid,
-              faskes_uuid: result.faskes_uuid,
-              name: result.name,
-              type: result.type,
-              code: result.code,
-              part_of: result.uuid
-            };
-          }
-        }
-      }).filter(l => l !== undefined || l !== null)[0];
-      return result;
-    }).filter(p => p !== undefined || p !== null);
-    ZodValidator.validate(LokasiValidation.IMPORT, lokasiList.filter(l => l !== null));
-    await db.transaction(async tr => {
+
+    const duplicateAntrianCode = findDuplicateElement(
+      locationList
+        .map((l) => l.code_antrian_poli)
+        .filter((d) => d !== null)
+        .map((d) => d.toLowerCase())
+    );
+    if (duplicateAntrianCode.length !== 0) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `kode antrian ${duplicateAntrianCode.toString().toLocaleUpperCase()} sudah ada, gunakan kdoe lain`), HttpStatus.BAD_REQUEST);
+    }
+
+    let lokasiList = locationList.filter((l) => l.part_of_name === null);
+    let partOfLocationList = locationList.filter((l) => l.part_of_name !== null);
+    const partOfPli = partOfLocationList
+      .map((p) => {
+        const result = lokasiList
+          .map((l) => {
+            if (l.name === p.part_of_name) {
+              return {
+                uuid: p.uuid,
+                faskes_uuid: l.faskes_uuid,
+                name: p.name,
+                type: p.type,
+                code: p.code,
+                part_of: l.uuid,
+              };
+            } else {
+              const result = partOfLocationList.find((pl) => p.name === pl.part_of_name);
+              if (result) {
+                result.part_of = p.uuid;
+                delete result.part_of_name;
+                return {
+                  uuid: p.uuid,
+                  faskes_uuid: result.faskes_uuid,
+                  name: result.name,
+                  type: result.type,
+                  code: result.code,
+                  part_of: result.uuid,
+                };
+              }
+            }
+          })
+          .filter((l) => l !== undefined || l !== null)[0];
+        return result;
+      })
+      .filter((p) => p !== undefined || p !== null);
+    ZodValidator.validate(
+      LokasiValidation.IMPORT,
+      lokasiList.filter((l) => l !== null)
+    );
+    await db.transaction(async (tr) => {
       await LokasiRepository.saveAll(lokasiList, tr);
-      await PartOfLocationRepository.saveAll(partOfPli.filter(d => d !== null).filter(d => d !== undefined), tr);
+      await PartOfLocationRepository.saveAll(
+        partOfPli.filter((d) => d !== null).filter((d) => d !== undefined),
+        tr
+      );
     });
     return generateSuccessResponse("Berhasil import lokasi");
   }
-
-
-
 
   // Export all Lokasi
   static async exportLokasi() {
@@ -249,10 +247,7 @@ export default class LokasiService {
   static async deleteLokasi(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
+      throw new BadRequestException(messageErrorDelete, messageErrorUuidNotValid);
     }
     const result = await LokasiRepository.findLokasiByUuid(uuid);
     if (!result) {

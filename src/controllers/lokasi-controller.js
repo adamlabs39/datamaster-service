@@ -1,14 +1,6 @@
 import LokasiService from "../services/lokasi-service.js";
 import deleteFile from "../helpers/delete-file.js";
-import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
-import path from "path";
-import BadRequestException from "../errors/bad_request-exception.js";
 import { validateExcel } from "../helpers/helper.js";
 
 export default class LokasiController {
@@ -21,6 +13,29 @@ export default class LokasiController {
       nextFunction(error);
     }
   }
+
+
+  /**
+   * 
+   * @param {Request} req 
+   * @param {Response} res 
+   * @param {import("express").NextFunction} nextFunction 
+   */
+  static async findAllPartOf(req, res, nextFunction) {
+    try {
+      const faskes_uuid = req.author.faskesUuid || null;
+      const limit = req.query.limit || 10;
+      const offset = req.query.offset || 1;
+      const order_by = req.query.order_by || "ASC";
+      const name = req.query.name || null;
+      const result = await LokasiService.findAllPartOf({faskes_uuid, limit, offset, order_by, name});
+      res.status(200).json(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+
 
   static async updateLokasi(req, res, nextFunction) {
     try {

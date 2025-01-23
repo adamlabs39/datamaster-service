@@ -65,7 +65,7 @@ export default class LokasiValidation {
     name: z.string({required_error: "name tidak boleh kosong"}),
     code: z.string({required_error: "code tidak boleh kosong"}),
     part_of: z.string({required_error: "part_of tidak boleh kosong"}),
-    satu_sehat_id: z.string().max(100, "satu_sehat_id tidak valid"),
+    satu_sehat_id: z.string().max(100, "satu_sehat_id tidak valid").optional().nullable(),
     type: z.string({required_error: "type tidak boleh kosong"})
   })
 
