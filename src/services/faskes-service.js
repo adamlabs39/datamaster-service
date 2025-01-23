@@ -30,7 +30,7 @@ import Result from "../response/result.js";
 import path from "path";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js"
-import { isCodeOrnameAlredyExist, isCodeUnique, isThereDuplicate } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isCodeUnique, isThereDuplicate, parseExcel } from "../helpers/helper.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel } from "@adameds/model-sdk/datamaster";
 
@@ -115,20 +115,25 @@ export default class FaskesService {
   }
 
   static async importFaskes(filePath) {
-    const fileBuffer = await fs.readFile(filePath);
-    const data = xlsx.parse(fileBuffer);
-    data[0].data.shift();
-    const faskeses = data[0].data.map(faskes => {
-      return {
+    const data = await parseExcel(filePath);
+    const faskesList = [];
+    data.eachRow((row, index) => {
+      if(index == 1) return;
+      faskesList.push({
         uuid: uuidv7(),
-        code: faskes[1],
-        name: faskes[2],
+        code: row.values[2],
+        name: row.values[3],
+        organization_ihs_number: row.values[4] !== undefined ? row.values[4].toString() : null,
+        client_id: row.values[5],
+        client_secret: row.values[6],
         status: true
-      }
-    });
-    isThereDuplicate(faskeses.map(f => f.code.toLowerCase()), "code");
-    ZodValidator.validate(FaskesValidation.IMPORT, faskeses);
-    await FaskesRepository.saveAll(faskeses);
+      })
+    })
+    ZodValidator.validate(FaskesValidation.IMPORT, faskesList);
+    isThereDuplicate(faskesList.map(f => f.code.toLowerCase()), "code");
+    await sequelizeInstance.transaction(async tr => {
+      await FaskesRepository.saveAll(faskesList, tr);
+    })
     return generateSuccessResponse("Berhasil import faskes");
   }
 

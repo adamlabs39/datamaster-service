@@ -1,7 +1,5 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-import Faskes from "../models/faskes-model.js";
-import Lokasi from "../models/lokasi-model.js";
 import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
 
 export default class FaskesRepository {
@@ -9,10 +7,8 @@ export default class FaskesRepository {
    *
    * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} faskeses
    */
-  static async saveAll(faskeses) {
-    await sequelizeInstance.transaction(async (tr) => {
-      await Faskes.bulkCreate(faskeses, { transaction: tr });
-    });
+  static async saveAll(faskeses, transaction) {
+    await FaskesModel.bulkCreate(faskeses, { transaction });
   }
 
   static async addFaskes(data, transaction) {
