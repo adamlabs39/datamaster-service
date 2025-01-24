@@ -1,20 +1,13 @@
 import ZodValidator from "../validations/validator.js";
-import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
 import xlsx from "node-xlsx";
 import fs from "fs/promises";
 import {
-  messageErrorConflict,
   messageErrorDataNotFound,
   messageErrorDelete,
-  messageErrorEdit,
-  messageErrorSave,
   messageErrorShow,
-  messageErrorUuidNotValid,
   messageSuccessDelete,
-  messageSuccessEdit,
   messageSuccessExport,
-  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
@@ -96,21 +89,15 @@ export default class SnomedService {
     });
     isThereDuplicate(snomedList.map(s => {
       if(s.code){
-        return s.code;
+        return s.code.toLowerCase();
       }
-      else {
-        return null
-      }
-    }).filter(d => d !== null), "code");
+    }).filter(d => d !== undefined), "code");
     
     isThereDuplicate(snomedList.map(s => {
       if(s.name){
-        return s.name;
+        return s.name.toLowerCase();
       }
-      else {
-        return null
-      }
-    }).filter(d => d !== null), "name");
+    }).filter(d => d !== undefined), "name");
     ZodValidator.validate(SnomedValidation.IMPORT, snomedList);
     await SnomedRepository.saveAll(snomedList);
     return generateSuccessResponse("Berhasil import snomed");

@@ -2,30 +2,34 @@ import { string, z } from "zod";
 import { emailRequired, faskesUuidRequired, nameRequired, passwordRequired, phoneRequired, roleRequired, usernameRequired, uuidRequired } from "./user-validation-message-error.js";
 
 export default class UserValidation {
+  static #PERMISSIONS = z.array(
+    z.object({
+      module: z.string(),
+      sub_modules: z.array(
+        z.union([
+          z.object({
+            name: z.string(),
+            allows: z.array(z.string()),
+          }),
 
-  static #PERMISSIONS = z.array(z.object({
-    module: z.string(),
-    subModules: z.array(z.union([
-      z.object({
-        name: z.string(),
-        allows: z.array(z.string())
-      }),
-      
-      z.object({
-        name: z.string(),
-        features: z.array(z.object({
-          name: z.string(),
-          allows: z.array(z.string())
-          
-        }))
-      })
-    ]))
-  }))
+          z.object({
+            name: z.string(),
+            features: z.array(
+              z.object({
+                name: z.string(),
+                allows: z.array(z.string()),
+              })
+            ),
+          }),
+        ])
+      ),
+    })
+  );
 
   static CREATE = z.object({
-    faskesUuid: z.string().min(1).optional(),
-    roleUuid: z.string(),
-    practitionerUuid: z.string().min(1, "practitioner uuid tidak boleh kosong").optional(),
+    faskes_uuid: z.string({ required_error: "faskes_uuid tidak boleh kosong" }).uuid({ message: "faskes uuid tidak valid" }),
+    role_uuid: z.string({ required_error: "role_uuid tidak boleh kosong" }).uuid({ message: "role uuid tidak valid" }),
+    practitioner_uuid: z.string({ required_error: "practitioner uuid tidak boleh kosong" }).min(1, "practitioner uuid tidak boleh kosong"),
     permissions: this.#PERMISSIONS,
     phone: z.string().min(1, phoneRequired),
     email: z.string().email().min(1, emailRequired),
@@ -34,25 +38,31 @@ export default class UserValidation {
     status: z.boolean(),
   });
 
-  static UPDATE = z.object({
-    roleUuid: z.string().min(1, roleRequired),
-    practitionerUuid: z.string().min(1, "uuid praktisioner tidak boleh kosong").optional(),
-    phone: z.string().min(1, phoneRequired),
-    email: z.string().email().min(1, emailRequired),
-    username: z.string().min(1, usernameRequired),
-    password: z.string().min(1, passwordRequired).optional(),
-    confirmPassword: z.string().min(1, "konfirmasi password tidak boleh kosong").optional(),
-    status: z.boolean(),
-  }).refine(
-    (ctx) => ctx.password === ctx.confirmPassword, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] }
-  );
+  static UPDATE = z
+    .object({
+      user_uuid: z.string({ required_error: "user_uuid tidak boleh kosong" }).min(1, uuidRequired),
+      role_uuid: z.string({ required_error: roleRequired }).min(1, roleRequired),
+      faskes_uuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
+      practitioner_uuid: z.string().min(1, "uuid praktisioner tidak boleh kosong").optional(),
+      phone: z.string().min(1, phoneRequired),
+      email: z.string().email().min(1, emailRequired),
+      username: z.string().min(1, usernameRequired),
+      password: z.string().min(1, passwordRequired).optional(),
+      confirm_password: z.string().min(1, "konfirmasi password tidak boleh kosong").optional(),
+      status: z.boolean(),
+    })
+    .refine((ctx) => ctx.password === ctx.confirm_password, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] });
 
   static UPDATE_PASSWORD = z.object({
-    uuid: z.string().min(1, uuidRequired),
-    newPassword: z.string().min(1, passwordRequired),
+    uuid: z.string({ required_error: uuidRequired }).min(1, uuidRequired),
+    faskesUuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
+    new_password: z.string({ required_error: faskesUuidRequired }).min(1, passwordRequired),
   });
 
-  static DELETE = z.string();
+  static DELETE = z.object({
+    uuid: z.string({ required_error: uuidRequired }).min(1, uuidRequired),
+    faskesUuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
+  });
 
   static IMPORT_USER = z.array(
     z.object({
@@ -80,27 +90,25 @@ export default class UserValidation {
 
   static IMPORT_PEGAWAI = z.array(
     z.object({
-      name: z
-      .string({ required_error: nameRequired })
-      .min(1, nameRequired)
-      .max(255),
-    nik: z
-      .string({ required_error: "NIK tidak boleh kosong" })
-      .min(1, "NIK Required")
-      .max(255),
-    tipe: z
-      .number({
-        required_error: "Tipe tidak boleh kosong",
-      })
-      .int(),
-    first_title: z.string().max(25, "first_title tidak boleh lebih dari 25 karakter").optional().nullable(),
-    last_title: z.string().max(25, "last_title tidak boleh lebih dari 25 karakter").optional().nullable(),
-    tanggal_lahir: z.date({
-      required_error: "Tanggal Lahir tidak boleh kosong",
-    }),
-    gender: z
-      .enum(["Laki-laki", "Perempuan"], {message: "gender tidak valid"}),
-    status: z.boolean({ required_error: "status tidak boleh kosong" }),
+      name: z.string({ required_error: nameRequired }).min(1, nameRequired).max(255),
+      nik: z.string({ required_error: "NIK tidak boleh kosong" }).min(1, "NIK Required").max(255),
+      tipe: z
+        .number({
+          required_error: "Tipe tidak boleh kosong",
+        })
+        .int(),
+      first_title: z.string().max(25, "first_title tidak boleh lebih dari 25 karakter").optional().nullable(),
+      last_title: z.string().max(25, "last_title tidak boleh lebih dari 25 karakter").optional().nullable(),
+      tanggal_lahir: z.date({
+        required_error: "Tanggal Lahir tidak boleh kosong",
+      }),
+      gender: z.enum(["Laki-laki", "Perempuan"], { message: "gender tidak valid" }),
+      status: z.boolean({ required_error: "status tidak boleh kosong" }),
     })
-  )
+  );
+
+  static FIND_BY_UUID = z.object({
+    uuid: z.string({ required_error: uuidRequired }).min(1, uuidRequired),
+    faskesUuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
+  });
 }

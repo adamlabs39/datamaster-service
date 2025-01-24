@@ -11,7 +11,8 @@ export default class UserController {
    */
   static async create(request, response, nextFunction) {
     try {
-      const result = await UserService.create(request.author, request.body);
+      request.body.faskes_uuid = request.author.faskesUuid;
+      const result = await UserService.create(request.body);
       response.status(201).json(result);
     } catch (error) {
       nextFunction(error);
@@ -27,7 +28,8 @@ export default class UserController {
   static async updatePassword(request, response, nextFunction) {
     try {
       request.body.uuid = request.params.uuid;
-      const result = await UserService.updatePassword(request.author, request.body);
+      request.body.faskesUuid = request.author.faskesUuid;
+      const result = await UserService.updatePassword(request.body);
       response.status(202).json(result);
     } catch (error) {
       nextFunction(error);
@@ -42,8 +44,9 @@ export default class UserController {
    */
   static async update(request, response, nextFunction) {
     try {
-      request.body.uuid = request.params.uuid;
-      const result = await UserService.update(request.author, request.body);
+      request.body.user_uuid = request.params.uuid;
+      request.body.faskes_uuid = request.author.faskesUuid;
+      const result = await UserService.update(request.body);
       response.status(202).json(result);
     } catch (error) {
       nextFunction(error);
@@ -93,7 +96,9 @@ export default class UserController {
    */
   static async delete(request, response, nextFunction) {
     try {
-      const result = await UserService.delete(request.author, request.params.uuid);
+      request.body.uuid = request.params.uuid;
+      request.body.faskesUuid = request.author.faskesUuid;
+      const result = await UserService.delete(request.body);
       response.status(202).json(result);
     } catch (error) {
       nextFunction(error);
@@ -117,7 +122,9 @@ export default class UserController {
 
   static async findByUuidIncludeRole(request, response, nextFunction) {
     try {
-      const result = await UserService.findByUuidIncludeRole(request.params.uuid);
+      request.body.uuid = request.params.uuid;
+      request.body.faskesUuid = request.author.faskesUuid;
+      const result = await UserService.findByUuidIncludeRole(request.body);
       response.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -132,13 +139,14 @@ export default class UserController {
    */
   static async import(request, response, nextFunction) {
     try {
-      const files = request.files;
+      console.log(request.file)
+      const files = request.file;
       if (!files) {
         throw new HttpException(generateErrorResponse("Gagal import", "required", "file harus di sertakan"), HttpStatus.BAD_REQUEST);
       }
       const allowExtentions = ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel"];
-      if (!allowExtentions.includes(files.file.mimetype)) throw new HttpException(generateErrorResponse("Gagal import", "invalid", "file yang di import harus file excel"), HttpStatus.BAD_REQUEST);
-      const result = await UserService.import(files.file.tempFilePath, request.author.faskesUuid);
+      if (!allowExtentions.includes(files.mimetype)) throw new HttpException(generateErrorResponse("Gagal import", "invalid", "file yang di import harus file excel"), HttpStatus.BAD_REQUEST);
+      const result = await UserService.import(files.path, request.author.faskesUuid);
       response.status(HttpStatus.CREATED).json(result);
     } catch (error) {
       nextFunction(error);

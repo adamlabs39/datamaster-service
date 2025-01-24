@@ -5,6 +5,18 @@ import Pegawai from "../models/pegawai-model.js";
 import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
 
 export default class PractitionerRepository {
+
+  /**
+   * 
+   * @param {Array<{}>} userList 
+   * @param {Transaction} transaction 
+   */
+  static async saveAll(userList, transaction){
+    await PractitionerModel.bulkCreate(userList, {transaction});
+  }
+
+
+
   /**
    * 
    * @param {string} uuid 

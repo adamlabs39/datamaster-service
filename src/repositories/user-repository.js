@@ -1,9 +1,7 @@
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import { toEpochDate } from "../helpers/helper.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { PegawaiModel, PractitionerModel, RoleModel, UserModel } from "@adameds/model-sdk/datamaster";
-import { HttpException } from "../errors/http-exception.js";
-import { NotfoundException } from "@adameds/model-sdk/exceptions";
 
 export default class UserRepository {
   /**
@@ -38,41 +36,30 @@ export default class UserRepository {
       where: {
         [Op.and]: [
           {
-            deletedAt: {
-              [Op.is]: null,
-            },
+            faskesUuid: faskes_uuid
           },
           {
-            faskes_uuid: faskes_uuid,
-          },
-        ],
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
       },
       include: [
         {
           model: PractitionerModel,
-          required: true,
-          attributes: ["sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "status"],
+          required: false,
           include: [
             {
               model: PegawaiModel,
-              required: true,
-              as: "pegawai",
-              attributes: ["name", "nik", "first_title", "last_title", "gender", "tanggal_lahir"],
-            },
-          ],
-        },
-      ],
+              required: false
+            }
+          ]
+        }
+      ]
     });
 
-    if (result.length >= 0)
-      return result.map((u) => {
-        const user = u.toJSON();
-        user.permissions = JSON.parse(u.toJSON().permissions);
-        delete user.PractitionerModel;
-        user.practitioner = u.toJSON().PractitionerModel;
-        return user;
-      });
-    else return [];
+    return result.map(d => d.toJSON);
   }
 
   /**
@@ -214,86 +201,63 @@ export default class UserRepository {
       },
     });
   }
-  static async create(request, faskesUuid) {
-    return await sequelizeInstance.transaction(async (tr) => {
-      const totalPractitioner = await this.countPractitioner(faskesUuid, request.practitionerUuid);
-      if (totalPractitioner !== 0) {
-        throw new HttpException(
-          {
-            message: "Data gagal disimpan",
-            errors: [
-              {
-                type: "conflict",
-                message: "Data yang diinputkan sudah ada",
-              },
-            ],
-          },
-          409
-        );
-      }
-      const user = await UserModel.create(request, {
-        transaction: tr,
-        returning: true,
-      });
-      const { uuid, roleUuid, practitionerUuid, phone, email, username, photo, awalGelar, akhirGelar, permissions, createdAt } = user.toJSON();
-      return {
-        uuid,
-        roleUuid,
-        practitionerUuid,
-        phone,
-        email,
-        username,
-        photo,
-        awalGelar,
-        akhirGelar,
-        permissions,
-        createdAt,
-      };
-    });
+  /**
+   *
+   * @param {UserModel} request
+   * @param {Transaction} transaction
+   * @returns
+   */
+  static async create(request, transaction) {
+    const user = await UserModel.create(request, { transaction });
+    if (user) return user.toJSON();
+    else return null;
   }
 
-  static async update(request) {
-    return sequelizeInstance.transaction(async (tr) => {
-      const { email, faskesUuid, username } = request;
-      const [affectedRow, [userUpdated]] = await UserModel.update(request, {
-        where: {
-          [Op.and]: [
-            { email },
-            { faskesUuid },
-            {
-              deletedAt: {
-                [Op.is]: null,
-              },
-            },
-          ],
-        },
-        returning: true,
-        transaction: tr,
-      });
-      if (affectedRow !== 1) {
-        throw new HttpException(
+  /**
+   *
+   * @param {{email: string, faskes_uuid: string}} request
+   */
+  static async findByEmail(request) {
+    const user = await UserModel.findOne({
+      where: {
+        [Op.and]: [
           {
-            message: "Data gagal di edit",
+            email: request.email,
           },
-          500
-        );
-      } else {
-        const { uuid, roleUuid, practitionerUuid, phone, username, photo, awalGelar, akhirGelar, permissions, createdAt } = userUpdated.toJSON();
-        return {
-          uuid,
-          roleUuid,
-          practitionerUuid,
-          phone,
-          email,
-          username,
-          photo,
-          awalGelar,
-          akhirGelar,
-          permissions,
-          createdAt,
-        };
-      }
+          {
+            faskesUuid: request.faskes_uuid,
+          },
+        ],
+      },
     });
+    if (user) return user.toJSON();
+    else return null;
+  }
+
+  static async update(request, transaction) {
+    request.updatedAt = toEpochDate(new Date());
+    const affected = await UserModel.update(request, {
+      where: {
+        [Op.and]: [
+          {
+            faskesUuid: request.faskesUuid,
+          },
+          {
+            uuid: request.uuid,
+          },
+          {
+            id: request.id,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+      transaction: transaction,
+    });
+    return affected[0];
   }
 
   static async countUserByUuid(uuid) {
@@ -496,39 +460,23 @@ export default class UserRepository {
     });
   }
 
-  static async findByUuid(uuid) {
-    return await sequelizeInstance.transaction(async (tr) => {
-      const user = await UserModel.findOne({
-        where: {
-          [Op.and]: [
-            { uuid: uuid },
-            {
-              deletedAt: {
-                [Op.is]: null,
-              },
+  static async findByUuid(uuid, faskes_uuid) {
+    const user = await UserModel.findOne({
+      where: {
+        [Op.and]: [
+          { uuid },
+          {
+            deletedAt: {
+              [Op.is]: null,
             },
-          ],
-        },
-        transaction: tr,
-        attributes: ["uuid", "roleUuid", "faskesUuid", "username", "email", "phone", "createdAt", "updatedAt"],
-      });
-      if (user) {
-        const { uuid, roleUuid, faskesUuid, username, email, phone, createdAt } = user.toJSON();
-        return {
-          uuid,
-          roleUuid,
-          faskesUuid,
-          username,
-          email,
-          phone,
-          createdAt,
-        };
-      } else {
-        throw new NotfoundException({
-          message: `uuid tidak diketahui`,
-        });
-      }
+          },
+          {
+            faskesUuid: faskes_uuid,
+          },
+        ],
+      },
     });
+    return user ? user.toJSON() : null;
   }
 
   static async findByUsername(username) {
@@ -556,8 +504,8 @@ export default class UserRepository {
             },
           },
           {
-            faskesUuid: faskes_uuid
-          }
+            faskesUuid: faskes_uuid,
+          },
         ],
       },
       transaction: tr,
@@ -567,68 +515,21 @@ export default class UserRepository {
     else return [];
   }
 
-  static async updatePassword(password, uuid) {
-    return await sequelizeInstance.transaction(async (tr) => {
-      const afectedRow = await UserModel.update(
-        { password },
-        {
-          where: {
-            [Op.and]: [
-              { uuid },
-              {
-                deletedAt: {
-                  [Op.is]: null,
-                },
-              },
-            ],
-          },
-          transaction: tr,
-          returning: ["username"],
-        }
-      );
-      return afectedRow[1][0];
-    });
-  }
-
-  static async delete(uuid) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      const [affectedRow, userDeleted] = await UserModel.update(
-        { deletedAt: toEpochDate(new Date()) },
-        {
-          where: {
-            [Op.and]: [
-              { uuid },
-              {
-                deletedAt: {
-                  [Op.is]: null,
-                },
-              },
-            ],
-          },
-          transaction: tr,
-          returning: ["username"],
-        }
-      );
-      if (affectedRow !== 1) {
-        throw new HttpException(
-          {
-            message: "Gagal menghapus user",
-          },
-          500
-        );
-      } else {
-        return userDeleted[0].toJSON();
-      }
-    });
-    return result;
-  }
-
-  static async findByUuidIncludeRole(uuid) {
-    return await sequelizeInstance.transaction(async (tr) => {
-      const user = await UserModel.findOne({
+  static async updatePassword(request, transaction) {
+    const afectedRow = await UserModel.update(
+      { 
+        password: request.new_password,
+        updatedAt: toEpochDate(new Date()),
+      },
+      {
         where: {
           [Op.and]: [
-            { uuid },
+            { 
+              uuid: request.uuid
+            },
+            {
+              faskesUuid: request.faskesUuid
+            },
             {
               deletedAt: {
                 [Op.is]: null,
@@ -636,20 +537,75 @@ export default class UserRepository {
             },
           ],
         },
-        attributes: ["name", "email"],
+        transaction: transaction,
+      }
+    );
+    return afectedRow[0];
+  }
+
+  static async delete(userModel, transaction) {
+    userModel.deletedAt = toEpochDate(new Date());
+    const affected = await UserModel.update(userModel, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            faskesUuid: userModel.faskesUuid,
+          },
+          {
+            uuid: userModel.uuid,
+          }
+        ]
+      }
+    });
+    return affected[0]
+  }
+
+  static async findByUuidIncludeRole(request) {
+    UserModel.hasOne(RoleModel, {
+      foreignKey: "uuid",
+      sourceKey: "roleUuid",
+      constraints: false,
+    });
+    RoleModel.belongsTo(UserModel, {
+      foreignKey: "uuid",
+      targetKey: "roleUuid",
+      constraints: false,
+    });
+    return await sequelizeInstance.transaction(async (tr) => {
+      const user = await UserModel.findOne({
+        where: {
+          [Op.and]: [
+            { 
+              uuid: request.uuid
+            },
+            {
+              faskesUuid: request.faskesUuid
+            },
+            {
+              deletedAt: {
+                [Op.is]: null,
+              },
+            },
+          ],
+        },
+        attributes: ["uuid", "username", "email", "phone"],
         transaction: tr,
         include: [
           {
-            required: true,
+            required: false,
             attributes: ["name", "code"],
-            association: UserModel.belongsTo(RoleModel, {
-              foreignKey: "roleUuid",
-              targetKey: "uuid",
-            }),
+            model: RoleModel,
           },
         ],
       });
-      return user.toJSON();
+      if(user) {
+        const res = user.toJSON();
+        delete res.RoleModel;
+        res.role = user.toJSON().RoleModel;
+        return res;
+      }
+      else return null;
     });
   }
 

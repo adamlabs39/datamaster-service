@@ -13,4 +13,5 @@ export class HttpStatus {
     static CONFLIC = 409;
     static INTERNAL_SERVER_ERROR =500;
     static BAD_REQUEST = 400;
+    static CREATED = 201
 }

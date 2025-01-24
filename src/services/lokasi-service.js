@@ -229,9 +229,7 @@ export default class LokasiService {
     await sequelizeInstance.transaction(async (tr) => {
       await LokasiRepository.saveAll(lokasiList, tr);
       await PartOfLocationRepository.saveAll(
-        partOfPli.filter((d) => d !== null).filter((d) => d !== undefined),
-        tr
-      );
+        partOfPli.filter((d) => d !== null).filter((d) => d !== undefined), tr);
     });
     return generateSuccessResponse("Berhasil import lokasi");
   }
