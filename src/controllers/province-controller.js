@@ -52,7 +52,7 @@ export default class ProvinceController {
       const result = await ProvinceService.importProvince(req.file.path);
       await deleteFile(req.file.path);
 
-      res.status(200).json(result);
+      res.status(201).json(result);
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);

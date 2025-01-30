@@ -180,6 +180,7 @@ export default class OrganizationService {
         }
         else return;
       });
+
       organizationList[index].address_uuid = addressUuid;
       addressList.push({
         uuid: addressUuid,
@@ -196,7 +197,6 @@ export default class OrganizationService {
       delete organizationList[index].kabupaten;
       delete organizationList[index].kecamatan;
     });
-
     let partOfOrganizationList = [];
     const orgList = [];
     organizationList.forEach((o) => {
@@ -288,37 +288,31 @@ export default class OrganizationService {
     return successResponse(messageSuccessShow, result);
   }
 
-  static async getOrganizationById(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorShow);
-    }
-    const org = await OrganizationRepository.findOrganizationByUuid(uuid);
-    if(!org) {
-      throw new HttpException(
-        generateErrorResponse("Gagal", "notfound", "Organisasi tidak ditemukan"), HttpStatus.NOT_FOUND
-      );
-    }
-    return Result.responseMessagePayload(messageSuccessShow, org);
+  static async getOrganizationById(request) {
+    ZodValidator.validate(OrganizationValidation.FIND_BY_UUID, request);
+    const organization = await OrganizationRepository.findByUuid(request.uuid, request.faskes_uuid);
+    return generateSuccessResponse("Berhasil menampilkan organization", organization ?? {});
   }
 
-  static async deleteOrganization(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
-    }
-
-    const result = await OrganizationRepository.findOrganizationByUuid(uuid);
-    if (!result) {
-      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
+  static async deleteOrganization(request) {
+    ZodValidator.validate(OrganizationValidation.DELETE, request);
+    let organization;
+    organization = await OrganizationRepository.findByUuid(request.uuid, request.faskes_uuid);
+    if(!organization){
+      organization = await PartOfOrganizationRepository.findByUuid(request.faskes_uuid, request.uuid);
+      if(!organization){
+        throw new HttpException(
+          generateErrorResponse("Gagal", "notfound", `Gagal menghapus organisasi`), HttpStatus.NOT_FOUND
+        );
+      }
+      await sequelizeInstance.transaction(async tr => {
+        await PartOfOrganizationRepository.delete(organization, tr);
+      });
+      return generateSuccessResponse("berhasil menghapus organisasi");
     }
     await sequelizeInstance.transaction(async tr => {
-      result.deletedAt = Math.floor(new Date().getTime() / 1000.0);
-      await OrganizationRepository.deleteOrganization(result, tr);
-    })
+      await OrganizationRepository.delete(organization, tr);
+    });
     return successResponse(messageSuccessDelete);
   }
 }

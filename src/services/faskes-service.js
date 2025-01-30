@@ -38,7 +38,6 @@ export default class FaskesService {
 
   static async createFaskes(data) {
     ZodValidator.validate(FaskesValidation.CREATE, data);
-    await isCodeUnique(data, FaskesModel);
     await sequelizeInstance.transaction(async tr => {
       await FaskesRepository.addFaskes(data, tr);
     })

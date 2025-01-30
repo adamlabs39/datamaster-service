@@ -1,6 +1,50 @@
 import { PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
+import { toEpochDate } from "../helpers/helper.js";
 export class PartOfOrganizationRepository {
+
+
+  static async delete(partOfOrg, transaction){
+    partOfOrg.deletedAt = toEpochDate(new Date());
+    const affected = await PartOfOrganizationModel.update(partOfOrg, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: partOfOrg.faskes_uuid
+          },
+          {
+            uuid: partOfOrg.uuid
+          },
+        ]
+      }
+    });
+    return affected[0];
+  }
+
+
+  static async findByUuid(faskes_uuid, uuid){
+    const partOfOrg = await PartOfOrganizationModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid
+          },
+          {
+            uuid: uuid
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
+    });
+    if(partOfOrg) return partOfOrg.toJSON();
+    else return null;
+  }
+
 
   /**
    * 
@@ -48,7 +92,8 @@ export class PartOfOrganizationRepository {
       offset: request.offset - 1,
       order: [
         ["id", request.order_by]
-      ]
+      ],
+      attributes: ["uuid", "name", "faskes_uuid", "code", "part_of", "createdAt", "updatedAt", "deletedAt"]
     });
     return {
       data : rows.map(p => p.toJSON()),

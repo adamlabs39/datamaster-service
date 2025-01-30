@@ -95,7 +95,9 @@ export default class OrganizationController {
 
   static async getOrganizationById(req, res, nextFunction) {
     try {
-      const result = await OrganizationService.getOrganizationById(req.params.uuid);
+      const faskes_uuid = req.author.faskesUuid;
+      const uuid = req.params.uuid;
+      const result = await OrganizationService.getOrganizationById({faskes_uuid, uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -104,7 +106,9 @@ export default class OrganizationController {
 
   static async deleteOrganization(req, res, nextFunction) {
     try {
-      const result = await OrganizationService.deleteOrganization(req.params.uuid);
+      const faskes_uuid = req.author.faskesUuid;
+      const uuid = req.params.uuid;
+      const result = await OrganizationService.deleteOrganization({faskes_uuid, uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

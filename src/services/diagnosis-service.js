@@ -27,7 +27,7 @@ import NotFoundException from "../errors/notfound-exception.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
 import { uuidv7 } from "uuidv7";
-import { isCodeOrnameAlredyExist } from '../helpers/helper.js';
+import { extracAllSheet, isCodeOrnameAlredyExist, parseExcel } from '../helpers/helper.js';
 import { DiagnosisModel } from "@adameds/model-sdk/datamaster";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
@@ -96,19 +96,21 @@ export default class DiagnosisService {
   }
 
   static async importDiagnosis(filePath) {
-    const fileBuffer = await fs.readFile(filePath);
-    const data = xlsx.parse(fileBuffer);
-    data[0].data.shift();
-    const icd10s = data[0].data.map(icd10 => {
-      return {
-        uuid: uuidv7(),
-        code: icd10[1],
-        name: icd10[2],
-        status: true
-      }
+    const diagnosisList = [];
+    const seets = await extracAllSheet(filePath);
+    seets.forEach(s => {
+      s.eachRow((d, index) => {
+        if(index == 1) return;
+        diagnosisList.push({
+          code: d.values[2] !== undefined ? `${d.values[1]}.${d.values[2]}` : null,
+          english_name: d.values[3],
+          indonesian_name: d.values[4],
+          status: true,
+        })
+      })
     })
-    ZodValidator.validate(DiagnosisValidation.IMPORT, icd10s);
-    await DiagnosisRepository.saveAll(icd10s);
+    ZodValidator.validate(DiagnosisValidation.IMPORT, diagnosisList);
+    await DiagnosisRepository.saveAll(diagnosisList);
     return generateSuccessResponse("Data berhasil di import");
   }
 

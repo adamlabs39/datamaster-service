@@ -7,7 +7,32 @@ import Kabupaten from "../models/kabupaten-model.js";
 import Province from "../models/province-model.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
 import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
+import { toEpochDate } from "../helpers/helper.js";
 export default class OrganizationRepository {
+
+  static async findByUuid(uuid, faskes_uuid){
+    const organization = await OrganizationModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            uuid: uuid
+          },
+          {
+            faskes_uuid: faskes_uuid
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
+    });
+    if(organization) return organization.toJSON();
+    else return null;
+  }
+
+
   static async save(organization, transaction) {
     await OrganizationModel.create(organization, { transaction });
   }
@@ -148,12 +173,12 @@ export default class OrganizationRepository {
         {
           model: AddressModel,
           required: false,
-          attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country"],
+          attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country", "createdAt", "updatedAt", "deletedAt"],
         },
         {
           model: PartOfOrganizationModel,
           required: false,
-          attributes: ["id", "uuid", "name", "type", "code", "satu_sehat_id"],
+          attributes: ["id", "uuid", "name", "code", "satu_sehat_id", "createdAt", "updatedAt", "deletedAt"],
         },
       ],
       order: [["createdAt", order_by]],
@@ -320,19 +345,21 @@ export default class OrganizationRepository {
     });
   }
 
-  static async deleteOrganization(organization, transaction) {
-    const deleted = await OrganizationModel.update(organization, {
-      where: {
-        [Op.and]: [
-          {
-            faskes_uuid: organization.faskes_uuid
-          },
-          {
-            uuid: organization.uuid
-          }
-        ]
-      }
-    });
-    return deleted[0];
-  }
+ static async delete(organization, transaction){
+  organization.deletedAt = toEpochDate(new Date());
+  const affected = await OrganizationModel.update(organization, {
+    transaction: transaction,
+    where: {
+      [Op.and]: [
+        {
+          faskes_uuid: organization.faskes_uuid
+        },
+        {
+          uuid: organization.uuid
+        }
+      ]
+    }
+  })
+  return affected[0];
+ }
 }

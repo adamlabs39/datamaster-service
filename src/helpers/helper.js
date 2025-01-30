@@ -1,7 +1,8 @@
 import excel from "exceljs";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse } from "./generate-message.js";
-import { Model, Op, Sequelize, where } from "sequelize";
+import { Model, Op, Sequelize } from "sequelize";
+
 
 /**
  *
@@ -14,6 +15,19 @@ export async function parseExcel(pathFile) {
   const workSheet = workBook.getWorksheet(1);
   return workSheet;
 }
+
+
+/**
+ * 
+ * @param {string} filePath 
+ * @returns {Promise<Array<import("exceljs").Worksheet>>}
+ */
+export async function extracAllSheet(filePath){
+  const workBook = new excel.Workbook();
+  await workBook.xlsx.readFile(filePath);
+  return workBook.worksheets;
+}
+
 
 /**
  *

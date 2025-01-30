@@ -53,4 +53,15 @@ export default class OrganizationValidation {
     satu_sehat_id: z.string().max(50).nullable().optional(),
     part_of: z.string({ required_error: "part_of tidak boleh kosong" }),
   });
+
+
+  static DELETE = z.object({
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"})
+  })
+
+  static FIND_BY_UUID = z.object({
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"})
+  })
 }

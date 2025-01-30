@@ -53,7 +53,7 @@ export default class LokasiService {
       await isCodeOrnameAlredyExist(data, LokasiModel);
       const isExist = await LokasiRepository.findByFaskesUuid(data.faskes_uuid);
       if (isExist) {
-        throw new HttpException(generateErrorResponse("Gagal", "conflic", `lokasi dengan tipe site hanya bisa dubuat satu faskes kali`), HttpStatus.CONFLIC);
+        throw new HttpException(generateErrorResponse("Gagal", "conflic", `lokasi dengan tipe site hanya bisa dubuat untuk 1 faskes saja`), HttpStatus.CONFLIC);
       }
       await sequelizeInstance.transaction(async (tr) => {
         await LokasiRepository.save(data, tr);
