@@ -8,6 +8,7 @@ import {
 } from "../validations/message-validation-error.js";
 import path from "path";
 import BadRequestException from "../errors/bad_request-exception.js";
+import { validateExcel } from "../helpers/helper.js";
 
 export default class DiagnosisController {
   static async createDiagnosis(req, res, nextFunction) {
@@ -56,26 +57,11 @@ export default class DiagnosisController {
 
   static async importDiagnosis(req, res, nextFunction) {
     try {
-      if (!req.file || !req.file.path) {
-        throw new NotFoundException(
-          messageErrorImport,
-          messageErrorFileNotFound,
-          404
-        );
-      }
-
-      const ext = path.extname(req.file.originalname).toLowerCase();
-      if (ext !== ".xls" && ext !== ".xlsx") {
-        throw new BadRequestException(
-          messageErrorImport,
-          messageErrorOnlyExcel
-        );
-      }
-
+      validateExcel(req.file);
       const result = await DiagnosisService.importDiagnosis(req.file.path);
       await deleteFile(req.file.path);
 
-      res.status(200).json(result);
+      res.status(201).json(result);
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);

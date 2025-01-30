@@ -30,7 +30,7 @@ import { uuidv7 } from "uuidv7";
 import { isCodeOrnameAlredyExist } from '../helpers/helper.js';
 import { DiagnosisModel } from "@adameds/model-sdk/datamaster";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
-import { generateErrorResponse } from "../helpers/generate-message.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class DiagnosisService {
@@ -109,6 +109,7 @@ export default class DiagnosisService {
     })
     ZodValidator.validate(DiagnosisValidation.IMPORT, icd10s);
     await DiagnosisRepository.saveAll(icd10s);
+    return generateSuccessResponse("Data berhasil di import");
   }
 
   static async getDiagnosisById(uuid) {
