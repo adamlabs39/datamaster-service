@@ -71,7 +71,9 @@ export default class FaskesController {
 
   static async getFaskesById(req, res, nextFunction) {
     try {
-      const result = await FaskesService.getFaskesById(req.params.uuid);
+      const faskes_uuid = req.author.faskesUuid;
+      const uuid = req.params.uuid;
+      const result = await FaskesService.getFaskesById(faskes_uuid, uuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

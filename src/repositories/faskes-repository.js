@@ -3,6 +3,29 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
 
 export default class FaskesRepository {
+  static async findByUuid(uuid, faskes_uuid) {
+    const faskes = await FaskesModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            uuid: uuid
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+    });
+
+    if(faskes) return faskes.toJSON();
+    else return null;
+  }
+
   /**
    *
    * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} faskeses
@@ -42,8 +65,19 @@ export default class FaskesRepository {
     };
 
     if (name) {
-      whereClause.name = {
-        [Op.iLike]: `%${name}%`,
+      whereClause = {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            name: {
+              [Op.iLike]: `%${name}%`,
+            },
+          },
+        ],
       };
     }
 

@@ -29,10 +29,11 @@ import { ZodError } from "zod";
 import Result from "../response/result.js";
 import path from "path";
 import { uuidv7 } from "uuidv7";
-import { generateSuccessResponse } from "../helpers/generate-message.js"
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
 import { isCodeOrnameAlredyExist, isCodeUnique, isThereDuplicate, parseExcel } from "../helpers/helper.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel } from "@adameds/model-sdk/datamaster";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
 
 export default class FaskesService {
 
@@ -95,16 +96,14 @@ export default class FaskesService {
     return successResponse(messageSuccessShow, result);
   }
 
-  static async getFaskesById(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorShow);
+  static async getFaskesById(request) {
+    ZodValidator.validate(FaskesValidation.FIND_BY_UUID, request)
+    const faskes = await FaskesRepository.findByUuid(request.uuid, request.faskes_uuid);
+    if(!faskes){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", "fakes tidak ditemukan"), HttpStatus.NOT_FOUND
+      )
     }
-    const faskes = await FaskesRepository.findFaskesById(uuid);
-    if (!faskes) {
-      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
-    }
-
     return successResponse(messageSuccessShow, faskes);
   }
 

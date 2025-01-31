@@ -18,7 +18,7 @@ export default class TarifRepository {
   }
 
   static async getAllTarif(jenis = null, name = null, faskes_uuid) {
-    const whereClause = {
+    let whereClause = {
       [Op.and]: [
         {
           faskes_uuid: faskes_uuid,
