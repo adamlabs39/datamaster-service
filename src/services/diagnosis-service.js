@@ -102,9 +102,9 @@ export default class DiagnosisService {
       s.eachRow((d, index) => {
         if(index == 1) return;
         diagnosisList.push({
-          code: d.values[2] !== undefined ? `${d.values[1]}.${d.values[2]}` : null,
+          code: d.values[2] !== undefined ? `${d.values[1]}.${d.values[2]}` : d.values[1],
           english_name: d.values[3],
-          indonesian_name: d.values[4],
+          indonesian_name: null,
           status: true,
         })
       })

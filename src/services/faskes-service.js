@@ -96,15 +96,15 @@ export default class FaskesService {
     return successResponse(messageSuccessShow, result);
   }
 
-  static async getFaskesById(request) {
+  static async fidnByUuid(request) {
     ZodValidator.validate(FaskesValidation.FIND_BY_UUID, request)
-    const faskes = await FaskesRepository.findByUuid(request.uuid, request.faskes_uuid);
+    const faskes = await FaskesRepository.findByUuid(request.uuid);
     if(!faskes){
       throw new HttpException(
         generateErrorResponse("Gagal", "notfound", "fakes tidak ditemukan"), HttpStatus.NOT_FOUND
       )
     }
-    return successResponse(messageSuccessShow, faskes);
+    return generateSuccessResponse(messageSuccessShow, faskes);
   }
 
   static async exportFaskes() {

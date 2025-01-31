@@ -13,7 +13,7 @@ export default class UserRepository {
     UserModel.hasOne(PractitionerModel, {
       foreignKey: "uuid",
       constraints: false,
-      sourceKey: "practitionerUuid",
+      sourceKey: "practitioner_uuid",
     });
     PractitionerModel.belongsTo(UserModel, {
       constraints: false,
@@ -29,8 +29,8 @@ export default class UserRepository {
 
     PegawaiModel.belongsTo(PractitionerModel, {
       constraints: false,
-      foreignKey: "pegawai_uuid",
-      targetKey: "uuid",
+      foreignKey: "uuid",
+      targetKey: "pegawai_uuid",
     });
     const result = await UserModel.findAll({
       where: {
@@ -52,14 +52,18 @@ export default class UserRepository {
           include: [
             {
               model: PegawaiModel,
+              as: "pegawai",
               required: false
             }
           ]
         }
       ]
     });
-
-    return result.map(d => d.toJSON);
+    return result.map(d => {
+      const usr = d.toJSON();
+      usr.permissions = JSON.parse(d.toJSON().permissions);
+      return usr;
+    });
   }
 
   /**

@@ -42,7 +42,7 @@ export default class TarifRepository {
             },
           },
           {
-            jenis: jenis,
+            jenis_tarif: jenis,
           },
         ],
       };

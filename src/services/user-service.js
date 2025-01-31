@@ -116,8 +116,8 @@ export default class UserService {
 
   static async findByUuidIncludeRole(request) {
     ZodValidator.validate(UserValidation.FIND_BY_UUID, request);
-    const result =  await UserRepository.findByUuidIncludeRole(request);
-    return generateSuccessResponse("Berhasil menampilkan user", result);
+    const result = await UserRepository.findByUuidIncludeRole(request);
+    return generateSuccessResponse("Berhasil menampilkan user", result ?? []);
   }
 
   static async import(filePath, faskesuuid) {

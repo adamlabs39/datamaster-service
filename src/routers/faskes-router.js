@@ -20,7 +20,7 @@ faskesRouter.get("/mobile/patient", FaskesController.getAllForPatient);
 faskesRouter.get("/mobile/faskes/:uuid", FaskesController.getDetailForPatient);
 
 
-faskesRouter.get("/faskes/:uuid", FaskesController.getFaskesById);
+faskesRouter.get("/faskes/:uuid", FaskesController.getFaskesByUuid);
 faskesRouter.delete("/faskes/:uuid", FaskesController.deleteFaskes);
 faskesRouter.get("/mobile/faskes", FaskesController.findAllFaskesIncludeAddressAndPoli);
 

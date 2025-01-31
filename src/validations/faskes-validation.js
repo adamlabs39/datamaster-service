@@ -38,7 +38,6 @@ export default class FaskesValidation {
   });
 
   static FIND_BY_UUID = z.object({
-    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
-    fskes_uuid: z.string({required_error: "fskes_uuid tidak boleh kosong"}).uuid({message: "faskes_uuid tidak valid"}),
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"})
   })
 }

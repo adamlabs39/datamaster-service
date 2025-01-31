@@ -39,7 +39,7 @@ const errorMiddleware = (error, request, response, next) => {
     console.log("ZOD ERROR: -> ", error);
     
     return response.status(400).json({
-      message: "Data gagal disimpan",
+      message: "Data gagal ditampilkan",
       errors: error.errors.map((err) => ({
         field: err.path.join("."),
         message: err.message,

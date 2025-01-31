@@ -48,7 +48,7 @@ export default class DiagnosisRepository {
    */
   static async saveAll(icd10s) {
     await sequelizeInstance.transaction(async (tr) => {
-      await Diagnosis.bulkCreate(icd10s, { transaction: tr });
+      await DiagnosisModel.bulkCreate(icd10s, { transaction: tr });
     });
   }
 

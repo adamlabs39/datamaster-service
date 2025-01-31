@@ -3,13 +3,10 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
 
 export default class FaskesRepository {
-  static async findByUuid(uuid, faskes_uuid) {
+  static async findByUuid(uuid) {
     const faskes = await FaskesModel.findOne({
       where: {
         [Op.and]: [
-          {
-            faskes_uuid: faskes_uuid,
-          },
           {
             uuid: uuid
           },
