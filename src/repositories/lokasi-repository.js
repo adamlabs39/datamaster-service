@@ -175,15 +175,16 @@ export default class LokasiRepository {
     });
     return {
       data: rows.map((l) => {
-        console.log(l.toJSON());
+        const list = [];
         const lokasi = l.toJSON();
         delete lokasi.PartOfLokasiModels;
-        lokasi.part_of = l.toJSON().PartOfLokasiModels;
-        return lokasi;
-      }),
+        list.push(lokasi);
+        l.toJSON().PartOfLokasiModels.forEach(p => list.push(p));
+        return list;
+      })[0],
       properties: {
-        total_item: count,
-        total_pages: Math.ceil((count + 1) / request.limit),
+        total_item: count + 1,
+        total_pages: Math.ceil(count / request.limit),
         limit: request.limit,
         current_page: request.offset,
       },
