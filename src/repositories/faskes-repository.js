@@ -68,7 +68,20 @@ export default class FaskesRepository {
   }
 
   static async findFaskesById(uuid) {
-    return await FaskesModel.findOne({ where: { uuid } });
+    return await FaskesModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            uuid: uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+    });
   }
 
   static async updateFaskes(faskes, data) {

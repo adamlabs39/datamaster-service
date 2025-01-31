@@ -33,6 +33,7 @@ import { uuidv7 } from "uuidv7";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
+import FaskesRepository from "../repositories/faskes-repository.js";
 
 export default class LokasiService {
 
@@ -48,7 +49,9 @@ export default class LokasiService {
 
 
   static async createLokasi(data) {
-    if (data?.location_type === "site") {
+    const faskes = await FaskesRepository.findFaskesById(data.faskes_uuid);
+    data.organization_ihs_number = faskes.toJSON().organization_ihs_number;
+    if (data?.location_type === "Site") {
       ZodValidator.validate(LokasiValidation.CREATE_MASTER_LOCATION, data);
       await isCodeOrnameAlredyExist(data, LokasiModel);
       const isExist = await LokasiRepository.findByFaskesUuid(data.faskes_uuid);
@@ -72,6 +75,9 @@ export default class LokasiService {
           await PartOfLocationRepository.save(data, tr);
         });
         return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
+      }
+      else {
+        throw new HttpException(generateErrorResponse("Gagal", "badrequest", `part of lokasi tidak boleh kosong`), HttpStatus.NOT_FOUND);
       }
     }
   }
