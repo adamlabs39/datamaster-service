@@ -60,7 +60,6 @@ export default class LokasiService {
       });
       return generateSuccessResponse(`Berhasil menambahkan master lokasi ${data.name}`);
     } else {
-      console.log("part of lokasi")
       if (data?.part_of) {
         ZodValidator.validate(LokasiValidation.CREATE_PART_OF_LOCATION, data);
         await isCodeOrnameAlredyExist(data, PartOfLocationModel);
