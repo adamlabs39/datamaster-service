@@ -65,6 +65,7 @@ export default class LokasiService {
     } else {
       if (data?.part_of) {
         ZodValidator.validate(LokasiValidation.CREATE_PART_OF_LOCATION, data);
+        data.type = data.location_type;
         await isCodeOrnameAlredyExist(data, PartOfLocationModel);
         const partOfLokasi = await LokasiRepository.findByName(data.part_of, data.faskes_uuid);
         if (!partOfLokasi) {
@@ -77,7 +78,7 @@ export default class LokasiService {
         return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
       }
       else {
-        throw new HttpException(generateErrorResponse("Gagal", "badrequest", `part of lokasi tidak boleh kosong`), HttpStatus.NOT_FOUND);
+        throw new HttpException(generateErrorResponse("Gagal", "badrequest", `part of lokasi tidak boleh kosong`), HttpStatus.BAD_REQUEST);
       }
     }
   }

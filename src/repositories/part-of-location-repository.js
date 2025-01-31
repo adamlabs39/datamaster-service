@@ -1,7 +1,44 @@
-import { PartOfLocationModel } from "@adameds/model-sdk/datamaster";
+import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
 
 export class PartOfLocationRepository {
+  static async findAllWithoutPagig(faskes_uuid) {
+    PartOfLocationModel.hasOne(LokasiModel, {
+      constraints: false,
+      foreignKey: "faskes_uuid",
+      sourceKey: "faskes_uuid",
+    });
+
+    LokasiModel.belongsTo(PartOfLocationModel, {
+      foreignKey: "faskes_uuid",
+      constraints: false,
+      targetKey: "faskes_uuid",
+    });
+    const locationList = await PartOfLocationModel.findAll({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
+      include: [
+        {
+          model: LokasiModel,
+          required: false,
+        },
+      ],
+    });
+
+    if (locationList.length > 0) return locationList.map((l) => l.toJSON());
+    else return [];
+  }
+
   static async findAll(request) {
     let whereClause;
     if (request.name !== null) {
@@ -17,13 +54,12 @@ export class PartOfLocationRepository {
           },
           {
             name: {
-              [Op.iLike]: `%${request.name}%`
-            }
-          }
+              [Op.iLike]: `%${request.name}%`,
+            },
+          },
         ],
       };
-    }
-    else {
+    } else {
       whereClause = {
         [Op.and]: [
           {
@@ -45,7 +81,7 @@ export class PartOfLocationRepository {
       where: whereClause,
     });
 
-    const partOfLocationList = rows.map(l => l.toJSON());
+    const partOfLocationList = rows.map((l) => l.toJSON());
     return {
       data: partOfLocationList,
       properties: {
@@ -53,9 +89,8 @@ export class PartOfLocationRepository {
         total_pages: Math.ceil(count / request.limit),
         limit: request.limit,
         current_page: request.offset,
-      }
-    }
-
+      },
+    };
   }
   /**
    *
