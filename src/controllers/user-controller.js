@@ -3,6 +3,29 @@ import { generateErrorResponse } from "../helpers/generate-message.js";
 import UserService from "../services/user-service.js";
 
 export default class UserController {
+
+
+  /**
+   * 
+   * @param {Request} request 
+   * @param {Response} response 
+   * @param {import("express").NextFunction} nextFunction 
+   */
+  static async findAllUser(request, response, nextFunction){
+    try{
+      const limit = request.query.limit ?? 10;
+      const offset = request.query.offset ?? 1;
+      const order_by = request.query.order_by ?? "DESC";
+      const search = request.query.search ?? null;
+      const faskes_uuid = request.author.faskesUuid ?? null;
+      const result = await UserService.findAllUser({limit, offset, order_by, search, faskes_uuid});
+      response.status(200).json(result);
+    }catch(error){
+      nextFunction(error);
+    }
+  }
+
+
   /**
    *
    * @param {Request} request
