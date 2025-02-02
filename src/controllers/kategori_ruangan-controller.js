@@ -1,14 +1,5 @@
 import KategoriRuanganService from "../services/kategori_ruangan-service.js";
 import deleteFile from "../helpers/delete-file.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
-import path from "path";
-import BadRequestException from "../errors/bad_request-exception.js";
 import { validateExcel } from "../helpers/helper.js";
 
 export default class KategoriRuanganController {
@@ -50,9 +41,9 @@ export default class KategoriRuanganController {
   static async importKategoriRuangan(req, res, nextFunction) {
     try {
       validateExcel(req.file);
-      const result = await KategoriRuanganService.importKategoriRuangan(req.author.faksesUuid, req.file.path);
+      const result = await KategoriRuanganService.importKategoriRuangan(req.author.faskesUuid, req.file.path);
       await deleteFile(req.file.path);
-      res.status(200).json(result);
+      res.status(201).json(result);
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
