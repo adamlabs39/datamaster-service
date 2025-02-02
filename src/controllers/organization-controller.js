@@ -85,7 +85,7 @@ export default class OrganizationController {
 
   static async exportOrganization(req, res, nextFunction) {
     try {
-      const data = await OrganizationService.exportOrganization();
+      const data = await OrganizationService.exportOrganization(req.author.faskesUuid);
       res.status(200).json(data);
     } catch (error) {
       console.log(error);

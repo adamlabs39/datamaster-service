@@ -3,8 +3,9 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
 import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class PractitionerRepository {
+export default class PractitionerRepository extends BaseRePosiotry {
 
   /**
    * 

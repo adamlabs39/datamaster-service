@@ -47,7 +47,7 @@ export default class OrganizationValidation {
 
   static CREATE_PART_OF_ORG = z.object({
     faskes_uuid: z.string({ required_error: "faskes_uuid tidak boleh kosong" }).uuid(),
-    name: z.string({ required_error: "name tidak boleh kosong" }).min(10).max(100),
+    name: z.string({ required_error: "name tidak boleh kosong" }).min(3).max(100),
     code: z.string({ required_error: "code tidak boleh kosong" }).min(1).max(50),
     type: z.string({ required_error: "type tidak boleh kosong" }).min(1).max(50),
     satu_sehat_id: z.string().max(50).nullable().optional(),

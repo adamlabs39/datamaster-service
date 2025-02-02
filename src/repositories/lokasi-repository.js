@@ -2,8 +2,9 @@ import { Op, QueryTypes, Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Lokasi from "../models/lokasi-model.js";
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class LokasiRepository {
+export default class LokasiRepository extends BaseRePosiotry {
 
 
 

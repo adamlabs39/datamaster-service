@@ -4,8 +4,9 @@ import ItemGigi from "../models/item_gigi-model.js";
 import KategoriGigiRepository from "./kategori_gigi-repository.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
 import { ItemGigiModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class ItemGigiRepository {
+export default class ItemGigiRepository extends BaseRePosiotry {
 
 
   /**

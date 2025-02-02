@@ -32,6 +32,7 @@ import { DiagnosisModel } from "@adameds/model-sdk/datamaster";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
+import { GlobalValidation } from "../validations/global-validation.js";
 
 export default class DiagnosisService {
 
@@ -80,7 +81,7 @@ export default class DiagnosisService {
     const result = await DiagnosisRepository.getAllDiagnosis(request);
     return successResponse(messageSuccessShow, result.diagnosisList, {
       page: result.paginationInfo.currentPage,
-      page_size: result.paginationInfo.limit,
+      page_size: result.paginationInfo.limit, 
       total: result.totalItems,
     });
   }
@@ -115,10 +116,7 @@ export default class DiagnosisService {
   }
 
   static async getDiagnosisById(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorShow);
-    }
+    ZodValidator.validate(GlobalValidation.UUID, {uuid})
     const diagnosis = await DiagnosisRepository.findDiagnosisById(uuid);
 
     if (!diagnosis) {
@@ -141,11 +139,7 @@ export default class DiagnosisService {
   }
 
   static async deleteDiagnosis(uuid) {
-    if(!uuid) {
-      throw new HttpException(
-        generateErrorResponse("Gagal", "badreques", "uuid tidak boleh kosong"), HttpStatus.BAD_REQUEST
-      )
-    }
+    ZodValidator.validate(GlobalValidation.UUID,  {uuid})
     const diagnosis = await DiagnosisRepository.findByuuid(uuid);
     if(!diagnosis){
       throw new HttpException(

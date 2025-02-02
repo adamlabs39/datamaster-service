@@ -1,26 +1,7 @@
 import { PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
-import { toEpochDate } from "../helpers/helper.js";
-export class PartOfOrganizationRepository {
-
-
-  static async delete(partOfOrg, transaction){
-    partOfOrg.deletedAt = toEpochDate(new Date());
-    const affected = await PartOfOrganizationModel.update(partOfOrg, {
-      transaction: transaction,
-      where: {
-        [Op.and]: [
-          {
-            faskes_uuid: partOfOrg.faskes_uuid
-          },
-          {
-            uuid: partOfOrg.uuid
-          },
-        ]
-      }
-    });
-    return affected[0];
-  }
+import { BaseRePosiotry } from "./base-repository.js";
+export class PartOfOrganizationRepository extends BaseRePosiotry {
 
 
   static async findByUuid(faskes_uuid, uuid){

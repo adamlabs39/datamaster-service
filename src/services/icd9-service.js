@@ -27,9 +27,12 @@ import Utils from "../helpers/utils.js";
 import { ZodError } from "zod";
 import Result from "../response/result.js";
 import { uuidv7 } from "uuidv7";
-import { generateSuccessResponse } from "../helpers/generate-message.js";
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
 import { Icd9Model } from "@adameds/model-sdk/datamaster";
+import { GlobalValidation } from "../validations/global-validation.js";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class ICD9Service {
   static async createICD9(data) {
@@ -153,17 +156,16 @@ export default class ICD9Service {
   }
 
   static async deleteICD9(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorDelete);
+    ZodValidator.validate(GlobalValidation.UUID, {uuid});
+    const icd9 = await ICD9Repository.findByUuid(uuid);
+    if(!icd9) {
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", `gagal menghapus icd9 dengan uuid ${uuid}`), HttpStatus.NOT_FOUND
+      )
     }
-
-    const existingIcd9 = await ICD9Repository.findICD9ById(uuid);
-    if (!existingIcd9) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-
-    await ICD9Repository.deleteICD9(existingIcd9);
-    return successResponse(messageSuccessDelete);
+    await sequelizeInstance.transaction(async tr => {
+      await ICD9Repository.delete(icd9, Icd9Model, tr);
+    });
+    return generateSuccessResponse(`Berhasil menghapus ${icd9.name}`);
   }
 }

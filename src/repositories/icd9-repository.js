@@ -2,8 +2,9 @@ import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import ICD9 from "../models/icd9-model.js";
 import { Icd9Model } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class ICD9Repository {
+export default class ICD9Repository extends BaseRePosiotry {
 
 
   /**

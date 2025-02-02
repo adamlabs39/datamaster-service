@@ -34,6 +34,7 @@ import { isCodeOrnameAlredyExist, isCodeUnique, isThereDuplicate, parseExcel } f
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel } from "@adameds/model-sdk/datamaster";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { GlobalValidation } from "../validations/global-validation.js";
 
 export default class FaskesService {
 
@@ -136,22 +137,17 @@ export default class FaskesService {
   }
 
   static async deleteFaskes(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
-    }
-
-    const dataFaskes = await FaskesRepository.findFaskesById(uuid);
-
-    if (!dataFaskes) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-
-    await FaskesRepository.deleteFaskes(dataFaskes);
-    return successResponse(messageSuccessDelete);
+   ZodValidator.validate(GlobalValidation.UUID, {uuid});
+   const faskes = await FaskesRepository.findByUuid(uuid);
+   if(!faskes){
+    throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", `faskes dengan ${uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+    )
+   }
+   await sequelizeInstance.transaction(async tr => {
+    await FaskesRepository.delete(faskes, FaskesModel, tr);
+   });
+   return generateSuccessResponse(`Berhasil menghapus faskes ${faskes.name}`);
   }
 
   static async restoreFaskes(uuid) {

@@ -2,8 +2,9 @@ import { Op, Sequelize, Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Tarif from "../models/tarif-model.js";
 import { TarifModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TarifRepository {
+export default class TarifRepository extends BaseRePosiotry {
   /**
    *
    * @param {Array{}} tarifList

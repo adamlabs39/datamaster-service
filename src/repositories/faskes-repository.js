@@ -1,8 +1,9 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class FaskesRepository {
+export default class FaskesRepository extends BaseRePosiotry {
   static async findByUuid(uuid) {
     const faskes = await FaskesModel.findOne({
       where: {

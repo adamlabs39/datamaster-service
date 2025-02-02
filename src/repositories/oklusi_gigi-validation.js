@@ -1,8 +1,9 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import OklusiGigi from "../models/oklusi_gigi-model.js";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class OklusiGigiRepository {
+export default class OklusiGigiRepository extends BaseRePosiotry {
 
   /**
    * 

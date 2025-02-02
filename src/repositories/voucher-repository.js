@@ -2,8 +2,9 @@ import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Voucher from "../models/voucher-model.js";
 import { VoucherModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class VoucherRepository {
+export default class VoucherRepository extends BaseRePosiotry{
   /**
    * @param {Array<Voucher>}
    */

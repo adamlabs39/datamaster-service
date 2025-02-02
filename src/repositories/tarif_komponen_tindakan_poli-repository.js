@@ -1,7 +1,8 @@
 import TarifKomponenTindakanPoli from "../models/tarif_komponen_tindakan_poli-model.js";
 import { Op } from "sequelize";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TarifKomponenTindakanPoliRepository {
+export default class TarifKomponenTindakanPoliRepository extends BaseRePosiotry {
 
 
   /**

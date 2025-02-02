@@ -286,18 +286,18 @@ export default class UserRepository {
     const offset = page * pageSize;
     UserModel.hasOne(RoleModel, {
       foreignKey: "uuid",
-      sourceKey: "roleUuid",
+      sourceKey: "role_uuid",
       constraints: false,
     });
     RoleModel.belongsTo(UserModel, {
       foreignKey: "uuid",
-      targetKey: "roleUuid",
+      targetKey: "role_uuid",
       constraints: false,
     });
 
     UserModel.hasOne(PractitionerModel, {
       foreignKey: "uuid",
-      sourceKey: "practitionerUuid",
+      sourceKey: "practitioner_uuid",
       constraints: false,
     });
 

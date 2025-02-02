@@ -1,8 +1,9 @@
 import { Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifKomponenTindakanLabItem from "../models/tarif_komponen_tindakan_lab_item-model.js";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TarifKomponenTindakanLabItemRepository {
+export default class TarifKomponenTindakanLabItemRepository extends BaseRePosiotry {
   /**
    * 
    * @param {TrifKomponenLanItem} data 

@@ -1,7 +1,8 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Kabupaten from "../models/kabupaten-model.js";
-export default class KabupatenRepository {
+import { BaseRePosiotry } from "./base-repository.js";
+export default class KabupatenRepository extends BaseRePosiotry {
 
   /**
    * 

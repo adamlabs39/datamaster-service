@@ -1,7 +1,8 @@
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifKomponenTindakanLabKelompok from "../models/tarif_komponen_tindakan_lab_kelompok-model.js";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TarifKomponenTindakanLabKelompokRepository {
+export default class TarifKomponenTindakanLabKelompokRepository extends BaseRePosiotry{
   static async addTarifKomponenTindakanLabKelompok(data, transaction) {
     return await TarifKomponenTindakanLabKelompok.create(data, { transaction });
   }

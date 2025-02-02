@@ -25,13 +25,13 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import ConflictException from "../errors/conflict-exception.js";
 import GigiRepository from "../repositories/gigi-repository.js";
 import GigiValidation from "../validations/gigi-validation.js";
-import { ZodError } from "zod";
-import Result from "../response/result.js";
-import { log } from "console";
 
-import {generateSuccessResponse} from "../helpers/generate-message.js"
+import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
 import { GigiModel } from "@adameds/model-sdk/datamaster";
+import { GlobalValidation } from "../validations/global-validation.js";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class GigiService {
   static async createGigi(data) {
@@ -68,9 +68,7 @@ export default class GigiService {
     }
     if (data.display) {
       if (data.display != existingGigi.display) {
-        const existingDisplayGigi = await GigiRepository.findGigiByCode(
-          data.display
-        );
+        const existingDisplayGigi = await GigiRepository.findGigiByCode(data.display);
         if (existingDisplayGigi) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
@@ -90,11 +88,7 @@ export default class GigiService {
   }
 
   static async getAllGigi(display, page, pageSize) {
-    const result = await GigiRepository.getAllGigi(
-      display,
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
+    const result = await GigiRepository.getAllGigi(display, parseInt(page) || 1, parseInt(pageSize) || 10);
     return successResponse(messageSuccessShow, result.gigiList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,
@@ -134,32 +128,49 @@ export default class GigiService {
     const fileBuffer = await fs.readFile(filePath);
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
-    const gigi = data[0].data.map(gi => {
-      if(gi[1] !== undefined){
-        return {
-          code: gi[1] !== undefined ? gi[1].toString() : null,
-          display: gi[2],
-          name: gi[3] !== undefined ? gi[3].toString() : null,
+    const gigi = data[0].data
+      .map((gi) => {
+        if (gi[1] !== undefined) {
+          return {
+            code: gi[1] !== undefined ? gi[1].toString() : null,
+            display: gi[2],
+            name: gi[3] !== undefined ? gi[3].toString() : null,
+          };
         }
-      }
-    }).filter(gi => gi !== undefined);
-    isThereDuplicate(gigi.map(g => {
-      if(g.code !== undefined){
-        return g.code;
-      }
-    }).filter(d => d !== undefined), "code");
+      })
+      .filter((gi) => gi !== undefined);
+    isThereDuplicate(
+      gigi
+        .map((g) => {
+          if (g.code !== undefined) {
+            return g.code;
+          }
+        })
+        .filter((d) => d !== undefined),
+      "code"
+    );
 
-    isThereDuplicate(gigi.map(g => {
-      if(g.name !== undefined){
-        return g.name;
-      }
-    }).filter(d => d !== undefined), "name");
+    isThereDuplicate(
+      gigi
+        .map((g) => {
+          if (g.name !== undefined) {
+            return g.name;
+          }
+        })
+        .filter((d) => d !== undefined),
+      "name"
+    );
 
-    isThereDuplicate(gigi.map(g => {
-      if(g.display !== undefined){
-        return g.display;
-      }
-    }).filter(d => d !== undefined), "display");
+    isThereDuplicate(
+      gigi
+        .map((g) => {
+          if (g.display !== undefined) {
+            return g.display;
+          }
+        })
+        .filter((d) => d !== undefined),
+      "display"
+    );
 
     ZodValidator.validate(GigiValidation.IMPORT, gigi);
     await GigiRepository.saveAll(gigi);
@@ -167,20 +178,14 @@ export default class GigiService {
   }
 
   static async deleteGigi(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
+    ZodValidator.validate(GlobalValidation.UUID, { uuid });
+    const gigi = await GigiRepository.findByUuid({ uuid }, GigiModel);
+    if (!gigi) {
+      throw new HttpException(generateErrorResponse("Gagal", "notfound", `gigi dengan uuid ${uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
     }
-
-    const existingGigi = await GigiRepository.findGigiByUuid(uuid);
-    if (!existingGigi) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-
-    await GigiRepository.deleteGigi(existingGigi);
+    await sequelizeInstance.transaction(async (tr) => {
+      await GigiRepository.delete(gigi, GigiModel, tr);
+    });
     return successResponse(messageSuccessDelete);
   }
 }

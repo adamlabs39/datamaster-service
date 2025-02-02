@@ -2,8 +2,9 @@ import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Pegawai from "../models/pegawai-model.js";
 import { PegawaiModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class PegawaiRepository {
+export default class PegawaiRepository extends BaseRePosiotry {
   /**
    *
    * @param {Array<{}>} pegawaiList

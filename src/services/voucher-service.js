@@ -31,6 +31,7 @@ import { generateErrorResponse, generateSuccessResponse } from "../helpers/gener
 import { uuidv7 } from "uuidv7";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { VoucherModel } from "@adameds/model-sdk/datamaster";
+import { GlobalValidation } from "../validations/global-validation.js";
 
 export default class VoucherService {
 
@@ -145,21 +146,17 @@ export default class VoucherService {
     return successResponse(messageSuccessShow, existingVoucher);
   }
 
-  static async deleteVoucher(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
+  static async deleteVoucher(request) {
+    ZodValidator.validate(GlobalValidation.UUID_FASKES_UUID, request);
+    const voucher = await VoucherRepository.findByUuid(request, VoucherModel);
+    if(!voucher) {
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", `voucher dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+      )
     }
-
-    const existingVoucher = await VoucherRepository.findVoucherById(uuid);
-    if (!existingVoucher) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-
-    await VoucherRepository.deleteVoucher(existingVoucher);
-    return successResponse(messageSuccessDelete);
+    await sequelizeInstance.transaction(async tr => {
+      await VoucherRepository.delete(voucher, VoucherModel, tr);
+    })
+    return generateSuccessResponse(`Berhasil menghapus voucher ${voucher.name}`)
   }
 }

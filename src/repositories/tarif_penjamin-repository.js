@@ -1,8 +1,9 @@
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifPenjamin from "../models/tarif_penjamin-model.js";
 import { Op } from "sequelize";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TarifPenjaminRepository {
+export default class TarifPenjaminRepository extends BaseRePosiotry {
 
   /**
    * 

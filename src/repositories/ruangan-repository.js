@@ -3,8 +3,9 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import Ruangan from "../models/ruangan-model.js";
 import KategoriRuangan from "../models/kategori_ruangan-model.js";
 import { RuanganModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class RuanganRepository {
+export default class RuanganRepository extends BaseRePosiotry {
   static async findByUuid(uuid, faskes_uuid) {
     const ruangan = await RuanganModel.findOne({
       where: {

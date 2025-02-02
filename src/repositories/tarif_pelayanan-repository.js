@@ -1,8 +1,8 @@
 import { Op } from "sequelize";
-import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifPelayanan from "../models/tarif_pelayanan-model.js";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TarifPelayananRepository {
+export default class TarifPelayananRepository extends BaseRePosiotry {
 
   /**
    * 

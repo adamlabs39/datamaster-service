@@ -1,8 +1,9 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifRuangan from "../models/tarif_ruangan-model.js";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TarifRuanganRepository {
+export default class TarifRuanganRepository extends BaseRePosiotry{
   static async addTarifRuangan(data, transaction) {
     return await TarifRuangan.create(data, { transaction });
   }

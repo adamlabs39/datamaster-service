@@ -2,7 +2,8 @@ import { Op } from "sequelize";
 import KategoriGigi from "../models/kategori_gigi-model.js";
 import { CategoriGigiModel } from "@adameds/model-sdk/datamaster";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-export default class KategoriGigiRepository {
+import { BaseRePosiotry } from "./base-repository.js";
+export default class KategoriGigiRepository extends BaseRePosiotry {
 
 
   static async findAllByNameIn(nameList){

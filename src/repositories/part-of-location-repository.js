@@ -1,7 +1,8 @@
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export class PartOfLocationRepository {
+export class PartOfLocationRepository extends BaseRePosiotry {
   static async findAllWithoutPagig(faskes_uuid) {
     PartOfLocationModel.hasOne(LokasiModel, {
       constraints: false,

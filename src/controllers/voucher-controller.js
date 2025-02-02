@@ -86,7 +86,9 @@ export default class VoucherController {
 
   static async deleteVoucher(req, res, nextFunction) {
     try {
-      const result = await VoucherService.deleteVoucher(req.params.uuid);
+      const uuid = req.params.uuid;
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await VoucherService.deleteVoucher({uuid, faskes_uuid});
       res.status(200).send(result);
     } catch (error) {
       nextFunction(error);

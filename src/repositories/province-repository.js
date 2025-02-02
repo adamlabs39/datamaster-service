@@ -2,8 +2,9 @@ import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Province from "../models/province-model.js";
 import { ProvinceModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class ProvinceRepository {
+export default class ProvinceRepository extends BaseRePosiotry {
 
   /**
    * 

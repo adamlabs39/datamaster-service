@@ -1,14 +1,11 @@
 import { Op, or, Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Organization from "../models/organization-model.js";
-import Kelurahan from "../models/kelurahan-model.js";
-import Kecamatan from "../models/kecamatan-model.js";
-import Kabupaten from "../models/kabupaten-model.js";
-import Province from "../models/province-model.js";
-import { AddressModel } from "@adameds/model-sdk/setting";
 import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { toEpochDate } from "../helpers/helper.js";
-export default class OrganizationRepository {
+import { BaseRePosiotry } from "./base-repository.js";
+import { AddressModel } from "@adameds/model-sdk/setting";
+export default class OrganizationRepository extends BaseRePosiotry {
 
   static async findByUuid(uuid, faskes_uuid){
     const organization = await OrganizationModel.findOne({
@@ -297,69 +294,55 @@ export default class OrganizationRepository {
     };
   }
 
-  // static async exportOrganization() {
-  //   return await Organization.findAll({
-  //     where: {
-  //       deletedAt: null,
-  //     },
-  //   });
-  // }
-
   // Enhanced exportOrganization function
-  static async exportOrganization() {
-    return await Organization.findAll({
+  static async exportOrganization(faskes_uuid) {
+    OrganizationModel.hasMany(PartOfOrganizationModel, {
+      foreignKey: "faskes_uuid",
+      constraints: false,
+      sourceKey: "faskes_uuid"
+    })
+    PartOfOrganizationModel.belongsTo(OrganizationModel, {
+      foreignKey: "faskes_uuid",
+      constraints: false,
+      targetKey: "faskes_uuid"
+    });
+
+    OrganizationModel.hasOne(AddressModel, {
+      foreignKey: "uuid",
+      constraints: false,
+      sourceKey: "address_uuid"
+    });
+    AddressModel.belongsTo(OrganizationModel  , {
+      constraints: false,
+      foreignKey: "uuid",
+      targetKey: "address_uuid"
+    })
+    const organizationList = await OrganizationModel.findAll({
       where: {
-        deletedAt: null,
+        [Op.and]: [
+          {
+            faskes_uuid: faskes_uuid
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
       },
       include: [
         {
-          model: Kelurahan,
-          required: false, // Use false if address_code can be null
-          attributes: ["code", "name"],
-          include: [
-            {
-              model: Kecamatan,
-              required: false,
-              attributes: ["code", "name"],
-              include: [
-                {
-                  model: Kabupaten,
-                  required: false,
-                  attributes: ["code", "name"],
-                  include: [
-                    {
-                      model: Province,
-                      required: false,
-                      attributes: ["code", "name"],
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-      // Transform the result to include flattened address details
-      raw: false,
-      nest: true,
-    });
-  }
-
- static async delete(organization, transaction){
-  organization.deletedAt = toEpochDate(new Date());
-  const affected = await OrganizationModel.update(organization, {
-    transaction: transaction,
-    where: {
-      [Op.and]: [
-        {
-          faskes_uuid: organization.faskes_uuid
+          model: PartOfOrganizationModel,
+          required: false,
         },
         {
-          uuid: organization.uuid
+          model: AddressModel,
+          required: true
         }
       ]
-    }
-  })
-  return affected[0];
- }
+    });
+
+    if(organizationList.length > 0) return organizationList.map(o => o.toJSON());
+    else [];
+  }
 }

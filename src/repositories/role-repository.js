@@ -2,8 +2,9 @@ import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Role from "../models/role-model.js";
 import { RoleModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class RoleRepository {
+export default class RoleRepository extends BaseRePosiotry {
 
 
   /**

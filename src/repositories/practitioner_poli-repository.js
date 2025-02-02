@@ -2,8 +2,9 @@ import { Op, Sequelize, Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import PractitionerPoli from "../models/practitioner_poli-model.js";
 import { PractitionerPoliModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class PractitionerPoliRepository {
+export default class PractitionerPoliRepository extends BaseRePosiotry {
 
 
   /**

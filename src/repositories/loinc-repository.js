@@ -1,8 +1,9 @@
 import { Op, Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Loinc from "../models/loinc-model.js";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class LoincRepository {
+export default class LoincRepository extends BaseRePosiotry {
 
   /**
    * 

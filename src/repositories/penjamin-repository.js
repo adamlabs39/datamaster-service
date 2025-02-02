@@ -1,8 +1,9 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Penjamin from "../models/penjamin-model.js";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class PenjaminRepository {
+export default class PenjaminRepository extends BaseRePosiotry {
 
   /**
    * 

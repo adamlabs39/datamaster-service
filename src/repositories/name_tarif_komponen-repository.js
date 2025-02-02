@@ -1,8 +1,9 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class NameTarifKomponenRepository {
+export default class NameTarifKomponenRepository extends BaseRePosiotry {
 
   /**
    * 

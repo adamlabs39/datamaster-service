@@ -1,9 +1,9 @@
 import { TarifLabModel } from "@adameds/model-sdk/datamaster";
-import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifLab from "../models/tarif_lab-model.js";
 import { Op } from "sequelize";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TarifLabRepository {
+export default class TarifLabRepository extends BaseRePosiotry {
 
   static async searchTarifLab(request){
     const { count ,rows } = await TarifLabModel.findAndCountAll({

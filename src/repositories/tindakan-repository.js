@@ -4,8 +4,9 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import Snomed from "../models/snomed-model.js";
 import ICD9 from "../models/icd9-model.js";
 import { TindakanModel } from "@adameds/model-sdk/datamaster";
+import { BaseRePosiotry } from "./base-repository.js";
 
-export default class TindakanRepository {
+export default class TindakanRepository extends BaseRePosiotry {
   /**
    *
    * @param {TindakanModel} tindakan
