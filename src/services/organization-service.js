@@ -112,7 +112,6 @@ export default class OrganizationService {
       if(o.code) return o.code.toLowerCase();
     }).filter(d => d !== undefined), "code");
     
-    ZodValidator.validate(OrganizationValidation.IMPORT, organizationList);
     const provinceNameList = [];
     const kabupatenNameList = [];
     const kecamatanNameList = [];
