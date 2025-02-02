@@ -74,7 +74,7 @@ export default class OrganizationController {
       validateExcel(req.file);
       const result = await OrganizationService.importOrganization(req.author.faskesUuid, req.file.path);
       await deleteFile(req.file.path);
-      res.status(200).json(result);
+      res.status(201).json(result);
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);

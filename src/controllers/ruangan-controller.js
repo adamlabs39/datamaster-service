@@ -5,7 +5,6 @@ import { validateExcel } from "../helpers/helper.js";
 export default class RuanganController {
   static async createRuangan(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       const result = await RuanganService.createRuangan(body);
       res.status(201).json(result);
@@ -44,7 +43,7 @@ export default class RuanganController {
      validateExcel(req.file);
       const result = await RuanganService.importRuangan(req.author.faskesUuid, req.file.path);
       await deleteFile(req.file.path);
-      res.status(200).json(result);
+      res.status(201).json(result);
     } catch (error) {
       if (req.file && req.file.path) {
         await deleteFile(req.file.path);
