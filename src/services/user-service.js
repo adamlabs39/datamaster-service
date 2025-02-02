@@ -2,7 +2,6 @@ import UserValidation from "../validations/user-validation.js";
 import { parseDateString, parseExcel } from "../helpers/helper.js";
 import bcrypt from "bcrypt";
 import UserRepository from "../repositories/user-repository.js";
-import excelJs from "exceljs";
 import { uuidv7 } from "uuidv7";
 import { checkRole } from "../helpers/permission-list.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
@@ -16,6 +15,12 @@ import PractitionerRepository from "../repositories/practitioner-repository.js";
 import PegawaiRepository from "../repositories/pegawai-repository.js";
 
 export default class UserService {
+
+  static async findAllUser(request){
+    const {data, properties} = await UserRepository.findAllUser(request);
+    return generateSuccessResponse(`Berhasil menampilkan semua user`, data, properties);
+  }
+
   static async create(request) {
     ZodValidator.validate(UserValidation.CREATE, request);
     request.password = await bcrypt.hash(request.password, 10);

@@ -5,6 +5,50 @@ import { PegawaiModel, PractitionerModel, RoleModel, UserModel } from "@adameds/
 
 export default class UserRepository {
 
+  /**
+   * 
+   * @param {{limit: number, offset: number, order_by: string, search: string}} request 
+   */
+  static async findAllUser(request){
+    let whereClause;
+    if(request.search){
+      whereClause = {
+        [Op.and]: [
+          {
+            email: request.email
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
+    }
+    else {
+      whereClause = {
+        deletedAt: {
+          [Op.is]: null
+        }
+      }
+    }
+    const {count, rows} = await UserModel.findAndCountAll({
+      where: whereClause,
+      limit: request.limit,
+      offset: request.offset - 1
+    });
+
+    return {
+      data: rows.map(u => u.toJSON()),
+      properties: {
+        total_item: count,
+        limit: request.limit,
+        offset: request.offset,
+        total_page: Math.ceil(count / (request.offset - 1)),
+      }
+    }
+  }
+
 
   /**
    *
