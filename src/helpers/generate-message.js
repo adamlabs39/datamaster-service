@@ -8,7 +8,7 @@
 export function generateSuccessResponse(message, payload, properties) {
   return {
     message,
-    payload: payload ?? [],
+    payload,
     properties,
   };
 }

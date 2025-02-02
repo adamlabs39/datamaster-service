@@ -138,7 +138,7 @@ export default class UserService {
       useList.push({
         uuid: userUuid,
         faskesUuid: faskesuuid,
-        practitionerUuid: practitionerUuid,
+        practitioner_uuid: practitionerUuid,
         role: row.values[2],
         username: row.values[3],
         password: row.values[4],
@@ -231,7 +231,6 @@ export default class UserService {
         await UserRepository.saveAll(useList, tr),
       ])
     })
-
     return generateSuccessResponse("Berhasil import user");
   }
 
