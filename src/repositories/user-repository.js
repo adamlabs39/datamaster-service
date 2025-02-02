@@ -4,6 +4,8 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import { PegawaiModel, PractitionerModel, RoleModel, UserModel } from "@adameds/model-sdk/datamaster";
 
 export default class UserRepository {
+
+
   /**
    *
    * @param {string} faskes_uuid
@@ -286,12 +288,12 @@ export default class UserRepository {
     const offset = page * pageSize;
     UserModel.hasOne(RoleModel, {
       foreignKey: "uuid",
-      sourceKey: "role_uuid",
+      sourceKey: "roleUuid",
       constraints: false,
     });
     RoleModel.belongsTo(UserModel, {
-      foreignKey: "uuid",
-      targetKey: "role_uuid",
+      foreignKey: "roleUuid",
+      targetKey: "uuid",
       constraints: false,
     });
 
@@ -302,166 +304,100 @@ export default class UserRepository {
     });
 
     PractitionerModel.belongsTo(UserModel, {
-      foreignKey: "practitionerUuid",
+      foreignKey: "practitioner_uuid",
       targetKey: "uuid",
       constraints: false,
     });
-    return await sequelizeInstance.transaction(async (tr) => {
-      if (name) {
-        const { count, rows } = await UserModel.findAndCountAll({
-          limit: pageSize,
-          offset: offset,
-          order: [["id", order]],
-          transaction: tr,
-          attributes: ["uuid", "username", "email", "phone", "status", "permissions", "faskesUuid", "createdAt"],
-          where: {
-            [Op.and]: [
-              { faskesUuid },
-              {
-                deletedAt: {
-                  [Op.is]: null,
-                },
-              },
-            ],
+
+    let whereClause;
+    if(name){
+      whereClause = {
+        [Op.and]: [
+          { 
+            faskes_uuid: faskesUuid 
           },
-          include: [
-            {
-              model: RoleModel,
-              attributes: ["name", "uuid"],
-              where: role,
-              required: true,
-            },
-            {
-              model: PractitionerModel,
-              required: true,
-              attributes: ["uuid"],
-              include: [
-                {
-                  model: PegawaiModel,
-                  as: "pegawai",
-                  required: true,
-                  attributes: ["uuid", "name", "nik", "first_title", "last_title", "gender", "tanggal_lahir"],
-                  where: sequelizeInstance.where(sequelizeInstance.fn("LOWER", sequelizeInstance.col("PractitionerModel->PegawaiModel.name")), Op.like, `%${name.toLowerCase()}%`),
-                },
-              ],
-            },
-          ],
-        });
-        const payload = rows.map((user) => {
-          const practitionerUuid = user.toJSON().PractitionerModel.uuid;
-          const { name, nik, first_title, last_title, gender, tanggal_lahir } = user.toJSON().PractitionerModel.pegawai;
-          const { name: roleName, uuid: roleUuid } = user.toJSON().RoleModel;
-          const { uuid, username, email, phone, createdAt, status, faskesUuid, permissions } = user;
-          return {
-            faskesUuid,
-            uuid,
-            name,
-            username,
-            email,
-            phone,
-            status,
-            createdAt,
-            practitioner: {
-              uuid: practitionerUuid,
-              nik,
-              first_title,
-              last_title,
-              gender,
-              tanggal_lahir,
-            },
-            role: {
-              uuid: roleUuid,
-              name: roleName,
-            },
-            permissions: JSON.parse(permissions),
-          };
-        });
-        return {
-          payload,
-          properties: {
-            totalItem: count,
-            totalPage: Math.ceil(count / pageSize),
-            currentPage: page,
+          {
+            name: {
+              [Op.iLike]: `%${name}%`
+            }
           },
-        };
-      } else {
-        const { count, rows } = await UserModel.findAndCountAll({
-          limit: pageSize,
-          offset: offset,
-          order: [["id", order]],
-          transaction: tr,
-          where: {
-            [Op.and]: [
-              { faskesUuid },
-              {
-                deletedAt: {
-                  [Op.is]: null,
-                },
-              },
-            ],
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
           },
-          attributes: ["uuid", "username", "email", "phone", "status", "permissions", "faskesUuid", "createdAt"],
-          include: [
-            {
-              model: RoleModel,
-              attributes: ["name", "uuid"],
-              where: role,
-              required: true,
-            },
-            {
-              model: PractitionerModel,
-              required: true,
-              attributes: ["uuid"],
-              include: [
-                {
-                  model: PegawaiModel,
-                  as: "pegawai",
-                  required: true,
-                  attributes: ["uuid", "name", "nik", "first_title", "last_title", "gender", "tanggal_lahir"],
-                },
-              ],
-            },
-          ],
-        });
-        const payload = rows.map((user) => {
-          const practitionerUuid = user.toJSON().PractitionerModel.uuid;
-          const { name, nik, first_title, last_title, gender, tanggal_lahir } = user.toJSON().PractitionerModel.pegawai;
-          const { name: roleName, uuid: roleUuid } = user.toJSON().RoleModel;
-          const { uuid, username, email, phone, createdAt, status, faskesUuid, permissions } = user;
-          return {
-            faskesUuid,
-            uuid,
-            name,
-            username,
-            email,
-            phone,
-            status,
-            createdAt,
-            practitioner: {
-              uuid: practitionerUuid,
-              nik,
-              first_title,
-              last_title,
-              gender,
-              tanggal_lahir,
-            },
-            role: {
-              uuid: roleUuid,
-              name: roleName,
-            },
-            permissions: JSON.parse(permissions),
-          };
-        });
-        return {
-          payload,
-          properties: {
-            totalItem: count,
-            totalPage: Math.ceil(count / pageSize),
-            currentPage: page,
-          },
-        };
+        ],
       }
+    }
+    else {
+      whereClause = {
+        [Op.and]: [
+          { 
+            faskes_uuid: faskesUuid 
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+        ],
+      }
+    }
+
+    const { count, rows } = await UserModel.findAndCountAll({
+      limit: pageSize,
+      offset: offset,
+      order: [["id", order]],
+      attributes: ["uuid", "username", "email", "phone", "status", "permissions", "faskesUuid", "createdAt"],
+      include: [
+        {
+          model: RoleModel,
+          attributes: ["name", "uuid"],
+          where: role,
+          required: true,
+        },
+        {
+          model: PractitionerModel,
+          required: true,
+          attributes: ["uuid"],
+          include: [
+            {
+              model: PegawaiModel,
+              as: "pegawai",
+              required: true,
+              attributes: ["uuid", "name", "nik", "first_title", "last_title", "gender", "tanggal_lahir"],
+              where: whereClause
+            },
+          ],
+        },
+      ],
     });
+
+    const payload = rows.map((user) => {
+      const practitionerUuid = user.toJSON().PractitionerModel.uuid;
+      const { name, nik, first_title, last_title, gender, tanggal_lahir } = user.toJSON().PractitionerModel.pegawai;
+      const { name: roleName, uuid: roleUuid } = user.toJSON().RoleModel;
+      const { uuid, username, email, phone, createdAt, status, faskesUuid, permissions } = user;
+      return {
+        faskesUuid, uuid, name, username, email, phone, status, createdAt,
+        practitioner: {
+          uuid: practitionerUuid, nik, first_title, last_title, gender, tanggal_lahir,
+        },
+        role: {
+          uuid: roleUuid,
+          name: roleName,
+        },
+        permissions: JSON.parse(permissions),
+      };
+    });
+    return {
+      data: payload,
+      properties: {
+        totalItem: count,
+        totalPage: Math.ceil(count / (pageSize - 0)),
+        currentPage: page,
+      },
+    };
   }
 
   static async findByUuid(uuid, faskes_uuid) {
