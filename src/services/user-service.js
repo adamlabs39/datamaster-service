@@ -72,8 +72,8 @@ export default class UserService {
         properties: data.properties,
       };
     }
-    const { properties, payload } = await UserRepository.findAll(page, pageSize, order, role, name, faskesUuid);
-    return generateSuccessResponse("Berhasil menampilkan semua user", payload, properties);
+    const { properties, data } = await UserRepository.findAll(page, pageSize, order, role, name, faskesUuid);
+    return generateSuccessResponse("Berhasil menampilkan semua user", data, properties);
   }
 
   static async findAllDeleted(faskes_uuid) {
