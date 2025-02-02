@@ -150,7 +150,6 @@ export default class RuanganService {
     let categoryNames = new Array();
     const ruanganList = data[0].data.map(r => {
       categoryNames.push(r[3]);
-      console.log(r);
       return {
         faskes_uuid: faskesUuid ?? null,
         code: r[1] ?? null,
@@ -187,12 +186,12 @@ export default class RuanganService {
           generateErrorResponse("Gagal", "invalid", `ruangan category ${c} tidak ada`), HttpStatus.NOT_FOUND
         )
       }else {
-        ruangan[index].kategori_ruangan_uuid = categoryRooms.find(cr => cr.name === c).uuid;
-        delete ruangan[index].kategori_ruangan;
+        ruanganList[index].kategori_ruangan_uuid = categoryRooms.find(cr => cr.name === c).uuid;
+        delete ruanganList[index].kategori_ruangan;
         index++;
       }
     }
-    await RuanganRepository.saveAll(ruangan);
+    await RuanganRepository.saveAll(ruanganList);
     return generateSuccessResponse("Berhasil import ruangan");
   }
 
