@@ -78,6 +78,7 @@ export default class PractitionerRepository extends BaseRePosiotry {
    */
   static async findByBpjsCode(bpjsCode, faskes_uuid) {
     const practitioner = await PractitionerModel.findOne({
+      attributes: ["uuid", "faskes_uuid", "pegawai_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "status", "createdAt", "updatedAt", "deletedAt"],
       where: {
         [Op.and]: [
           {
