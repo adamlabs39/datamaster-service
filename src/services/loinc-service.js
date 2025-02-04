@@ -99,7 +99,7 @@ export default class LoincService {
       if(index == 1) return;
       loincList.push({
         uuid: uuidv7(),
-        code: l.values[2],
+        code: l.values[2] !== undefined ? l.values[2].toString() : null,
         name: l.values[3],
         status: true
       })

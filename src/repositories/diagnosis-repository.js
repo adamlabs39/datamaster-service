@@ -46,10 +46,8 @@ export default class DiagnosisRepository {
    *
    * @param {Array<{uuid: uuid | string, code: string, name: string, status: boolean}>} icd10s
    */
-  static async saveAll(icd10s) {
-    await sequelizeInstance.transaction(async (tr) => {
-      await DiagnosisModel.bulkCreate(icd10s, { transaction: tr });
-    });
+  static async saveAll(icd10s, transaction) {
+    await DiagnosisModel.bulkCreate(icd10s, { transaction});
   }
 
   static async addDiagnosis(data) {

@@ -103,15 +103,18 @@ export default class DiagnosisService {
       s.eachRow((d, index) => {
         if(index == 1) return;
         diagnosisList.push({
-          code: d.values[2] !== undefined ? `${d.values[1]}.${d.values[2]}` : d.values[1],
-          english_name: d.values[3],
+          code: d.values[1] ?? null,
+          english_name: d.values[2],
           indonesian_name: null,
           status: true,
         })
       })
-    })
+    });
+
     ZodValidator.validate(DiagnosisValidation.IMPORT, diagnosisList);
-    await DiagnosisRepository.saveAll(diagnosisList);
+    await sequelizeInstance.transaction(async tr => {
+      await DiagnosisRepository.saveAll(diagnosisList, tr);
+    });
     return generateSuccessResponse("Data berhasil di import");
   }
 

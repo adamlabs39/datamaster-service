@@ -7,6 +7,8 @@ import { BaseRePosiotry } from "./base-repository.js";
 
 export default class PractitionerRepository extends BaseRePosiotry {
 
+
+
   /**
    * 
    * @param {Array<{}>} userList 
@@ -100,7 +102,7 @@ export default class PractitionerRepository extends BaseRePosiotry {
   }
 
   static async addPractitioner(data, transaction) {
-    return await PractitionerModel.create(data, { transaction });
+    await PractitionerModel.create(data, {transaction});
   }
 
   static async getAllPractitioner(faskes_uuid) {

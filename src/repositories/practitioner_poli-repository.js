@@ -6,6 +6,14 @@ import { BaseRePosiotry } from "./base-repository.js";
 
 export default class PractitionerPoliRepository extends BaseRePosiotry {
 
+  /**
+   * 
+   * @param {Object} practitioenr 
+   * @param {Transaction} transaction 
+   */
+  static async save(practitioenr, transaction){
+    await PractitionerPoliModel.create(practitioenr, transaction);
+  }
 
   /**
    * 

@@ -34,8 +34,6 @@ import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import PractitionerPoliRepository from "../repositories/practitioner_poli-repository.js";
 import LokasiRepository from "../repositories/lokasi-repository.js";
-import { isCodeOrnameAlredyExist } from "../helpers/helper.js";
-import { PractitionerModel } from "@adameds/model-sdk/datamaster";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
@@ -64,25 +62,11 @@ export default class PractitionerService {
   }
 
   static async createPractitionerNonDoctor(data) {
-    return sequelizeInstance.transaction(async (transaction) => {
-      const validationResult = ZodValidator.validate(PractitionerValidation.CREATE_NON_DOKTER, data);
-      if (validationResult.errors) {
-        throw new ValidationException({
-          message: messageErrorSave,
-          errors: validationResult.errors,
-        });
-      }
-      if (data.code_bpjs) {
-        const existingCodePractitioner = await PractitionerRepository.findPractitionerByCodeBpjs(data.code_bpjs);
-
-        if (existingCodePractitioner) {
-          throw new ConflictException();
-        }
-      }
-
-      await PractitionerRepository.addPractitioner(data, transaction);
-      return successResponse(messageSuccessSave);
+    ZodValidator.validate(PractitionerValidation.CREATE_NON_DOKTER, data);
+    await sequelizeInstance.transaction(async tr => {
+      await PractitionerRepository.addPractitioner(data, tr);
     });
+    return generateSuccessResponse('Berhasil memnambahkan praktisioner non dokter');
   }
 
   static async updatePractitioner(updateRequest) {
