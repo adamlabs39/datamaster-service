@@ -1,90 +1,108 @@
 import { PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
 import { BaseRePosiotry } from "./base-repository.js";
+import { toEpochDate } from "../helpers/helper.js";
 export class PartOfOrganizationRepository extends BaseRePosiotry {
+  /**
+   *
+   * @param {PartOfOrganizationModel} request
+   * @param {Transaction} transaction
+   * @returns {Promise<number>}
+   */
+  static async update(request, transaction) {
+    request.updatedAt = toEpochDate(new Date());
+    await PartOfOrganizationModel.update(request, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+          {
+            uuid: request.uuid,
+          },
+        ],
+      },
+    });
+  }
 
-
-  static async findByUuid(faskes_uuid, uuid){
+  static async findByUuid(faskes_uuid, uuid) {
     const partOfOrg = await PartOfOrganizationModel.findOne({
       where: {
         [Op.and]: [
           {
-            faskes_uuid: faskes_uuid
+            faskes_uuid: faskes_uuid,
           },
           {
-            uuid: uuid
+            uuid: uuid,
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
-          }
-        ]
-      }
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
     });
-    if(partOfOrg) return partOfOrg.toJSON();
+    if (partOfOrg) return partOfOrg.toJSON();
     else return null;
   }
 
-
   /**
-   * 
-   * @param {{limit: number | string, offset: number | string, name: string, faskes_uuid: string, order_by: string}} request 
+   *
+   * @param {{limit: number | string, offset: number | string, name: string, faskes_uuid: string, order_by: string}} request
    * @returns {Promise<{data: Array<{}>, properties: {total: number, total_page: number, current_page: number, limit: number}}>}
    */
-  static async findAll(request){
+  static async findAll(request) {
     let whereClause = null;
-    if(request.name){
+    if (request.name) {
       whereClause = {
         [Op.and]: [
           {
             name: {
-              [Op.iLike]: `%${request.name}%`
-            }
+              [Op.iLike]: `%${request.name}%`,
+            },
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            faskes_uuid: request.faskes_uuid
-          }
-        ]
-      }
-    }
-    else {
+            faskes_uuid: request.faskes_uuid,
+          },
+        ],
+      };
+    } else {
       whereClause = {
         [Op.and]: [
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            faskes_uuid: request.faskes_uuid
-          }
-        ]
-      }
+            faskes_uuid: request.faskes_uuid,
+          },
+        ],
+      };
     }
-    const {count, rows} = await PartOfOrganizationModel.findAndCountAll({
+    const { count, rows } = await PartOfOrganizationModel.findAndCountAll({
       where: whereClause,
       limit: request.limit,
       offset: request.offset - 1,
-      order: [
-        ["id", request.order_by]
-      ],
-      attributes: ["uuid", "name", "faskes_uuid", "code", "part_of", "createdAt", "updatedAt", "deletedAt"]
+      order: [["id", request.order_by]],
+      attributes: ["uuid", "name", "faskes_uuid", "code", "part_of", "createdAt", "updatedAt", "deletedAt"],
     });
     return {
-      data : rows.map(p => p.toJSON()),
+      data: rows.map((p) => p.toJSON()),
       properties: {
         total: count,
         total_page: Math.ceil(count / request.limit),
         current_page: request.offset,
-        limit: request.limit
-      }
-    }
+        limit: request.limit,
+      },
+    };
   }
 
   /**
@@ -107,26 +125,25 @@ export class PartOfOrganizationRepository extends BaseRePosiotry {
         ],
       },
     });
-    if(partOfOrg) return partOfOrg.toJSON();
+    if (partOfOrg) return partOfOrg.toJSON();
     else return null;
   }
 
   /**
-   * 
-   * @param {Object} partOfOrganization 
-   * @param {Transaction} transaction 
+   *
+   * @param {Object} partOfOrganization
+   * @param {Transaction} transaction
    */
-  static async save(partOfOrganization, transaction){
+  static async save(partOfOrganization, transaction) {
     await PartOfOrganizationModel.create(partOfOrganization, { transaction });
   }
-  
-  
-    /**
-     * 
-     * @param {Array<{name: string, part_of: string}>} partOfOrganization 
-     * @param {Transaction} transaction 
-     */
-  static async saveAll(partOfOrganizationList, transaction){
+
+  /**
+   *
+   * @param {Array<{name: string, part_of: string}>} partOfOrganization
+   * @param {Transaction} transaction
+   */
+  static async saveAll(partOfOrganizationList, transaction) {
     await PartOfOrganizationModel.bulkCreate(partOfOrganizationList, { transaction });
   }
 }

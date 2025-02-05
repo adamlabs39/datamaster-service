@@ -1,6 +1,7 @@
 import OrganizationService from "../services/organization-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import { validateExcel } from "../helpers/helper.js";
+import { PartOfOrganizationService } from "../services/part-of-organization-service.js";
 
 export default class OrganizationController {
 
@@ -30,7 +31,13 @@ export default class OrganizationController {
   static async createOrganization(req, res, nextFunction) {
     try {
       const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
-      const result = await OrganizationService.createOrganization(body);
+      let result;
+      
+      if("part_of" in body){
+        result = await PartOfOrganizationService.create(body)
+      }else {
+        result = await OrganizationService.create(body);
+      }
       res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
@@ -39,7 +46,15 @@ export default class OrganizationController {
 
   static async updateOrganization(req, res, nextFunction) {
     try {
-      const result = await OrganizationService.updateOrganization(req.params.uuid, req.body);
+      let result;
+      req.body.faskes_uuid = req.author.faskesUuid;
+      req.body.uuid = req.params.uuid;
+      if("part_of" in req.body){
+        result = await PartOfOrganizationService.update(req.body);
+      }
+      else {
+        result = await OrganizationService.updateOrganization(req.params.uuid, req.body);
+      }
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
