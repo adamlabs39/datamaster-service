@@ -34,79 +34,45 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
 import FaskesRepository from "../repositories/faskes-repository.js";
+import { LokasiStokModel } from "@adameds/model-sdk/farmasi";
+import { GlobalValidation } from "../validations/global-validation.js";
+import { PartOfLokasiService } from "./part-of-lokasi-service.js";
 
 export default class LokasiService {
-
-
-  static async findAllPartOf(request){
-    const {data, properties} = await PartOfLocationRepository.findAll(request);
+  static async findAllPartOf(request) {
+    const { data, properties } = await PartOfLocationRepository.findAll(request);
     return {
       message: "Berhasil menampilkan semua part of lokasi",
       payload: data ?? [],
-      properties: properties
-    }
+      properties: properties,
+    };
   }
-
 
   static async createLokasi(data) {
     const faskes = await FaskesRepository.findFaskesById(data.faskes_uuid);
     data.organization_ihs_number = faskes.toJSON().organization_ihs_number;
-    if (data?.location_type === "Site") {
-      ZodValidator.validate(LokasiValidation.CREATE_MASTER_LOCATION, data);
-      await isCodeOrnameAlredyExist(data, LokasiModel);
-      const isExist = await LokasiRepository.findByFaskesUuid(data.faskes_uuid);
-      if (isExist) {
-        throw new HttpException(generateErrorResponse("Gagal", "conflic", `lokasi dengan tipe site hanya bisa dubuat untuk 1 faskes saja`), HttpStatus.CONFLIC);
-      }
-      await sequelizeInstance.transaction(async (tr) => {
-        await LokasiRepository.save(data, tr);
-      });
-      return generateSuccessResponse(`Berhasil menambahkan master lokasi ${data.name}`);
-    } else {
-      if (data?.part_of) {
-        ZodValidator.validate(LokasiValidation.CREATE_PART_OF_LOCATION, data);
-        data.type = data.location_type;
-        await isCodeOrnameAlredyExist(data, PartOfLocationModel);
-        const partOfLokasi = await LokasiRepository.findByName(data.part_of, data.faskes_uuid);
-        if (!partOfLokasi) {
-          throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${data.part_of} tidak ada dalam sistem`), HttpStatus.NOT_FOUND);
-        }
-        data.part_of = partOfLokasi.uuid;
-        await sequelizeInstance.transaction(async (tr) => {
-          await PartOfLocationRepository.save(data, tr);
-        });
-        return generateSuccessResponse(`Berhasil menambahkan lokasi ${data.name}`);
-      }
-      else {
-        throw new HttpException(generateErrorResponse("Gagal", "badrequest", `part of lokasi tidak boleh kosong`), HttpStatus.BAD_REQUEST);
-      }
-    }
-  }
-
-  static async updateLokasi(update_request) {
-    ZodValidator.validate(LokasiValidation.UPDATE, update_request);
-    let partOfLokasi;
-    if (update_request?.part_of) {
-      partOfLokasi = await LokasiRepository.findByName(update_request.name, update_request.faskes_uuid);
-      if (!partOfLokasi) {
-        partOfLokasi = await PartOfLocationRepository.findByname(update_request.name, faskes_uuid);
-        if (!partOfLokasi) {
-          throw new HttpException(generateErrorResponse("Gagal", "notfound", `part of lokasi ${update_request.part_of} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST);
-        }
-        update_request.part_of = partOfLokasi.uuid;
-        await sequelizeInstance.transaction(async (tr) => {
-          const afectedRow = await PartOfLocationRepository.update(update_request, tr);
-          if (afectedRow !== 1) {
-            throw new HttpException(generateErrorResponse("Gagal", "error", `gagal update part of lokasi ${update_request.name}`), HttpStatus.INTERNAL_SERVER_ERROR);
-          }
-          return generateSuccessResponse(`Berhasil update part of lokasi ${update_request.name}`);
-        });
-      }
+    ZodValidator.validate(LokasiValidation.CREATE_MASTER_LOCATION, data);
+    await isCodeOrnameAlredyExist(data, LokasiModel);
+    const isExist = await LokasiRepository.findByFaskesUuid(data.faskes_uuid);
+    if (isExist) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `lokasi dengan tipe site hanya bisa dubuat untuk 1 faskes saja`), HttpStatus.CONFLIC);
     }
     await sequelizeInstance.transaction(async (tr) => {
-      const afectedRow = await LokasiRepository.update(update_request, tr);
-      if (afectedRow !== 1) {
-        throw HttpException(generateErrorResponse("Gagal", "server error", `gagal update lokasi ${update_request.name}`));
+      await LokasiRepository.save(data, tr);
+    });
+    return generateSuccessResponse(`Berhasil menambahkan master lokasi ${data.name}`);
+  }
+
+  static async updateLokasi(request) {
+    ZodValidator.validate(LokasiValidation.UPDATE, request);
+    const lokasi = await LokasiRepository.findByUuid(request, LokasiStokModel);
+    if (!lokasi) {
+      throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    }
+    await sequelizeInstance.transaction(async (tr) => {
+      const affected = await LokasiRepository.update({ ...request, ...lokasi }, tr);
+      if (affected !== 1) {
+        throw new HttpException(generateErrorResponse("Gagal", "internal server error", `Gagal memperbarui lokasi`), HttpStatus.INTERNAL_SERVER_ERROR);
       }
     });
     return generateSuccessResponse(`Berhasil update loksi ${update_request.name}`);
@@ -235,7 +201,9 @@ export default class LokasiService {
     await sequelizeInstance.transaction(async (tr) => {
       await LokasiRepository.saveAll(lokasiList, tr);
       await PartOfLocationRepository.saveAll(
-        partOfPli.filter((d) => d !== null).filter((d) => d !== undefined), tr);
+        partOfPli.filter((d) => d !== null).filter((d) => d !== undefined),
+        tr
+      );
     });
     return generateSuccessResponse("Berhasil import lokasi");
   }
@@ -247,16 +215,28 @@ export default class LokasiService {
   }
 
   // Delete a Lokasi by UUID
-  static async deleteLokasi(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorDelete, messageErrorUuidNotValid);
+  static async deleteLokasi(request) {
+    ZodValidator.validate(GlobalValidation.UUID_FASKES_UUID, request);
+    let location = await LokasiRepository.findByUuid(request, LokasiModel);
+    if (!location) {
+      location = await PartOfLocationRepository.findByUuid(request, PartOfLocationModel);
+      if (!location) {
+        throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal menghapus lokasi"), HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+      await sequelizeInstance.transaction(async (tr) => {
+        const affected = await PartOfLocationRepository.delete(location, PartOfLocationModel, tr);
+        if (affected !== 1) {
+          throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal menghapus lokasi"), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+      });
+      return generateSuccessResponse(`Berhasil menghapus lokasi`);
+    } else {
+      await sequelizeInstance.transaction(async (tr) => {
+        const affected = await LokasiRepository.delete(location, LokasiModel, tr);
+        if (affected !== 1) {
+          throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal menghapus lokasi"), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+      });
     }
-    const result = await LokasiRepository.findLokasiByUuid(uuid);
-    if (!result) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-    await LokasiRepository.deleteLokasi(result);
-    return successResponse(messageSuccessDelete);
   }
 }

@@ -2,12 +2,19 @@ import LokasiService from "../services/lokasi-service.js";
 import deleteFile from "../helpers/delete-file.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import { validateExcel } from "../helpers/helper.js";
+import { PartOfLokasiService } from "../services/part-of-lokasi-service.js";
 
 export default class LokasiController {
   static async createLokasi(req, res, nextFunction) {
     try {
       const body = {...req.body, faskes_uuid: req.author.faskesUuid };
-      const result = await LokasiService.createLokasi(body);
+      let result;
+      if(body?.location_type == "Site") {
+        result = await LokasiService.createLokasi(body);
+      }
+      else {
+        result = await PartOfLokasiService.create(body);
+      }
       res.status(201).json(result);
     } catch (error) {
       nextFunction(error);
@@ -41,7 +48,13 @@ export default class LokasiController {
     try {
       req.body.faskes_uuid = req.author.faskesUuid;
       req.body.uuid = req.params.uuid;
-      const result = await LokasiService.updateLokasi(req.body);
+      let result;
+      if(req.body?.location_type == "Site"){
+        result = await LokasiService.updateLokasi(req.body);
+      }
+      else {
+        result = await PartOfLokasiService.update(req.body);
+      }
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -114,7 +127,9 @@ export default class LokasiController {
 
   static async deleteLokasi(req, res, nextFunction) {
     try {
-      const result = await LokasiService.deleteLokasi(req.params.uuid, req.author.faskesUuid);
+      const uuid = req.params.uuid ?? null;
+      const faskes_uuid = req.author.faskesUuid ?? null;
+      const result = await LokasiService.deleteLokasi({uuid, faskes_uuid});
       res.status(200).send(result);
     } catch (error) {
       nextFunction(error);

@@ -7,9 +7,12 @@ import { generateErrorResponse, generateSuccessResponse } from "../helpers/gener
 import { GlobalValidation } from "../validations/global-validation.js";
 import { PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import OrganizationRepository from "../repositories/organization-repository.js";
+import FaskesRepository from "../repositories/faskes-repository.js"
 
 export class PartOfOrganizationService {
   static async create(request) {
+    const faskes = await FaskesRepository.findByUuid(request.faskes_uuid);
+    request.organization_ihs_number = faskes.organization_ihs_number;
     ZodValidator.validate(request, PartOfOrganizationValidation.CREATE);
     let partOfValid = await OrganizationRepository.findByUuid(request.part_of, request.faskes_uuid);
     if (!partOfValid) {
@@ -17,6 +20,7 @@ export class PartOfOrganizationService {
       if (!partOfValid) {
         throw new HttpException(generateErrorResponse("Gagal", "notfound", "part_of tidak ditemukan"), HttpStatus.NOT_FOUND);
       }
+      request.part_of_name = partOfValid.name;
     }
     await sequelizeInstance.transaction(async (tr) => {
       await PartOfOrganizationRepository.save(request, tr);

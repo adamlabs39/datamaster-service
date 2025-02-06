@@ -58,19 +58,8 @@ export default class LokasiValidation {
       message: "Kode antrian poli diperlukan ketika is_poli bernilai true",
       path: ["code_antrian_poli"],
     }
-  );;
-
-
-  static CREATE_PART_OF_LOCATION = z.object({
-    name: z.string({required_error: "name tidak boleh kosong"}),
-    code: z.string({required_error: "code tidak boleh kosong"}),
-    part_of: z.string({required_error: "part_of tidak boleh kosong"}),
-    satu_sehat_id: z.string().max(100, "satu_sehat_id tidak valid").optional().nullable(),
-    location_type: z.string({required_error: "lcoation_type tidak boleh kosong"})
-  })
-
-
-
+  );
+  
   static CREATE_WITH_IS_POLI_FALSE = z
     .object({
       code: z.string().min(1, "Kode diperlukan").max(255),
@@ -141,9 +130,9 @@ export default class LokasiValidation {
 
   static UPDATE = z
     .object({
-      code: z.string().min(1, "Kode diperlukan").max(255).optional(),
-      uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
       faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+      uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+      code: z.string().min(1, "Kode diperlukan").max(255).optional(),
       name: z.string().min(1, "Nama diperlukan").max(255).optional(),
       is_poli: z
         .boolean({

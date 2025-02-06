@@ -1,6 +1,7 @@
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
 import { BaseRePosiotry } from "./base-repository.js";
+import { toEpochDate } from "../helpers/helper.js";
 
 export class PartOfLocationRepository extends BaseRePosiotry {
   static async findAllWithoutPagig(faskes_uuid) {
@@ -131,10 +132,11 @@ export class PartOfLocationRepository extends BaseRePosiotry {
    * @param {Transaction} transaction
    */
   static async save(partofLokasi, transaction) {
-    await PartOfLocationModel.create(partofLokasi, { transaction });
+    await PartOfLocationModel.create(partofLokasi, { transaction: transaction });
   }
 
   static async update(update_request, transaction) {
+    update_request.updatedAt = toEpochDate(new Date())
     const afectedRow = await PartOfLocationModel.update(update_request, {
       transaction: transaction,
       where: {
