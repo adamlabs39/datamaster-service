@@ -11,7 +11,7 @@ import NotFoundException from "../errors/notfound-exception.js";
 import ProvinceService from "./province-service.js";
 import KabupatenService from "./kabupaten-service.js";
 import KecamatanService from "./kecamatan-service.js";
-import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel, validateAddress } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import { AddressRepository } from "../repositories/address-repository.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
@@ -21,6 +21,7 @@ import KelurahanRepository from "../repositories/kelurahan-repository.js";
 import { PartOfOrganizationRepository } from "../repositories/part-of-organization-repository.js";
 import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { GlobalValidation } from "../validations/global-validation.js";
+import { AddressModel } from "@adameds/model-sdk/setting";
 
 export default class OrganizationService {
   static async findAllPartOf(request) {
@@ -30,8 +31,31 @@ export default class OrganizationService {
 
   static async create(data) {
     ZodValidator.validate(OrganizationValidation.CREATE, data);
+    await validateAddress({
+      province_code: data.address.prov,
+      distric_code: data.address.city,
+      sub_distric_code: data.address.district,
+      village_code: data.address.village,
+    });
     await sequelizeInstance.transaction(async (tr) => {
-      await OrganizationRepository.save(data, tr);
+      const address_uuid = uuidv7();
+      const address = {
+        uuid: address_uuid,
+        faskesUuid: data.faskes_uuid,
+        prov: data.address.prov,
+        city: data.address.city,
+        district: data.address.district,
+        rt: data.address.rt,
+        rw: data.address.rw,
+        village: data.address.village,
+        postalCode: data.address.postal_code,
+        country: data.address.country,
+      }
+      data.address_uuid = address_uuid;
+      await Promise.all([
+        OrganizationRepository.save(data, tr),
+        AddressRepository.save(address, AddressModel, tr)
+      ])
     });
     return generateSuccessResponse(`Berhasil menambahkan organisasi ${data.name}`);
   }
@@ -194,42 +218,46 @@ export default class OrganizationService {
     return generateSuccessResponse("Berhasil import organization");
   }
 
-  static async updateOrganization(uuid, data) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorEdit);
+  static async updateOrganization(request) {
+    ZodValidator.validate(OrganizationValidation.UPDATE, request);
+    await validateAddress({
+      province_code: request.address.prov,
+      distric_code: request.address.city,
+      sub_distric_code: request.address.district,
+      village_code: request.address.village
+    });
+    const organization = await OrganizationRepository.findByUuidIncludeAddress({faskes_uuid: request.faskes_uuid, uuid: request.uuid});
+    if(!organization){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", `uuid organisasi ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+      )
     }
-
-    const validationResult = ZodValidator.validate(OrganizationValidation.UPDATE, data);
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
+    const address = organization.address;
+    const addressUpdated = {
+      uuid: address.uuid,
+      faskesUuid: request.faskes_uuid,
+      fullAddress: request.address.full_address ?? address.fullAddress,
+      prov: request.address.prov ?? address.prov,
+      city: request.address.city ?? address.city,
+      district: request.address.district ?? address.district,
+      rt: request.address.rt ?? address.rt,
+      rw: request.address.rw?? address.rw,
+      village: request.address.village ?? address.village,
+      postalCode: request.address.postal_code ?? address.postalCode,
+      country: request.address.country ?? address.country,
     }
-
-    const existingOrganization = await OrganizationRepository.findOrganizationByUuid(uuid);
-    if (!existingOrganization) {
-      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-    }
-
-    if (data.code) {
-      if (data.code != existingOrganization.code) {
-        const existingCode = await OrganizationRepository.findOrganizationByCode(data.code);
-        if (existingCode) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
+    await sequelizeInstance.transaction(async tr => {
+      const [affected1, affedted2] = await Promise.all([
+        OrganizationRepository.update({...organization, ...request}, tr),
+        AddressRepository.update(addressUpdated, tr)
+      ]);
+      if(affected1 !== 1 && affedted2 !== 1) {
+        throw new HttpException(
+          generateErrorResponse("Gagal", "internal server error", "gagal memperbarui organisasi"), HttpStatus.INTERNAL_SERVER_ERROR
+        )
       }
-    }
-
-    if (data.part_of) {
-      const partOf = await OrganizationRepository.findOrganizationByUuid(data.part_of);
-
-      if (partOf) {
-        data.part_of_name = partOf.name;
-      }
-    }
-
-    await OrganizationRepository.updateOrganization(existingOrganization, data);
-    return successResponse(messageSuccessEdit);
+    });
+    return generateSuccessResponse("Berhasil memperbarui organisasi");
   }
 
   static async getAllOrganization(name, page, pageSize, order_by, faskesUuid) {

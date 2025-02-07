@@ -53,7 +53,7 @@ export default class OrganizationController {
         result = await PartOfOrganizationService.update(req.body);
       }
       else {
-        result = await OrganizationService.updateOrganization(req.params.uuid, req.body);
+        result = await OrganizationService.updateOrganization(req.body);
       }
       res.status(200).json(result);
     } catch (error) {

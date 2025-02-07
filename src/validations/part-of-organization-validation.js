@@ -11,7 +11,17 @@ export class PartOfOrganizationValidation {
     email: z.string({ message: "email tidak boleh kosong" }),
     url: z.string({ message: "url tidak boleh kosong" }),
     organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}),
-    address_uuid: z.string({ message: "address_uuid tidak boleh kosong" }),
+    address: z.object({
+      full_address: z.string(),
+      prov: z.string(),
+      city: z.string(),
+      district: z.string(),
+      rt: z.string().nullable().optional(),
+      rw: z.string().nullable().optional(),
+      village: z.string(),
+      postal_code: z.string().nullable().optional(),
+      country: z.string()
+    })
   });
 
   static UPDATE = z.object({
@@ -25,6 +35,17 @@ export class PartOfOrganizationValidation {
     phone: z.string({ message: "phone tidak boleh kosong" }),
     email: z.string({ message: "email tidak boleh kosong" }),
     url: z.string({ message: "url tidak boleh kosong" }),
-    address_uuid: z.string({ message: "address_uuid tidak boleh kosong" }),
+    address: z.object({
+      uuid: z.string({required_error: "uuid address tidak boleh kosong"}),
+      full_address: z.string(),
+      prov: z.string(),
+      city: z.string(),
+      district: z.string(),
+      rt: z.string().nullable().optional(),
+      rw: z.string().nullable().optional(),
+      village: z.string(),
+      postal_code: z.string().nullable().optional(),
+      country: z.string()
+    })
   });
 }

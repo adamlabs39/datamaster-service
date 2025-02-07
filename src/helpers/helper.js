@@ -2,6 +2,10 @@ import excel from "exceljs";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse } from "./generate-message.js";
 import { Model, Op, Sequelize } from "sequelize";
+import ProvinceRepository from "../repositories/province-repository.js";
+import KabupatenRepository from "../repositories/kabupaten-repository.js";
+import KecamatanRepository from "../repositories/kecamatan-repository.js";
+import KelurahanRepository from "../repositories/kelurahan-repository.js";
 
 
 /**
@@ -261,5 +265,40 @@ export function parseDateString(date) {
     }
   } catch (error) {
     throw (new HttpException("Gagal", "invalid", "tanggal tidak valid"), HttpStatus.BAD_REQUEST);
+  }
+}
+
+
+/**
+ * 
+ * @param {{province_code: string, distric_code: string, sub_distric_code: string, village_code: string}} address address
+ * @returns {Promise<void>}
+ */
+export async function validateAddress(address){
+  const [provice, kabupaten, kecamatan, village ] = await Promise.all([
+    ProvinceRepository.findByCode(address.province_code),
+    KabupatenRepository.findByCode(address.distric_code),
+    KecamatanRepository.findByCode(address.sub_distric_code),
+    KelurahanRepository.findByCode(address.village_code)
+  ]);
+  if(!provice) {
+    throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", `kode provinsi ${address.province_code} tidak ditemukan`), HttpStatus.NOT_FOUND
+    )
+  }
+  if(!kabupaten) {
+    throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", `kode kebupaten ${address.distric_code} tidak ditemukan`), HttpStatus.NOT_FOUND
+    )
+  }
+  if(!kecamatan) {
+    throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", `kode kecamatan ${address.sub_distric_code} tidak ditemukan`), HttpStatus.NOT_FOUND
+    )
+  }
+  if(!village) {
+    throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", `kode desa/kelurahan ${address.village_code} tidak ditemukan`), HttpStatus.NOT_FOUND
+    )
   }
 }

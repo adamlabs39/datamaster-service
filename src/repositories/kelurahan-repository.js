@@ -2,8 +2,19 @@ import { Op } from "sequelize";
 import Kelurahan from "../models/kelurahan-model.js";
 import { KelurahanModel } from "@adameds/model-sdk/datamaster";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-import { BaseRePosiotry } from "./base-repository.js";
-export default class KelurahanRepository extends BaseRePosiotry {
+export default class KelurahanRepository {
+
+
+   static async findByCode(code){
+      const kelurahan = await KelurahanModel.findOne({
+        where: {
+          code: code
+        }
+      });
+      if(kelurahan) return kelurahan.toJSON();
+      else return null;
+    }
+
 
   /**
    * kelurahan dalam array

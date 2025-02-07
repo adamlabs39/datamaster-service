@@ -7,6 +7,70 @@ import { BaseRePosiotry } from "./base-repository.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
 export default class OrganizationRepository extends BaseRePosiotry {
 
+
+  /**
+   * 
+   * @param {{uuid: string, faskes_uuid: string}} request
+   * @returns {Promise<OrganizationModel>}
+   */
+  static async findByUuidIncludeAddress(request){
+    OrganizationModel.hasOne(AddressModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      sourceKey: "address_uuid",
+    })
+    AddressModel.belongsTo(OrganizationModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      targetKey: "address_uuid",
+    })
+    const organization = await OrganizationModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+          {
+            uuid: request.uuid
+          }
+        ]
+      },
+      include: [
+        {
+          model: AddressModel,
+          required: true
+        }
+      ]
+    });
+    if(organization) {
+      const or = organization.toJSON();
+      delete or.AddressModel;
+      or.address =organization.toJSON().AddressModel;
+      return or;
+    }
+    else return null;
+  }
+
+
+  static async update(request, transaction){
+    request.updatedAt = toEpochDate(new Date());
+    const affected = await OrganizationModel.update(request, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+          {
+            uuid: request.uuid
+          }
+        ]
+      }
+    });
+    return affected[0];
+  }
+
+
   static async findByUuid(uuid, faskes_uuid){
     const organization = await OrganizationModel.findOne({
       where: {

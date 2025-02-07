@@ -1,10 +1,19 @@
+// import { BaseRePosiotry } from "./base-repository.js";
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Province from "../models/province-model.js";
 import { ProvinceModel } from "@adameds/model-sdk/datamaster";
-import { BaseRePosiotry } from "./base-repository.js";
+export default class ProvinceRepository {
 
-export default class ProvinceRepository extends BaseRePosiotry {
+  static async findByCode(code){
+    const province = await ProvinceModel.findOne({
+      where: {
+        code: code
+      }
+    });
+    if(province) return province.toJSON();
+    else return null;
+  }
 
   /**
    * 

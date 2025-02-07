@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { nullable, z } from "zod";
 import { codeMaxLength, codeRequired, emailInvalid, emailRequired, nameRequired, phoneRequired, statusRequired, urlInvalid } from "./message-validation-error.js";
 
 export default class OrganizationValidation {
@@ -9,10 +9,20 @@ export default class OrganizationValidation {
     name: z.string({ required_error: nameRequired }).min(1, nameRequired).max(255),
     email: z.string({ required_error: emailRequired }).min(1, emailRequired).email(emailInvalid).max(255),
     phone: z.string({ required_error: phoneRequired }).min(1, phoneRequired).max(255),
-    address_uuid: z.string({ required_error: "address_uuid tidak boleh kososng" }),
     url: z.string({ required_error: "URL tidak boleh kosong" }).url(urlInvalid).max(255),
     status: z.boolean({ required_error: statusRequired }),
     satu_sehat_id: z.string({ required_error: "satu_sehat_id tidak boleh kosong" }).min(1, "satu_sehat_id tidak valid").max(255, "satu_sehat_id tidak valid"),
+    address: z.object({
+      full_address: z.string(),
+      prov: z.string(),
+      city: z.string(),
+      district: z.string(),
+      rt: z.string().nullable().optional(),
+      rw: z.string().nullable().optional(),
+      village: z.string(),
+      postal_code: z.string().nullable().optional(),
+      country: z.string()
+    }),
   });
 
   static IMPORT = z.array(
@@ -36,13 +46,27 @@ export default class OrganizationValidation {
   );
 
   static UPDATE = z.object({
-    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255, codeMaxLength).optional(),
-    name: z.string({ required_error: nameRequired }).min(1, nameRequired).max(255).optional(),
-    email: z.string({ required_error: emailRequired }).min(1, emailRequired).email(emailInvalid).max(255).optional(),
-    phone: z.string({ required_error: phoneRequired }).min(1, phoneRequired).max(255).optional(),
-    url: z.string({ required_error: "URL tidak boleh kosong" }).max(255).optional(),
-    status: z.boolean({ required_error: statusRequired }).optional(),
-    part_of: z.string().min(1).max(255).optional().nullable(),
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+    faskes_uuid: z.string({ required_error: "faskes_uuid tidak boleh kosong" }).uuid(),
+    organization_ihs_number: z.string().nullable().optional(),
+    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255, codeMaxLength),
+    name: z.string({ required_error: nameRequired }).min(1, nameRequired).max(255),
+    email: z.string({ required_error: emailRequired }).min(1, emailRequired).email(emailInvalid).max(255),
+    phone: z.string({ required_error: phoneRequired }).min(1, phoneRequired).max(255),
+    url: z.string({ required_error: "URL tidak boleh kosong" }).url(urlInvalid).max(255),
+    status: z.boolean({ required_error: statusRequired }),
+    satu_sehat_id: z.string({ required_error: "satu_sehat_id tidak boleh kosong" }).min(1, "satu_sehat_id tidak valid").max(255, "satu_sehat_id tidak valid"),
+    address: z.object({
+      full_address: z.string(),
+      prov: z.string(),
+      city: z.string(),
+      district: z.string(),
+      rt: z.string().nullable().optional(),
+      rw: z.string().nullable().optional(),
+      village: z.string(),
+      postal_code: z.string().nullable().optional(),
+      country: z.string()
+    })
   });
 
   static CREATE_PART_OF_ORG = z.object({

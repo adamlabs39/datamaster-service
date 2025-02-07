@@ -2,9 +2,18 @@ import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Kecamatan from "../models/kecamatan-model.js";
 import { KecamatanModel } from "@adameds/model-sdk/datamaster";
-import { BaseRePosiotry } from "./base-repository.js";
 
-export default class KecamatanRepository extends BaseRePosiotry {
+export default class KecamatanRepository {
+
+   static async findByCode(code){
+      const kecamatan = await KecamatanModel.findOne({
+        where: {
+          code: code
+        }
+      });
+      if(kecamatan) return kecamatan.toJSON();
+      else return null;
+    }
 
   /**
    * 

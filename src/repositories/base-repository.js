@@ -2,6 +2,18 @@ import { Model, Op, Transaction } from "sequelize";
 import { toEpochDate } from "../helpers/helper.js";
 
 export class BaseRePosiotry {
+
+  /**
+   *  
+   * @param {Object} request 
+   * @param {Model} model 
+   * @param {Transaction} transaction 
+   */
+  static async save(request, model, transaction){
+    await model.create(request, { transaction });
+  }
+
+
   /**
    *
    * @param {{faskes_uuid: string | null, uuid: string}} request
