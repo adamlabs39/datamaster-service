@@ -1,12 +1,14 @@
 import excel from "exceljs";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse } from "./generate-message.js";
-import { Model, Op, Sequelize } from "sequelize";
+import { Model, Op, Sequelize, where } from "sequelize";
 import ProvinceRepository from "../repositories/province-repository.js";
 import KabupatenRepository from "../repositories/kabupaten-repository.js";
 import KecamatanRepository from "../repositories/kecamatan-repository.js";
 import KelurahanRepository from "../repositories/kelurahan-repository.js";
-
+import { LokasiModel, OrganizationModel, PartOfLocationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
+import { AddressModel } from "@adameds/model-sdk/setting";
+import { LokasiStokModel } from "@adameds/model-sdk/farmasi";
 
 /**
  *
@@ -20,18 +22,16 @@ export async function parseExcel(pathFile) {
   return workSheet;
 }
 
-
 /**
- * 
- * @param {string} filePath 
+ *
+ * @param {string} filePath
  * @returns {Promise<Array<import("exceljs").Worksheet>>}
  */
-export async function extracAllSheet(filePath){
+export async function extracAllSheet(filePath) {
   const workBook = new excel.Workbook();
   await workBook.xlsx.readFile(filePath);
   return workBook.worksheets;
 }
-
 
 /**
  *
@@ -268,37 +268,142 @@ export function parseDateString(date) {
   }
 }
 
-
 /**
- * 
+ *
  * @param {{province_code: string, distric_code: string, sub_distric_code: string, village_code: string}} address address
  * @returns {Promise<void>}
  */
-export async function validateAddress(address){
-  const [provice, kabupaten, kecamatan, village ] = await Promise.all([
+export async function validateAddress(address) {
+  const [provice, kabupaten, kecamatan, village] = await Promise.all([
     ProvinceRepository.findByCode(address.province_code),
     KabupatenRepository.findByCode(address.distric_code),
     KecamatanRepository.findByCode(address.sub_distric_code),
-    KelurahanRepository.findByCode(address.village_code)
+    KelurahanRepository.findByCode(address.village_code),
   ]);
-  if(!provice) {
-    throw new HttpException(
-      generateErrorResponse("Gagal", "notfound", `kode provinsi ${address.province_code} tidak ditemukan`), HttpStatus.NOT_FOUND
-    )
+  if (!provice) {
+    throw new HttpException(generateErrorResponse("Gagal", "notfound", `kode provinsi ${address.province_code} tidak ditemukan`), HttpStatus.NOT_FOUND);
   }
-  if(!kabupaten) {
-    throw new HttpException(
-      generateErrorResponse("Gagal", "notfound", `kode kebupaten ${address.distric_code} tidak ditemukan`), HttpStatus.NOT_FOUND
-    )
+  if (!kabupaten) {
+    throw new HttpException(generateErrorResponse("Gagal", "notfound", `kode kebupaten ${address.distric_code} tidak ditemukan`), HttpStatus.NOT_FOUND);
   }
-  if(!kecamatan) {
-    throw new HttpException(
-      generateErrorResponse("Gagal", "notfound", `kode kecamatan ${address.sub_distric_code} tidak ditemukan`), HttpStatus.NOT_FOUND
-    )
+  if (!kecamatan) {
+    throw new HttpException(generateErrorResponse("Gagal", "notfound", `kode kecamatan ${address.sub_distric_code} tidak ditemukan`), HttpStatus.NOT_FOUND);
   }
-  if(!village) {
-    throw new HttpException(
-      generateErrorResponse("Gagal", "notfound", `kode desa/kelurahan ${address.village_code} tidak ditemukan`), HttpStatus.NOT_FOUND
-    )
+  if (!village) {
+    throw new HttpException(generateErrorResponse("Gagal", "notfound", `kode desa/kelurahan ${address.village_code} tidak ditemukan`), HttpStatus.NOT_FOUND);
+  }
+}
+
+/**
+ *
+ * @param {{faskes_uuid: string, uuid: string}} request
+ * @param {OrganizationModel | LokasiStokModel} model
+ */
+export async function findPartOf(request, model) {
+  let result;
+  if (model == OrganizationModel || model == PartOfOrganizationModel) {
+    console.log("triger");
+    PartOfOrganizationModel.hasOne(AddressModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      sourceKey: "address_uuid",
+    });
+    AddressModel.belongsTo(PartOfOrganizationModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      targetKey: "address_uuid",
+    });
+
+    OrganizationModel.hasOne(AddressModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      sourceKey: "address_uuid",
+    });
+    AddressModel.belongsTo(OrganizationModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      targetKey: "address_uuid",
+    });
+    result = await OrganizationModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+          {
+            uuid: request.uuid,
+          },
+        ],
+      },
+      include: [
+        {
+          model: AddressModel,
+          required: true,
+        },
+      ],
+    });
+    if (!result) {
+      result = await PartOfOrganizationModel.findOne({
+        where: {
+          [Op.and]: [
+            {
+              faskes_uuid: request.faskes_uuid,
+            },
+            {
+              uuid: request.uuid,
+            },
+          ],
+        },
+        include: [
+          {
+            model: AddressModel,
+            required: true,
+          },
+        ],
+      });
+      if (!result) {
+        throw new HttpException(generateErrorResponse("Gagal", `uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      }
+      let res = result.toJSON();
+      delete res.AddressModel;
+      res.address = result.toJSON().AddressModel;
+      return res;
+    }
+    let res = result.toJSON();
+    delete res.AddressModel;
+    res.address = result.toJSON().AddressModel;
+    return res;
+  } else {
+    result = await LokasiModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+          {
+            uuid: request.uuid,
+          },
+        ],
+      },
+    });
+    if (!result) {
+      result = await PartOfLocationModel.findOne({
+        where: {
+          [Op.and]: [
+            {
+              faskes_uuid: request.faskes_uuid,
+            },
+            {
+              uuid: request.uuid,
+            },
+          ],
+        },
+      });
+      if (!result) {
+        throw new HttpException(generateErrorResponse("Gagal", `uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      }
+      return result.toJSON();
+    }
+    return result.toJSON();
   }
 }

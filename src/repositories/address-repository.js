@@ -8,21 +8,44 @@ export class AddressRepository extends BaseRePosiotry {
 
   /**
    * 
-   * @param {AddressModel} addressModel 
+   * @param {Address} request 
    * @param {Transaction} transaction 
-   * @returns {Promise<number>}
    */
-  static async update(addressModel, transaction){
-    addressModel.deletedAt = toEpochDate(new Date());
-    const affected = await AddressModel.update(addressModel, {
+  static async deleteByUuid(request, transaction){
+    request.deletedAt = toEpochDate(new Date());
+    const affected = await AddressModel.update(request, {
       transaction: transaction,
       where: {
         [Op.and]: [
           {
-            faskesUuid: addressModel.faskesUuid
+            faskesUuid: request.faskesUuid
           },
           {
-            uuid: addressModel.uuid
+            uuid: request.uuid
+          }
+        ]
+      }
+    });
+    return affected[0];
+  }
+
+  /**
+   * 
+   * @param {AddressModel} addressModel 
+   * @param {Transaction} transaction 
+   * @returns {Promise<number>}
+   */
+  static async update(request, transaction){
+    request.updatedAt = toEpochDate(new Date());
+    const affected = await AddressModel.update(request, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            faskesUuid: request.faskesUuid
+          },
+          {
+            uuid: request.uuid
           }
         ]
       }

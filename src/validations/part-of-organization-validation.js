@@ -36,7 +36,6 @@ export class PartOfOrganizationValidation {
     email: z.string({ message: "email tidak boleh kosong" }),
     url: z.string({ message: "url tidak boleh kosong" }),
     address: z.object({
-      uuid: z.string({required_error: "uuid address tidak boleh kosong"}),
       full_address: z.string(),
       prov: z.string(),
       city: z.string(),

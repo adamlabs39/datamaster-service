@@ -22,6 +22,7 @@ import { PartOfOrganizationRepository } from "../repositories/part-of-organizati
 import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { GlobalValidation } from "../validations/global-validation.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
+import { PartOfOrganizationService } from "./part-of-organization-service.js";
 
 export default class OrganizationService {
   static async findAllPartOf(request) {
@@ -288,9 +289,7 @@ export default class OrganizationService {
       if (!org) {
         throw new HttpException(generateErrorResponse("Gagal", "notfound", `organisasi dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
       }
-      await sequelizeInstance.transaction(async (tr) => {
-        await PartOfOrganizationRepository.delete(org, PartOfOrganizationModel, tr);
-      });
+      await PartOfOrganizationService.delete(request);
       return generateSuccessResponse(`Berhasil menghapus organisasi ${org.name}`);
     } else {
       await sequelizeInstance.transaction(async (tr) => {

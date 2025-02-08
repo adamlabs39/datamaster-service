@@ -2,7 +2,49 @@ import { PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
+import { AddressModel } from "@adameds/model-sdk/setting";
 export class PartOfOrganizationRepository extends BaseRePosiotry {
+  /**
+   *
+   * @param {{faskes_uuid: string, uuid: string}} request
+   */
+  static async findByUuidIncludeAddress(request) {
+    PartOfOrganizationModel.hasOne(AddressModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      sourceKey: "address_uuid",
+    });
+    AddressModel.belongsTo(PartOfOrganizationModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      targetKey: "address_uuid",
+    });
+    const partOfOrg = await PartOfOrganizationModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+          {
+            uuid: request.uuid,
+          },
+        ],
+      },
+      include: [
+        {
+          model: AddressModel,
+          required: true,
+        },
+      ],
+    });
+    if (partOfOrg) {
+      const or = partOfOrg.toJSON();
+      delete or.AddressModel;
+      or.address = partOfOrg.toJSON().AddressModel;
+      return or;
+    } else return null;
+  }
+
   /**
    *
    * @param {PartOfOrganizationModel} request
@@ -11,7 +53,7 @@ export class PartOfOrganizationRepository extends BaseRePosiotry {
    */
   static async update(request, transaction) {
     request.updatedAt = toEpochDate(new Date());
-    await PartOfOrganizationModel.update(request, {
+    const affected = await PartOfOrganizationModel.update(request, {
       transaction: transaction,
       where: {
         [Op.and]: [
@@ -24,6 +66,7 @@ export class PartOfOrganizationRepository extends BaseRePosiotry {
         ],
       },
     });
+    return affected[0];
   }
 
   static async findByUuid(faskes_uuid, uuid) {
