@@ -27,7 +27,7 @@ export default class LokasiValidation {
 
 
 
-  static CREATE_MASTER_LOCATION = z.object({
+  static CREATE = z.object({
     faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid(),
     code: z.string().min(1, "Kode diperlukan").max(255),
     name: z.string().min(1, "Nama diperlukan").max(255),
@@ -134,23 +134,21 @@ export default class LokasiValidation {
       uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
       code: z.string().min(1, "Kode diperlukan").max(255).optional(),
       name: z.string().min(1, "Nama diperlukan").max(255).optional(),
+      description: z.string({required_error: "deskripsi tidak boleh kosong"}),
+      phone: z.string().min(1, "Nomor telepon diperlukan").max(100).optional(),
+      email: z.string().min(1, "Email diperlukan").email("Format email tidak valid").optional(),
+      url: z.string().url("URL tidak valid").optional().nullable(),
+      status_operasional: z.string().min(1).max(255).optional().nullable(),
+      location_type: z.string({required_error: "location_type tidak boleh kosong"}),
+      class_code: z.string().min(1, "Kode kelas diperlukan").max(255).optional().nullable(),
+      class_name: z.string().min(1, "Nama kelas diperlukan").max(255).optional().nullable(),
+      code_antrian_poli: z.string().max(255).optional().nullable(),
       is_poli: z
         .boolean({
           required_error: "Status poli tidak boleh kosong",
           invalid_type_error: "Status poli harus berupa boolean",
         })
         .optional(),
-      code_antrian_poli: z.string().max(255).optional().nullable(),
-      description: z.string().min(1, "Deskripsi diperlukan").max(255).optional(),
-      phone: z.string().min(1, "Nomor telepon diperlukan").max(100).optional(),
-      email: z.string().min(1, "Email diperlukan").email("Format email tidak valid").optional(),
-      url: z.string().url("URL tidak valid").optional().nullable(),
-      status_operasional: z.string().min(1).max(255).optional().nullable(),
-      org_id: z.string("UUID Organisasi diperlukan").max(255).optional().nullable(),
-      location_type: z.string().min(1, "Tipe lokasi diperlukan").max(255).optional(),
-      class_code: z.string().min(1, "Kode kelas diperlukan").max(255).optional().nullable(),
-      class_name: z.string().min(1, "Nama kelas diperlukan").max(255).optional().nullable(),
-      part_of: z.string().uuid().optional().nullable(),
       status: z.boolean({ required_error: "Status diperlukan" }).optional(),
     })
     .refine(

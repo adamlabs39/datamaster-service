@@ -3,6 +3,7 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import Lokasi from "../models/lokasi-model.js";
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
+import { toEpochDate } from "../helpers/helper.js";
 
 export default class LokasiRepository extends BaseRePosiotry {
 
@@ -253,6 +254,7 @@ export default class LokasiRepository extends BaseRePosiotry {
   }
 
   static async update(lokasi, transaction) {
+    lokasi.updatedAt = toEpochDate(new Date());
     const afectedRow = await LokasiModel.update(lokasi, {
       where: {
         [Op.and]: [

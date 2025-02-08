@@ -1,31 +1,16 @@
 import LokasiRepository from "../repositories/lokasi-repository.js";
 import LokasiValidation from "../validations/lokasi-validation.js";
 import ZodValidator from "../validations/validator.js";
-import ValidationException from "../errors/validation-exception.js";
-import DatabaseException from "../errors/database-exception.js";
 import successResponse from "../response/result-response.js";
-import xlsx from "node-xlsx";
-import fs from "fs/promises";
 import {
-  messageErrorConflict,
   messageErrorDataNotFound,
-  messageErrorDelete,
-  messageErrorEdit,
-  messageErrorSave,
   messageErrorShow,
-  messageErrorUuidNotValid,
-  messageSuccessDelete,
-  messageSuccessEdit,
   messageSuccessExport,
-  messageSuccessImport,
-  messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
-import ConflictException from "../errors/conflict-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import Result from "../response/result.js";
 import { findDuplicateElement, isCodeOrnameAlredyExist, parseExcel } from "../helpers/helper.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
@@ -34,7 +19,6 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
 import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
 import FaskesRepository from "../repositories/faskes-repository.js";
-import { LokasiStokModel } from "@adameds/model-sdk/farmasi";
 import { GlobalValidation } from "../validations/global-validation.js";
 import { PartOfLokasiService } from "./part-of-lokasi-service.js";
 
@@ -51,7 +35,7 @@ export default class LokasiService {
   static async createLokasi(data) {
     const faskes = await FaskesRepository.findFaskesById(data.faskes_uuid);
     data.organization_ihs_number = faskes.toJSON().organization_ihs_number;
-    ZodValidator.validate(LokasiValidation.CREATE_MASTER_LOCATION, data);
+    ZodValidator.validate(LokasiValidation.CREATE, data);
     await isCodeOrnameAlredyExist(data, LokasiModel);
     const isExist = await LokasiRepository.findByFaskesUuid(data.faskes_uuid);
     if (isExist) {
@@ -65,17 +49,17 @@ export default class LokasiService {
 
   static async updateLokasi(request) {
     ZodValidator.validate(LokasiValidation.UPDATE, request);
-    const lokasi = await LokasiRepository.findByUuid(request, LokasiStokModel);
+    const lokasi = await LokasiRepository.findByUuid(request, LokasiModel);
     if (!lokasi) {
       throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
     }
     await sequelizeInstance.transaction(async (tr) => {
-      const affected = await LokasiRepository.update({ ...request, ...lokasi }, tr);
+      const affected = await LokasiRepository.update({ ...lokasi, ...request }, tr);
       if (affected !== 1) {
         throw new HttpException(generateErrorResponse("Gagal", "internal server error", `Gagal memperbarui lokasi`), HttpStatus.INTERNAL_SERVER_ERROR);
       }
     });
-    return generateSuccessResponse(`Berhasil update loksi ${update_request.name}`);
+    return generateSuccessResponse(`Berhasil update loksi ${request.name}`);
   }
 
   static async getAllLokasi(request) {
@@ -218,25 +202,17 @@ export default class LokasiService {
   static async deleteLokasi(request) {
     ZodValidator.validate(GlobalValidation.UUID_FASKES_UUID, request);
     let location = await LokasiRepository.findByUuid(request, LokasiModel);
-    if (!location) {
-      location = await PartOfLocationRepository.findByUuid(request, PartOfLocationModel);
-      if (!location) {
-        throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal menghapus lokasi"), HttpStatus.INTERNAL_SERVER_ERROR);
-      }
-      await sequelizeInstance.transaction(async (tr) => {
-        const affected = await PartOfLocationRepository.delete(location, PartOfLocationModel, tr);
-        if (affected !== 1) {
-          throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal menghapus lokasi"), HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-      });
-      return generateSuccessResponse(`Berhasil menghapus lokasi`);
-    } else {
-      await sequelizeInstance.transaction(async (tr) => {
-        const affected = await LokasiRepository.delete(location, LokasiModel, tr);
-        if (affected !== 1) {
-          throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal menghapus lokasi"), HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-      });
+    if(!location){
+     return await PartOfLokasiService.delete(request);
     }
+    await sequelizeInstance.transaction(async tr => {
+      const affected = await LokasiRepository.delete(location, LokasiModel, tr);
+      if(affected !== 1){
+        throw new HttpException(
+          generateErrorResponse("Gagal", "internal server error", "gagal menghapus lokasi"), HttpStatus.INTERNAL_SERVER_ERROR
+        )
+      }
+    });
+    return generateSuccessResponse(`Berhasil menghapus lokasi ${location.name}`);
   }
 }

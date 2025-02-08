@@ -62,6 +62,7 @@ export class BaseRePosiotry {
    * @param {Object} request
    * @param {Model} model
    * @param {Transaction} transaction
+   * @returns {Promise<number>}
    */
   static async delete(request, model, transaction) {
     request.deletedAt = toEpochDate(new Date());
