@@ -19,7 +19,7 @@ services:
       APPLICATION_MODE: ${APPLICATION_MODE}
     volumes:
       - type: bind
-        source: /home/admin/adameds/.env.vault
+        source: /home/engineer/adameds/.env.vault
         target: /datamaster/.env.vault
 networks:
   datamaster-bridge:
