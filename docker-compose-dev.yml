@@ -6,11 +6,11 @@ services:
       - 5432:5432
     restart: always
     networks:
-      - adameds
+        - adameds
     environment:
       - POSTGRES_PASSWORD=resman56adam
-      - POSTGRES_DB=adamedsv3
-      - POSTGRES_USER=wmi_user_db
+      - POSTGRES_DB=adameds_v3
+      - POSTGRES_USER=engineer_adam
   redis:
     container_name: redis
     image: redis:latest

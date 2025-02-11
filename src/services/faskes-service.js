@@ -12,22 +12,12 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import {
   messageErrorConflict,
   messageErrorDataNotFound,
-  messageErrorDelete,
   messageErrorEdit,
-  messageErrorImport,
-  messageErrorSave,
-  messageErrorShow,
-  messageErrorUuidNotValid,
-  messageSuccessDelete,
   messageSuccessEdit,
   messageSuccessExport,
-  messageSuccessImport,
   messageSuccessSave,
   messageSuccessShow,
 } from "../validations/message-validation-error.js";
-import { ZodError } from "zod";
-import Result from "../response/result.js";
-import path from "path";
 import { uuidv7 } from "uuidv7";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
 import { isCodeOrnameAlredyExist, isCodeUnique, isThereDuplicate, parseExcel } from "../helpers/helper.js";
@@ -46,39 +36,24 @@ export default class FaskesService {
     return successResponse(messageSuccessSave);
   }
 
-  static async updateFaskes(uuid, data) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorEdit);
-    }
-
-    const validationResult = ZodValidator.validate(
-      FaskesValidation.UPDATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ error: validationResult.errors });
-    }
-
-    const existingFaskes = await FaskesRepository.findFaskesById(uuid);
-    if (!existingFaskes) {
-      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-    }
-
-    if (data.code) {
-      if (data.code != existingFaskes.code) {
-        const existingCodeFaskes = await FaskesRepository.findFaskesByCode(
-          data.code
-        );
-        if (existingCodeFaskes) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
+  static async updateFaskes(request) {
+      ZodValidator.validate(FaskesValidation.UPDATE, request);
+      const faskes = await FaskesRepository.findByUuid(request.uuid);
+      if(!faskes){
+        throw new HttpException(
+          generateErrorResponse("Gagal", "notfound", `faskes dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+        )
       }
-    }
-
-    await FaskesRepository.updateFaskes(existingFaskes, data);
-    return successResponse(messageSuccessEdit);
+      await sequelizeInstance.transaction(async tr => {
+        const affected = await FaskesRepository.update({...faskes, ...request}, tr);
+        if(affected !== 1) {
+          throw new HttpException(
+            generateErrorResponse("Gagal", "internal server error", `gagal update faskes ${request.name}`), HttpStatus.INTERNAL_SERVER_ERROR
+          )
+        }
+      });
+      return generateSuccessResponse(`Berhasil memperbarui faskes ${faskes.name}`);
+  
   }
 
   static async getAllFaskes(name, page, pageSize) {
@@ -145,14 +120,9 @@ export default class FaskesService {
     )
    }
    await sequelizeInstance.transaction(async tr => {
-    await FaskesRepository.delete(faskes, FaskesModel, tr);
+    await FaskesRepository.delete(faskes, tr);
    });
    return generateSuccessResponse(`Berhasil menghapus faskes ${faskes.name}`);
-  }
-
-  static async restoreFaskes(uuid) {
-    // const result = await FaskesRepository.restoreFaskes(uuid);
-    return "Ongoing...";
   }
 
 

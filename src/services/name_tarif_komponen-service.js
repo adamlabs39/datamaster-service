@@ -25,71 +25,33 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import NameTarifKomponenValidation from "../validations/name_tarif_komponen-validation.js";
 import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-repository.js";
-import Result from "../response/result.js";
-import { ZodError } from "zod";
-import { log } from "console";
-import { isThereDuplicate, parseExcel } from "../helpers/helper.js"
+import { affectedRowMustBeOne, isThereDuplicate, parseExcel } from "../helpers/helper.js"
 import { uuidv7 } from "uuidv7";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import sequelizeInstance from "@adameds/model-sdk/instance";
+import { NameTarifKomponenModel } from "@adameds/model-sdk/datamaster";
+import { GlobalValidation } from "../validations/global-validation.js";
 
 export default class NameTarifKomponenService {
   static async createNameTarifKomponen(data) {
     ZodValidator.validate(NameTarifKomponenValidation.CREATE, data);
-    const komponenTarif = await NameTarifKomponenRepository.findNameTarifKomponenByCode(data.code, data.faskes_uuid);
-    if(komponenTarif){
-      throw new HttpException(
-        generateErrorResponse("Gagal", "confilic", `komponen tarif dengan kode ${komponenTarif.toJSON().code} sudah ada, gunakan code lain`), HttpStatus.BAD_REQUEST
-      );
-    }
-    const isNameExist = await NameTarifKomponenRepository.findByNameIlike(data.name, data.faskes_uuid);
-    if(isNameExist){
-      throw new HttpException(
-        generateErrorResponse("Gagal", "conflic", `komponen tarif dengan nama ${isNameExist.name} sudah ada, gunakan nama lain`), HttpStatus.BAD_REQUEST
-      )
-    }
     await NameTarifKomponenRepository.addNameTarifKomponen(data);
     return successResponse(messageSuccessSave);
   }
 
-  static async updateNameTarifKomponen(uuid, data) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+  static async updateNameTarifKomponen(request) {
+    ZodValidator.validate(NameTarifKomponenValidation.UPDATE, request);
+    const tarifKomponen = await NameTarifKomponenRepository.findByUuid({faskes_uuid: request.faskes_uuid, uuid: request.uuid}, NameTarifKomponenModel);
+    if(!tarifKomponen){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", `komponen tarif dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+      )
     }
-
-    const validationResult = ZodValidator.validate(
-      NameTarifKomponenValidation.UPDATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingNameTarifKomponen =
-      await NameTarifKomponenRepository.findNameTarifKomponenById(uuid);
-    if (!existingNameTarifKomponen) {
-      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-    }
-
-    if (data.code) {
-      if (data.code != existingNameTarifKomponen.code) {
-        const existingCodeNameTarifKomponen =
-          await NameTarifKomponenRepository.findNameTarifKomponenByCode(
-            data.code
-          );
-        if (existingCodeNameTarifKomponen) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
-      }
-    }
-
-    await NameTarifKomponenRepository.updateNameTarifKomponen(
-      existingNameTarifKomponen,
-      data
-    );
-    return successResponse(messageSuccessEdit);
+    await sequelizeInstance.transaction(async tr => {
+      affectedRowMustBeOne(await NameTarifKomponenRepository.update({...tarifKomponen, ...request}, tr));
+    });
+    return generateSuccessResponse(`Berhasil memperbarui komponen tarif ${tarifKomponen.name}`);
   }
 
   static async getAllNameTarifKomponen(name, page, pageSize, faskesUuid) {
@@ -105,19 +67,15 @@ export default class NameTarifKomponenService {
     });
   }
 
-  static async getNameTarifKomponenById(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorShow);
+  static async getNameTarifKomponenById(request) {
+    ZodValidator.validate(GlobalValidation.UUID_FASKES_UUID, request)
+    const nameKomponenTarif = await NameTarifKomponenRepository.findByUuid(request, NameTarifKomponenModel);
+    if(!nameKomponenTarif){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", `komponen tarif dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+      )
     }
-
-    const nameTarifKomponen =
-      await NameTarifKomponenRepository.findNameTarifKomponenById(uuid);
-    if (!nameTarifKomponen) {
-      throw new NotFoundException(messageErrorShow, messageErrorDataNotFound);
-    }
-
-    return successResponse(messageSuccessShow, nameTarifKomponen);
+    return generateSuccessResponse(`Berhasil menampilkan komponen tarif`, nameKomponenTarif);
   }
 
   static async getAllNameTarifKomponenAktif() {
@@ -155,23 +113,17 @@ export default class NameTarifKomponenService {
     return generateSuccessResponse("Berhasil import komponen tarif");
   }
 
-  static async deleteNameTarifKomponen(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(
-        messageErrorDelete,
-        messageErrorUuidNotValid
-      );
+  static async deleteNameTarifKomponen(request) {
+    ZodValidator.validate(GlobalValidation.UUID_FASKES_UUID, request)
+    const nameKomponenTarif = await NameTarifKomponenRepository.findByUuid(request, NameTarifKomponenModel);
+    if(!nameKomponenTarif){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", `komponen tarif dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+      )
     }
-    const existingNameTarifKomponen =
-      await NameTarifKomponenRepository.findNameTarifKomponenById(uuid);
-    if (!existingNameTarifKomponen) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-
-    await NameTarifKomponenRepository.deleteNameTarifKomponen(
-      existingNameTarifKomponen
-    );
-    return successResponse(messageSuccessDelete);
+    await sequelizeInstance.transaction(async tr => {
+      affectedRowMustBeOne(await NameTarifKomponenRepository.delete(nameKomponenTarif, NameTarifKomponenModel, tr), "menghapus tarif komponen");
+    });
+    return generateSuccessResponse(`Berhasil menghapus ${nameKomponenTarif.name}`);
   }
 }

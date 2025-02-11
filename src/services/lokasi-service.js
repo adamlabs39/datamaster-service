@@ -118,7 +118,7 @@ export default class LokasiService {
           phone: l.values[6],
           email: l.values[7],
           url: l.values[8].hyperlink !== undefined ? l.values[8].hyperlink : null,
-          type: l.values[9],
+          location_type: l.values[9],
           status_operasional: l.values[10] == undefined || l.values[10] == null ? null : l.values[10],
           class_name: l.values[11] !== undefined ? l.values[11] : null,
           part_of_name: l.values[12] || null,
@@ -154,7 +154,7 @@ export default class LokasiService {
                 uuid: p.uuid,
                 faskes_uuid: l.faskes_uuid,
                 name: p.name,
-                type: p.type,
+                location_type: p.location_type,
                 code: p.code,
                 part_of: l.uuid,
               };
@@ -167,7 +167,7 @@ export default class LokasiService {
                   uuid: p.uuid,
                   faskes_uuid: result.faskes_uuid,
                   name: result.name,
-                  type: result.type,
+                  location_type: result.location_type,
                   code: result.code,
                   part_of: result.uuid,
                 };
@@ -178,10 +178,7 @@ export default class LokasiService {
         return result;
       })
       .filter((p) => p !== undefined || p !== null);
-    ZodValidator.validate(
-      LokasiValidation.IMPORT,
-      lokasiList.filter((l) => l !== null)
-    );
+    ZodValidator.validate(LokasiValidation.IMPORT, lokasiList.filter((l) => l !== null));
     await sequelizeInstance.transaction(async (tr) => {
       await LokasiRepository.saveAll(lokasiList, tr);
       await PartOfLocationRepository.saveAll(

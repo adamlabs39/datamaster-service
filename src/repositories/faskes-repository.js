@@ -1,15 +1,16 @@
 import { Op } from "sequelize";
-import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
+import { toEpochDate } from "../helpers/helper.js";
 
 export default class FaskesRepository extends BaseRePosiotry {
   static async findByUuid(uuid) {
     const faskes = await FaskesModel.findOne({
+      attributes: ["uuid", "code", "name", "status", "organization_ihs_number", "client_id", "client_secret", "createdAt", "updatedAt", "deletedAt"],
       where: {
         [Op.and]: [
           {
-            uuid: uuid
+            uuid: uuid,
           },
           {
             deletedAt: {
@@ -20,7 +21,7 @@ export default class FaskesRepository extends BaseRePosiotry {
       },
     });
 
-    if(faskes) return faskes.toJSON();
+    if (faskes) return faskes.toJSON();
     else return null;
   }
 
@@ -116,34 +117,38 @@ export default class FaskesRepository extends BaseRePosiotry {
     });
   }
 
-  static async updateFaskes(faskes, data) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      const updatedFaskes = await faskes.update(data, { updatedAt: Math.floor(Date.now() / 1000) }, { transaction: tr });
-      return updatedFaskes;
+  static async update(request, transaction) {
+    request.updatedAt = toEpochDate(new Date());
+    const affected = await FaskesModel.update(request, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            uuid: request.uuid,
+          },
+        ],
+      },
     });
-    return result;
+    return affected[0];
   }
 
-  static async deleteFaskes(faskes) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      await faskes.update(
-        {
-          deletedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
-      return true;
+  static async delete(request, transaction) {
+    request.deletedAt = toEpochDate(new Date());
+    const affected = await FaskesModel.update(request, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            uuid: request.uuid,
+          },
+        ],
+      },
     });
-
-    return result;
+    return affected[0];
   }
 
   static async restoreFaskes(uuid) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      return true;
-    });
-
-    return result;
+  
   }
 
   static async findAllFaskesIncludePoliAndAddress(request) {

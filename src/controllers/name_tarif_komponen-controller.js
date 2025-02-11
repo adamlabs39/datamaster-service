@@ -1,14 +1,6 @@
 import deleteFile from "../helpers/delete-file.js";
-import NotFoundException from "../errors/notfound-exception.js";
 import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import NameTarifKomponenService from "../services/name_tarif_komponen-service.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
-import path from "path";
-import BadRequestException from "../errors/bad_request-exception.js";
 import { validateExcel } from "../helpers/helper.js";
 
 export default class NameTarifKomponenController {
@@ -25,10 +17,9 @@ export default class NameTarifKomponenController {
 
   static async updateNameTarifKomponen(req, res, nextFunction) {
     try {
-      const result = await NameTarifKomponenService.updateNameTarifKomponen(
-        req.params.uuid,
-        req.body
-      );
+      req.body.uuid = req.params.uuid;
+      req.body.faskes_uuid = req.author.faskesUuid;
+      const result = await NameTarifKomponenService.updateNameTarifKomponen(req.body);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -91,9 +82,9 @@ export default class NameTarifKomponenController {
 
   static async getNameTarifKomponenById(req, res, nextFunction) {
     try {
-      const result = await NameTarifKomponenService.getNameTarifKomponenById(
-        req.params.uuid
-      );
+      const uuid = req.params.uuid;
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await NameTarifKomponenService.getNameTarifKomponenById({uuid, faskes_uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -102,9 +93,9 @@ export default class NameTarifKomponenController {
 
   static async deleteNameTarifKomponen(req, res, nextFunction) {
     try {
-      const result = await NameTarifKomponenService.deleteNameTarifKomponen(
-        req.params.uuid
-      );
+      const uuid = req.params.uuid;
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await NameTarifKomponenService.deleteNameTarifKomponen({uuid, faskes_uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

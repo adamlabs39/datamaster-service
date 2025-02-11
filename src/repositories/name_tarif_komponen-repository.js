@@ -1,9 +1,35 @@
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
+// import NameTarifKomponen from "../models/name_tarif_komponen-model.js";
 import { BaseRePosiotry } from "./base-repository.js";
+import {NameTarifKomponenModel} from "@adameds/model-sdk/datamaster";
+import { toEpochDate } from "../helpers/helper.js";
 
 export default class NameTarifKomponenRepository extends BaseRePosiotry {
+
+  /**
+   * 
+   * @param {{}} request 
+   * @param {Transaction} transaction 
+   * @returns 
+   */
+  static async update(request, transaction){
+    request.updatedAt = toEpochDate(new Date());
+    const affected = await NameTarifKomponenModel.update(request, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+          {
+            uuid: request.uuid
+          }
+        ]
+      }
+    });
+    return affected[0];
+  }
 
   /**
    * 
