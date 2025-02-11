@@ -27,13 +27,14 @@ import { ZodError } from "zod";
 import PractitionerPoliService from "./practitioner_poli-service.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import PegawaiService from "./pegawai-service.js";
-import LokasiService from "./lokasi-service.js";
-import { log } from "console";
+import LokasiService from "./lokasi-service.js"; 
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import PractitionerPoliRepository from "../repositories/practitioner_poli-repository.js";
 import LokasiRepository from "../repositories/lokasi-repository.js";
+import { PractitionerModel, PractitionerPoliModel } from "@adameds/model-sdk/datamaster";
+import { affectedRowMustBeOne } from "../helpers/helper.js";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
@@ -88,15 +89,12 @@ export default class PractitionerService {
     practitionerPolis.forEach((p) => {
       const isExist = parctitonerPoliList.find((pl) => pl.practitioner_uuid === p.practitioner_uuid);
       if (!isExist) {
-        throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${p.lokasi_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+        throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${p?.lokasi_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
       }
     });
 
-    // prisksa apkah lokasi valid
-    const lokasiList = await LokasiRepository.findAllByUuidIn(
-      parctitonerPoliList.map((p) => p.lokasi_uuid),
-      updateRequest.faskes_uuid
-    );
+    // // prisksa apkah lokasi valid
+    const lokasiList = await LokasiRepository.findAllByUuidIn(parctitonerPoliList.map((p) => p.lokasi_uuid), updateRequest.faskes_uuid);
     parctitonerPoliList.forEach((l) => {
       const isExist = lokasiList.find((pl) => pl.uuid === l.lokasi_uuid);
       if (!isExist) {
@@ -110,13 +108,10 @@ export default class PractitionerService {
         if (!practitionerPoli) {
           throw new HttpException(generateErrorResponse("Gagal", "notfound", `praktisioner poli tidak ditemukan`), HttpStatus.NOT_FOUND);
         }
-        await PractitionerPoliRepository.updete({ ...practitionerPoli, ...p }, tr);
+        affectedRowMustBeOne(await PractitionerPoliRepository.updete({ ...practitionerPoli, ...p }, tr), "memperbarui praktisioner poli");
       });
-      const affected = await PractitionerRepository.update({ ...updateRequest, ...isPractitioenrExist }, tr);
 
-      if (affected !== 1) {
-        throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal update practisioner"), HttpStatus.INTERNAL_SERVER_ERROR);
-      }
+       affectedRowMustBeOne(await PractitionerRepository.update({...isPractitioenrExist, ...updateRequest }, tr), "memperbarui praksisioner");
     });
     return generateSuccessResponse("Berhasil update practisioner");
   }

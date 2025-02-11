@@ -20,6 +20,7 @@ export default class NameTarifKomponenValidation {
   });
 
   static UPDATE = z.object({
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
     code: z
       .string({ required_error: codeRequired })
       .min(1, codeRequired)

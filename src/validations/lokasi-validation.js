@@ -17,7 +17,7 @@ export default class LokasiValidation {
       url: z.string().url("URL tidak valid"),
       status_operasional: z.string().min(1).max(255).optional().nullable(),
       organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}),
-      type: z.string({required_error: "type tidak boleh kosong"}).min(1, "Tipe lokasi diperlukan").max(255),
+      location_type: z.string({required_error: "type tidak boleh kosong"}).min(1, "Tipe lokasi diperlukan").max(255),
       class_code: z.string().min(1, "Kode kelas diperlukan").max(255).optional().nullable(),
       class_name: z.string().min(1, "Nama kelas diperlukan").max(255).optional().nullable(),
       part_of_name: z.string().nullable(),

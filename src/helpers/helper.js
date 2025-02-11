@@ -407,3 +407,11 @@ export async function findPartOf(request, model) {
     return result.toJSON();
   }
 }
+
+export function affectedRowMustBeOne(affected, action) {
+  if(affected !== 1){
+    throw new HttpException(
+      generateErrorResponse("Gagal", "internal server error", `gagal ${action}`), HttpStatus.INTERNAL_SERVER_ERROR
+    )
+  }
+}

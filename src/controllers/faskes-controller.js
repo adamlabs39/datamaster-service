@@ -14,10 +14,8 @@ export default class FaskesController {
 
   static async updateFaskes(req, res, nextFunction) {
     try {
-      const result = await FaskesService.updateFaskes(
-        req.params.uuid,
-        req.body
-      );
+      req.body.uuid = req.params.uuid;
+      const result = await FaskesService.updateFaskes(req.body);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
