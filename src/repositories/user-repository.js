@@ -134,12 +134,12 @@ export default class UserRepository {
 
     UserModel.hasOne(PractitionerModel, {
       foreignKey: "uuid",
-      sourceKey: "practitionerUuid",
+      sourceKey: "practitioner_uuid",
       constraints: false,
     });
 
     PractitionerModel.belongsTo(UserModel, {
-      foreignKey: "practitionerUuid",
+      foreignKey: "practitioner_uuid",
       targetKey: "uuid",
       constraints: false,
     });
@@ -184,7 +184,7 @@ export default class UserRepository {
         },
         {
           model: PractitionerModel,
-          required: true,
+          required: false,
           attributes: ["uuid"],
           include: [
             {
@@ -198,27 +198,29 @@ export default class UserRepository {
         },
       ],
     });
-    const payload = rows.map((user) => {
-      const practitionerUuid = user.toJSON().PractitionerModel.uuid;
-      const { name, nik, first_title, last_title, gender, tanggal_lahir } = user.toJSON().PractitionerModel.pegawai;
+    let payload = rows.map((user) => {
+      let name, nik, first_title, last_title, gender, tanggal_lahir, practitioner_uuid;
+      if(user.toJSON().PractitionerModel) practitioner_uuid = user.toJSON().PractitionerModel.uuid;
+      if(user.toJSON()?.PractitionerModel?.pegawai){
+        const pegawai = user.toJSON().PractitionerModel?.pegawai;
+        name = pegawai.name;
+        nik = pegawai.nik;
+        first_title = pegawai.first_title;
+        last_title = pegawai.last_title;
+        gender = pegawai.gender;
+        tanggal_lahir = pegawai.tanggal_lahir;
+      }
       const { name: roleName, uuid: roleUuid } = user.toJSON().RoleModel;
       const { uuid, username, email, phone, createdAt, status, faskesUuid, permissions } = user;
       return {
-        faskesUuid,
-        uuid,
-        name,
-        username,
-        email,
-        phone,
-        status,
-        createdAt,
+        faskesUuid, uuid, name, username, email, phone, status, createdAt,
         practitioner: {
-          uuid: practitionerUuid,
-          nik,
-          first_title,
-          last_title,
-          gender,
-          tanggal_lahir,
+          uuid: practitioner_uuid,
+          nik: nik,
+          first_title: first_title,
+          last_title: last_title,
+          gender: gender,
+          tanggal_lahir: tanggal_lahir,
         },
         role: {
           uuid: roleUuid,

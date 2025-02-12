@@ -48,15 +48,15 @@ export default class TarifValidation {
       tarif_komponen_uuid: z.string({required_error: "tarif_komponen_uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
       tarif_per_komponen: z.number({required_error: "tarif_per_komponen tidak boleh kosong"}),
     })).min(1, listKomponenTarifRequired),
-    total_harga: z.number({required_error: "total_harga tidak boleh kosong", invalid_type_error: "total_harga harus angka"})
+    total_harga: z.number({required_error: "total_harga tidak boleh kosong", invalid_type_error: "total_harga harus angka"}),
+    presentase: z.boolean({required_error: "presentase tidak boleh kosong", invalid_type_error: "presentase "})
   }))
 
   static #UNIT_PELAYANAN = z.array(z.object({
-    tarif_per_komponen: z.number({required_error: "tarif_per_komponen_tidak boleh kosong", invalid_type_error: "tarif_per_komponen_tidak harus angka"}),
     unit_pelayanan: z.enum(["IGD", "Rawat Inap", "Rawat Jalan"], {required_error: "unit pelayanan tidak boleh kosong", invalid_type_error: "unit_pelayanan hanya (IDD, Rawat Inap, Rawat Jalan)"})
   }));
   static #PENJAMIN = z.array(z.object({
-    tarif_per_komponen: z.number({required_error: "tarif_per_komponen_tidak boleh kosong", invalid_type_error: "tarif_per_komponen_tidak harus angka"})
+    penjamin_uuid: z.string({required_error: "penajamin_uuid tidak boleh kosong"}).uuid({message: "penjamin_uuid tidak boleh kosong"})
   }));
 
 
@@ -75,6 +75,18 @@ export default class TarifValidation {
     status: z.boolean({required_error: "status tidak boelh kosong", invalid_type_error: "status harus boolean"})
   })
 
+  static IS_MCU_FALSE = z.object({
+    jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
+    name: z.string({required_error: "nama tidak boleh kosong"}).min(3, "name tidak boleh kurang dari 3 karakter").max(255),
+    mode_pilihan_tarif: z.enum(["Single", "Multiple"], {required_error: "mode_pilihan_tarif tidak boleh kosong"}),
+    unit_pelayanan: this.#UNIT_PELAYANAN,
+    penjamin: this.#PENJAMIN,
+    is_mcu: z.boolean({required_error: "is_mcu tidak boleh kosong"}),
+    tindakan: this.#LIST_TINDAKAN_POLI,
+    grand_total: z.number({required_error: "grand_total tidak boleh kosong"}),
+    status: z.boolean({required_error: "status tidak boelh kosong", invalid_type_error: "status harus boolean"})
+  })
 
 
 

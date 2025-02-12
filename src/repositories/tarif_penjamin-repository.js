@@ -2,6 +2,7 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifPenjamin from "../models/tarif_penjamin-model.js";
 import { Op } from "sequelize";
 import { BaseRePosiotry } from "./base-repository.js";
+import { TarifPenjaminModel } from "@adameds/model-sdk/datamaster";
 
 export default class TarifPenjaminRepository extends BaseRePosiotry {
 
@@ -11,12 +12,12 @@ export default class TarifPenjaminRepository extends BaseRePosiotry {
    * @param {import("sequelize").TransactionOptions} transaction 
    */
   static async saveAll(tarifPenjaminList, transaction) {
-    await TarifPenjamin.bulkCreate(tarifPenjaminList, { transaction });
+    await TarifPenjaminModel.bulkCreate(tarifPenjaminList, { transaction });
   }
 
   
   static async addTarifPenjamin(data, transaction) {
-    return await TarifPenjamin.create(data, { transaction });
+    return await TarifPenjaminModel.create(data, { transaction });
   }
 
   static async getAllTarifPenjamin() {

@@ -219,7 +219,9 @@ export default class TarifService {
 
 
   static async createTarifTindakan(request) {
-    if(request.is_mcu) ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_TRUE, request);
+    if(request.is_mcu) {
+      return this.createTindakanIsMcuTrue(request);
+    }
     else {
       ZodValidator.validate(TarifValidation.IS_MCU_FALSE, request)
       request.uuid = uuidv7();
@@ -245,6 +247,8 @@ export default class TarifService {
       tindakan = tindakan.map(t => t.komponen_tarif.map(k => {
         k.tarif_uuid = request.uuid;
         k.faskes_uuid = request.faskes_uuid;
+        k.tindakan_uuid = t.tindakan_uuid
+        k.presentase = t.presentase;
         return k;
       }))[0];
 
@@ -261,14 +265,23 @@ export default class TarifService {
         status: request.status
       }
 
-      console.log("Tarif tidakan ==> ", tarifTindakn);
-      console.log("Unit pelayanan ==> ", unit_pelayanan);
-      console.log("Penjamin ==> ", penjamin);
-      console.log("Tindakan ==> ", tindakan);
-
-
+      await sequelizeInstance.transaction(async tr => {
+        await Promise.all([
+          TarifRepository.save(tarifTindakn, TarifModel, tr),
+          TarifPelayananRepository.saveAll(unit_pelayanan, tr),
+          TarifKomponenTindakanPoliRepository.saveAll(tindakan, tr),
+          TarifPenjaminRepository.saveAll(penjamin, tr)
+        ]);
+      })
+      return generateSuccessResponse(`Berhasil membuat tarif ${request.name}`);
     };
   }
+
+
+  static async createTindakanIsMcuTrue(request){
+    ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_TRUE, request)
+  }
+  
 
   static async createTarifRuangan(data) {
     return sequelizeInstance.transaction(async (transaction) => {
