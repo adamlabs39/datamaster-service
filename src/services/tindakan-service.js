@@ -38,7 +38,7 @@ export default class TindakanService {
 
   static async createTindakan(data) {
     ZodValidator.validate(TindakanValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, TindakanModel);
+    // await isCodeOrnameAlredyExist(data, TindakanModel);
     if (data.snomed_uuid) {
       const snomed = await SnomedRepository.findByUuid(data.snomed_uuid);
       if (!snomed) {

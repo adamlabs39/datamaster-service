@@ -32,7 +32,7 @@ import KategoriRuanganService from "./kategori_ruangan-service.js";
 import Result from "../response/result.js";
 import TindakanService from "./tindakan-service.js";
 import NameTarifKomponenService from "./name_tarif_komponen-service.js";
-import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel } from "../helpers/helper.js";
+import { isCodeOrnameAlredyExist, isThereDuplicate, isUuidExist, parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import TarifKomponenTindakanPoliRepository from "../repositories/tarif_komponen_tindakan_poli-repository.js";
 import TindakanRepository from "../repositories/tindakan-repository.js";
@@ -44,7 +44,7 @@ import TarifPenjaminRepository from "../repositories/tarif_penjamin-repository.j
 import TarifPelayananRepository from "../repositories/tarif_pelayanan-repository.js";
 import TarifPenjaminValidation from "../validations/tarif_penjamin-validation.js";
 import TarifPelayananValidation from "../validations/tarif_pelayanan-validation.js";
-import { TarifModel } from "@adameds/model-sdk/datamaster";
+import { NameTarifKomponenModel, PenjaminModel, TarifModel, TarifPelayananModel, TindakanModel } from "@adameds/model-sdk/datamaster";
 
 export default class TarifService {
   static async importTarif(pathFile, faskestUuid) {
@@ -218,71 +218,56 @@ export default class TarifService {
 
 
 
-  static async createTarifTindakan(data) {
-    return sequelizeInstance.transaction(async (transaction) => {
-      if (data.is_mcu == true) {
-        ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_TRUE, data);
-      } else {
-        ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_FALSE, data);
+  static async createTarifTindakan(request) {
+    if(request.is_mcu) ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_TRUE, request);
+    else {
+      ZodValidator.validate(TarifValidation.IS_MCU_FALSE, request)
+      request.uuid = uuidv7();
+      let {tindakan, unit_pelayanan, penjamin} = request;
+      await isUuidExist(unit_pelayanan.map(u => u.tindakan_uuid), TindakanModel, "tindakan_uuid");
+      await isUuidExist(tindakan.map(t => t.tindakan_uuid), TindakanModel, "tindakan_uuid");
+      await isUuidExist(tindakan.map(t => t.komponen_tarif.map(k => k.tarif_komponen_uuid))[0], NameTarifKomponenModel, "tarif_komponen_uuid");
+      await isUuidExist(penjamin.map(p => p.penjamin_uuid), PenjaminModel, "penjamin_uuid");
+
+      // tambahkan fakes uuid dan tarif uuid pada child model
+      unit_pelayanan = unit_pelayanan.map(u => {
+        u.tarif_uuid = request.uuid;
+        u.faskes_uuid = request.faskes_uuid;
+        return u;
+      });
+
+      penjamin = penjamin.map(p => {
+        p.tarif_uuid = request.uuid,
+        p.faskes_uuid = request.faskes_uuid;
+        return p;
+      });
+
+      tindakan = tindakan.map(t => t.komponen_tarif.map(k => {
+        k.tarif_uuid = request.uuid;
+        k.faskes_uuid = request.faskes_uuid;
+        return k;
+      }))[0];
+
+
+      const tarifTindakn =  {
+        uuid: request.uuid,
+        faskes_uuid: request.faskes_uuid,
+        jenis_tarif: request.jenis_tarif,
+        code: request.code,
+        name: request.name,
+        is_mcu: request.is_mcu,
+        mode: request.mode_pilihan_tarif,
+        grand_total: request.grand_total,
+        status: request.status
       }
-      await isCodeOrnameAlredyExist(data, TarifModel);
-      // const existingCodeTarif = await TarifRepository.findTarifByCode(data.code, data.faskes_uuid);
-      // if (existingCodeTarif) {
-      //   throw new ConflictException();
-      // }
 
-      const tarif = {
-        faskes_uuid: data.faskes_uuid,
-        jenis_tarif: data.jenis_tarif,
-        code: data.code,
-        name: data.name,
-        grand_total: data.grand_total,
-        mode: data.mode,
-        status: data.status ?? true,
-        is_mcu: data.is_mcu ?? false,
-      };
+      console.log("Tarif tidakan ==> ", tarifTindakn);
+      console.log("Unit pelayanan ==> ", unit_pelayanan);
+      console.log("Penjamin ==> ", penjamin);
+      console.log("Tindakan ==> ", tindakan);
 
-      const { faskes_uuid, unit_pelayanan, penjamin, tindakan_poli, tarif_lab } = data;
 
-      const { uuid: tarif_uuid } = await TarifRepository.addTarif(tarif, transaction);
-
-      const unitPelayanan = unit_pelayanan.map((pelayanan) => ({
-        ...pelayanan,
-        faskes_uuid,
-        tarif_uuid,
-      }));
-      const tarifPenjamin = penjamin.map((penjamin) => ({
-        ...penjamin,
-        faskes_uuid,
-        tarif_uuid,
-      }));
-      const tindakanPoli = tindakan_poli.flatMap((tPoli) =>
-        tPoli.list_komponen_tarif.map((komponen) => ({
-          tindakan_uuid: tPoli.tindakan_uuid,
-          presentase: tPoli.is_presentase,
-          ...komponen,
-          faskes_uuid,
-          tarif_uuid,
-        }))
-      );
-
-      const tarifLab =
-        tarif_lab && tarif.is_mcu
-          ? tarif_lab.map((tLab) => ({
-              ...tLab,
-              faskes_uuid,
-              tarif_uuid,
-            }))
-          : [];
-      await Promise.all([
-        ...unitPelayanan.map((pelayanan) => TarifPelayananService.createTarifPelayanan(pelayanan, transaction)),
-        ...tarifPenjamin.map((penjamin) => TarifPenjaminService.createTarifPenjamin(penjamin, transaction)),
-        ...tindakanPoli.map((poli) => TarifKomponenTindakanPoliService.createTarifKomponenTindakanPoli(poli, transaction)),
-        ...tarifLab.map((lab) => TarifLabService.createTarifLab(lab, transaction)),
-      ]);
-
-      return successResponse(messageSuccessSave);
-    });
+    };
   }
 
   static async createTarifRuangan(data) {

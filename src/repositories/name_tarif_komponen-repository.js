@@ -72,7 +72,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
 
   static async addNameTarifKomponen(data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      return await NameTarifKomponen.create(data, { transaction: tr });
+      return await NameTarifKomponenModel.create(data, { transaction: tr });
     });
     return result;
   }

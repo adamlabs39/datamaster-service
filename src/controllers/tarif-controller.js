@@ -1,16 +1,8 @@
 import TarifService from "../services/tarif-service.js";
 import deleteFile from "../helpers/delete-file.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
-import {
-  messageErrorFileNotFound,
-  messageErrorImport,
-  messageErrorOnlyExcel,
-} from "../validations/message-validation-error.js";
-import path from "path";
-import BadRequestException from "../errors/bad_request-exception.js";
-import { log } from "console";
 import { validateExcel } from "../helpers/helper.js";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse } from "../helpers/generate-message.js";
 
 export default class TarifController {
   static async createTarif(req, res, nextFunction) {
@@ -19,8 +11,13 @@ export default class TarifController {
       let result = null;
       if (body.jenis_tarif == "Tindakan") {
         result = await TarifService.createTarifTindakan(body);
-      } else {
+      } else if(body.jenis_tarif === "Ruangan") {
         result = await TarifService.createTarifRuangan(body);
+      }
+      else {
+        throw new HttpException(
+          generateErrorResponse("Gagal", "badrequest", "jenis tarif tidak valid"), HttpStatus.BAD_REQUEST
+        )
       }
       res.status(201).json(result);
     } catch (error) {

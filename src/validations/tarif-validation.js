@@ -42,68 +42,90 @@ export default class TarifValidation {
     })
   );
 
-  static CREATE_TINDAKAN_IS_MCU_TRUE = z
-    .object({
-      jenis_tarif: z
-        .string({ required_error: jenisTarifRequired })
-        .min(1, jenisTarifRequired)
-        .max(255),
-      code: z
-        .string({ required_error: codeRequired })
-        .min(1, codeRequired)
-        .max(255),
+  static #LIST_TINDAKAN_POLI = z.array(z.object({
+    tindakan_uuid: z.string({required_error: "tindakan uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+    komponen_tarif: z.array(z.object({
+      tarif_komponen_uuid: z.string({required_error: "tarif_komponen_uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+      tarif_per_komponen: z.number({required_error: "tarif_per_komponen tidak boleh kosong"}),
+    })).min(1, listKomponenTarifRequired),
+    total_harga: z.number({required_error: "total_harga tidak boleh kosong", invalid_type_error: "total_harga harus angka"})
+  }))
+
+  static #UNIT_PELAYANAN = z.array(z.object({
+    tarif_per_komponen: z.number({required_error: "tarif_per_komponen_tidak boleh kosong", invalid_type_error: "tarif_per_komponen_tidak harus angka"}),
+    unit_pelayanan: z.enum(["IGD", "Rawat Inap", "Rawat Jalan"], {required_error: "unit pelayanan tidak boleh kosong", invalid_type_error: "unit_pelayanan hanya (IDD, Rawat Inap, Rawat Jalan)"})
+  }));
+  static #PENJAMIN = z.array(z.object({
+    tarif_per_komponen: z.number({required_error: "tarif_per_komponen_tidak boleh kosong", invalid_type_error: "tarif_per_komponen_tidak harus angka"})
+  }));
+
+
+
+
+  static IS_MCU_FALSE = z.object({
+    jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
+    name: z.string({required_error: "nama tidak boleh kosong"}).min(3, "name tidak boleh kurang dari 3 karakter").max(255),
+    mode_pilihan_tarif: z.enum(["Single", "Multiple"], {required_error: "mode_pilihan_tarif tidak boleh kosong"}),
+    unit_pelayanan: this.#UNIT_PELAYANAN,
+    penjamin: this.#PENJAMIN,
+    is_mcu: z.boolean({required_error: "is_mcu tidak boleh kosong"}),
+    tindakan: this.#LIST_TINDAKAN_POLI,
+    grand_total: z.number({required_error: "grand_total tidak boleh kosong"}),
+    status: z.boolean({required_error: "status tidak boelh kosong", invalid_type_error: "status harus boolean"})
+  })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  static CREATE_TINDAKAN_IS_MCU_TRUE = z.object({
+      jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+      code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
       name: z.string({required_error: "nama tidak boleh kosong"}).min(3, "name tidak boleh kurang dari 3 karakter").max(255),
-      mode: z.string().min(1, "Mode required").max(255),
+      mode_pilihan_tarif: z.enum(["Single", "Multiple"], {required_error: "mode_pilihan_tarif tidak boleh kosong"}),
+      is_mcu: z.boolean({required_error: "is_mcu tidak boleh kosong"}),
+      tindakan_poli: z.array(
+        z.object({
+          tindakan_uuid: z.string({required_error: "tindakan uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+          list_komponen_tarif: z.array(z.object({
+            tarif_komponen_uuid: z.string({required_error: "tarif_komponen_uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+            tarif_per_komponen: z.number({required_error: "tarif_per_komponen tidak boleh kosong"}),
+          })).min(1, listKomponenTarifRequired),
+      })).min(1, tindakanRequired),
+
+
+
+
+
       grand_total: z.number("Grand total required"),
-      is_mcu: z.boolean(),
       status: z.boolean(statusRequired),
-      unit_pelayanan: z
-        .array(
+      unit_pelayanan: z.array(
           z.object({
             unit_pelayanan: z.number().int(unitPelayananRequired),
-            name: z
-              .string(unitPelayananRequired)
-              .min(1)
-              .max(255)
-              .nullable()
-              .optional(),
+            name: z.string(unitPelayananRequired).min(1).max(255).nullable().optional(),
           })
-        )
-        .min(1, unitPelayananRequired),
-      penjamin: z
-        .array(
+        ).min(1, unitPelayananRequired),
+      penjamin: z.array(
           z.object({
-            penjamin_uuid: z
-              .string()
-              .uuid({ required_error: penjaminRequired }),
+            penjamin_uuid: z.string().uuid({ required_error: penjaminRequired }),
             harga: z.number().nullable().optional(),
-            name: z
-              .string({ required_error: penjaminRequired })
-              .min(1)
-              .max(255)
-              .nullable()
-              .optional(),
+            name: z.string({ required_error: penjaminRequired }).min(1).max(255).nullable().optional(),
           })
-        )
-        .min(1, penjaminRequired),
-      tindakan_poli: z
-        .array(
-          z.object({
-            tindakan_uuid: z.string(tindakanRequired).uuid(),
-            list_komponen_tarif: z
-              .array(
-                z.object({
-                  tarif_komponen_uuid: z
-                    .string()
-                    .uuid(nameTarifKomponenUidRequired),
-                  tarif_per_komponen: z.number(tarifPerKomponenRequired),
-                })
-              )
-              .min(1, listKomponenTarifRequired),
-          })
-        )
-        .min(1, tindakanRequired),
-      tarif_lab: 
+        ).min(1, penjaminRequired),
+        tarif_lab: 
         z.array(
           z.object({
             tarif_lab_uuid: z.string().uuid("uuid tidak valid")
@@ -136,96 +158,43 @@ export default class TarifValidation {
 
   static CREATE_TINDAKAN_IS_MCU_FALSE = z
     .object({
-      jenis_tarif: z
-        .string({ required_error: jenisTarifRequired })
-        .min(1, jenisTarifRequired)
-        .max(255),
-      code: z
-        .string({ required_error: codeRequired })
-        .min(1, codeRequired)
-        .max(255),
+      jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+      code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
       name: z.string({required_error: "name tidak boleh kosong"}).max(255).min(3, "nama harus lebih dari 3 karakter"),
       mode: z.string().min(1, "Mode required").max(255),
       grand_total: z.number("Grand total required"),
       is_mcu: z.boolean(),
       status: z.boolean(statusRequired),
-      unit_pelayanan: z
-        .array(
+      unit_pelayanan: z.array(
           z.object({
             unit_pelayanan: z.number().int(unitPelayananRequired),
-            name: z
-              .string(unitPelayananRequired)
-              .min(1)
-              .max(255)
-              .nullable()
-              .optional(),
-          })
-        )
-        .min(1, unitPelayananRequired),
+            name: z.string(unitPelayananRequired).min(1).max(255).nullable().optional(),
+          })).min(1, unitPelayananRequired),
       penjamin: z
         .array(
           z.object({
-            penjamin_uuid: z
-              .string()
-              .uuid({ required_error: penjaminRequired }),
+            penjamin_uuid: z.string().uuid({ required_error: penjaminRequired }),
             harga: z.number().nullable().optional(),
-            name: z
-              .string({ required_error: penjaminRequired })
-              .min(1)
-              .max(255)
-              .nullable()
-              .optional(),
+            name: z.string({ required_error: penjaminRequired }).min(1).max(255).nullable().optional(),
           })
-        )
-        .min(1, penjaminRequired),
-      tindakan_poli: z
-        .array(
+        ).min(1, penjaminRequired),
+      tindakan_poli: z.array(
           z.object({
             tindakan_uuid: z.string(tindakanRequired).uuid(),
-            list_komponen_tarif: z
-              .array(
+            list_komponen_tarif: z.array(
                 z.object({
-                  tarif_komponen_uuid: z
-                    .string()
-                    .uuid(nameTarifKomponenUidRequired),
+                  tarif_komponen_uuid: z.string().uuid(nameTarifKomponenUidRequired),
                   tarif_per_komponen: z.number(tarifPerKomponenRequired),
                 })
-              )
-              .min(1, listKomponenTarifRequired),
+              ).min(1, listKomponenTarifRequired),
           })
-        )
-        .min(1, tindakanRequired),
-      tarif_lab: 
-        z.array(
+        ).min(1, tindakanRequired),
+      tarif_lab: z.array(
           z.object({
             tarif_lab_uuid: z.string().uuid("uuid tidak valid").nullable().optional()
           }).optional()
         ),
     })
-    // .refine(values => {
-    //   let totalWrong = 0;
-    //   if(values.name){
-    //     if(values.name.trim().length === 0){
-    //       totalWrong++;
-    //       this.#message.push("name tidak boleh kosong");
-    //       this.#path.push("name");
-    //     }
-    //     return;
-    //   }
-    //   if(values.is_mcu) {
-    //     if(values.tarif_lab && values.tarif_lab.length <= 0){
-    //       totalWrong++;
-    //       this.#message.push("tarif_lab tidak boleh kosong")
-    //       this.#path.push("tarif_lab")
-    //     }
-    //     return;
-    //   }
-    //   return totalWrong >= 0 ? false : true;
-    // },{
-    //   message: this.#message,
-    //   path: this.#path
-    // });
-
 
   static CREATE_RUANGAN = z.object({
     jenis_tarif: z

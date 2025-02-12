@@ -409,9 +409,50 @@ export async function findPartOf(request, model) {
 }
 
 export function affectedRowMustBeOne(affected, action) {
-  if(affected !== 1){
-    throw new HttpException(
-      generateErrorResponse("Gagal", "internal server error", `gagal ${action}`), HttpStatus.INTERNAL_SERVER_ERROR
-    )
+  if (affected !== 1) {
+    throw new HttpException(generateErrorResponse("Gagal", "internal server error", `gagal ${action}`), HttpStatus.INTERNAL_SERVER_ERROR);
+  }
+}
+
+/**
+ *
+ * @param {string | Array<string>} uuid
+ * @param {Model} model
+ * @param {string} action
+ */
+export async function isUuidExist(uuid, model, name) {
+  let whereClause;
+  if (uuid instanceof Array) {
+    whereClause = {
+      [Op.and]: [
+        {
+          uuid: {
+            [Op.in]: uuid,
+          },
+        },
+        {
+          deletedAt: {
+            [Op.is]: null,
+          },
+        },
+      ],
+    };
+  } else {
+    whereClause = {
+      [Op.and]: [
+        {
+          uuid: uuid,
+        },
+        {
+          deletedAt: {
+            [Op.is]: null,
+          },
+        },
+      ],
+    };
+  }
+  const result = await model.findOne({where: whereClause});
+  if (!result) {
+    throw new HttpException(generateErrorResponse("Gagal", "notfound", `uuid ${name} ${uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
   }
 }
