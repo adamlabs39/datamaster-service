@@ -35,13 +35,13 @@ export default class PractitionerController {
 
   static async getAllPractitioner(req, res, nextFunction) {
     try {
-      const page = req.query.page;
-      const pageSize = req.query.limit;
-      const name = req.query.name;
-      const doctor = req.query.doctor;
-      const non_doctor = req.query.non_doctor;
+      const page = req.query.page ?? 1;
+      const pageSize = req.query.limit ?? 10;
+      const name = req.query.name ?? null;
+      const is_doctor = req.query.is_doctor ?? null;
       const faskes_uuid = req.author.faskesUuid ?? null;
-      const result = await PractitionerService.getAllPractitioner(name, doctor, non_doctor, page, pageSize, faskes_uuid);
+      const order_by = req.query.order_by ?? "DESC";
+      const result = await PractitionerService.getAllPractitioner({name, is_doctor, page, pageSize, faskes_uuid, order_by});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -74,9 +74,9 @@ export default class PractitionerController {
 
   static async getPractitionerById(req, res, nextFunction) {
     try {
-      const result = await PractitionerService.getPractitionerById(
-        req.params.uuid
-      );
+      const uuid = req.params.uuid;
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await PractitionerService.getPractitionerById({uuid, faskes_uuid});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
