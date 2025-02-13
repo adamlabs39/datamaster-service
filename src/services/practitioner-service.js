@@ -4,37 +4,26 @@ import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
 import PractitionerRepository from "../repositories/practitioner-repository.js";
 import {
-  messageErrorConflict,
   messageErrorDataNotFound,
   messageErrorDelete,
-  messageErrorEdit,
-  messageErrorSave,
   messageErrorShow,
-  messageErrorUuidNotValid,
   messageSuccessDelete,
-  messageSuccessEdit,
   messageSuccessExport,
-  messageSuccessImport,
-  messageSuccessSave,
-  messageSuccessShow,
-} from "../validations/message-validation-error.js";
-import ConflictException from "../errors/conflict-exception.js";
+  messageSuccessShow } from "../validations/message-validation-error.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import Result from "../response/result.js";
-import { ZodError } from "zod";
-import PractitionerPoliService from "./practitioner_poli-service.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import PegawaiService from "./pegawai-service.js";
 import LokasiService from "./lokasi-service.js"; 
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
-import PractitionerPoliRepository from "../repositories/practitioner_poli-repository.js";
 import LokasiRepository from "../repositories/lokasi-repository.js";
-import { PractitionerModel, PractitionerPoliModel } from "@adameds/model-sdk/datamaster";
-import { affectedRowMustBeOne } from "../helpers/helper.js";
+import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
+import { affectedRowMustBeOne, isUuidExist } from "../helpers/helper.js";
+import PegawaiRepository from "../repositories/pegawai-repository.js";
 
 export default class PractitionerService {
   static async createPractitioner(data) {
@@ -44,75 +33,77 @@ export default class PractitionerService {
     if (isPractitioenrExist) {
       throw new HttpException(generateErrorResponse("Gagal", "conflic", `practisioner dengan kode bpjs ${data.code_bpjs} sudah terdaftar`), HttpStatus.CONFLIC);
     }
-    const parctitonerPoliList = data.practitioner_poli
-      .map((p) => {
-        return {
-          lokasi_uuid: p.lokasi_uuid,
-          name: p.name,
-          practitioner_uuid: data.uuid,
-          status: data.status,
-          faskes_uuid: data.faskes_uuid,
-        };
-      })
-      .filter((d) => d !== null || d !== undefined);
-
+    const lokasiUuidList = data.poli_pelayanan.map(p => p.lokasi_uuid);
+    let masterLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, data.faskes_uuid);
+    let partOfLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, data.faskes_uuid);
+    lokasiUuidList.forEach((l, index) => {
+     let isExist = masterLokasi.find(m => m.uuid == l);
+     if(!isExist){
+      isExist = partOfLokasi.find(prl => prl.uuid == l);
+      if(!isExist){
+        throw new HttpException(
+          generateErrorResponse("Gagal", "notfound", `lokasi_uuid ${l} tidak ditemukan`), HttpStatus.NOT_FOUND
+        )
+      }
+      data.poli_pelayanan[index].name = isExist.name;
+    }
+    data.poli_pelayanan[index].name = isExist.name;
+    })
+    data.poli_pelayanan = JSON.stringify(data.poli_pelayanan);
     await sequelizeInstance.transaction(async (tr) => {
-      await Promise.all([PractitionerRepository.addPractitioner(data, tr), PractitionerPoliRepository.saveAll(parctitonerPoliList, tr)]);
+      await Promise.all([
+        PractitionerRepository.addPractitioner(data, tr),
+      ]) 
     });
     return generateSuccessResponse(`Berhasil menambahkan practisioner`);
   }
 
   static async createPractitionerNonDoctor(data) {
     ZodValidator.validate(PractitionerValidation.CREATE_NON_DOKTER, data);
+    const pegawai = await PegawaiRepository.findByUuid({faskes_uuid: data.faskes_uuid, uuid: data.pegawai_uuid}, PegawaiModel);
+    if(!pegawai){
+      throw new HttpException(
+        generateErrorResponse("Gagal", "notfound", `pegawai_uuid ${data.pegawai_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+      )
+    }
     await sequelizeInstance.transaction(async tr => {
       await PractitionerRepository.addPractitioner(data, tr);
     });
     return generateSuccessResponse('Berhasil memnambahkan praktisioner non dokter');
   }
 
-  static async updatePractitioner(updateRequest) {
-    ZodValidator.validate(PractitionerValidation.UPDATE_DOKTER, updateRequest);
-    const isPractitioenrExist = await PractitionerRepository.findByBpjsCode(updateRequest.code_bpjs, updateRequest.faskes_uuid);
-    if (!isPractitioenrExist) {
-      throw new HttpException(generateErrorResponse("Gagal", "notfound", `practisioner dengan kode bpjs ${updateRequest.code_bpjs} tidak ditemukan`), HttpStatus.NOT_FOUND);
+  static async updatePractitioner(request) {
+    ZodValidator.validate(PractitionerValidation.UPDATE_DOKTER, request);
+    const [practitioner, pegawai] = await Promise.all([
+      PractitionerRepository.findByUuidIncludePractitionerPoli({uuid: request.uuid, faskes_uuid: request.faskes_uuid}),
+      PegawaiRepository.findByUuid({faskes_uuid: request.faskes_uuid, uuid: request.pegawai_uuid}, PegawaiModel)
+    ])
+    if(!practitioner) throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", `practitioner dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+    )
+    if(!pegawai) throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", `pegawai dengan uuid ${request.pegawai_uuid} tiidak ditemukan`), HttpStatus.NOT_FOUND
+    )
+    const lokasiUuidList = request.poli_pelayanan.map(p => p.lokasi_uuid);
+    let masterLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, request.faskes_uuid);
+    let partOfLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, request.faskes_uuid);
+    lokasiUuidList.forEach((l, index) => {
+     let isExist = masterLokasi.find(m => m.uuid == l);
+     if(!isExist){
+      isExist = partOfLokasi.find(prl => prl.uuid == l);
+      if(!isExist){
+        throw new HttpException(
+          generateErrorResponse("Gagal", "notfound", `lokasi_uuid ${l} tidak ditemukan`), HttpStatus.NOT_FOUND
+        )
+      }
+      request.poli_pelayanan[index].name = isExist.name;
     }
-    let parctitonerPoliList = updateRequest.practitioner_poli.map((p) => {
-      return {
-        lokasi_uuid: p.lokasi_uuid,
-        practitioner_uuid: updateRequest.uuid,
-        status: updateRequest.status,
-        faskes_uuid: updateRequest.faskes_uuid,
-      };
+    request.poli_pelayanan[index].name = isExist.name;
     });
-    const practitionerPolis = await PractitionerPoliRepository.findAllIn(parctitonerPoliList);
-    // priksa praktisioner poli valid
-    practitionerPolis.forEach((p) => {
-      const isExist = parctitonerPoliList.find((pl) => pl.practitioner_uuid === p.practitioner_uuid);
-      if (!isExist) {
-        throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${p?.lokasi_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
-      }
-    });
-
-    // // prisksa apkah lokasi valid
-    const lokasiList = await LokasiRepository.findAllByUuidIn(parctitonerPoliList.map((p) => p.lokasi_uuid), updateRequest.faskes_uuid);
-    parctitonerPoliList.forEach((l) => {
-      const isExist = lokasiList.find((pl) => pl.uuid === l.lokasi_uuid);
-      if (!isExist) {
-        throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${l.lokasi_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
-      }
-    });
-
-    await sequelizeInstance.transaction(async (tr) => {
-      parctitonerPoliList = parctitonerPoliList.map(async (p) => {
-        const practitionerPoli = practitionerPolis.find((pp) => pp.practitioner_uuid === p.practitioner_uuid);
-        if (!practitionerPoli) {
-          throw new HttpException(generateErrorResponse("Gagal", "notfound", `praktisioner poli tidak ditemukan`), HttpStatus.NOT_FOUND);
-        }
-        affectedRowMustBeOne(await PractitionerPoliRepository.updete({ ...practitionerPoli, ...p }, tr), "memperbarui praktisioner poli");
-      });
-
-       affectedRowMustBeOne(await PractitionerRepository.update({...isPractitioenrExist, ...updateRequest }, tr), "memperbarui praksisioner");
-    });
+    request.poli_pelayanan = JSON.stringify(request.poli_pelayanan);
+    await sequelizeInstance.transaction(async tr => {
+      await PractitionerRepository.update(request, tr);
+    })
     return generateSuccessResponse("Berhasil update practisioner");
   }
 

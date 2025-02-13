@@ -145,46 +145,25 @@ export default class LokasiService {
 
     let lokasiList = locationList.filter((l) => l.part_of_name === null);
     let partOfLocationList = locationList.filter((l) => l.part_of_name !== null);
-    const partOfPli = partOfLocationList
-      .map((p) => {
-        const result = lokasiList
-          .map((l) => {
-            if (l.name === p.part_of_name) {
-              return {
-                uuid: p.uuid,
-                faskes_uuid: l.faskes_uuid,
-                name: p.name,
-                location_type: p.location_type,
-                code: p.code,
-                part_of: l.uuid,
-              };
-            } else {
-              const result = partOfLocationList.find((pl) => p.name === pl.part_of_name);
-              if (result) {
-                result.part_of = p.uuid;
-                delete result.part_of_name;
-                return {
-                  uuid: p.uuid,
-                  faskes_uuid: result.faskes_uuid,
-                  name: result.name,
-                  location_type: result.location_type,
-                  code: result.code,
-                  part_of: result.uuid,
-                };
-              }
-            }
-          })
-          .filter((l) => l !== undefined || l !== null)[0];
-        return result;
-      })
-      .filter((p) => p !== undefined || p !== null);
-    ZodValidator.validate(LokasiValidation.IMPORT, lokasiList.filter((l) => l !== null));
+    partOfLocationList = partOfLocationList.map(po => {
+      let isParent = locationList.find(l => l.name === po.part_of_name);
+      if(!isParent){
+        isParent = partOfLocationList.find(pol => pol.name === po.part_of_name);
+        if(!isParent){
+          throw new HttpException(
+            generateErrorResponse("Gagal", "notfound", `part of lokasi ${po.part_of_name} tidak ditemukan`), HttpStatus.NOT_FOUND
+          )
+        }
+        po.part_of = isParent.uuid;
+        return po;
+      }
+      po.part_of = isParent.uuid;
+      return po;
+    });
+    ZodValidator.validate(LokasiValidation.IMPORT, locationList);
     await sequelizeInstance.transaction(async (tr) => {
       await LokasiRepository.saveAll(lokasiList, tr);
-      await PartOfLocationRepository.saveAll(
-        partOfPli.filter((d) => d !== null).filter((d) => d !== undefined),
-        tr
-      );
+      await PartOfLocationRepository.saveAll(partOfLocationList, tr);
     });
     return generateSuccessResponse("Berhasil import lokasi");
   }

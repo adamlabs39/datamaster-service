@@ -8,6 +8,53 @@ import { BaseRePosiotry } from "./base-repository.js";
 export default class PractitionerRepository extends BaseRePosiotry {
 
 
+  /**
+   * 
+   * @param {{uuid: string, faskes_uuid: string}} request 
+   */
+  static async findByUuidIncludePractitionerPoli(request){
+    PractitionerModel.hasOne(PegawaiModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      sourceKey: "pegawai_uuid"
+    })
+
+    PegawaiModel.belongsTo(PractitionerModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      targetKey: "pegawai_uuid"
+    })
+
+    const practitioner = await PractitionerModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid
+          },
+          {
+            uuid: request.uuid
+          }
+        ]
+      },
+      include: [
+        {
+          model: PegawaiModel,
+          required: true
+        }
+      ]
+    });
+    if(practitioner){
+      let p = practitioner.toJSON();
+      delete p.PractitionerPoliModels;
+      delete p.PegawaiModel;
+      p.practitioner_poli = practitioner.toJSON().PractitionerPoliModels;
+      p.pegawai = practitioner.toJSON().PegawaiModel;
+      return p;
+    }
+    else return null;
+  }
+
+
 
   /**
    * 

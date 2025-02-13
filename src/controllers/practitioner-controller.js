@@ -1,11 +1,8 @@
-
-import { faskes_uuid_dummy } from "../helpers/faskes-uuid.js";
 import PractitionerService from "../services/practitioner-service.js";
 
 export default class PractitionerController {
   static async createPractitioner(req, res, nextFunction) {
     try {
-      // const faskes_uuid = res.locals.jwtData.faskesUuid;
       const body = {...req.body, faskes_uuid: req.author.faskesUuid};
       if (body.is_doctor) {
         const result = await PractitionerService.createPractitioner(body);
