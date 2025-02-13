@@ -74,7 +74,7 @@ export default class OrganizationService {
         code: row.values[3] !== undefined ? row.values[3].toString() : null,
         name: row.values[4],
         phone: row.values[5],
-        email: row.values[6],
+        email: row.values[6].text == undefined ? row.values[6] : row.values[6].text,
         url: row.values[7].text !== undefined ? row.values[7].text : row.values[7],
         province: row.values[8],
         kabupaten: row.values[9],
@@ -87,15 +87,7 @@ export default class OrganizationService {
       });
     });
     ZodValidator.validate(OrganizationValidation.IMPORT, organizationList);
-    isThereDuplicate(
-      organizationList
-        .map((o) => {
-          if (o.code) return o.code.toLowerCase();
-        })
-        .filter((d) => d !== undefined),
-      "code"
-    );
-
+    isThereDuplicate(organizationList.map((o) => {if (o.code) return o.code.toLowerCase()}).filter((d) => d !== undefined), "code");
     const provinceNameList = [];
     const kabupatenNameList = [];
     const kecamatanNameList = [];
@@ -123,14 +115,7 @@ export default class OrganizationService {
         throw new HttpException(generateErrorResponse("Gagal", "bad request", `provinsi ${p} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST);
       }
     });
-
-    const kNameList = kabupatenList.map((k) =>
-      k.name
-        .toLowerCase()
-        .replace(/kota|kab.?/gi, "")
-        .replace(/\s+/g, "")
-        .trim()
-    );
+    const kNameList = kabupatenList.map((k) => k.name.toLowerCase().replace(/kota|kab.?/gi, "").replace(/\s+/g, "").trim());
     kabupatenNameList.forEach((kb) => {
       if (!kNameList.includes(kb.toLowerCase())) {
         throw new HttpException(generateErrorResponse("Gagal", "bad request", `kabupaten/kota ${kb} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST);
@@ -186,31 +171,30 @@ export default class OrganizationService {
       if (o.part_of_name == null || o.part_of_name == "-") {
         orgList.push(o);
       } else {
-        partOfOrganizationList.push({
-          name: o.name,
-          part_of: o.part_of_name,
-          code: o.code,
-        });
+        partOfOrganizationList.push(o);
       }
     });
-    partOfOrganizationList = partOfOrganizationList
-      .map((p) => {
-        return orgList
-          .map((org) => {
-            if (p.part_of === org.name) {
-              return {
-                name: p.name,
-                faskes_uuid: org.faskes_uuid,
-                part_of: org.uuid,
-                code: p.code,
-              };
-            }
-          })
-          .filter((o) => o !== undefined);
-      })
-      .filter((p) => p !== undefined)[0];
+
+    partOfOrganizationList = partOfOrganizationList.map(pof => {
+      let isParent = orgList.find(o => o.name === pof.part_of_name);
+      if(!isParent){
+        isParent = partOfOrganizationList.find(p => p.name === pof.part_of_name);
+        if(!isParent){
+          throw new HttpException(
+            generateErrorResponse("Gagal", "notfound", `part of organisasi ${pof.part_of_name} tidak ditemukan`), HttpStatus.NOT_FOUND
+          )
+        }
+        pof.part_of = isParent.uuid;
+        return pof
+      }
+      pof.part_of = isParent.uuid;
+      return pof;
+    });
     await sequelizeInstance.transaction(async (tr) => {
-      await Promise.all([OrganizationRepository.saveAll(orgList, tr), AddressRepository.saveAll(addressList, tr), PartOfOrganizationRepository.saveAll(partOfOrganizationList, tr)]);
+      await Promise.all([
+        OrganizationRepository.saveAll(orgList, tr), 
+        AddressRepository.saveAll(addressList, tr), 
+        PartOfOrganizationRepository.saveAll(partOfOrganizationList, tr)]);
     });
     return generateSuccessResponse("Berhasil import organization");
   }
