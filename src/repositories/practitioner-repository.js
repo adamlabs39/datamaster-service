@@ -9,6 +9,17 @@ export default class PractitionerRepository extends BaseRePosiotry {
 
 
   static async findAll(request){
+    PractitionerModel.hasOne(PegawaiModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      sourceKey: "pegawai_uuid"
+    })
+
+    PegawaiModel.belongsTo(PractitionerModel, {
+      constraints: false,
+      foreignKey: "uuid",
+      targetKey: "pegawai_uuid"
+    })
     let whereClause;
     if(request.name){
       whereClause = {
@@ -72,18 +83,26 @@ export default class PractitionerRepository extends BaseRePosiotry {
     const {count, rows} = await PractitionerModel.findAndCountAll({
       where: whereClause,
       limit: request.pageSize,
-      offset: request.page - 1
+      offset: request.page - 1,
+      include: [
+        {
+          model: PegawaiModel,
+          required: true
+        }
+      ]
     })
 
     return{
       data: rows.map(p => {
         let pr = p.toJSON();
         pr.poli_pelayanan = JSON.parse(p.toJSON().poli_pelayanan);
+        delete pr.PegawaiModel;
+        pr.pegawai = p.toJSON().PegawaiModel
         return pr;
       }),
       properties: {
         current_page: request.page,
-        total_page: Math.floor(count / request.pageSize),
+        total_page: Math.ceil(count / request.pageSize),
         total_item: count,
       }
     }
