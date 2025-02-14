@@ -20,8 +20,8 @@ import ConflictException from "../errors/conflict-exception.js";
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import TarifPelayananService from "./tarif_pelayanan-service.js";
-import TarifPenjaminService from "./tarif_penjamin-service.js";
+// import TarifPelayananService from "./tarif_pelayanan-service.js";
+// import TarifPenjaminService from "./tarif_penjamin-service.js";
 import TarifKomponenTindakanPoliService from "./tarif_komponen_tindakan_poli-service.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import TarifLabService from "./tarif_lab-service.js";
@@ -40,174 +40,174 @@ import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-repository.js";
 import PenjaminRepository from "../repositories/penjamin-repository.js";
-import TarifPenjaminRepository from "../repositories/tarif_penjamin-repository.js";
-import TarifPelayananRepository from "../repositories/tarif_pelayanan-repository.js";
-import TarifPenjaminValidation from "../validations/tarif_penjamin-validation.js";
-import TarifPelayananValidation from "../validations/tarif_pelayanan-validation.js";
-import { NameTarifKomponenModel, PenjaminModel, TarifModel, TarifPelayananModel, TindakanModel } from "@adameds/model-sdk/datamaster";
+// import TarifPenjaminRepository from "../repositories/tarif_penjamin-repository.js";
+// import TarifPelayananRepository from "../repositories/tarif_pelayanan-repository.js";
+// import TarifPenjaminValidation from "../validations/tarif_penjamin-validation.js";
+// import TarifPelayananValidation from "../validations/tarif_pelayanan-validation.js";
+import { NameTarifKomponenModel, PenjaminModel, TarifModel, TindakanModel } from "@adameds/model-sdk/datamaster";
 
 export default class TarifService {
   static async importTarif(pathFile, faskestUuid) {
-    const data = await parseExcel(pathFile);
-    let tarif = new Array();
-    const tarifKomponenTindakanPoliList = new Array();
-    const tarifPenjaminList = new Array();
-    const tarifPelayananList = new Array();
-    const isTarifAlredyExist = [];
-    const isTindakanAlredyExist = [];
-    const isPenjaminAlredyExist = [];
-    const isPelayananALredyExist = [];
-    data.eachRow((row, rowNumber) => {
-      if (rowNumber === 1) return;
-      let tarifuuid;
-      let tarifTindakanPoliUuid = uuidv7();
-      let tarifPenjaminUuid = uuidv7();
-      let tarifPelayananUuid = uuidv7();
-      if (!isTarifAlredyExist.includes(row.values[1])) {
-        tarifuuid = uuidv7();
-        tarif.push({
-          uuid: tarifuuid,
-          faskes_uuid: faskestUuid,
-          jenis_tarif: row.values[2],
-          code: row.values[3],
-          name: row.values[4],
-          mode: row.values[5],
-          komponen_tarif: row.values[9],
-          grand_total: this.stirngToDouble(row.values[13]),
-          is_mcu: row.values[14].toLowerCase().trimEnd() === "true" ? true : false,
-          list_tarif_lab: row.values[15],
-          status: true,
-        });
-        isTarifAlredyExist.push(row.values[1]);
-      }
-      if(!isTindakanAlredyExist.includes(row.values[8])){
-        tarifKomponenTindakanPoliList.push({
-          uuid: tarifTindakanPoliUuid,
-          code: row.values[3],
-          faskes_uuid: faskestUuid,
-          nama_tindakan: row.values[8],
-          persen_per_komponen: row.values[11] === "-" ? 0 : row.values[11],
-          komponen_tarif: row.values[9],
-          tarif_per_komponen: this.stirngToDouble(row.values[12]),
-          presentase: row.values[10].toLowerCase().trimEnd() == "true"? true : false,
-        });
-        isTindakanAlredyExist.push(row.values[8]);
-      }
+    // const data = await parseExcel(pathFile);
+    // let tarif = new Array();
+    // const tarifKomponenTindakanPoliList = new Array();
+    // const tarifPenjaminList = new Array();
+    // const tarifPelayananList = new Array();
+    // const isTarifAlredyExist = [];
+    // const isTindakanAlredyExist = [];
+    // const isPenjaminAlredyExist = [];
+    // const isPelayananALredyExist = [];
+    // data.eachRow((row, rowNumber) => {
+    //   if (rowNumber === 1) return;
+    //   let tarifuuid;
+    //   let tarifTindakanPoliUuid = uuidv7();
+    //   let tarifPenjaminUuid = uuidv7();
+    //   let tarifPelayananUuid = uuidv7();
+    //   if (!isTarifAlredyExist.includes(row.values[1])) {
+    //     tarifuuid = uuidv7();
+    //     tarif.push({
+    //       uuid: tarifuuid,
+    //       faskes_uuid: faskestUuid,
+    //       jenis_tarif: row.values[2],
+    //       code: row.values[3],
+    //       name: row.values[4],
+    //       mode: row.values[5],
+    //       komponen_tarif: row.values[9],
+    //       grand_total: this.stirngToDouble(row.values[13]),
+    //       is_mcu: row.values[14].toLowerCase().trimEnd() === "true" ? true : false,
+    //       list_tarif_lab: row.values[15],
+    //       status: true,
+    //     });
+    //     isTarifAlredyExist.push(row.values[1]);
+    //   }
+    //   if(!isTindakanAlredyExist.includes(row.values[8])){
+    //     tarifKomponenTindakanPoliList.push({
+    //       uuid: tarifTindakanPoliUuid,
+    //       code: row.values[3],
+    //       faskes_uuid: faskestUuid,
+    //       nama_tindakan: row.values[8],
+    //       persen_per_komponen: row.values[11] === "-" ? 0 : row.values[11],
+    //       komponen_tarif: row.values[9],
+    //       tarif_per_komponen: this.stirngToDouble(row.values[12]),
+    //       presentase: row.values[10].toLowerCase().trimEnd() == "true"? true : false,
+    //     });
+    //     isTindakanAlredyExist.push(row.values[8]);
+    //   }
 
-      if(!isPenjaminAlredyExist.includes(row.values[7])){
-        tarifPenjaminList.push({
-          uuid: tarifPenjaminUuid,
-          faskes_uuid: faskestUuid,
-          metode_pembayaran: row.values[7],
-          code: row.values[3],
-          harga: this.stirngToDouble(row.values[13]),
-        });
-        isPenjaminAlredyExist.push(row.values[7]);
-      }
+    //   if(!isPenjaminAlredyExist.includes(row.values[7])){
+    //     tarifPenjaminList.push({
+    //       uuid: tarifPenjaminUuid,
+    //       faskes_uuid: faskestUuid,
+    //       metode_pembayaran: row.values[7],
+    //       code: row.values[3],
+    //       harga: this.stirngToDouble(row.values[13]),
+    //     });
+    //     isPenjaminAlredyExist.push(row.values[7]);
+    //   }
 
-      let unitPelayanan;
-      if(row.values[6].toLowerCase() === "igd") {
-        unitPelayanan = 0;
-      } else if(row.values[6].toLowerCase() === "rawat jalan") {
-        unitPelayanan = 1;
-      } else if(row.values[6].toLowerCase() === "rawat inap") {
-        unitPelayanan = 2;
-      }
+    //   let unitPelayanan;
+    //   if(row.values[6].toLowerCase() === "igd") {
+    //     unitPelayanan = 0;
+    //   } else if(row.values[6].toLowerCase() === "rawat jalan") {
+    //     unitPelayanan = 1;
+    //   } else if(row.values[6].toLowerCase() === "rawat inap") {
+    //     unitPelayanan = 2;
+    //   }
 
-      if(!isPelayananALredyExist.includes(unitPelayanan)){
-        tarifPelayananList.push({
-          uuid: tarifPelayananUuid,
-          faskes_uuid: faskestUuid,
-          code: row.values[3],
-          unit_pelayanan: unitPelayanan,
-        });
-        isPelayananALredyExist.push(unitPelayanan);
-      }
-    });
+    //   if(!isPelayananALredyExist.includes(unitPelayanan)){
+    //     tarifPelayananList.push({
+    //       uuid: tarifPelayananUuid,
+    //       faskes_uuid: faskestUuid,
+    //       code: row.values[3],
+    //       unit_pelayanan: unitPelayanan,
+    //     });
+    //     isPelayananALredyExist.push(unitPelayanan);
+    //   }
+    // });
 
-    tarifKomponenTindakanPoliList.forEach((tkp, index) => {
-      const trf = tarif.find(t => t.code == tkp.code);
-      tarifKomponenTindakanPoliList[index].tarif_uuid = trf.uuid;
-      delete tarifKomponenTindakanPoliList[index].code;
-    });
+    // tarifKomponenTindakanPoliList.forEach((tkp, index) => {
+    //   const trf = tarif.find(t => t.code == tkp.code);
+    //   tarifKomponenTindakanPoliList[index].tarif_uuid = trf.uuid;
+    //   delete tarifKomponenTindakanPoliList[index].code;
+    // });
     
-    tarifPenjaminList.forEach((tp, index) => {
-      const trf = tarif.find(t => t.code == tp.code);
-      tarifPenjaminList[index].tarif_uuid = trf.uuid;
-      delete tarifPenjaminList[index].code;
-    })
+    // tarifPenjaminList.forEach((tp, index) => {
+    //   const trf = tarif.find(t => t.code == tp.code);
+    //   tarifPenjaminList[index].tarif_uuid = trf.uuid;
+    //   delete tarifPenjaminList[index].code;
+    // })
 
-    tarifPelayananList.forEach((tpl, index) => {
-      const trf = tarif.find(t => t.code == tpl.code);
-      tarifPelayananList[index].tarif_uuid = trf.uuid;
-      delete tarifPelayananList[index].code;
-    });
+    // tarifPelayananList.forEach((tpl, index) => {
+    //   const trf = tarif.find(t => t.code == tpl.code);
+    //   tarifPelayananList[index].tarif_uuid = trf.uuid;
+    //   delete tarifPelayananList[index].code;
+    // });
 
-    // ADA KAITANYA DEGAN MODUL LAB (SGOT, SGPT, DLL)
-    // SET TINDAKAN UUID
-    const tindakanList = await TindakanRepository.findAllByNameIn(tarifKomponenTindakanPoliList.map((t) => t.nama_tindakan));
-    tarifKomponenTindakanPoliList.forEach((t, index) => {
-      if (t === undefined) return;
-      const tindakan = tindakanList.find((tindakan) => tindakan.name.toLowerCase() === t.nama_tindakan.toLowerCase());
-      if (tindakan) {
-        tarifKomponenTindakanPoliList[index].tindakan_uuid = tindakan.uuid;
-        delete tarifKomponenTindakanPoliList[index].nama_tindakan;
-      } else {
-        delete tarifKomponenTindakanPoliList[index].nama_tindakan;
-        throw new HttpException(generateErrorResponse("Gagal", "invalid", "tindakan tidak ditemukan"), HttpStatus.BAD_REQUEST);
-      }
-    });
+    // // ADA KAITANYA DEGAN MODUL LAB (SGOT, SGPT, DLL)
+    // // SET TINDAKAN UUID
+    // const tindakanList = await TindakanRepository.findAllByNameIn(tarifKomponenTindakanPoliList.map((t) => t.nama_tindakan));
+    // tarifKomponenTindakanPoliList.forEach((t, index) => {
+    //   if (t === undefined) return;
+    //   const tindakan = tindakanList.find((tindakan) => tindakan.name.toLowerCase() === t.nama_tindakan.toLowerCase());
+    //   if (tindakan) {
+    //     tarifKomponenTindakanPoliList[index].tindakan_uuid = tindakan.uuid;
+    //     delete tarifKomponenTindakanPoliList[index].nama_tindakan;
+    //   } else {
+    //     delete tarifKomponenTindakanPoliList[index].nama_tindakan;
+    //     throw new HttpException(generateErrorResponse("Gagal", "invalid", "tindakan tidak ditemukan"), HttpStatus.BAD_REQUEST);
+    //   }
+    // });
 
-    // SET KOMPONEN TARIF UUID
-    const komponenTarifList = await NameTarifKomponenRepository.findByNameIn(tarif.map((t) => t.komponen_tarif));
-    tarif.forEach((t, index) => {
-      const komponenTarif = komponenTarifList.find((komponen) => komponen.name.toLowerCase() === t.komponen_tarif.toLowerCase());
-      if (komponenTarif) {
-        tarif[index].komponen_tarif_uuid = komponenTarif.uuid;
-        delete tarif[index].komponen_tarif;
-      } else {
-        delete tarif[index].komponen_tarif;
-        throw new HttpException(generateErrorResponse("Gagal", "invalid", "komponen tarif tidak ditemukan"), HttpStatus.BAD_REQUEST);
-      }
-    });
+    // // SET KOMPONEN TARIF UUID
+    // const komponenTarifList = await NameTarifKomponenRepository.findByNameIn(tarif.map((t) => t.komponen_tarif));
+    // tarif.forEach((t, index) => {
+    //   const komponenTarif = komponenTarifList.find((komponen) => komponen.name.toLowerCase() === t.komponen_tarif.toLowerCase());
+    //   if (komponenTarif) {
+    //     tarif[index].komponen_tarif_uuid = komponenTarif.uuid;
+    //     delete tarif[index].komponen_tarif;
+    //   } else {
+    //     delete tarif[index].komponen_tarif;
+    //     throw new HttpException(generateErrorResponse("Gagal", "invalid", "komponen tarif tidak ditemukan"), HttpStatus.BAD_REQUEST);
+    //   }
+    // });
 
-    // SET KOMPONEN TARIF UUID
-    tarifKomponenTindakanPoliList.forEach((t, index) => {
-      const komponenTarif = komponenTarifList.find((komponen) => komponen.name.toLowerCase() === t.komponen_tarif.toLowerCase());
-      if (komponenTarif) {
-        tarifKomponenTindakanPoliList[index].tarif_komponen_uuid = komponenTarif.uuid;
-        delete tarifKomponenTindakanPoliList[index].komponen_tarif;
-      } else {
-        delete tarifKomponenTindakanPoliList[index].komponen_tarif;
-        throw new HttpException(generateErrorResponse("Gagal", "invalid", "tindakan tidak ditemukan"), HttpStatus.BAD_REQUEST);
-      }
-    });
+    // // SET KOMPONEN TARIF UUID
+    // tarifKomponenTindakanPoliList.forEach((t, index) => {
+    //   const komponenTarif = komponenTarifList.find((komponen) => komponen.name.toLowerCase() === t.komponen_tarif.toLowerCase());
+    //   if (komponenTarif) {
+    //     tarifKomponenTindakanPoliList[index].tarif_komponen_uuid = komponenTarif.uuid;
+    //     delete tarifKomponenTindakanPoliList[index].komponen_tarif;
+    //   } else {
+    //     delete tarifKomponenTindakanPoliList[index].komponen_tarif;
+    //     throw new HttpException(generateErrorResponse("Gagal", "invalid", "tindakan tidak ditemukan"), HttpStatus.BAD_REQUEST);
+    //   }
+    // });
 
-    const tarifPenjamain = await PenjaminRepository.findAllByNameIn(tarifPenjaminList.map((t) => t.metode_pembayaran), faskestUuid);
-    tarifPenjaminList.forEach((t, index) => {
-      const penjamin = tarifPenjamain.find((penjamin) => penjamin.name === t.metode_pembayaran);
-      if (penjamin) {
-        tarifPenjaminList[index].penjamin_uuid = penjamin.uuid;
-        delete tarifPenjaminList[index].metode_pembayaran;
-      } else {
-        delete tarifPenjaminList[index].metode_pembayaran;
-        throw new HttpException(generateErrorResponse("Gagal", "invalid", "Penjamin tidak ditemukan"), HttpStatus.BAD_REQUEST);
-      }
-    });
-    isThereDuplicate(tarif.map(t => t.code.toLowerCase()), "code");
-    ZodValidator.validate(TarifValidation.IMPORT, tarif);
-    ZodValidator.validate(TarifPenjaminValidation.IMPORT, tarifPenjaminList);
-    ZodValidator.validate(TarifPelayananValidation.IMPORT, tarifPelayananList);
-    ZodValidator.validate(TarifValidation.IMPORT_TARIF_KOMPONEN_TINDAKAN_POLI, tarifKomponenTindakanPoliList);
-    await sequelizeInstance.transaction(async (transaction) => {
-      await Promise.all([
-        TarifRepository.saveAll(tarif, transaction),
-        TarifKomponenTindakanPoliRepository.saveAll(tarifKomponenTindakanPoliList, transaction),
-        TarifPenjaminRepository.saveAll(tarifPenjaminList, transaction),
-        TarifPelayananRepository.saveAll(tarifPelayananList, transaction),
-      ]);
-    });
-    return generateSuccessResponse("Berhasil import tarif");
+    // const tarifPenjamain = await PenjaminRepository.findAllByNameIn(tarifPenjaminList.map((t) => t.metode_pembayaran), faskestUuid);
+    // tarifPenjaminList.forEach((t, index) => {
+    //   const penjamin = tarifPenjamain.find((penjamin) => penjamin.name === t.metode_pembayaran);
+    //   if (penjamin) {
+    //     tarifPenjaminList[index].penjamin_uuid = penjamin.uuid;
+    //     delete tarifPenjaminList[index].metode_pembayaran;
+    //   } else {
+    //     delete tarifPenjaminList[index].metode_pembayaran;
+    //     throw new HttpException(generateErrorResponse("Gagal", "invalid", "Penjamin tidak ditemukan"), HttpStatus.BAD_REQUEST);
+    //   }
+    // });
+    // isThereDuplicate(tarif.map(t => t.code.toLowerCase()), "code");
+    // ZodValidator.validate(TarifValidation.IMPORT, tarif);
+    // ZodValidator.validate(TarifPenjaminValidation.IMPORT, tarifPenjaminList);
+    // ZodValidator.validate(TarifPelayananValidation.IMPORT, tarifPelayananList);
+    // ZodValidator.validate(TarifValidation.IMPORT_TARIF_KOMPONEN_TINDAKAN_POLI, tarifKomponenTindakanPoliList);
+    // await sequelizeInstance.transaction(async (transaction) => {
+    //   await Promise.all([
+    //     TarifRepository.saveAll(tarif, transaction),
+    //     TarifKomponenTindakanPoliRepository.saveAll(tarifKomponenTindakanPoliList, transaction),
+    //     TarifPenjaminRepository.saveAll(tarifPenjaminList, transaction),
+    //     TarifPelayananRepository.saveAll(tarifPelayananList, transaction),
+    //   ]);
+    // });
+    // return generateSuccessResponse("Berhasil import tarif");
   }
 
   static stirngToDouble(currency) {
@@ -225,25 +225,14 @@ export default class TarifService {
     else {
       ZodValidator.validate(TarifValidation.IS_MCU_FALSE, request)
       request.uuid = uuidv7();
-      let {tindakan, unit_pelayanan, penjamin} = request;
-      await isUuidExist(unit_pelayanan.map(u => u.tindakan_uuid), TindakanModel, "tindakan_uuid");
-      await isUuidExist(tindakan.map(t => t.tindakan_uuid), TindakanModel, "tindakan_uuid");
-      await isUuidExist(tindakan.map(t => t.komponen_tarif.map(k => k.tarif_komponen_uuid))[0], NameTarifKomponenModel, "tarif_komponen_uuid");
-      await isUuidExist(penjamin.map(p => p.penjamin_uuid), PenjaminModel, "penjamin_uuid");
-
-      // tambahkan fakes uuid dan tarif uuid pada child model
-      unit_pelayanan = unit_pelayanan.map(u => {
-        u.tarif_uuid = request.uuid;
-        u.faskes_uuid = request.faskes_uuid;
-        return u;
-      });
-
-      penjamin = penjamin.map(p => {
-        p.tarif_uuid = request.uuid,
-        p.faskes_uuid = request.faskes_uuid;
-        return p;
-      });
-
+      let {tindakan, tag_unit_pelayanan, tag_penjamin} = request;
+      let [, , , pnjmin] = await Promise.all([
+        isUuidExist(tag_unit_pelayanan.map(u => u.tindakan_uuid), TindakanModel, "tindakan_uuid"),
+        isUuidExist(tindakan.map(t => t.tindakan_uuid), TindakanModel, "tindakan_uuid"),
+        isUuidExist(tindakan.map(t => t.komponen_tarif.map(k => k.tarif_komponen_uuid))[0], NameTarifKomponenModel, "tarif_komponen_uuid"),
+        isUuidExist(tag_penjamin.map(p => p.penjamin_uuid), PenjaminModel, "penjamin_uuid")
+      ]);
+      pnjmin = pnjmin.map(p => ({ penjamin_uuid: p.uuid, penjamin_name: p.name }));
       tindakan = tindakan.map(t => t.komponen_tarif.map(k => {
         k.tarif_uuid = request.uuid;
         k.faskes_uuid = request.faskes_uuid;
@@ -251,8 +240,6 @@ export default class TarifService {
         k.presentase = t.presentase;
         return k;
       }))[0];
-
-
       const tarifTindakn =  {
         uuid: request.uuid,
         faskes_uuid: request.faskes_uuid,
@@ -262,15 +249,14 @@ export default class TarifService {
         is_mcu: request.is_mcu,
         mode: request.mode_pilihan_tarif,
         grand_total: request.grand_total,
+        tag_unit_pelayanan: JSON.stringify(request.tag_unit_pelayanan),
+        tag_penjamin: JSON.stringify(pnjmin),
         status: request.status
       }
-
       await sequelizeInstance.transaction(async tr => {
         await Promise.all([
           TarifRepository.save(tarifTindakn, TarifModel, tr),
-          TarifPelayananRepository.saveAll(unit_pelayanan, tr),
           TarifKomponenTindakanPoliRepository.saveAll(tindakan, tr),
-          TarifPenjaminRepository.saveAll(penjamin, tr)
         ]);
       })
       return generateSuccessResponse(`Berhasil membuat tarif ${request.name}`);
@@ -278,8 +264,28 @@ export default class TarifService {
   }
 
 
+  static async updateTarifTindakan(request){
+    request = ZodValidator.validate(TarifValidation.UPDATE_IS_MCU_FALSE, request);
+    let {tag_penjamin, tag_unit_pelayanan} = request;
+    let [, , , penjamin, tarif] = await Promise.all([
+      isUuidExist(tag_unit_pelayanan.map(u => u.tindakan_uuid), TindakanModel, "tindakan_uuid"),
+      isUuidExist(request?.tindakan.map(t => t.tindakan_uuid), TindakanModel, "tindakan_uuid"),
+      isUuidExist(tindakan.map(t => t.komponen_tarif.map(k => k.tarif_komponen_uuid))[0], NameTarifKomponenModel, "tarif_komponen_uuid"),
+      isUuidExist(tag_penjamin.map(p => p.penjamin_uuid), PenjaminModel, "penjamin_uuid"),
+      TarifRepository.findByUuid({faskes_uuid: request.faskes_uuid, uuid: request.uuid}, TarifModel)
+    ]);
+    if(!tarif) throw new HttpException(
+      generateErrorResponse("Gagal", "notfound", `tarif dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
+    )
+    
+    
+
+  }
+
+
+
   static async createTindakanIsMcuTrue(request){
-    ZodValidator.validate(TarifValidation.CREATE_TINDAKAN_IS_MCU_TRUE, request)
+    ZodValidator.validate(TarifValidation.IS_MCU_TRUE, request)
   }
   
 
@@ -299,7 +305,7 @@ export default class TarifService {
         name: data.name,
         jenis_tarif: data.jenis_tarif,
         code: data.code,
-        unit_pelayanan: data.unit_pelayanan,
+        tag_unit_pelayanan: data.tag_unit_pelayanan,
         ruangan_uuid: data.ruangan_uuid,
         status: data.status ?? true,
         tarif_penjamin: data.tarif_penjamin ?? [],

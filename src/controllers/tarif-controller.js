@@ -27,20 +27,11 @@ export default class TarifController {
 
   static async updateTarif(req, res, nextFunction) {
     try {
-      const body = req.body;
+      req.uuid = req.params.uuid;
+      req.faskes_uuid = req.query.faskes_uuid;
       let result = null;
-      if (body.jenis_tarif == "Tindakan") {
-        result = await TarifService.updateTarifTindakan(
-          req.params.uuid,
-          req.body
-        );
-      } else {
-        result = await TarifService.updateTarifRuangan(
-          req.params.uuid,
-          req.body
-        );
-      }
-
+      if (req.body?.jenis_tarif == "Tindakan") result = await TarifService.updateTarifTindakan(req.body);
+      else result = await TarifService.updateTarifRuangan(req.params.uuid, req.body)
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

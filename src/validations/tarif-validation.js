@@ -63,19 +63,38 @@ export default class TarifValidation {
 
 
   static IS_MCU_FALSE = z.object({
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "faskes_uuid tidak valid"}),
     jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
     code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
     name: z.string({required_error: "nama tidak boleh kosong"}).min(3, "name tidak boleh kurang dari 3 karakter").max(255),
     mode_pilihan_tarif: z.enum(["Single", "Multiple"], {required_error: "mode_pilihan_tarif tidak boleh kosong"}),
-    unit_pelayanan: this.#UNIT_PELAYANAN,
-    penjamin: this.#PENJAMIN,
+    tag_unit_pelayanan: this.#UNIT_PELAYANAN,
+    tag_penjamin: this.#PENJAMIN,
     is_mcu: z.boolean({required_error: "is_mcu tidak boleh kosong"}),
     tindakan: this.#LIST_TINDAKAN_POLI,
     grand_total: z.number({required_error: "grand_total tidak boleh kosong"}),
     status: z.boolean({required_error: "status tidak boelh kosong", invalid_type_error: "status harus boolean"})
   })
 
-  static IS_MCU_FALSE = z.object({
+  static UPDATE_IS_MCU_FALSE = z.object({
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "faskes_uuid tidak valid"}),
+    jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
+    name: z.string({required_error: "nama tidak boleh kosong"}).min(3, "name tidak boleh kurang dari 3 karakter").max(255),
+    mode_pilihan_tarif: z.enum(["Single", "Multiple"], {required_error: "mode_pilihan_tarif tidak boleh kosong"}),
+    tag_unit_pelayanan: this.#UNIT_PELAYANAN,
+    tag_penjamin: this.#PENJAMIN,
+    is_mcu: z.boolean({required_error: "is_mcu tidak boleh kosong"}),
+    tindakan: this.#LIST_TINDAKAN_POLI,
+    grand_total: z.number({required_error: "grand_total tidak boleh kosong"}),
+    status: z.boolean({required_error: "status tidak boelh kosong", invalid_type_error: "status harus boolean"})
+  })
+
+
+
+
+  static IS_MCU_TRUE = z.object({
     jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
     code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
     name: z.string({required_error: "nama tidak boleh kosong"}).min(3, "name tidak boleh kurang dari 3 karakter").max(255),
