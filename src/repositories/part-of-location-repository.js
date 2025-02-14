@@ -4,6 +4,36 @@ import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
 export class PartOfLocationRepository extends BaseRePosiotry {
+
+  /**
+   * 
+   * @param {Array<string>} uuidList 
+   * @param {string} faskes_uuid
+   */
+  static async findAllByUuidIn(uuidList, faskes_uuid){
+    const pof = await PartOfLocationModel.findAll({
+      where: {
+        [Op.and]: [
+          {
+            uuid: {
+              [Op.in]: uuidList
+            }
+          },
+          {
+            faskes_uuid: faskes_uuid
+          },
+          {
+            deletedAt: {
+              [Op.is]: null
+            }
+          }
+        ]
+      }
+    });
+    if(pof.length > 0) return pof.map(d => d.toJSON());
+    else return null;
+  }
+
   static async findAllWithoutPagig(faskes_uuid) {
     PartOfLocationModel.hasOne(LokasiModel, {
       constraints: false,

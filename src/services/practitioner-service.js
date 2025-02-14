@@ -25,6 +25,7 @@ import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
 import { affectedRowMustBeOne, isUuidExist } from "../helpers/helper.js";
 import PegawaiRepository from "../repositories/pegawai-repository.js";
 import { GlobalValidation } from "../validations/global-validation.js";
+import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
 
 export default class PractitionerService {
 
@@ -44,8 +45,11 @@ export default class PractitionerService {
     if(!isPegawaiExist) throw new HttpException(generateErrorResponse("Gagal", "notfound", `pegawai dengan uuid ${data.pegawai_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
 
     const lokasiUuidList = data.poli_pelayanan.map(p => p.lokasi_uuid);
-    let masterLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, data.faskes_uuid);
-    let partOfLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, data.faskes_uuid);
+    let [masterLokasi, partOfLokasi] = await Promise.all([
+      LokasiRepository.findAllByUuidIn(lokasiUuidList, data.faskes_uuid),
+      PartOfLocationRepository.findAllByUuidIn(lokasiUuidList, data.faskes_uuid)
+    ]);
+    
     lokasiUuidList.forEach((l, index) => {
      let isExist = masterLokasi.find(m => m.uuid == l);
      if(!isExist){
