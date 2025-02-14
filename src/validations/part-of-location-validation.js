@@ -17,7 +17,20 @@ export class PartOfLocationValidation {
     url: z.string({ required_error: "url tidak boleh kosong", required_error: "url tidak boleh kosong" }),
     satu_sehat_id: z.string().optional().nullable(),
     organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}),
-  });
+    code_antrian_poli: z.string({required_error: "code_antrian poli tidak boleh kosong"}).max(15, "code_antrian_poli tidak boleh lebih dari 15 karakter").nullable().optional(),
+    is_poli: z.boolean({required_error: "status tidak boleh kosong"}),
+    status: z.boolean({required_error: "status tidak boleh kosong"}),
+  }).refine(v => {
+    console.log(v.is_poli)
+    if(v.is_poli == true){
+      if(v.code_antrian_poli == null || v.code_antrian_poli == undefined){
+        return false
+      }
+      return true;
+    }
+    return true;
+  }, { message: "code_antrian_poli tidak boleh kosong", path: ["code_antrian_poli"]});
+
 
   static UPDATE = z.object({
     uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
@@ -32,5 +45,16 @@ export class PartOfLocationValidation {
     url: z.string({ required_error: "url tidak boleh kosong", required_error: "url tidak boleh kosong" }),
     satu_sehat_id: z.string().optional().nullable(),
     organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}),
-  });
+    code_antrian_poli: z.string({required_error: "code_antrian poli tidak boleh kosong"}).max(15, "code_antrian_poli tidak boleh lebih dari 15 karakter").nullable().optional(),
+    is_poli: z.boolean({required_error: "status tidak boleh kosong"}),
+    status: z.boolean({required_error: "status tidak boleh kosong"}),
+  }).refine(v => {
+    if(v.is_poli == true){
+      if(v.code_antrian_poli == null || v.code_antrian_poli == undefined){
+        return false
+      }
+      return true;
+    }
+    return true;
+  }, { message: "code_antrian_poli tidak boleh kosong", path: ["code_antrian_poli"] });
 }
