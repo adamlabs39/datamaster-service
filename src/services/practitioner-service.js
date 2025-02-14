@@ -36,10 +36,13 @@ export default class PractitionerService {
   static async createPractitioner(data) {
     data.uuid = uuidv7();
     ZodValidator.validate(PractitionerValidation.CREATE_DOKTER, data);
-    const isPractitioenrExist = await PractitionerRepository.findByBpjsCode(data.code_bpjs, data.faskes_uuid);
-    if (isPractitioenrExist) {
-      throw new HttpException(generateErrorResponse("Gagal", "conflic", `practisioner dengan kode bpjs ${data.code_bpjs} sudah terdaftar`), HttpStatus.CONFLIC);
-    }
+    const [isPractitioenrExist, isPegawaiExist] = await Promise.all([
+      PractitionerRepository.findByBpjsCode(data.code_bpjs, data.faskes_uuid),
+      PegawaiRepository.findByUuid({faskes_uuid: data.faskes_uuid, uuid: data.pegawai_uuid}, PegawaiModel)
+    ]);
+    if (isPractitioenrExist) throw new HttpException(generateErrorResponse("Gagal", "conflic", `practisioner dengan kode bpjs ${data.code_bpjs} sudah terdaftar`), HttpStatus.CONFLIC);
+    if(!isPegawaiExist) throw new HttpException(generateErrorResponse("Gagal", "notfound", `pegawai dengan uuid ${data.pegawai_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
+
     const lokasiUuidList = data.poli_pelayanan.map(p => p.lokasi_uuid);
     let masterLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, data.faskes_uuid);
     let partOfLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, data.faskes_uuid);
@@ -59,10 +62,10 @@ export default class PractitionerService {
     data.poli_pelayanan = JSON.stringify(data.poli_pelayanan);
     await sequelizeInstance.transaction(async (tr) => {
       await Promise.all([
-        PractitionerRepository.addPractitioner(data, tr),
+        PractitionerRepository.save(data, PractitionerModel, tr),
       ]) 
     });
-    return generateSuccessResponse(`Berhasil menambahkan practisioner`);
+    return generateSuccessResponse(`Berhasil menambahkan practitioner`);
   }
 
   /**

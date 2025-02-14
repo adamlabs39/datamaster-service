@@ -14,7 +14,7 @@ export default class PractitionerValidation {
     poli_pelayanan: z.array(z.object({
       lokasi_uuid: z.string({ required_error: "location_uuid tidak boleh kosong" }).uuid({message: "lokasi_uuid tidak valid"}),
       name: z.string().min(1).max(255).nullable().optional()
-    })).min(1, "practitioner_poli tidak boleh kosong"),
+    })).min(1, "poli_pelayanan tidak boleh kosong"),
     status: z.boolean({ required_error: statusRequired }),
   });
 
@@ -37,7 +37,7 @@ export default class PractitionerValidation {
     code_antrian_dokter: z.string({ required_error: "Code antrian dokter tidak boleh kosong" }).min(1).max(15).optional(),
     poli_pelayanan: z.array(z.object({
       lokasi_uuid: z.string({ required_error: "location_uuid tidak boleh kosong" }).uuid({message: "lokasi_uuid tidak valid"}),
-    })).min(1, "practitioner_poli tidak boelh kosong"),
+    })).min(1, "poli_pelayanan tidak boelh kosong"),
     status: z.boolean({ required_error: statusRequired }).optional(),
   });
 
