@@ -228,193 +228,38 @@ export default class TarifValidation {
     })
 
   static CREATE_RUANGAN = z.object({
-    jenis_tarif: z
-      .string({ required_error: jenisTarifRequired })
-      .min(1, jenisTarifRequired)
-      .max(255),
-    code: z
-      .string({ required_error: codeRequired })
-      .min(1, codeRequired)
-      .max(255),
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "faskes_uuid tidak valid"}),
+    jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
     name: z.string({required_error: "nama tidak boleh kosong"}),
-    unit_pelayanan: z.number({ required_error: unitPelayananRequired }).int(),
-    ruangan_uuid: z
-      .string({ required_error: "Ruangan tidak boleh kosong" })
-      .uuid(),
-    tarif_penjamin: z
-      .array(
-        z.object({
-          penjamin_uuid: z.string().uuid({ required_error: penjaminRequired }),
-          harga: z.number({
-            required_error: "Harga tarif penjamin tidak boleh kosong..",
-          }),
-          name: z
-            .string({ required_error: penjaminRequired })
-            .min(1)
-            .max(255)
-            .nullable()
-            .optional()
-        })
-      )
-      .min(1, penjaminRequired),
+    unit_pelayanan: this.#UNIT_PELAYANAN.min(1, "unit_pelayanan tidak boleh kosong").max(1, "unit_pelayanan haya boleh berisi 1 elemen"),
+    location_uuid: z.string({ required_error: "location_uuid tidak boleh kosong" }).uuid({message: "location_uuid tidak valid"}),
+    status: z.boolean({required_error: "status tidak boleh kosong", invalid_type_error: "status harus boolean"}),
+    tarif_penjamin: z.array(z.object({
+      penjamin_uuid: z.string().uuid({ required_error: penjaminRequired }),
+      harga: z.number({required_error: "Harga tarif penjamin tidak boleh kosong..",}),
+    })).min(1, penjaminRequired),
   }).refine(values => values.name.trim().length > 0, {
     message: "name tidak boleh kosong",
-    path: [
-      "name"
-    ]
+    path: ["name"]
   });
-
-  static UPDATE_TINDAKAN = z
-    .object({
-      jenis_tarif: z
-        .string({ required_error: jenisTarifRequired })
-        .min(1, jenisTarifRequired)
-        .max(255)
-        .optional(),
-      code: z
-        .string({ required_error: codeRequired })
-        .min(1, codeRequired)
-        .max(255)
-        .optional(),
-      name: z.string(),
-      mode: z.string().min(1, "Mode required").max(255).optional(),
-      grand_total: z.number("Grand total required").optional(),
-      is_mcu: z.boolean().optional(),
-      status: z.boolean(statusRequired).optional(),
-      unit_pelayanan: z
-        .array(
-          z.object({
-            unit_pelayanan: z.number().int(unitPelayananRequired).optional(),
-            name: z
-              .string(unitPelayananRequired)
-              .min(1)
-              .max(255)
-              .nullable()
-              .optional(),
-          })
-        )
-        .min(1, unitPelayananRequired)
-        .optional(),
-      penjamin: z
-        .array(
-          z.object({
-            penjamin_uuid: z
-              .string()
-              .uuid({ required_error: penjaminRequired }),
-            harga: z.number().nullable().optional(),
-            name: z
-              .string({ required_error: penjaminRequired })
-              .min(1)
-              .max(255)
-              .nullable()
-              .optional(),
-          })
-        )
-        .min(1, penjaminRequired)
-        .optional(),
-      tindakan_poli: z
-        .array(
-          z.object({
-            tindakan_uuid: z.string(tindakanRequired).uuid().optional(),
-            list_komponen_tarif: z
-              .array(
-                z.object({
-                  tarif_komponen_uuid: z
-                    .string()
-                    .uuid(nameTarifKomponenUidRequired)
-                    .optional(),
-                  tarif_per_komponen: z
-                    .number(tarifPerKomponenRequired)
-                    .optional(),
-                })
-              )
-              .min(1, listKomponenTarifRequired)
-              .optional(),
-          })
-        )
-        .min(1, tindakanRequired)
-        .optional(),
-      tarif_lab: z
-        .array(
-          z.object({
-            tarif_lab_uuid: z
-              .string()
-              .uuid("Tarif lab UUID is required")
-              .optional(),
-          }).optional()
-        )
-        .optional(),
-    })
-    .refine(
-      (data) => {
-        if (data.is_mcu === true) {
-          if(data.tarif_lab.length === 0){
-            this.#message.push("Tarif lab tidak boleh kosong")
-            this.#path.push("tarif_lab")
-            return data.tarif_lab && data.tarif_lab.length > 0;
-          }
-          return;
-        }
-        if(data.name.trim().length > 0) {
-          this.#message.push("nama tidak boleh kosong");
-          this.#path.push("name")
-          return false;
-        }
-        return true;
-      },
-      {
-        message: "Tarif lab is required",
-        path: ["tarif_lab"],
-      }
-    );
 
   static UPDATE_RUANGAN = z.object({
-    jenis_tarif: z
-      .string({ required_error: jenisTarifRequired })
-      .min(1, jenisTarifRequired)
-      .max(255)
-      .optional(),
-    code: z
-      .string({ required_error: codeRequired })
-      .min(1, codeRequired)
-      .max(255)
-      .optional(),
-    unit_pelayanan: z
-      .number({ required_error: unitPelayananRequired })
-      .int()
-      .optional(),
-    ruangan_uuid: z
-      .string({ required_error: "Ruangan tidak boleh kosong" })
-      .uuid()
-      .optional(),
-    name: z.string(),
-    tarif_penjamin: z
-      .array(
-        z.object({
-          penjamin_uuid: z
-            .string()
-            .uuid({ required_error: penjaminRequired })
-            .optional(),
-          harga: z
-            .number({
-              required_error: "Harga tarif penjamin tidak boleh kosong..",
-            })
-            .optional(),
-          name: z
-            .string({ required_error: penjaminRequired })
-            .min(1)
-            .max(255)
-            .nullable()
-            .optional(),
-        })
-      )
-      .min(1, penjaminRequired)
-      .optional(),
-  }).refine(values => values.name.trim().length > 0, 
-  {
+    uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
+    faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "faskes_uuid tidak valid"}),
+    jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
+    name: z.string({required_error: "nama tidak boleh kosong"}),
+    unit_pelayanan: this.#UNIT_PELAYANAN.min(1, "unit_pelayanan tidak boleh kosong").max(1, "unit_pelayanan haya boleh berisi 1 elemen"),
+    location_uuid: z.string({ required_error: "location_uuid tidak boleh kosong" }).uuid({message: "location_uuid tidak valid"}),
+    status: z.boolean({required_error: "status tidak boleh kosong", invalid_type_error: "status harus boolean"}),
+    tarif_penjamin: z.array(z.object({
+      penjamin_uuid: z.string().uuid({ required_error: penjaminRequired }),
+      harga: z.number({required_error: "Harga tarif penjamin tidak boleh kosong..",}),
+    })).min(1, penjaminRequired),
+  }).refine(values => values.name.trim().length > 0, {
     message: "name tidak boleh kosong",
-    path: [
-      "name"
-    ]
+    path: ["name"]
   });
+
 }

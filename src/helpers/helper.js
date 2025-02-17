@@ -452,7 +452,7 @@ export async function isUuidExist(uuid, model, name) {
     };
   }
   const result = await model.findAll({where: whereClause});
-  if (!result) {
+  if (result.length < 0) {
     throw new HttpException(generateErrorResponse("Gagal", "notfound", `uuid ${name} ${uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
   }
   return result.map(r => r.toJSON());

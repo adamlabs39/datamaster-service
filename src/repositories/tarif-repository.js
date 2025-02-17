@@ -3,8 +3,36 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import Tarif from "../models/tarif-model.js";
 import { TarifModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
+import { toEpochDate } from "../helpers/helper.js";
 
 export default class TarifRepository extends BaseRePosiotry {
+
+
+  /**
+   * 
+   * @param {TarifModel} request 
+   * @param {Transaction} transaction 
+   * @returns {Promise<number>}
+   */
+  static async update(request, transaction){
+    request.updatedAt = toEpochDate(new Date());
+    const affected = await TarifModel.update(request, {
+      transaction: transaction,
+      where: {
+        [Op.and]: [
+          {
+            uuid: request.uuid
+          },
+          {
+            faskes_uuid: request.faskes_uuid
+          }
+        ]
+      }
+    });
+    return affected[0];
+  }
+
+
   /**
    *
    * @param {Array{}} tarifList
@@ -14,15 +42,16 @@ export default class TarifRepository extends BaseRePosiotry {
     await Tarif.bulkCreate(tarifList, { transaction: tr });
   }
 
-  static async addTarif(data, transaction) {
-    return await Tarif.create(data, { transaction });
-  }
-
-  static async getAllTarif(jenis = null, name = null, faskes_uuid) {
+  /**
+   * 
+   * @param {{jenis_tarif: string, name: string, limit: number, offset: number, order_by: string, faskes_uuid: string}} request 
+   * @returns 
+   */
+  static async findAll(request) {
     let whereClause = {
       [Op.and]: [
         {
-          faskes_uuid: faskes_uuid,
+          faskes_uuid: request.faskes_uuid,
         },
         {
           deletedAt: {
@@ -31,11 +60,11 @@ export default class TarifRepository extends BaseRePosiotry {
         },
       ],
     };
-    if (jenis) {
+    if (request.jenis_tarif) {
       whereClause = {
         [Op.and]: [
           {
-            faskes_uuid: faskes_uuid,
+            faskes_uuid: request.faskes_uuid,
           },
           {
             deletedAt: {
@@ -43,16 +72,16 @@ export default class TarifRepository extends BaseRePosiotry {
             },
           },
           {
-            jenis_tarif: jenis,
+            jenis_tarif: request.jenis_tarif,
           },
         ],
       };
     }
-    if (name) {
+    if (request.name) {
       whereClause = {
         [Op.and]: [
           {
-            faskes_uuid: faskes_uuid,
+            faskes_uuid: request.faskes_uuid,
           },
           {
             deletedAt: {
@@ -60,12 +89,26 @@ export default class TarifRepository extends BaseRePosiotry {
             },
           },
           {
-            name: `%${name}%`,
+            name: {
+              [Op.iLike]: `%${request.name}%`
+            },
           },
         ],
       };
     }
-    return await TarifModel.findAll({ where: whereClause });
+    const result =  await TarifModel.findAll({ 
+      where: whereClause,
+      order: [["id", request.order_by]]
+    });
+    return result.map(t => {
+      let trf = t.toJSON();
+      trf.tag_penjamin = JSON.parse(t.toJSON().penjamin);
+      trf.tag_unit_pelayanan = JSON.parse(t.toJSON().unit_pelayanan);
+      trf.tindakan = JSON.parse(t.toJSON().tindakan);
+      delete trf.penjamin;
+      delete trf.unit_pelayanan;
+      return trf;
+    })
   }
 
   static async findTarifByCode(code, faskesUuid) {

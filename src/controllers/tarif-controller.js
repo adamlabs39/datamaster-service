@@ -27,11 +27,18 @@ export default class TarifController {
 
   static async updateTarif(req, res, nextFunction) {
     try {
-      req.uuid = req.params.uuid;
-      req.faskes_uuid = req.query.faskes_uuid;
+      req.body.uuid = req.params.uuid;
+      req.body.faskes_uuid = req.author.faskesUuid;
       let result = null;
-      if (req.body?.jenis_tarif == "Tindakan") result = await TarifService.updateTarifTindakan(req.body);
-      else result = await TarifService.updateTarifRuangan(req.params.uuid, req.body)
+      if (req.body?.jenis_tarif == "Tindakan"){
+        result = await TarifService.updateTindakan(req.body);
+      }
+      else if(req.body?.jenis_tarif == "Ruangan") {
+        result = await TarifService.updateRuangan(req.body);
+      }
+      else {
+        throw new HttpException(generateErrorResponse("Gagal", "badrequest", `jenis_trif tidak boleh kosong`), HttpStatus.BAD_REQUEST);
+      }
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -40,16 +47,13 @@ export default class TarifController {
 
   static async getAllTarif(req, res, nextFunction) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const pageSize = parseInt(req.query.limit) || 10;
+      const limit = parseInt(req.query.limit) || 1;
+      const offset = parseInt(req.query.offset) || 10;
       const name = req.query.name || null;
-      const jenis = req.query.jenis;
-      const unit = req.query.unit;
-      const penjamin = req.query.penjamin;
+      const jenis_tarif = req.query.jenis_tarif;
       const faskes_uuid = req.author.faskesUuid;
       const order_by = req.query.order_by || "DESC"
-      console.log(faskes_uuid)
-      const tarifList = await TarifService.getAllTarif({page, pageSize, name, jenis, unit, penjamin, faskes_uuid, order_by});
+      const tarifList = await TarifService.findAll({limit, offset, name, jenis_tarif, faskes_uuid, order_by});
       res.status(200).json(tarifList);
     } catch (error) {
       nextFunction(error);
@@ -101,7 +105,9 @@ export default class TarifController {
 
   static async deleteTarif(req, res, nextFunction) {
     try {
-      const tarif = await TarifService.deleteTarif(req.params.uuid);
+      const uuid = req.params.uuid;
+      const faskes_uuid = req.author.faskesUuid;
+      const tarif = await TarifService.delete({faskes_uuid, uuid});
       res.status(200).send(tarif);
     } catch (error) {
       nextFunction(error);
