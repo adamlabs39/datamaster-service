@@ -6,32 +6,29 @@ import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
 export default class TarifRepository extends BaseRePosiotry {
-
-
   /**
-   * 
-   * @param {TarifModel} request 
-   * @param {Transaction} transaction 
+   *
+   * @param {TarifModel} request
+   * @param {Transaction} transaction
    * @returns {Promise<number>}
    */
-  static async update(request, transaction){
+  static async update(request, transaction) {
     request.updatedAt = toEpochDate(new Date());
     const affected = await TarifModel.update(request, {
       transaction: transaction,
       where: {
         [Op.and]: [
           {
-            uuid: request.uuid
+            uuid: request.uuid,
           },
           {
-            faskes_uuid: request.faskes_uuid
-          }
-        ]
-      }
+            faskes_uuid: request.faskes_uuid,
+          },
+        ],
+      },
     });
     return affected[0];
   }
-
 
   /**
    *
@@ -43,9 +40,9 @@ export default class TarifRepository extends BaseRePosiotry {
   }
 
   /**
-   * 
-   * @param {{jenis_tarif: string, name: string, limit: number, offset: number, order_by: string, faskes_uuid: string}} request 
-   * @returns 
+   *
+   * @param {{jenis_tarif: string, name: string, limit: number, offset: number, order_by: string, faskes_uuid: string, is_mcu: boolean}} request
+   * @returns
    */
   static async findAll(request) {
     let whereClause = {
@@ -90,17 +87,34 @@ export default class TarifRepository extends BaseRePosiotry {
           },
           {
             name: {
-              [Op.iLike]: `%${request.name}%`
+              [Op.iLike]: `%${request.name}%`,
             },
           },
         ],
       };
     }
-    const result =  await TarifModel.findAll({ 
+    if (request.is_mcu !== null) {
+      whereClause = {
+        [Op.and]: [
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            is_mcu: request.is_mcu,
+          },
+        ],
+      };
+    }
+    const result = await TarifModel.findAll({
       where: whereClause,
-      order: [["id", request.order_by]]
+      order: [["id", request.order_by]],
     });
-    return result.map(t => {
+    return result.map((t) => {
       let trf = t.toJSON();
       trf.tag_penjamin = JSON.parse(t.toJSON().penjamin);
       trf.tag_unit_pelayanan = JSON.parse(t.toJSON().unit_pelayanan);
@@ -108,7 +122,7 @@ export default class TarifRepository extends BaseRePosiotry {
       delete trf.penjamin;
       delete trf.unit_pelayanan;
       return trf;
-    })
+    });
   }
 
   static async findTarifByCode(code, faskesUuid) {
@@ -137,16 +151,16 @@ export default class TarifRepository extends BaseRePosiotry {
         [Op.and]: [
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            status: true
+            status: true,
           },
           {
-            faskes_uuid: faskes_uuid
-          }
-        ]
+            faskes_uuid: faskes_uuid,
+          },
+        ],
       },
     });
   }
@@ -171,17 +185,17 @@ export default class TarifRepository extends BaseRePosiotry {
       where: {
         [Op.and]: [
           {
-            name: `%${query}%`
+            name: `%${query}%`,
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
+              [Op.is]: null,
+            },
           },
           {
-            faskes_uuid: faskes_uuid
-          }
-        ]
+            faskes_uuid: faskes_uuid,
+          },
+        ],
       },
       limit: limit,
       offset: offset,
