@@ -1,5 +1,4 @@
-import { Op, Sequelize, Transaction } from "sequelize";
-import sequelizeInstance from "@adameds/model-sdk/instance";
+import { Op, Transaction } from "sequelize";
 import Tarif from "../models/tarif-model.js";
 import { TarifModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";

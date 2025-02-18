@@ -58,7 +58,7 @@ export default class TarifValidation {
   ]))
 
   static #UNIT_PELAYANAN = z.array(z.object({
-    unit_pelayanan: z.enum(["IGD", "Rawat Inap", "Rawat Jalan"], {required_error: "unit pelayanan tidak boleh kosong", invalid_type_error: "unit_pelayanan hanya (IDD, Rawat Inap, Rawat Jalan)"})
+    unit_pelayanan: z.enum(["IGD", "Rawat Inap", "Rawat Jalan"], {required_error: "unit_pelayanan tidak boleh kosong", invalid_type_error: "unit_pelayanan hanya (IDD, Rawat Inap, Rawat Jalan)"})
   }));
   static #PENJAMIN = z.array(z.object({
     penjamin_uuid: z.string({required_error: "penajamin_uuid tidak boleh kosong"}).uuid({message: "penjamin_uuid tidak boleh kosong"})
@@ -119,8 +119,8 @@ export default class TarifValidation {
     code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
     name: z.string({required_error: "nama tidak boleh kosong"}).min(3, "name tidak boleh kurang dari 3 karakter").max(255),
     mode_pilihan_tarif: z.enum(["Single", "Multiple"], {required_error: "mode_pilihan_tarif tidak boleh kosong"}),
-    unit_pelayanan: this.#UNIT_PELAYANAN,
-    penjamin: this.#PENJAMIN,
+    tag_unit_pelayanan: this.#UNIT_PELAYANAN,
+    tag_penjamin: this.#PENJAMIN,
     is_mcu: z.boolean({required_error: "is_mcu tidak boleh kosong"}),
     tindakan: this.#LIST_TINDAKAN_POLI,
     grand_total: z.number({required_error: "grand_total tidak boleh kosong"}),

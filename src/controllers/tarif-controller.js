@@ -31,6 +31,8 @@ export default class TarifController {
       req.body.faskes_uuid = req.author.faskesUuid;
       let result = null;
       if (req.body?.jenis_tarif == "Tindakan"){
+        if(req.body?.is_mcu) result = await TarifService.updateTarifMcuTrue(req.body);
+          else
         result = await TarifService.updateTindakan(req.body);
       }
       else if(req.body?.jenis_tarif == "Ruangan") {

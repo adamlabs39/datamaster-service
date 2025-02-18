@@ -101,9 +101,15 @@ export default class TarifService {
   static async updateTindakan(request){
     request = ZodValidator.validate(TarifValidation.UPDATE_IS_MCU_FALSE, request);
     let {tag_penjamin, tag_unit_pelayanan, tindakan} = request;
+    let komponenTarifuuidList = tindakan.map(t => {
+      if(t.komponen_tarif){
+        return t.komponen_tarif.map(k => k.tarif_komponen_uuid);
+      }
+    }).filter(d => d !== undefined)[0];
+
     let [, , penjamin, tarifTindakan] = await Promise.all([
       isUuidExist(request?.tindakan.map(t => t.tindakan_uuid), TindakanModel, "tindakan_uuid"),
-      isUuidExist(tindakan.map(t => t.komponen_tarif.map(k => k.tarif_komponen_uuid))[0], NameTarifKomponenModel, "tarif_komponen_uuid"),
+      isUuidExist(komponenTarifuuidList, NameTarifKomponenModel, "tarif_komponen_uuid"),
       isUuidExist(tag_penjamin.map(p => p.penjamin_uuid), PenjaminModel, "penjamin_uuid"),
       TarifRepository.findByUuid({faskes_uuid: request.faskes_uuid, uuid: request.uuid}, TarifModel)
     ]);
@@ -130,7 +136,6 @@ export default class TarifService {
     request = ZodValidator.validate(GlobalValidation.UUID_FASKES_UUID, request);
     const tarif = await TarifRepository.findByUuid(request, TarifModel);
     if(!tarif) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tarif dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
-    console.log(tarif);
     await sequelizeInstance.transaction(async tr => {
       affectedRowMustBeOne(await TarifRepository.delete(tarif, TarifModel, tr));
     });
@@ -172,7 +177,6 @@ export default class TarifService {
     let uuidTindakanLabList = tindakan.map(t => t.tarif_komponen_tindakan_lab_uuid).filter(d => d !== undefined);
     let komponenTindakanLabList = await LabRepository.findAllByUuidIn(uuidTindakanLabList, request.faskes_uuid);
     // let itemPemeriksaanOrKelompokPemeriksaan = await LabRepository.findItemPemeriksanOrKelompokPemeriksaanByUuid({faskes_uuid: request.faskes_uuid, uuid: komponenTindakanLabList.map(k => k.tarif_lab_item_uuid)});
-    console.log(komponenTindakanLabList);
     uuidTindakanLabList.forEach(u => {
       let isExist = komponenTindakanLabList.find(k => k.uuid == u);
       if(!isExist) throw new HttpException(generateErrorResponse("Gagal", "notfound", `komponen_tindakan_lab_uuid ${u} tidak ditemukan`), HttpStatus.NOT_FOUND);
@@ -209,29 +213,48 @@ export default class TarifService {
       return generateSuccessResponse(`Berhasil membuat tarif mcu true`);    
   }
 
+  static async updateTarifMcuTrue(request){
+     request = ZodValidator.validate(TarifValidation.UPDATE_IS_MCU_TRUE, request);
+     let {tindakan, tag_unit_pelayanan, tag_penjamin} = request;
+      let penjaminUuidList = tag_penjamin.map(p => p.penjamin_uuid);
+      let tindakanUuidList = tindakan.map(t => {if(t.tindakan_uuid)return t.tindakan_uuid}).filter(d => d !== undefined);
+      let tarifkomponenUuidList = tindakan.map(t => {
+        if(t.komponen_tarif){
+          return t.komponen_tarif.map(k => {
+            return k.tarif_komponen_uuid;
+          })
+        }
+      }).filter(d => d !== undefined).flat();
 
-  // tindakan = tindakan.map(t => {
-    //   if(t.komponen_tarif) {
-    //     return t.komponen_tarif.map(k => {
-    //       k.tarif_uuid = request.uuid;
-    //       k.faskes_uuid = request.faskes_uuid;
-    //       k.tindakan_uuid = t.tindakan_uuid
-    //       k.presentase = t.presentase;
-    //       return k;
-    //     });
-    //   }
-    // })[0]
-      // t.komponen_tarif.map(k => {
-      //   k.tarif_uuid = request.uuid;
-      //   k.faskes_uuid = request.faskes_uuid;
-      //   k.tindakan_uuid = t.tindakan_uuid
-      //   k.presentase = t.presentase;
-      //   return k;
-      // }))[0];
+     let [penjaminList, , tarifKomponenList, tarif] = await Promise.all([
+      isUuidExist(penjaminUuidList, PenjaminModel, "penjamin_uuid"),
+      isUuidExist(tindakanUuidList, TindakanModel,  "tindakan_uuid"),
+      isUuidExist(tarifkomponenUuidList, NameTarifKomponenModel, "tarif_komponen_uuid"),
+      TarifRepository.findByUuid({faskes_uuid: request.faskes_uuid, uuid: request.uuid}, TarifModel)
+     ]);
+     if(!tarif) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tarif dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+     await sequelizeInstance.transaction(async tr => {
+      affectedRowMustBeOne(await TarifRepository.update({
+        id: tarif.id,
+        uuid: tarif.uuid,
+        faskes_uuid: tarif.faskes_uuid,
+        jenis_tarif: request.jenis_tarif ?? tarif.jenis_tarif,
+        code: request.code ?? tarif.code,
+        name: request.name ?? tarif.name,
+        grand_total: request.grand_total ?? tarif.grand_total,
+        mode: request.mode ?? tarif.mode,
+        penjamin: JSON.stringify(penjaminList.map(p => ({penjamin_uuid: p.uuid, penjamin_name: p.name}))) ?? tarif.penjamin,
+        unit_pelayanan: JSON.stringify(tag_unit_pelayanan) ?? tarif.unit_pelayanan,
+        tindakan: JSON.stringify(request.tindakan) ?? tarif.tindakan,
+        is_mcu: request.is_mcu ?? tarif.is_mcu,
+        status: request.status ?? tarif.status
+      }, tr));
+     });
+     return generateSuccessResponse(`Berhasil memperbaru tarif is mcu true`);
+  }
 
 
 
-  
 
   static async createTarifRuangan(request) {
     request = ZodValidator.validate(TarifValidation.CREATE_RUANGAN, request);
