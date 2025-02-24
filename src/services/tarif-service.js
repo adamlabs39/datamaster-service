@@ -1,46 +1,75 @@
 import TarifRepository from "../repositories/tarif-repository.js";
 import TarifValidation from "../validations/tarif-validation.js";
 import ZodValidator from "../validations/validator.js";
-import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
-import {
-  messageErrorConflict,
-  messageErrorDataNotFound,
-  messageErrorDelete,
-  messageErrorEdit,
-  messageErrorShow,
-  messageErrorUuidNotValid,
-  messageSuccessDelete,
-  messageSuccessEdit,
-  messageSuccessExport,
-  messageSuccessSave,
-  messageSuccessShow,
-} from "../validations/message-validation-error.js";
-import ConflictException from "../errors/conflict-exception.js";
-import Utils from "../helpers/utils.js";
-import BadRequestException from "../errors/bad_request-exception.js";
-import NotFoundException from "../errors/notfound-exception.js";
+import { messageSuccessExport, messageSuccessShow } from "../validations/message-validation-error.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-import TarifLabService from "./tarif_lab-service.js";
-import TarifRuanganService from "./tarif_ruangan-service.js";
-import PenjaminService from "./penjamin-service.js";
-import RuanganService from "./ruangan-service.js";
-import KategoriRuanganService from "./kategori_ruangan-service.js";
 import Result from "../response/result.js";
-import TindakanService from "./tindakan-service.js";
-import NameTarifKomponenService from "./name_tarif_komponen-service.js";
-import { affectedRowMustBeOne, findPartOf, isCodeOrnameAlredyExist, isThereDuplicate, isUuidExist, parseExcel } from "../helpers/helper.js";
+import { affectedRowMustBeOne, findPartOf, isUuidExist, parseExcel } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
-import { LokasiModel, NameTarifKomponenModel, PenjaminModel, TarifLabModel, TarifModel, TindakanModel } from "@adameds/model-sdk/datamaster";
+import { LokasiModel, NameTarifKomponenModel, PenjaminModel, TarifModel, TindakanModel } from "@adameds/model-sdk/datamaster";
 import { GlobalValidation } from "../validations/global-validation.js";
-import RuanganRepository from "../repositories/ruangan-repository.js";
 import { LabRepository } from "../repositories/lab-repository.js";
-import { TarifKomponenTindakanLabModel } from "@adameds/model-sdk/lab";
+import TindakanRepository from "../repositories/tindakan-repository.js";
+import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-repository.js";
+import PenjaminRepository from "../repositories/penjamin-repository.js";
 
 export default class TarifService {
+
   static async importTarif(pathFile, faskestUuid) {
+    const data = await parseExcel(pathFile);
+    let tarifList = [];
+    let komponenTarifList = [];
+    let tarifTindakanList = [];
+    let metodePembayaranList = [];
+    let pelayananList = [];
+    data.eachRow((row, idx) => {
+      if(idx === 1) return;
+      const tarifUuid = uuidv7();
+      const [, , jenis, code, name, mode, pelayanan, metode_pembayaran, tindakan, komponen_tarif, harga, ruangan] = row.values;
+      if(jenis !== "Ruangan")tarifTindakanList.push({code: code, tindakan_name: tindakan});
+      pelayananList.push({unit_pelayanan: pelayanan, code: code});
+      metodePembayaranList.push({metode_pembayaran: metode_pembayaran, code: code});
+      let tarifSame = tarifList.find(t => t.code === code && t.jenis !== "Ruangan");
+      if(tarifSame && tarifSame.jenis === "Tindakan") {
+        komponenTarifList.push({code: code, tarif_komponen_name: komponen_tarif, harga: harga});
+      }
+      else {
+        tarifList.push({
+          uuid: tarifUuid, jenis, code, name, mode, pelayanan: [], metode_pembayaran, tindakan: [], komponen_tarif: [], ruangan: ruangan ?? null, faskest_uuid: faskestUuid, status: true, is_mcu: false
+        })
+      }
+    });
+    let tarifTindakan = tarifList.filter(t => t.jenis === "Tindakan");
+    let tarifRuangan = tarifList.filter(t => t.jenis === "Ruangan");
+    metodePembayaranList = metodePembayaranList.filter((v, i, a) => a.findIndex(t => (t.code === v.code && t.metode_pembayaran === v.metode_pembayaran)) === i);
+    pelayananList = pelayananList.filter((v, i, a) => a.findIndex(t => (t.code === v.code && t.unit_pelayanan === v.unit_pelayanan)) === i);
+    
+    const [result_tarif_komponen, result_penjamin, result_tindakan] = await Promise.all([
+      NameTarifKomponenRepository.findByNameIn(komponenTarifList.map(k => k.tarif_komponen_name), faskestUuid),
+      PenjaminRepository.findAllByNameIn(metodePembayaranList.map(m => m.metode_pembayaran), faskestUuid),
+      TindakanRepository.findAllByNameIn(tarifTindakanList.map(t => t.tindakan_name), faskestUuid),
+    ]);
+    komponenTarifList.forEach(k => {
+      const match = result_tarif_komponen.find(t => t.name === k.tarif_komponen_name);
+      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `komponen tarif ${k.tarif_komponen_name} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      k.tarif_komponen_uuid = match.uuid;
+    });
+    metodePembayaranList.forEach(m => {
+      const match = result_penjamin.find(p => p.name === m.metode_pembayaran);
+      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `metode pembayaran ${m.metode_pembayaran} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      m.penjamin_uuid = match.uuid;
+    });
+    tarifTindakanList.forEach(t => {
+      const match = result_tindakan.find(tn => tn.name === t.tindakan_name);
+      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tindakan ${t.tindakan_name} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      t.tindakan_uuid = match.uuid;
+    });
+
+   
+   
     
   }
 

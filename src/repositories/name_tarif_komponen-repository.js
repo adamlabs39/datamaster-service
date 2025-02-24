@@ -41,10 +41,10 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
     });
   }
 
-  static async findByNameIn(names){
+  static async findByNameIn(names, faskesUuid){
     names = names.map(name => name.toLowerCase());
   
-    const nameTarifKomponen = await NameTarifKomponen.findAll({
+    const nameTarifKomponen = await NameTarifKomponenModel.findAll({
       where: {
         [Op.and]: [
           {
@@ -60,6 +60,9 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
             deletedAt: {
               [Op.is]: null
             }
+          },
+          {
+            faskes_uuid: faskesUuid
           }
         ]
       }
@@ -85,7 +88,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
       };
     }
     const offset = (page - 1) * limit;
-    const { count, rows } = await NameTarifKomponen.findAndCountAll({
+    const { count, rows } = await NameTarifKomponenModel.findAndCountAll({
       where: {
         [Op.and]: [
           {

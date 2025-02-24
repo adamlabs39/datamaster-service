@@ -31,8 +31,8 @@ export default class TindakanRepository extends BaseRePosiotry {
    *
    * @param {Array<string>} names
    */
-  static async findAllByNameIn(names) {
-    const tindakanList = await Tindakan.findAll({
+  static async findAllByNameIn(names, faskestUuid) {
+    const tindakanList = await TindakanModel.findAll({
       where: {
         [Op.and]: [
           {
@@ -49,6 +49,9 @@ export default class TindakanRepository extends BaseRePosiotry {
               [Op.is]: null,
             },
           },
+          {
+            faskes_uuid: faskestUuid,
+          }
         ],
       },
     });
