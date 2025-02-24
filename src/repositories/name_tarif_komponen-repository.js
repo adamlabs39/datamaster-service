@@ -119,14 +119,14 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
   }
 
   static async getAllTarifKomponenByUuids(tarifKomponenUuids) {
-    return await NameTarifKomponen.findAll({
+    return await NameTarifKomponenModel.findAll({
       where: { uuid: Array.from(tarifKomponenUuids) },
       attributes: ["uuid", "name"],
     });
   }
 
   static async findNameTarifKomponenByCode(code, faskesUuid) {
-    return await NameTarifKomponen.findOne({
+    return await NameTarifKomponenModel.findOne({
       where: { 
         [Op.and]: [
           {
@@ -152,7 +152,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
    * @param {string} name komponen tarif name
    */
   static async findByNameIlike(name, faskesUuid){
-    const komponenTarif = await NameTarifKomponen.findOne({
+    const komponenTarif = await NameTarifKomponenModel.findOne({
       where: {
         [Op.and]: [
           {
@@ -180,7 +180,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
   }
 
   static async getAllNameTarifKomponenAktif() {
-    return await NameTarifKomponen.findAll({
+    return await NameTarifKomponenModel.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -189,7 +189,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
   }
 
   static async findNameTarifKomponenById(uuid) {
-    return await NameTarifKomponen.findOne({ where: { uuid } });
+    return await NameTarifKomponenModel.findOne({ where: { uuid } });
   }
 
   static async updateNameTarifKomponen(nameTarifKomponen, data) {
@@ -207,7 +207,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
   }
 
   static async exportNameTarifKomponen() {
-    return await NameTarifKomponen.findAll({
+    return await NameTarifKomponenModel.findAll({
       where: {
         deletedAt: null,
       },
