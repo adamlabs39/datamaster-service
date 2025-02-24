@@ -37,7 +37,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
    */
   static async saveAll(komponenTartfList){
     await sequelizeInstance.transaction(async (tr) => {
-      await NameTarifKomponen.bulkCreate(komponenTartfList, { transaction: tr });
+      await NameTarifKomponenModel.bulkCreate(komponenTartfList, { transaction: tr });
     });
   }
 
