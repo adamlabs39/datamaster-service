@@ -38,7 +38,6 @@ export default class DiagnosisService {
 
   static async createDiagnosis(data) {
     ZodValidator.validate(DiagnosisValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, DiagnosisModel);
     await DiagnosisRepository.addDiagnosis(data);
     return successResponse(messageSuccessSave);
   }
