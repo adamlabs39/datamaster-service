@@ -6,6 +6,28 @@ import { RuanganModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 
 export default class RuanganRepository extends BaseRePosiotry {
+
+  /**
+   * 
+   * @param {Array<string>} names 
+   * @param {string} faskesUuid 
+   */
+  static async findAllByNameIn(names, faskesUuid){
+    const ruanganList = await RuanganModel.findAll({
+      where: {
+        [Op.and]: [
+          {
+            [Op.or]: names.map(n => ({name: {[Op.iLike]:n}}))
+          },
+          {
+            faskes_uuid: faskesUuid
+          }
+        ]
+      }
+    });
+    return ruanganList.map(r => r.toJSON());
+  }
+
   static async findByUuid(uuid, faskes_uuid) {
     const ruangan = await RuanganModel.findOne({
       where: {

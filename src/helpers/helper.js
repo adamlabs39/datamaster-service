@@ -14,11 +14,21 @@ import { LokasiStokModel } from "@adameds/model-sdk/farmasi";
  *
  * @param {string} pathFile
  * @returns {import('exceljs').Worksheet}
- */
+*/
+const workBook = new excel.Workbook();
 export async function parseExcel(pathFile) {
-  const workBook = new excel.Workbook();
   await workBook.xlsx.readFile(pathFile);
   const workSheet = workBook.getWorksheet(1);
+  return workSheet;
+}
+/**
+ *
+ * @param {string} pathFile
+ * @returns {Array<import('exceljs').Worksheet>}
+*/
+export async function parseAllSeets(pathFile) {
+  await workBook.xlsx.readFile(pathFile);
+  const workSheet = workBook.worksheets;
   return workSheet;
 }
 

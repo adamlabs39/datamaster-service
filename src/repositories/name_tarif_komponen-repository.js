@@ -42,8 +42,6 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
   }
 
   static async findByNameIn(names, faskesUuid){
-    names = names.map(name => name.toLowerCase());
-  
     const nameTarifKomponen = await NameTarifKomponenModel.findAll({
       where: {
         [Op.and]: [
@@ -67,10 +65,8 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
         ]
       }
     });
-    if(!nameTarifKomponen){
-      return null;
-    }
-    return nameTarifKomponen.map(nameTarifKomponen => nameTarifKomponen.toJSON());
+    if(nameTarifKomponen) return nameTarifKomponen.map(nameTarifKomponen => nameTarifKomponen.toJSON());
+    return null;
   }
 
   static async addNameTarifKomponen(data) {

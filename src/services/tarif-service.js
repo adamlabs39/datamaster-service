@@ -5,7 +5,7 @@ import successResponse from "../response/result-response.js";
 import { messageSuccessExport, messageSuccessShow } from "../validations/message-validation-error.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Result from "../response/result.js";
-import { affectedRowMustBeOne, findPartOf, isUuidExist, parseExcel } from "../helpers/helper.js";
+import { affectedRowMustBeOne, findPartOf, isUuidExist, parseAllSeets } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
@@ -15,61 +15,149 @@ import { LabRepository } from "../repositories/lab-repository.js";
 import TindakanRepository from "../repositories/tindakan-repository.js";
 import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-repository.js";
 import PenjaminRepository from "../repositories/penjamin-repository.js";
+import RuanganRepository from "../repositories/ruangan-repository.js";
 
 export default class TarifService {
 
   static async importTarif(pathFile, faskestUuid) {
-    const data = await parseExcel(pathFile);
-    let tarifList = [];
-    let komponenTarifList = [];
-    let tarifTindakanList = [];
-    let metodePembayaranList = [];
-    let pelayananList = [];
-    data.eachRow((row, idx) => {
-      if(idx === 1) return;
-      const tarifUuid = uuidv7();
-      const [, , jenis, code, name, mode, pelayanan, metode_pembayaran, tindakan, komponen_tarif, harga, ruangan] = row.values;
-      if(jenis !== "Ruangan")tarifTindakanList.push({code: code, tindakan_name: tindakan});
-      pelayananList.push({unit_pelayanan: pelayanan, code: code});
-      metodePembayaranList.push({metode_pembayaran: metode_pembayaran, code: code});
-      let tarifSame = tarifList.find(t => t.code === code && t.jenis !== "Ruangan");
-      if(tarifSame && tarifSame.jenis === "Tindakan") {
-        komponenTarifList.push({code: code, tarif_komponen_name: komponen_tarif, harga: harga});
-      }
-      else {
-        tarifList.push({
-          uuid: tarifUuid, jenis, code, name, mode, pelayanan: [], metode_pembayaran, tindakan: [], komponen_tarif: [], ruangan: ruangan ?? null, faskest_uuid: faskestUuid, status: true, is_mcu: false
-        })
-      }
+    const data = await parseAllSeets(pathFile);
+    const tindakan = data[0]; // ambil seet tindakan
+    const ruangan = data[1]; // ambil seet ruangan
+    let tarifTindakan = [];
+    let komponenTarif = [];
+    let ruanganList = [];
+
+    let penjaminList = [];
+    [tindakan, ruangan].flatMap(c => {
+      c.eachRow((data, index) => {
+        if(index === 1) return;
+        const [, , , penjamin ] = data.values;
+        penjaminList.push(penjamin);
+      })
     });
-    let tarifTindakan = tarifList.filter(t => t.jenis === "Tindakan");
-    let tarifRuangan = tarifList.filter(t => t.jenis === "Ruangan");
-    metodePembayaranList = metodePembayaranList.filter((v, i, a) => a.findIndex(t => (t.code === v.code && t.metode_pembayaran === v.metode_pembayaran)) === i);
-    pelayananList = pelayananList.filter((v, i, a) => a.findIndex(t => (t.code === v.code && t.unit_pelayanan === v.unit_pelayanan)) === i);
-    
-    const [result_tarif_komponen, result_penjamin, result_tindakan] = await Promise.all([
-      NameTarifKomponenRepository.findByNameIn(komponenTarifList.map(k => k.tarif_komponen_name), faskestUuid),
-      PenjaminRepository.findAllByNameIn(metodePembayaranList.map(m => m.metode_pembayaran), faskestUuid),
-      TindakanRepository.findAllByNameIn(tarifTindakanList.map(t => t.tindakan_name), faskestUuid),
-    ]);
-    komponenTarifList.forEach(k => {
-      const match = result_tarif_komponen.find(t => t.name === k.tarif_komponen_name);
-      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `komponen tarif ${k.tarif_komponen_name} tidak ditemukan`), HttpStatus.NOT_FOUND);
-      k.tarif_komponen_uuid = match.uuid;
-    });
-    metodePembayaranList.forEach(m => {
-      const match = result_penjamin.find(p => p.name === m.metode_pembayaran);
-      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `metode pembayaran ${m.metode_pembayaran} tidak ditemukan`), HttpStatus.NOT_FOUND);
-      m.penjamin_uuid = match.uuid;
-    });
-    tarifTindakanList.forEach(t => {
-      const match = result_tindakan.find(tn => tn.name === t.tindakan_name);
-      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tindakan ${t.tindakan_name} tidak ditemukan`), HttpStatus.NOT_FOUND);
-      t.tindakan_uuid = match.uuid;
+    // menghilangkan duplikat element menggunakan set
+    penjaminList = [...new Set(penjaminList)];
+
+    tindakan.eachRow((t, index) => {
+      if(index === 1) return;
+      const uuid = uuidv7();
+      let [, , jenis_tarif, , code, name, mode, pelayanan, tindakan, komponen_tarif, presentase, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu, tarif_lab] = t.values;
+      let tindakanSame = tarifTindakan.find(t => t.code === code);
+      if(tindakanSame) komponenTarif.push({code, komponen_tarif, harga_tarif_persen, harga_tarif_rupiah})
+      else tarifTindakan.push({uuid, jenis_tarif, code, name, mode, pelayanan, tindakan, komponen_tarif, presentase, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu, tarif_lab})
     });
 
-   
-   
+    ruangan.eachRow((r, index) => {
+      if(index === 1) return;
+      const uuid = uuidv7();
+      let [, , jenis_ruangan, metode, code, name, pelayanan, ruangan, harga_bed] = r.values;
+      ruanganList.push({uuid, jenis_ruangan, metode, code, name, pelayanan, ruangan, harga_bed});
+    })
+
+    const [result_tindakan, reuslt_penjamin, result_komponen, result_ruangan ] = await Promise.all([
+      TindakanRepository.findAllByNameIn(tarifTindakan.map(tt => tt.tindakan), faskestUuid),
+      PenjaminRepository.findAllByNameIn(penjaminList, faskestUuid),
+      NameTarifKomponenRepository.findByNameIn(komponenTarif.map(kt => kt.komponen_tarif), faskestUuid),
+      RuanganRepository.findAllByNameIn([...new Set(ruanganList.map(r => r.ruangan))], faskestUuid)
+    ]);
+
+    // console.log("tindakan ==> ", result_tindakan);
+    // console.log("penjamin ==> ", reuslt_penjamin);
+    // console.log("ruangan ==> ", result_ruangan);
+    console.log("komponen ==> ", result_komponen);
+
+    tarifTindakan.forEach((tt, index) => {
+      const match = result_tindakan.find(t => t.name == tt.tindakan);
+      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tindakan ${tt.name} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      tarifTindakan[index].tindakan_uuid = match.uuid;
+    })
+
+    /**
+     * MEMBUAT STRUKTUR TINDAKAN pada tarif
+     */
+
+    komponenTarif.forEach((kt, index) => {
+      const match = result_komponen.find(k => k.name == kt.komponen_tarif);
+      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `komponen ${kt.komponen_tarif} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      komponenTarif[index].k_code = kt.code;
+      komponenTarif[index].uuid = match.uuid;
+      komponenTarif[index].tarif_per_komponen = kt.harga_tarif_persen ?? kt.harga_tarif_rupiah;
+      if(kt.harga_tarif_persen) komponenTarif[index].presentase = true
+      else komponenTarif[index].presentase = false
+    });
+    
+    tarifTindakan.forEach((tt, index) => {
+      const match = komponenTarif.find()
+    })
+
+
+    /**
+     * END
+     */
+
+    penjaminList.forEach((pj, index) => {
+      const match = reuslt_penjamin.find(p => p.name == pj);
+      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `penjamin ${pj} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    })
+
+
+
+    // data.eachRow((row, idx) => {
+    //   if(idx === 1) return;
+    //   const tarifUuid = uuidv7();
+    //   const [, , jenis, code, name, mode, pelayanan, metode_pembayaran, tindakan, komponen_tarif, harga, ruangan] = row.values;
+    //   if(jenis !== "Ruangan")tarifTindakanList.push({code: code, tindakan_name: tindakan});
+    //   pelayananList.push({unit_pelayanan: pelayanan, code: code});
+    //   metodePembayaranList.push({metode_pembayaran: metode_pembayaran, code: code});
+    //   let tarifSame = tarifList.find(t => t.code === code && t.jenis !== "Ruangan");
+    //   if(tarifSame && tarifSame.jenis === "Tindakan") {
+    //     komponenTarifList.push({code: code, tarif_komponen_name: komponen_tarif, harga: harga});
+    //   }
+    //   else {
+    //     tarifList.push({
+    //       uuid: tarifUuid, jenis, code, name, mode, pelayanan: [], metode_pembayaran, tindakan: [], komponen_tarif: [], ruangan: ruangan ?? null, faskest_uuid: faskestUuid, status: true, is_mcu: false
+    //     })
+    //   }
+    // });
+    // let tarifTindakan = tarifList.filter(t => t.jenis === "Tindakan");
+    // let tarifRuangan = tarifList.filter(t => t.jenis === "Ruangan");
+    // metodePembayaranList = metodePembayaranList.filter((v, i, a) => a.findIndex(t => (t.code === v.code && t.metode_pembayaran === v.metode_pembayaran)) === i);
+    // pelayananList = pelayananList.filter((v, i, a) => a.findIndex(t => (t.code === v.code && t.unit_pelayanan === v.unit_pelayanan)) === i);
+    
+    // const [result_tarif_komponen, result_penjamin, result_tindakan, result_ruangan] = await Promise.all([
+    //   NameTarifKomponenRepository.findByNameIn(komponenTarifList.map(k => k.tarif_komponen_name), faskestUuid),
+    //   PenjaminRepository.findAllByNameIn(metodePembayaranList.map(m => m.metode_pembayaran), faskestUuid),
+    //   TindakanRepository.findAllByNameIn(tarifTindakanList.map(t => t.tindakan_name), faskestUuid),
+    //   RuanganRepository.findAllByNameIn(tarifRuangan.map(r => r.ruangan), faskestUuid)
+    // ]);
+    // komponenTarifList.forEach((k, index) => {
+    //   const match = result_tarif_komponen.find(t => t.name === k.tarif_komponen_name);
+    //   if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `komponen tarif ${k.tarif_komponen_name} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    //   komponenTarifList[index].tarif_komponen_uuid = match.uuid;
+    // });
+    // metodePembayaranList.forEach((m, index) => {
+    //   const match = result_penjamin.find(p => p.name === m.metode_pembayaran);
+    //   if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `metode pembayaran ${m.metode_pembayaran} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    //   metodePembayaranList[index].penjamin_uuid = match.uuid;
+    // });
+    // tarifTindakanList.forEach((t, index) => {
+    //   const match = result_tindakan.find(tn => tn.name === t.tindakan_name);
+    //   if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tindakan ${t.tindakan_name} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    //   tarifTindakanList[index].tindakan_uuid = match.uuid;
+    // });
+
+    // tarifRuangan.forEach((tr, index) => {
+    //   const match = result_ruangan.find(r => r.name == tr.ruangan);
+    //   if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `ruangan ${tr.ruangan} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    //   tarifRuangan[index].location_uuid = match.uuid;
+    // })
+    // tarifTindakan.forEach((tt, index) => {
+    //   const matchKomponenTarif = komponenTarifList.filter(kt => kt.code == tt.code);
+    //   const matchMetodePembayaran = metodePembayaranList.find(kt => kt.code == tt.code);
+    //   const matchTarifTindakan = tarifTindakanList.find(kt => kt.code == tt.code);
+    //   tarifTindakan[index].tindakan = JSON.stringify(matchKomponenTarif);
+    // });
+    // console.log(tarifTindakan);
     
   }
 
@@ -442,3 +530,4 @@ export default class TarifService {
     });
   }
 }
+
