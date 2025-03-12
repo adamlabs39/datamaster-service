@@ -17,7 +17,7 @@ export default class RuanganRepository extends BaseRePosiotry {
       where: {
         [Op.and]: [
           {
-            [Op.or]: names.map(n => ({name: {[Op.iLike]:n}}))
+            [Op.or]: names.map(n => ({name: n}))
           },
           {
             faskes_uuid: faskesUuid

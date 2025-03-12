@@ -163,4 +163,31 @@ export default class TarifValidation {
     path: ["name"]
   });
 
+
+
+  static IMPORT_TARIF_RANGAN = z.array(z.object({
+    jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+    metode: z.string({required_error: "metode tidak boleh kosong"}),
+    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
+    name: z.string({required_error: "nama tidak boleh kosong"}),
+    pelayanan: z.enum(["Rawat Inap", "Rawat Jalan", "IGD", "ICU"]),
+    ruangan: z.string({required_error: "ruangan tidak boleh kosong"}),
+    harga_bed: z.string({required_error: "harga bed tidak boleh kosong"})
+  }))
+
+  static IMPORT_TARIF_TINDAKAN = z.array(z.object({
+    jenis_tarif: z.string({ required_error: jenisTarifRequired }).min(1, jenisTarifRequired).max(255),
+    code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
+    name: z.string({required_error: "nama tidak boleh kosong"}),
+    mode: z.enum(["Single", "Multiple"], {required_error: "mode tidak boleh kosong"}),
+    pelayanan: z.string({required_error: "pelayanan tidak boleh kosong"}),
+    tindakan: z.string({required_error: "tindakan tidak boleh kosong"}),
+    komponen_tarif: z.string({required_error: "komponen tarif tidak boleh kosong"}),
+    presentase: z.boolean({required_error: "presentase tidak boleh kosong"}),
+    harga_tarif_persen: z.number().nullable().optional(),
+    harga_tarif_rupiah: z.string().nullable().optional(),
+    is_mcu: z.boolean({required_error: "is_mcu tidak boleh kosong"}),
+    tarif_lab: z.string().nullable().optional()
+  }))
+
 }

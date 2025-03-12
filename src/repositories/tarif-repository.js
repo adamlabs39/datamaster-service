@@ -35,7 +35,7 @@ export default class TarifRepository extends BaseRePosiotry {
    * @param {Transaction} tr
    */
   static async saveAll(tarifList, tr) {
-    await Tarif.bulkCreate(tarifList, { transaction: tr });
+    await TarifModel.bulkCreate(tarifList, { transaction: tr });
   }
 
   /**

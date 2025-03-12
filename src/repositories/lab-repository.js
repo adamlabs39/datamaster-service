@@ -2,6 +2,30 @@ import { ItemPemeriksaanModel, KelompokPemeriksaanModel, TarifKomponenTindakanLa
 import { Op } from "sequelize";
 
 export class LabRepository {
+
+
+  /**
+   * 
+   * @param {Array<string>} nameList 
+   * @param {string} faskesUuid 
+   * @returns {Promise<any>}
+   */
+  static async findAllByNameIn(nameList, faskesUuid){
+    const tarifLabList = await TarifLabModel.findAll({
+      where: {
+        [Op.and]: [
+          {
+            [Op.or]: nameList.map(n => ({name: {[Op.iLike]: `%${n}%`}}))
+          },
+          {
+            faskes_uuid: faskesUuid
+          }
+        ]
+      }
+    });
+    return tarifLabList.map(t => t.toJSON());
+  }
+
   /**
    *
    * @param {Array<string>} uuidList
