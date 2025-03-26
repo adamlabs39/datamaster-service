@@ -1,0 +1,28 @@
+services:
+  datamaster-dev:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+      no_cache: true
+    container_name: datamaster-service
+    image: adameds/datamaster-service-dev:dev
+    ports:
+      - 5000:5000
+    networks:
+      - datamaster-bridge
+    environment:
+      DOTENV_KEY: ${DOTENV_KEY}
+      # API CONFIG
+      API_BASE: ${API_BASE}
+      API_VERSION: ${API_VERSION}
+      API_MODULE: ${API_MODULE}
+      API_KEY_SECRET: ${API_KEY_SECRET}
+      APPLICATION_MODE: ${APPLICATION_MODE}
+    volumes:
+      - type: bind
+        source: /home/gitlab-runner/adameds/.env.vault
+        target: /datamaster/.env.vault
+    restart: always
+networks:
+  datamaster-bridge:
+    driver: bridge
