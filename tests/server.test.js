@@ -25,3 +25,13 @@ require('dotenv/config');
 //     assert.equal(res.status, 404);
 //   });
 // });
+
+
+// describe("ENC", () => {
+//     test("should return encrypted text", () => {
+//         const text = "mobile pasien";
+//         const key = process.env.API_KEY_SECRET;
+//         const encrypted = Cripto.AES.encrypt(text, key).toString();
+//         console.log(encrypted);
+//     });
+// })

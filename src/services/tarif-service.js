@@ -160,7 +160,7 @@ export default class TarifService {
     */
     penjaminList.forEach((pj, index) => {
       const match = reuslt_penjamin.find(p => p.name == pj.penjamin);
-      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `penjamin ${pj} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `penjamin ${pj.penjamin} tidak ditemukan`), HttpStatus.NOT_FOUND);
       penjaminList[index].uuid = match.uuid
     });
 
