@@ -85,9 +85,7 @@ export default class PractitionerController {
 
   static async deletePractitioner(req, res, nextFunction) {
     try {
-      const result = await PractitionerService.deletePractitioner(
-        req.params.uuid
-      );
+      const result = await PractitionerService.deletePractitioner({uuid: req.params.uuid, faskes_uuid: req.author.faskesUuid});
       res.status(200).send(result);
     } catch (error) {
       nextFunction(error);
