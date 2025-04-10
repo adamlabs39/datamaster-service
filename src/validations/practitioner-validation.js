@@ -6,7 +6,7 @@ export default class PractitionerValidation {
     uuid: z.string({required_error: "uuid tidak boleh kosong"}).uuid({message: "uuid tidak valid"}),
     faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "faskes_uuid tidak valid"}),
     pegawai_uuid: z.string({ required_error: "Pegawai uuid tidak boleh kosong" }).min(1, "Pegawai Required").uuid({message: "pegawai_uuid tidak valid"}),
-    code_bpjs: z.string().max(255, codeBpjsInvalid).optional().nullable(),
+    code_bpjs: z.string({message: "code_bpjs tidak boleh kosong"}).max(255, codeBpjsInvalid),
     sip: z.string().max(255).optional().nullable(),
     str: z.string().max(255).optional().nullable(),
     is_doctor: z.boolean({ required_error: "Tipe praktisi tidak boleh kosong" }),
@@ -20,6 +20,7 @@ export default class PractitionerValidation {
 
   static CREATE_NON_DOKTER = z.object({
     faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid({message: "fakes_uuid tidak valid"}),
+    code_bpjs: z.string().max(255, codeBpjsInvalid).optional(),
     pegawai_uuid: z.string({ required_error: "Pegawai uuid tidak boleh kosong" }).min(1, "Pegawai Required").uuid({message: "pegawai_uuid tidak valid"}),
     str: z.string().min(1, "STR Required").max(255).nullable().optional(),
     is_doctor: z.boolean({required_error: "Tipe praktisi tidak boleh kosong"}),

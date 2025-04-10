@@ -1,4 +1,4 @@
-import { Op, Transaction } from "sequelize";
+import { Op, QueryTypes, Sequelize, Transaction } from "sequelize";
 import { toEpochDate } from "../helpers/helper.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { PegawaiModel, PractitionerModel, RoleModel, UserModel } from "@adameds/model-sdk/datamaster";
@@ -145,28 +145,28 @@ export default class UserRepository {
   }
 
   static async findAllAsSuperadmin(page, pageSize, orderby, role, name) {
-    UserModel.hasOne(RoleModel, {
-      foreignKey: "uuid",
-      sourceKey: "roleUuid",
-      constraints: false,
-    });
-    RoleModel.belongsTo(UserModel, {
-      foreignKey: "uuid",
-      targetKey: "roleUuid",
-      constraints: false,
-    });
+    // UserModel.hasOne(RoleModel, {
+    //   foreignKey: "uuid",
+    //   sourceKey: "roleUuid",
+    //   constraints: false,
+    // });
+    // RoleModel.belongsTo(UserModel, {
+    //   foreignKey: "uuid",
+    //   targetKey: "roleUuid",
+    //   constraints: false,
+    // });
 
-    UserModel.hasOne(PractitionerModel, {
-      foreignKey: "uuid",
-      sourceKey: "practitioner_uuid",
-      constraints: false,
-    });
+    // UserModel.hasOne(PractitionerModel, {
+    //   foreignKey: "uuid",
+    //   sourceKey: "practitioner_uuid",
+    //   constraints: false,
+    // });
 
-    PractitionerModel.belongsTo(UserModel, {
-      foreignKey: "practitioner_uuid",
-      targetKey: "uuid",
-      constraints: false,
-    });
+    // PractitionerModel.belongsTo(UserModel, {
+    //   foreignKey: "practitioner_uuid",
+    //   targetKey: "uuid",
+    //   constraints: false,
+    // });
 
     let searchName;
     let searchRole;
@@ -355,6 +355,34 @@ export default class UserRepository {
   }
 
   static async findAll(page, pageSize, order, role, name, faskesUuid) {
+
+    // const rawQuery = `SELECT DISTINCT(u.uuid), * FROM users AS u LEFT JOIN role AS r ON u.role_uuid = r.uuid LEFT JOIN practitioner AS p ON u.practitioner_uuid = p.uuid WHERE u.deleted_at IS NULL AND u.faskes_uuid = :faskes_uuid`;
+    // const count = `SELECT COUNT(*) FROM users AS u LEFT JOIN role AS r ON u.role_uuid = r.uuid LEFT JOIN practitioner AS p ON u.practitioner_uuid = p.uuid WHERE u.deleted_at IS NULL AND u.faskes_uuid = :faskes_uuid`;
+    
+    // let result = await sequelizeInstance.query(rawQuery, {
+    //   replacements: { faskes_uuid: faskesUuid },
+    //   type: QueryTypes.SELECT,
+    // });
+
+    // const countResult = await sequelizeInstance.query(count, {
+    //   replacements: { faskes_uuid: faskesUuid },
+    //   type: QueryTypes.SELECT,
+    // });
+    // const totalItem = countResult[0].count;
+
+    // result = result.map((user) => {
+    //   user.permissions = JSON.parse(user.permissions);
+    //   if(!user.practitioner) user.practitioner = null;
+    //   if(!user.role) user.role = null;
+    //   return user;
+    // })
+    // console.log(result)
+
+
+
+
+
+
     const offset = page * pageSize;
     
 
@@ -397,6 +425,7 @@ export default class UserRepository {
       limit: pageSize,
       offset: offset,
       order: [["id", order]],
+      where: whereClause,
       attributes: ["uuid", "username", "email", "phone", "status", "permissions", "faskesUuid", "createdAt"],
       include: [
         {
@@ -415,7 +444,6 @@ export default class UserRepository {
               as: "pegawai",
               required: true,
               attributes: ["uuid", "name", "nik", "first_title", "last_title", "gender", "tanggal_lahir"],
-              where: whereClause
             },
           ],
         },
