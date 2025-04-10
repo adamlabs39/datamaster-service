@@ -394,8 +394,8 @@ export default class PractitionerRepository extends BaseRePosiotry {
             }
           }
         ],
-        attribute: ["uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt", "deletedAt"],
       },
+      attributes: ["uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt", "deletedAt"],
     });
     if(practitioner) {
      const pr = practitioner.toJSON(); 
