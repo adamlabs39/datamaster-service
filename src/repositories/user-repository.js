@@ -3,6 +3,30 @@ import { toEpochDate } from "../helpers/helper.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { PegawaiModel, PractitionerModel, RoleModel, UserModel } from "@adameds/model-sdk/datamaster";
 
+
+
+UserModel.hasOne(RoleModel, {
+  foreignKey: "uuid",
+  sourceKey: "roleUuid",
+  constraints: false,
+});
+RoleModel.belongsTo(UserModel, {
+  foreignKey: "roleUuid",
+  targetKey: "uuid",
+  constraints: false,
+});
+
+UserModel.hasOne(PractitionerModel, {
+  foreignKey: "uuid",
+  sourceKey: "practitioner_uuid",
+  constraints: false,
+});
+
+PractitionerModel.belongsTo(UserModel, {
+  foreignKey: "practitioner_uuid",
+  targetKey: "uuid",
+  constraints: false,
+});
 export default class UserRepository {
 
   /**
@@ -332,28 +356,7 @@ export default class UserRepository {
 
   static async findAll(page, pageSize, order, role, name, faskesUuid) {
     const offset = page * pageSize;
-    UserModel.hasOne(RoleModel, {
-      foreignKey: "uuid",
-      sourceKey: "roleUuid",
-      constraints: false,
-    });
-    RoleModel.belongsTo(UserModel, {
-      foreignKey: "roleUuid",
-      targetKey: "uuid",
-      constraints: false,
-    });
-
-    UserModel.hasOne(PractitionerModel, {
-      foreignKey: "uuid",
-      sourceKey: "practitioner_uuid",
-      constraints: false,
-    });
-
-    PractitionerModel.belongsTo(UserModel, {
-      foreignKey: "practitioner_uuid",
-      targetKey: "uuid",
-      constraints: false,
-    });
+    
 
     let whereClause;
     if(name){
