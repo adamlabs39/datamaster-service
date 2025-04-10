@@ -4,8 +4,36 @@ import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
 import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
+import { toEpochDate } from "../helpers/helper.js";
 
 export default class PractitionerRepository extends BaseRePosiotry {
+
+
+
+  /**
+   * 
+   * @param {{uuid: string, faskes_uuid: string}} request 
+   * @returns {Promise<number>}
+   */
+  static async delete(request){
+    if(request.poli_pelayanan) request.poli_pelayanan = JSON.stringify(request.poli_pelayanan);
+    request.deletedAt = toEpochDate(new Date());
+    const result = await PractitionerModel.update(request,
+      {
+        where: {
+          [Op.and]: [
+            {
+              uuid: request.uuid,
+            },
+            {
+              faskes_uuid: request.faskes_uuid,
+            },
+          ],
+        },
+      }
+    );
+    return result[0];
+  }
 
 
 

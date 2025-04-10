@@ -208,7 +208,7 @@ export default class PractitionerService {
       generateErrorResponse("Gagal", "notfound", `practitioner dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
     )
     await sequelizeInstance.transaction(async tr => {
-      affectedRowMustBeOne(await PractitionerRepository.delete(practitioner, PractitionerModel, tr));
+      affectedRowMustBeOne(await PractitionerRepository.delete(practitioner));
     })
     return generateSuccessResponse(`Berhasil menghapus practitioner`);
   }
