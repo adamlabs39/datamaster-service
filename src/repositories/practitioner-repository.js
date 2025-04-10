@@ -8,6 +8,15 @@ import { BaseRePosiotry } from "./base-repository.js";
 export default class PractitionerRepository extends BaseRePosiotry {
 
 
+
+  static async save(tr, request) {
+    await PractitionerModel.create(request, { 
+      transaction: tr,
+      returning: [["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "created_at", "updated_at", "deleted_at"]]
+    });
+  }
+
+
   /**
    * 
    * @param {{uuid: string, faskes_uuid: string}} request 
@@ -433,12 +442,29 @@ export default class PractitionerRepository extends BaseRePosiotry {
 
     const practitionerList =  await PractitionerModel.findAll({
       where: whereClause,
+      attributes: [
+        "id",
+        "uuid",
+        "faskes_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "poli_pelayanan",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+      ],
       include: [
         {
           model: PegawaiModel,
           required: false,
           as: "pegawai",
           attributes: ["name", "nik", "tipe", "tanggal_lahir", "gender"],
+          
         },
       ],
       order: [["id", request.order_by]],
