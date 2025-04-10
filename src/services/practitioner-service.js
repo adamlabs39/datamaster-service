@@ -66,7 +66,7 @@ export default class PractitionerService {
     data.poli_pelayanan = JSON.stringify(data.poli_pelayanan);
     await sequelizeInstance.transaction(async (tr) => {
       await Promise.all([
-        PractitionerRepository.save(data, PractitionerModel, tr),
+        PractitionerRepository.save(tr, data),
       ]) 
     });
     return generateSuccessResponse(`Berhasil menambahkan practitioner`);

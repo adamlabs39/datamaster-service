@@ -12,7 +12,7 @@ export default class PractitionerRepository extends BaseRePosiotry {
   static async save(tr, request) {
     await PractitionerModel.create(request, { 
       transaction: tr,
-      returning: [["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "created_at", "updated_at", "deleted_at"]]
+      returning: ["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "created_at", "updated_at", "deleted_at"]
     });
   }
 
