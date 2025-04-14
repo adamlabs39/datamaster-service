@@ -38,7 +38,6 @@ export default class ItemGigiService {
   
   static async createItemGigi(data) {
     ZodValidator.validate(ItemGigiValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, ItemGigiModel);
     await ItemGigiRepository.save(data);
     return successResponse(messageSuccessSave);
   }
@@ -58,7 +57,10 @@ export default class ItemGigiService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    const existingItemGigi = await ItemGigiRepository.findItemGigiByUuid(uuid);
+    let existingItemGigi = await ItemGigiRepository.findItemGigiByUuid(uuid);
+    existingItemGigi = existingItemGigi.toJSON();
+
+
     if (!existingItemGigi) {
       throw new NotFoundException(messageErrorEdit, messageErrorIdNotFound);
     }
@@ -91,7 +93,7 @@ export default class ItemGigiService {
     //   }
     // }
 
-    await ItemGigiRepository.updateItemGigi(existingItemGigi, data);
+    await ItemGigiRepository.updateItemGigi({...existingItemGigi, ...data});
     return successResponse(messageSuccessEdit);
   }
 
@@ -115,15 +117,24 @@ export default class ItemGigiService {
       })
     );
 
-    return Result.responseWithPaginate(
-      messageSuccessShow,
-      {
+    console.log(itemGigiList)
+
+    return generateSuccessResponse(
+      messageSuccessShow, itemGigiList, {
         page: result.paginationInfo.currentPage,
         page_size: result.paginationInfo.limit,
         total: result.totalItems,
-      },
-      itemGigiList
-    );
+      })
+
+    // return Result.responseWithPaginate(
+    //   messageSuccessShow,
+    //   itemGigiList,
+    //   {
+    //     page: result.paginationInfo.currentPage,
+    //     page_size: result.paginationInfo.limit,
+    //     total: result.totalItems,
+    //   },
+    // );
   }
 
   static async getAllItemGigiAktif() {

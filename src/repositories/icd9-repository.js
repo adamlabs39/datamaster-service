@@ -67,11 +67,7 @@ export default class ICD9Repository extends BaseRePosiotry {
     } else return idcd10.toJSON();
   } 
   static async addICD9(data) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      return await ICD9.create(data, { transaction: tr });
-    });
-
-    return result;
+   await Icd9Model.create(data);
   }
 
   static async getAllICD9(name = null, page = 1, limit = 10) {

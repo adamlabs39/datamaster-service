@@ -11,7 +11,7 @@ export default class GigiValidation {
       .string({ required_error: "Display tidak boleh kosong" })
       .min(1)
       .max(255).refine(value => value.trim() != "", { message: "display tidak boleh blank", path: ["display"]}),
-    name: z.string({ required_error: "Name tidak boleh kosong", invalid_type_error: "nama tidak valid" }),
+    name: z.number({ required_error: "Name tidak boleh kosong", invalid_type_error: "nama tidak valid" }),
     status: z.boolean({ required_error: statusRequired }),
   });
 
@@ -25,7 +25,7 @@ export default class GigiValidation {
       .string({ required_error: "Display tidak boleh kosong" })
       .min(1)
       .max(255).refine(value => value.trim() != "", { message: "display tidak boleh blank", path: ["display"]}),
-    name: z.string({ required_error: "Name tidak boleh kosong" })
+    name: z.number({ required_error: "Name tidak boleh kosong" })
     })
   )
 
@@ -41,7 +41,7 @@ export default class GigiValidation {
       .max(255)
       .optional(),
     name: z
-      .string({ required_error: "Name tidak boleh kosong" })
+      .number({ required_error: "Name tidak boleh kosong" })
       .optional(),
     status: z.boolean({ required_error: statusRequired }).optional(),
   });

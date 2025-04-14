@@ -29,7 +29,6 @@ export default class SuratService {
 
   static async createSurat(data) {
     ZodValidator.validate(SuratValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, SuratModel);
     await SuratRepository.addSurat(data);
     return successResponse(messageSuccessSave);
   }
@@ -40,32 +39,26 @@ export default class SuratService {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
     }
 
-    const validationResult = ZodValidator.validate(
-      SuratValidation.UPDATE,
-      data
-    );
+    const validationResult = ZodValidator.validate(SuratValidation.UPDATE, data);
 
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
+    if (validationResult.errors) throw new ValidationException({ errors: validationResult.errors });
 
-    const existingSurat = await SuratRepository.findSuratById(uuid);
+
+    let existingSurat = await SuratRepository.findSuratById(data.uuid, data.faskes_uuid);
     if (!existingSurat) {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
     if (data.code) {
       if (data.code != existingSurat.code) {
-        const existingCodeSurat = await SuratRepository.findSuratByCode(
-          data.code
-        );
+        const existingCodeSurat = await SuratRepository.findSuratByCode(data.code);
         if (existingCodeSurat) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
       }
     }
 
-    await SuratRepository.updateSurat(existingSurat, data);
+    await SuratRepository.updateSurat({...existingSurat, ...data});
     return successResponse(messageSuccessEdit);
   }
 

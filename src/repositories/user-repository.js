@@ -34,28 +34,19 @@ export default class UserRepository {
    * @param {{limit: number, offset: number, order_by: string, search: string}} request 
    */
   static async findAllUser(request){
-    let whereClause;
-    if(request.search){
-      whereClause = {
-        [Op.and]: [
-          {
-            email: request.email
-          },
-          {
-            deletedAt: {
-              [Op.is]: null
-            }
+    let whereClause = {
+      [Op.and]: [
+        {
+          deletedAt: {
+            [Op.is]: null
           }
-        ]
-      }
-    }
-    else {
-      whereClause = {
-        deletedAt: {
-          [Op.is]: null
+        },
+        {
+          faskesUuid: request.faskes_uuid
         }
-      }
-    }
+      ]
+    };
+    if(request.search) whereClause.name = { [Op.iLike]: `%${request.search}%` };
     const {count, rows} = await UserModel.findAndCountAll({
       where: whereClause,
       limit: request.limit,
@@ -115,15 +106,18 @@ export default class UserRepository {
           }
         ]
       },
+      attributes: ["uuid", "username", "email", "phone", "status", "permissions", "faskesUuid", "createdAt"],
       include: [
         {
           model: PractitionerModel,
           required: false,
+          attributes: ["uuid", "pegawai_uuid", "faskes_uuid", "status", "created_at", "updated_at", "deleted_at"],
           include: [
             {
               model: PegawaiModel,
               as: "pegawai",
-              required: false
+              required: false,
+              attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "created_at", "updated_at", "deleted_at"],
             }
           ]
         }
@@ -141,74 +135,58 @@ export default class UserRepository {
    * @param {Array<{}>} users
    */
   static async saveAll(users, transaction) {
-    await UserModel.bulkCreate(users, { transaction });
+    await UserModel.bulkCreate(users, {
+      transaction: transaction,
+      returning: ["uuid", "username", "email", "phone", "status", "permissions", "faskesUuid", "createdAt"],
+    });
   }
 
-  static async findAllAsSuperadmin(page, pageSize, orderby, role, name) {
-    // UserModel.hasOne(RoleModel, {
-    //   foreignKey: "uuid",
-    //   sourceKey: "roleUuid",
-    //   constraints: false,
-    // });
-    // RoleModel.belongsTo(UserModel, {
-    //   foreignKey: "uuid",
-    //   targetKey: "roleUuid",
-    //   constraints: false,
-    // });
+  /**
+   * @param {
+   * 
+   *  {
+   *   page: number,
+   *   pageSize: number,
+   *   orderby: string,
+   *   faskesUuid: string,
+   *   name: string,
+   *   role: string,
+   * }
+   * 
+   * } request
+   * @returns {Promise<{payload: Array<{}>, properties: {totalItem: number, totalPage: number, currentPage: number}}>}
+   */
+  static async findAllAsSuperadmin(request) {
 
-    // UserModel.hasOne(PractitionerModel, {
-    //   foreignKey: "uuid",
-    //   sourceKey: "practitioner_uuid",
-    //   constraints: false,
-    // });
 
-    // PractitionerModel.belongsTo(UserModel, {
-    //   foreignKey: "practitioner_uuid",
-    //   targetKey: "uuid",
-    //   constraints: false,
-    // });
+    console.log(request)
 
-    let searchName;
-    let searchRole;
-    if (name) {
-      searchName = {
-        name: {
-          [Op.iLike]: `%${name}%`,
-        },
-      };
+
+    let whereClause = {
+      deletedAt: {
+        [Op.is]: null
+      }
     }
-    if (role) {
-      searchRole = {
-        name: {
-          [Op.iLike]: `%${name}%`,
-        },
-      };
-    }
+
+    if(request.faskesUuid) whereClause.faskesUuid = request.faskesUuid;
+    if(request.name) whereClause.name = { [Op.iLike]: `%${request.name}%` };
+    if(request.role) whereClause.role = { [Op.iLike]: `%${request.role}%` };
 
     const { count, rows } = await UserModel.findAndCountAll({
-      limit: pageSize,
-      offset: page,
-      order: [["id", orderby]],
+      limit: request.pageSize,
+      offset: request.page,
+      order: [["id", request.order]],
       attributes: ["uuid", "username", "email", "phone", "status", "permissions", "faskesUuid", "createdAt"],
-      where: {
-        [Op.and]: [
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-        ],
-      },
+      where: whereClause,
       include: [
         {
           model: RoleModel,
           attributes: ["name", "uuid"],
-          where: searchRole,
           required: true,
         },
         {
           model: PractitionerModel,
-          required: false,
+          required: true,
           attributes: ["uuid"],
           include: [
             {
@@ -216,7 +194,6 @@ export default class UserRepository {
               as: "pegawai",
               required: true,
               attributes: ["uuid", "name", "nik", "first_title", "last_title", "gender", "tanggal_lahir"],
-              where: searchName,
             },
           ],
         },
@@ -257,8 +234,8 @@ export default class UserRepository {
       payload,
       properties: {
         totalItem: count,
-        totalPage: Math.ceil(count / pageSize),
-        currentPage: page,
+        totalPage: Math.ceil(count / request.pageSize),
+        currentPage: request.page,
       },
     };
   }
@@ -303,6 +280,11 @@ export default class UserRepository {
           {
             faskesUuid: request.faskes_uuid,
           },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          }
         ],
       },
     });

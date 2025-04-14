@@ -37,44 +37,27 @@ export default class KategoriRuanganService {
   static async createKategoriRuangan(data) {
 
     ZodValidator.validate(KategoriRuanganValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, KategoriRuanganModel);
     await KategoriRuanganRepository.addKategoriRuangan(data);
     return successResponse(messageSuccessSave);
   }
 
   static async updateKategoriRuangan(uuid, data) {
     const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
-    }
+    if (!checkUUID) throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
+    const validationResult = ZodValidator.validate(KategoriRuanganValidation.UPDATE, data);
 
-    const validationResult = ZodValidator.validate(
-      KategoriRuanganValidation.UPDATE,
-      data
-    );
-
-    if (validationResult.errors) {
-      throw new ValidationException({ errors: validationResult.errors });
-    }
-
-    const existingKR = await KategoriRuanganRepository.findKategoriRuanganById(
-      uuid
-    );
-    if (!existingKR) {
-      throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
-    }
+    if (validationResult.errors) throw new ValidationException({ errors: validationResult.errors });
+    const existingKR = await KategoriRuanganRepository.findKategoriRuanganById({uuid, faskes_uuid: data.faskes_uuid});
+    if (!existingKR) throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
 
     if (data.code) {
       if (data.code != existingKR.code) {
-        const existingCodeKR =
-          await KategoriRuanganRepository.findKategoriRuanganByCode(data.code);
-        if (existingCodeKR) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
+        const existingCodeKR = await KategoriRuanganRepository.findKategoriRuanganByCode(data.code, data.faskes_uuid);
+        if (existingCodeKR) throw new ConflictException(messageErrorEdit, messageErrorConflict);
       }
-    }
-
-    await KategoriRuanganRepository.updateKategoriRuangan(existingKR, data);
+    } 
+  
+    await KategoriRuanganRepository.updateKategoriRuangan({...existingKR, ...data});
     return successResponse(messageSuccessEdit);
   }
 

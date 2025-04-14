@@ -18,6 +18,7 @@ export default class UserService {
 
   static async findAllUser(request){
     const {data, properties} = await UserRepository.findAllUser(request);
+
     return generateSuccessResponse(`Berhasil menampilkan semua user`, data, properties);
   }
 
@@ -25,21 +26,22 @@ export default class UserService {
     ZodValidator.validate(UserValidation.CREATE, request);
     request.password = await bcrypt.hash(request.password, 10);
     const user = await UserRepository.findByEmail({ email: request.email, faskes_uuid: request.faskes_uuid });
-    if (user) {
-      throw new HttpException(generateErrorResponse("Gagal", "conflic", `Email sudah terdaftar`), HttpStatus.CONFLIC);
-    }
+    if (user) throw new HttpException(generateErrorResponse("Gagal", "conflic", `Email sudah terdaftar`), HttpStatus.CONFLIC);
+    
+    const userReq = {
+      faskesUuid: request.faskes_uuid,
+      roleUuid: request.role_uuid,
+      practitioner_uuid: request.practitioner_uuid,
+      username: request.username,
+      phone: request.phone,
+      password: request.password,
+      email: request.email,
+      permissions: JSON.stringify(request.permissions),
+      status: request.status,
+    };
+
+
     await sequelizeInstance.transaction(async (tr) => {
-      const userReq = {
-        faskesUuid: request.faskes_uuid,
-        roleUuid: request.role_uuid,
-        practitionerUuid: request.practitioner_uuid,
-        username: request.username,
-        phone: request.phone,
-        password: request.password,
-        email: request.email,
-        permissions: JSON.stringify(request.permissions),
-        status: request.status,
-      };
       await UserRepository.create(userReq, tr);
     });
     return generateSuccessResponse("Berhasil menambahkan user");
@@ -70,7 +72,7 @@ export default class UserService {
   static async findAll(page, pageSize, order, role, name, author) {
     const { faskesUuid, role: r } = author;
     if (r === "super admin") {
-      const data = await UserRepository.findAllAsSuperadmin(page, pageSize, order, role, name);
+      const data = await UserRepository.findAllAsSuperadmin({page, pageSize, order, role, name, faskesUuid});
       return {
         message: "Berhasil menampilkan semua users",
         payload: data.payload,
@@ -142,7 +144,7 @@ export default class UserService {
         role: row.values[2],
         username: row.values[3],
         password: row.values[4],
-        email: row.values[5],
+        email: row.values[5].text ? row.values[5].text : row.values[5],
         status: true,
       })
       practitionerList.push({
@@ -159,11 +161,11 @@ export default class UserService {
       pegawaiList.push({
         uuid: pegawaiUuid,
         faskes_uuid: faskesuuid,
-        tipe: row.values[11],
+        tipe: row.values[11] ? parseInt(row.values[11]) : null,
         first_title: row.values[12],
         last_title: row.values[13],
         name: row.values[14],
-        nik: row.values[15],
+        nik: row.values[15].toString(),
         tanggal_lahir: parseDateString(row.values[16]),
         gender: row.values[17],
         status: true,
@@ -220,19 +222,19 @@ export default class UserService {
       if(p.nik) return p.nik;
     }).filter(d => d !== undefined), "nik");
 
-
     ZodValidator.validate(UserValidation.IMPORT_USER, useList);
     ZodValidator.validate(UserValidation.IMPORT_PRACTITOR, practitionerList);
     ZodValidator.validate(UserValidation.IMPORT_PEGAWAI, pegawaiList);
-    await sequelizeInstance.transaction(async tr => {
-      await Promise.all([
-        await PegawaiRepository.saveAll(pegawaiList, tr),
-        await PractitionerRepository.saveAll(practitionerList, tr),
-        await UserRepository.saveAll(useList, tr),
-      ])
-    })
+    
+
+    await sequelizeInstance.transaction(async (tr) => {
+      await UserRepository.saveAll(useList, tr);
+      await PractitionerRepository.saveAll(practitionerList, tr);
+      await PegawaiRepository.saveAll(pegawaiList, tr);
+    });
     return generateSuccessResponse("Berhasil import user");
   }
+
 
   /**
    *

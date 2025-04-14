@@ -35,7 +35,6 @@ import { LoincModel } from "@adameds/model-sdk/datamaster";
 export default class LoincService {
   static async createLoinc(data) {
     ZodValidator.validate(LoincValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, LoincModel);
     await LoincRepository.addLoinc(data);
     return successResponse(messageSuccessSave);
   }

@@ -35,9 +35,9 @@ import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class ICD9Service {
+
   static async createICD9(data) {
     ZodValidator.validate(ICD9Validation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, Icd9Model);
     await ICD9Repository.addICD9(data);
     return successResponse(messageSuccessSave);
   }

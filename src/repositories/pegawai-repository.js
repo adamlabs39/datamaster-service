@@ -9,10 +9,11 @@ export default class PegawaiRepository extends BaseRePosiotry {
    *
    * @param {Array<{}>} pegawaiList
    */
-  static async saveAll(pegawaiList) {
-    return await sequelizeInstance.transaction(async (tr) => {
-      return await Pegawai.bulkCreate(pegawaiList, { transaction: tr });
-    });
+  static async saveAll(pegawaiList, transaction) {
+   await PegawaiModel.bulkCreate(pegawaiList, {
+    transaction: transaction,
+    returning: true,
+   })
   }
 
   static async addPegawai(data) {

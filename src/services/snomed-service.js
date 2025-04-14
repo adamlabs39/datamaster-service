@@ -29,7 +29,6 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 export default class SnomedService {
   static async createSnomed(data) {
     ZodValidator.validate(SnomedValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, SnomedModel);
     await SnomedRepository.addSnomed(data);
     return successResponse(messageSuccessSave);
   }

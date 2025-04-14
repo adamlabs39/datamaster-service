@@ -42,7 +42,10 @@ export default class RoleRepository extends BaseRePosiotry {
    * @param {string} role 
    */
   static async save(role, transaction) {
-    await RoleModel.create(role, { transaction });
+    await RoleModel.create(role, { 
+      transaction,
+      returning: ["id", "uuid", "faskes_uuid", "name", "permissions", "status", "created_at", "updated_at", "deleted_at"]
+     });
   }
 
 

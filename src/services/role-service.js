@@ -35,7 +35,7 @@ import { RoleModel } from "@adameds/model-sdk/datamaster";
 export default class RoleService {
 
   static async createRole(data) {
-    await isCodeOrnameAlredyExist(data, RoleModel);
+    // await isCodeOrnameAlredyExist(data, RoleModel);
     ZodValidator.validate(RoleValidation.CREATE, data);
     await sequelizeInstance.transaction(async tr => {
       data.permissions = JSON.stringify(data.permissions);

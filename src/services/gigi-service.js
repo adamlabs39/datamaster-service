@@ -36,7 +36,7 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 export default class GigiService {
   static async createGigi(data) {
     ZodValidator.validate(GigiValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, GigiModel);
+    data.name = `${data.name}`;
     await GigiRepository.addGigi(data);
     return successResponse(messageSuccessSave);
   }
@@ -49,6 +49,7 @@ export default class GigiService {
 
     const validationResult = ZodValidator.validate(GigiValidation.UPDATE, data);
 
+    data.name = `${data.name}`;
     if (validationResult.errors) {
       throw new ValidationException({ errors: validationResult.errors });
     }

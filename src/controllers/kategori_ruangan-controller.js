@@ -15,6 +15,7 @@ export default class KategoriRuanganController {
 
   static async updateKategoriRuangan(req, res, nextFunction) {
     try {
+      req.body.faskes_uuid = req.author.faskesUuid;
       const result = await KategoriRuanganService.updateKategoriRuangan(
         req.params.uuid,
         req.body

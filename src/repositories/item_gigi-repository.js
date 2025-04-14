@@ -30,7 +30,7 @@ export default class ItemGigiRepository extends BaseRePosiotry {
 
   static async addItemGigi(data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      return await ItemGigi.create(data, { transaction: tr });
+      return await ItemGigiModel.create(data, { transaction: tr });
     });
 
     return result;
@@ -44,7 +44,7 @@ export default class ItemGigiRepository extends BaseRePosiotry {
     if (name) whereClause.name = { [Op.iLike]: `%${name}%` };
 
     const offset = (page - 1) * limit;
-    const { count, rows } = await ItemGigi.findAndCountAll({
+    const { count, rows } = await ItemGigiModel.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
@@ -68,36 +68,34 @@ export default class ItemGigiRepository extends BaseRePosiotry {
   }
 
   static async findItemGigiByUuid(uuid) {
-    return await ItemGigi.findOne({ where: { uuid } });
+    return await ItemGigiModel.findOne({ where: { uuid } });
   }
 
   static async findItemGigiByCode(code) {
-    return await ItemGigi.findOne({ where: { code: code } });
+    return await ItemGigiModel.findOne({ where: { code: code } });
   }
 
   static async findItemGigiByDisplay(display) {
-    return await ItemGigi.findOne({ where: { display } });
+    return await ItemGigiModel.findOne({ where: { display } });
   }
 
   static async findItemGigiByName(name) {
-    return await ItemGigi.findOne({ where: { name } });
+    return await ItemGigiModel.findOne({ where: { name } });
   }
 
-  static async updateItemGigi(itemGigi, data) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      return await itemGigi.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
+  static async updateItemGigi(data) {
+    data.updatedAt = Math.floor(Date.now() / 1000);
+   await ItemGigiModel.update(data, {
+      where: {
+        uuid: data.uuid,
+      },
     });
-
-    return result;
   }
+
 
   static async deleteItemGigi(itemGigi) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      return await itemGigi.update(
+      return await ItemGigiModel.update(
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
@@ -109,7 +107,7 @@ export default class ItemGigiRepository extends BaseRePosiotry {
   }
 
   static async getAllItemGigiAktif() {
-    return await ItemGigi.findAll({
+    return await ItemGigiModel.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -118,7 +116,7 @@ export default class ItemGigiRepository extends BaseRePosiotry {
   }
 
   static async exportItemGigi() {
-    return await ItemGigi.findAll({
+    return await ItemGigiModel.findAll({
       where: {
         deletedAt: null,
       },

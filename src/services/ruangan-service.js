@@ -40,7 +40,6 @@ export default class RuanganService {
 
   static async createRuangan(data) {
     ZodValidator.validate(RuanganValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, RuanganModel);
     await RuanganRepository.addRuangan(data);
     return successResponse(messageSuccessSave);
   }

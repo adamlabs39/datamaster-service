@@ -203,23 +203,29 @@ export default class KategoriRuanganRepository {
     return affected[0];
   }
 
-  static async findKategoriRuanganByCode(code) {
+  static async findKategoriRuanganByCode(code, faskes_uuid) {
     return await KategoriRuangan.findOne({
-      where: { code: code },
+      where: { 
+        code: code ,
+        deletedAt: {
+          [Op.is]: null,
+        },
+        faskes_uuid: faskes_uuid,
+      },
     });
   }
 
-  static async updateKategoriRuangan(kategoriRuangan, data) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      return await kategoriRuangan.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        {
-          transaction: tr,
+  static async updateKategoriRuangan(updateRequest) {
+    updateRequest.updatedAt = Math.floor(Date.now() / 1000);
+    await KategoriRuanganModel.update(updateRequest, {
+      where: {
+        uuid: updateRequest.uuid,
+        faskes_uuid: updateRequest.faskes_uuid,
+        deletedAt: {
+          [Op.is]: null,
         }
-      );
-    });
-    return result;
+      }
+    })
   }
 
   static async deleteKategoriRuangan(kategoriRuangan) {

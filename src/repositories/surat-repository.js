@@ -114,34 +114,35 @@ export default class SuratRepository {
   }
 
   static async findSuratById(uuid, faskes_uuid) {
-    const surat =  await SuratModel.findOne({
+   const result = await SuratModel.findOne({
+    where: {
+      uuid: uuid,
+      faskes_uuid: faskes_uuid,
+      deletedAt: {
+        [Op.is]: null
+      }
+    }
+   })
+
+   if(result) return result.toJSON();
+   return null;
+  }
+
+  static async updateSurat(updateRequest) {
+    console.log("DATA ==>>", updateRequest)
+    updateRequest.updatedAt = Math.floor(Date.now() / 1000.0);
+    await SuratModel.update(updateRequest, {
       where: {
         [Op.and]: [
           {
-            uuid: uuid,
+            uuid: updateRequest.uuid,
           },
           {
-            faskes_uuid: faskes_uuid,
+            faskes_uuid: updateRequest.faskes_uuid,
           },
         ],
       },
-    });
-    if(surat) return surat.toJSON();
-    else return null;
-  }
-
-  static async updateSurat(surat, data) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      return await surat.update(
-        data,
-        {
-          updatedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
-    });
-
-    return result;
+    })
   }
 
   static async exportSurat() {
