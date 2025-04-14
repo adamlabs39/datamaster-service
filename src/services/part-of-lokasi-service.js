@@ -8,7 +8,7 @@ import { generateErrorResponse, generateSuccessResponse } from "../helpers/gener
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { GlobalValidation } from "../validations/global-validation.js";
 import { PartOfLocationValidation } from "../validations/part-of-location-validation.js";
-import { findPartOf } from "../helpers/helper.js";
+import { findPartOf, isCodeUnique } from "../helpers/helper.js";
 import { LokasiStokModel } from "@adameds/model-sdk/farmasi";
 
 export class PartOfLokasiService {
@@ -16,6 +16,7 @@ export class PartOfLokasiService {
     const faskes = await FaskesRepository.findFaskesById(request.faskes_uuid);
     request.organization_ihs_number = faskes.organization_ihs_number;
     ZodValidator.validate(PartOfLocationValidation.CREATE, request);
+    await isCodeUnique(request, PartOfLocationModel);
     const parentLocation = await findPartOf({faskes_uuid: request.faskes_uuid, uuid: request.part_of}, LokasiModel);
     await sequelizeInstance.transaction(async (tr) => {
       request.part_of_name = parentLocation.name;

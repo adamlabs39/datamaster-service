@@ -5,6 +5,30 @@ import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/d
 import { toEpochDate } from "../helpers/helper.js";
 import { BaseRePosiotry } from "./base-repository.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
+
+
+OrganizationModel.hasOne(AddressModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  sourceKey: "address_uuid",
+});
+AddressModel.belongsTo(Organization, {
+  foreignKey: "address_uuid",
+  targetKey: "uuid",
+  constraints: false,
+});
+
+OrganizationModel.hasMany(PartOfOrganizationModel, {
+  foreignKey: "faskes_uuid",
+  constraints: false,
+  sourceKey: "faskes_uuid",
+});
+
+PartOfOrganizationModel.belongsTo(Organization, {
+  constraints: false,
+  foreignKey: "faskes_uuid",
+  targetKey: "faskes_uuid",
+});
 export default class OrganizationRepository extends BaseRePosiotry {
 
 
@@ -185,28 +209,6 @@ export default class OrganizationRepository extends BaseRePosiotry {
   }
 
   static async getAllOrganization(name = null, page = 1, limit = 10, order_by, faskesUuid) {
-    OrganizationModel.hasOne(AddressModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      sourceKey: "address_uuid",
-    });
-    AddressModel.belongsTo(Organization, {
-      foreignKey: "address_uuid",
-      targetKey: "uuid",
-      constraints: false,
-    });
-
-    OrganizationModel.hasMany(PartOfOrganizationModel, {
-      foreignKey: "faskes_uuid",
-      constraints: false,
-      sourceKey: "faskes_uuid",
-    });
-
-    PartOfOrganizationModel.belongsTo(Organization, {
-      constraints: false,
-      foreignKey: "faskes_uuid",
-      targetKey: "faskes_uuid",
-    });
     const whereClause = {
       [Op.and]: [
         {
@@ -220,16 +222,13 @@ export default class OrganizationRepository extends BaseRePosiotry {
       ],
     };
 
-    if (name) {
-      whereClause.name = {
-        [Op.iLike]: `%${name}%`,
-      };
-    }
+    if (name) whereClause.name = {[Op.iLike]: `%${name}%`}
+
     const offset = (page - 1) * limit;
     let { count, rows } = await OrganizationModel.findAndCountAll({
       where: whereClause,
-      limit: limit,
       offset: offset,
+      limit: limit,
       include: [
         {
           model: AddressModel,
@@ -245,17 +244,19 @@ export default class OrganizationRepository extends BaseRePosiotry {
       order: [["createdAt", order_by]],
     });
 
+    let organizationList = [];
+    rows.forEach(o => {
+      const org = o.toJSON();
+      if(org.AddressModel) org.address = org.AddressModel
+      org.PartOfOrganizationModels.forEach(p => organizationList.push(p));
+      delete org.AddressModel;
+      delete org.PartOfOrganizationModels;
+      organizationList.push(org);
+    });
     return {
-      organizationList: rows.map((o) => {
-        const org = o.toJSON();
-        delete org.AddressModel;
-        org.address = o.toJSON().AddressModel;
-        org.has_list_org = o.toJSON().PartOfOrganizationModels;
-        delete org.PartOfOrganizationModels;
-        return org;
-      }),
+      organizationList: organizationList,
       paginationInfo: {
-        total_items: count,
+        total_items: organizationList.length,
         current_page: page,
         total_pages: Math.ceil(count / limit),
         limit: limit,

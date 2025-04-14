@@ -47,11 +47,12 @@ export default class OrganizationService {
         village: data.address.village,
         postalCode: data.address.postal_code,
         country: data.address.country,
+        fullAddress: data.address.full_address
       }
       data.address_uuid = address_uuid;
       await Promise.all([
         OrganizationRepository.save(data, tr),
-        AddressRepository.save(address, AddressModel, tr)
+        AddressRepository.save(address, tr)
       ])
     });
     return generateSuccessResponse(`Berhasil menambahkan organisasi ${data.name}`);

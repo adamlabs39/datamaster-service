@@ -6,6 +6,13 @@ import { toEpochDate } from "../helpers/helper.js";
 export class AddressRepository extends BaseRePosiotry {
 
 
+  static async save(request, transaction){
+    await AddressModel.create(request, {
+      transaction: transaction,
+      returning: false
+    })
+  }
+
   /**
    * 
    * @param {Address} request 

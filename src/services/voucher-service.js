@@ -95,9 +95,9 @@ export default class VoucherService {
         name: v.values[3],
         start_date: v.values[4],
         end_date: v.values[5],
-        qty: v.values[6],
+        qty: v.values[6]? parseInt(v.values[6]) : null,
         type: v.values[7],
-        value: v.values[8],
+        value: v.values[8] ? parseInt(v.values[8]) : null,
         status: true,
       })
     });
@@ -111,7 +111,6 @@ export default class VoucherService {
         vocherList[index].end_date = new Date(vl.end_date).getTime() / 1000.0;
       }
     });
-    await isCodesAlredyExist(vocherList.map(v => v.code.toLowerCase()),faskesUuid, VoucherModel);
     await sequelizeInstance.transaction(async tr => {
       await VoucherRepository.saveAll(vocherList, tr);
     });

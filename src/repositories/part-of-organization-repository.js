@@ -187,6 +187,9 @@ export class PartOfOrganizationRepository extends BaseRePosiotry {
    * @param {Transaction} transaction
    */
   static async saveAll(partOfOrganizationList, transaction) {
-    await PartOfOrganizationModel.bulkCreate(partOfOrganizationList, { transaction });
+    await PartOfOrganizationModel.bulkCreate(partOfOrganizationList, { 
+      transaction: transaction,
+      returning: false
+    });
   }
 }

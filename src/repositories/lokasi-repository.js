@@ -5,10 +5,19 @@ import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster"
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
+
+LokasiModel.hasMany(PartOfLocationModel, {
+  foreignKey: "faskes_uuid",
+  constraints: false,
+  sourceKey: "faskes_uuid",
+});
+
+PartOfLocationModel.belongsTo(LokasiModel, {
+  foreignKey: "faskes_uuid",
+  constraints: false,
+  targetKey: "faskes_uuid",
+});
 export default class LokasiRepository extends BaseRePosiotry {
-
-
-
 
 
   /**
@@ -118,74 +127,42 @@ export default class LokasiRepository extends BaseRePosiotry {
   }
 
   static async getAllLokasi(request) {
-    let whereClause;
-    LokasiModel.hasMany(PartOfLocationModel, {
-      foreignKey: "faskes_uuid",
-      constraints: false,
-      sourceKey: "faskes_uuid",
-    });
-
-    PartOfLocationModel.belongsTo(LokasiModel, {
-      foreignKey: "faskes_uuid",
-      constraints: false,
-      targetKey: "faskes_uuid",
-    });
-    if (request.name !== null) {
-      whereClause = {
-        [Op.and]: [
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-          {
-            name: {
-              [Op.iLike]: `%${request.name}%`,
-            },
-          },
-        ],
-      };
-    } else {
-      whereClause = {
-        [Op.and]: [
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-        ],
-      };
-    }
+    let whereClause = {
+      deletedAt: {
+        [Op.is]: null
+      },
+      faskes_uuid: request.faskes_uuid
+    };
+    if(request.name) whereClause.name = { [Op.iLike]: `%${request.name}%`}
 
     const { count, rows } = await LokasiModel.findAndCountAll({
       where: whereClause,
       limit: request.limit,
       offset: request.offset - 1,
       order: [["id", request.order_by]],
+      distinct: ["code"],
       include: [
         {
           model: PartOfLocationModel,
+          where: whereClause,
           required: false,
         },
       ],
     });
+
+    const locationList = rows.map((l) => {
+      const list = [];
+      const lokasi = l.toJSON();
+      delete lokasi.PartOfLokasiModels;
+      list.push(lokasi);
+      l.toJSON().PartOfLokasiModels.forEach(p => list.push(p));
+      return list;
+    })[0]
+
     return {
-      data: rows.map((l) => {
-        const list = [];
-        const lokasi = l.toJSON();
-        delete lokasi.PartOfLokasiModels;
-        list.push(lokasi);
-        l.toJSON().PartOfLokasiModels.forEach(p => list.push(p));
-        return list;
-      })[0],
+      data: locationList,
       properties: {
-        total_item: count + 1,
+        total_item: locationList.length,
         total_pages: Math.ceil(count / request.limit),
         limit: request.limit,
         current_page: request.offset,

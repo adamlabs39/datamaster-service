@@ -20,7 +20,7 @@ import {
 } from "../validations/message-validation-error.js";
 import { uuidv7 } from "uuidv7";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js"
-import { isCodeOrnameAlredyExist, isCodeUnique, isThereDuplicate, parseExcel } from "../helpers/helper.js";
+import { isThereDuplicate, parseExcel, uniqueCodeXFaskes } from "../helpers/helper.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import { FaskesModel } from "@adameds/model-sdk/datamaster";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
@@ -30,6 +30,7 @@ export default class FaskesService {
 
   static async createFaskes(data) {
     ZodValidator.validate(FaskesValidation.CREATE, data);
+    await uniqueCodeXFaskes(data, FaskesModel);
     await sequelizeInstance.transaction(async tr => {
       await FaskesRepository.addFaskes(data, tr);
     })

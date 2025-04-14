@@ -25,7 +25,7 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import NameTarifKomponenValidation from "../validations/name_tarif_komponen-validation.js";
 import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-repository.js";
-import { affectedRowMustBeOne, isThereDuplicate, parseExcel } from "../helpers/helper.js"
+import { affectedRowMustBeOne, isCodeUnique, isThereDuplicate, parseExcel, uniqueCodeXFaskes } from "../helpers/helper.js"
 import { uuidv7 } from "uuidv7";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
@@ -36,6 +36,7 @@ import { GlobalValidation } from "../validations/global-validation.js";
 export default class NameTarifKomponenService {
   static async createNameTarifKomponen(data) {
     ZodValidator.validate(NameTarifKomponenValidation.CREATE, data);
+    await uniqueCodeXFaskes(data, NameTarifKomponenModel);
     await NameTarifKomponenRepository.addNameTarifKomponen(data);
     return successResponse(messageSuccessSave);
   }

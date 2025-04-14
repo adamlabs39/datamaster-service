@@ -13,15 +13,15 @@ export default class OrganizationValidation {
     status: z.boolean({ required_error: statusRequired }),
     satu_sehat_id: z.string({ required_error: "satu_sehat_id tidak boleh kosong" }).min(1, "satu_sehat_id tidak valid").max(255, "satu_sehat_id tidak valid"),
     address: z.object({
-      full_address: z.string(),
-      prov: z.string(),
-      city: z.string(),
-      district: z.string(),
+      full_address: z.string({required_error: "full_address tidak boleh kosong"}),
+      prov: z.string({required_error: "prov tidak boleh kososng"}),
+      city: z.string({required_error: "city tidak boleh kososng"}),
+      district: z.string({required_error: "district tidak boleh kososng"}),
       rt: z.string().nullable().optional(),
       rw: z.string().nullable().optional(),
-      village: z.string(),
+      village: z.string({required_error: "vilage tidak boleh kososng"}),
       postal_code: z.string().nullable().optional(),
-      country: z.string()
+      country: z.string({required_error: "country tidak boleh kososng"})
     }),
   });
 
@@ -41,7 +41,7 @@ export default class OrganizationValidation {
       kecamatan: z.string({ required_error: "kecamatan tidak boleh kosong" }).min(3).max(50),
       alamat: z.string({ required_error: "alamat tidak boleh kosong" }).min(3).max(255),
       kode_pos: z.string({ required_error: "kode_pos tidak boleh kosong", invalid_type_error: "kode pos tidak valid" }).max(10),
-      part_of_name: z.string().min(1).max(255).optional().nullable(),
+      part_of_name: z.string().max(255).optional().nullable(),
     })
   );
 

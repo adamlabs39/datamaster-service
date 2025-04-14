@@ -64,10 +64,7 @@ export default class LokasiController {
   static async importLokasi(req, res, nextFunction) {
     try {
      validateExcel(req.file);
-      const result = await LokasiService.importLokasi(
-        req.author.faskesUuid ?? faskes_uuid_dummy,
-        req.file.path
-      );
+      const result = await LokasiService.importLokasi(req.author.faskesUuid, req.file.path);
       await deleteFile(req.file.path);
       res.status(200).json(result);
     } catch (error) {

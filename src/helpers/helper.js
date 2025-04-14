@@ -10,6 +10,35 @@ import { LokasiModel, OrganizationModel, PartOfLocationModel, PartOfOrganization
 import { AddressModel } from "@adameds/model-sdk/setting";
 import { LokasiStokModel } from "@adameds/model-sdk/farmasi";
 
+
+
+
+/**
+ * 
+ * @param {Object} object data yang akan divalidasi
+ * @param {Model} model model repo
+ */
+export async function uniqueCodeXFaskes(object, model){
+  if ("code" in object && "faskes_uuid" in object) {
+    const result = await model.findOne({
+      where: {
+        code: {
+          [Op.iLike]: `%${object.code}%`,
+        },
+        faskes_uuid: object.faskes_uuid,
+        deletedAt: {
+          [Op.is]: null
+        }
+      },
+    });
+    if (result) {
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `code ${object.code} sudah ada gunakan code lain`), HttpStatus.CONFLIC);
+    }
+  }
+}
+
+
+
 /**
  *
  * @param {string} pathFile

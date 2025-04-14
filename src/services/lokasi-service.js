@@ -11,7 +11,7 @@ import {
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import { findDuplicateElement, isCodeOrnameAlredyExist, parseExcel } from "../helpers/helper.js";
+import { findDuplicateElement, isCodeOrnameAlredyExist, isCodeUnique, parseExcel, uniqueCodeXFaskes } from "../helpers/helper.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { uuidv7 } from "uuidv7";
@@ -36,7 +36,7 @@ export default class LokasiService {
     const faskes = await FaskesRepository.findFaskesById(data.faskes_uuid);
     data.organization_ihs_number = faskes.toJSON().organization_ihs_number;
     ZodValidator.validate(LokasiValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, LokasiModel);
+    await uniqueCodeXFaskes(data, LokasiModel);
     const isExist = await LokasiRepository.findByFaskesUuid(data.faskes_uuid);
     if (isExist) {
       throw new HttpException(generateErrorResponse("Gagal", "conflic", `lokasi dengan tipe site hanya bisa dubuat untuk 1 faskes saja`), HttpStatus.CONFLIC);
@@ -117,13 +117,13 @@ export default class LokasiService {
           description: l.values[5],
           phone: l.values[6],
           email: l.values[7],
-          url: l.values[8].hyperlink !== undefined ? l.values[8].hyperlink : null,
+          url: l.values[8],
           location_type: l.values[9],
           status_operasional: l.values[10] == undefined || l.values[10] == null ? null : l.values[10],
           class_name: l.values[11] !== undefined ? l.values[11] : null,
           part_of_name: l.values[12] || null,
           status: true,
-          is_poli: l.values[13],
+          is_poli: l.values[13].toLowerCase() === "true" ? true : false,
           code_antrian_poli: l.values[14] ? l.values[14] : null,
         });
       }
