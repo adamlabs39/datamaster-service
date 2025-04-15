@@ -83,11 +83,12 @@ export default class PenjaminService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
-  static async getAllPenjamin(name, page, pageSize) {
+  static async getAllPenjamin(name, page, pageSize, faskes_uuid) {
     const result = await PenjaminRepository.getAllPenjamin(
       name,
       parseInt(page) || 1,
-      parseInt(pageSize) || 10
+      parseInt(pageSize) || 10,
+      faskes_uuid
     );
     return successResponse(messageSuccessShow, result.penjaminList, {
       page: result.paginationInfo.currentPage,
@@ -96,8 +97,9 @@ export default class PenjaminService {
     });
   }
 
-  static async getAllPenjaminAktif() {
-    const result = await PenjaminRepository.getAllPenjaminAktif();
+  static async getAllPenjaminAktif(faskes_uuid) {
+
+    const result = await PenjaminRepository.getAllPenjaminAktif(faskes_uuid);
     return successResponse(messageSuccessShow, result);
   }
 
@@ -114,8 +116,8 @@ export default class PenjaminService {
     return successResponse(messageSuccessShow, result);
   }
 
-  static async getAllPenjaminAktif() {
-    const penjaminList = await PenjaminRepository.getAllPenjaminAktif();
+  static async getAllPenjaminAktif(faskes_uuid) {
+    const penjaminList = await PenjaminRepository.getAllPenjaminAktif(faskes_uuid);
     return successResponse(messageSuccessShow, penjaminList);
   }
 

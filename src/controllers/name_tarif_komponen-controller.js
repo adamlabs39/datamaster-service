@@ -46,7 +46,7 @@ export default class NameTarifKomponenController {
   static async getAllNameTarifKomponenAktif(req, res, nextFunction) {
     try {
       const result =
-        await NameTarifKomponenService.getAllNameTarifKomponenAktif();
+        await NameTarifKomponenService.getAllNameTarifKomponenAktif(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

@@ -23,7 +23,8 @@ export default class RuanganRepository extends BaseRePosiotry {
             faskes_uuid: faskesUuid
           }
         ]
-      }
+      },
+      attributes: ["uuid", "faskes_uuid", "code", "name", "no_room", "kategori_ruangan_uuid", "status", "createdAt", "updatedAt", "deletedAt"]
     });
     return ruanganList.map(r => r.toJSON());
   }
@@ -45,6 +46,7 @@ export default class RuanganRepository extends BaseRePosiotry {
           },
         ],
       },
+      attributes: ["uuid", "faskes_uuid", "name", "no_room", "kategori_ruangan_uuid", "kelas_ruangan", "status", "createdAt", "updatedAt", "deletedAt"]
     });
     if(ruangan) return ruangan.toJSON();
     else return null;
@@ -149,6 +151,7 @@ export default class RuanganRepository extends BaseRePosiotry {
       limit: limit,
       offset: offset,
       order: [["id", order_by]],
+      attributes: ["uuid", "faskes_uuid", "code", "name", "no_room", "kategori_ruangan_uuid", "status", "createdAt", "updatedAt", "deletedAt"]
     });
 
     return {

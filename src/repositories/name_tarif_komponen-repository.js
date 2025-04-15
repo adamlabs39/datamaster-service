@@ -175,11 +175,12 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
     }
   }
 
-  static async getAllNameTarifKomponenAktif() {
+  static async getAllNameTarifKomponenAktif(faskes_uuid) {
     return await NameTarifKomponenModel.findAll({
       where: {
         deletedAt: null,
         status: true,
+        faskes_uuid: faskes_uuid
       },
     });
   }

@@ -2,7 +2,7 @@ import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Gigi from "../models/gigi-model.js";
 import { BaseRePosiotry } from "./base-repository.js";
-
+import { GigiModel } from "@adameds/model-sdk/datamaster";
 
 export default class GigiRepository extends BaseRePosiotry {
 

@@ -12,8 +12,6 @@ const nameTarifKomponenUidRequired = "Name tarif komponen uid required";
 const tarifPerKomponenRequired = "Tarif per komponen required";
 
 export default class TarifValidation {
-  static #message = [];
-  static #path = [];
 
   static IMPORT = z.array(
     z.object({
@@ -134,7 +132,7 @@ export default class TarifValidation {
     code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
     name: z.string({required_error: "nama tidak boleh kosong"}),
     unit_pelayanan: this.#UNIT_PELAYANAN.min(1, "unit_pelayanan tidak boleh kosong").max(1, "unit_pelayanan haya boleh berisi 1 elemen"),
-    location_uuid: z.string({ required_error: "location_uuid tidak boleh kosong" }).uuid({message: "location_uuid tidak valid"}),
+    ruangan_uuid: z.string({ required_error: "ruangan_uuid tidak boleh kosong" }).uuid({message: "ruangan_uuid tidak valid"}),
     status: z.boolean({required_error: "status tidak boleh kosong", invalid_type_error: "status harus boolean"}),
     tarif_penjamin: z.array(z.object({
       penjamin_uuid: z.string().uuid({ required_error: penjaminRequired }),
@@ -152,7 +150,7 @@ export default class TarifValidation {
     code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
     name: z.string({required_error: "nama tidak boleh kosong"}),
     unit_pelayanan: this.#UNIT_PELAYANAN.min(1, "unit_pelayanan tidak boleh kosong").max(1, "unit_pelayanan haya boleh berisi 1 elemen"),
-    location_uuid: z.string({ required_error: "location_uuid tidak boleh kosong" }).uuid({message: "location_uuid tidak valid"}),
+    ruangan_uuid: z.string({ required_error: "ruangan_uuid tidak boleh kosong" }).uuid({message: "ruangan_uuid tidak valid"}),
     status: z.boolean({required_error: "status tidak boleh kosong", invalid_type_error: "status harus boolean"}),
     tarif_penjamin: z.array(z.object({
       penjamin_uuid: z.string().uuid({ required_error: penjaminRequired }),

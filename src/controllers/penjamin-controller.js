@@ -40,7 +40,7 @@ export default class PenjaminController {
       const pageSize = req.query.limit;
       const name = req.query.name;
 
-      const result = await PenjaminService.getAllPenjamin(name, page, pageSize);
+      const result = await PenjaminService.getAllPenjamin(name, page, pageSize, req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -49,7 +49,7 @@ export default class PenjaminController {
 
   static async getPenjaminAktif(req, res, nextFunction) {
     try {
-      const penjaminList = await PenjaminService.getAllPenjaminAktif();
+      const penjaminList = await PenjaminService.getAllPenjaminAktif(req.author.faskesUuid);
       res.status(200).json(penjaminList);
     } catch (error) {
       nextFunction(error);

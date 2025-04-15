@@ -39,7 +39,7 @@ export default class TarifController {
         result = await TarifService.updateRuangan(req.body);
       }
       else {
-        throw new HttpException(generateErrorResponse("Gagal", "badrequest", `jenis_trif tidak boleh kosong`), HttpStatus.BAD_REQUEST);
+        throw new HttpException(generateErrorResponse("Gagal", "badrequest", `jenis_tarif tidak boleh kosong`), HttpStatus.BAD_REQUEST);
       }
       res.status(200).json(result);
     } catch (error) {

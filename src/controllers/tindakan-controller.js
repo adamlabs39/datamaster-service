@@ -41,7 +41,7 @@ export default class TindakanController {
   }
   static async getAllTindakanAktif(req, res, nextFunction) {
     try {
-      const result = await TindakanService.getAllTindakanAktif();
+      const result = await TindakanService.getAllTindakanAktif(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

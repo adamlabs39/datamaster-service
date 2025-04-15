@@ -190,8 +190,8 @@ export default class TindakanService {
     return Result.responseWithPaginate(messageSuccessShow, paginationInfo, data);
   }
 
-  static async getAllTindakanAktif() {
-    const result = await TindakanRepository.getAllTindakanAktif();
+  static async getAllTindakanAktif(faskes_uuid) {
+    const result = await TindakanRepository.getAllTindakanAktif(faskes_uuid);
     return successResponse(messageSuccessShow, result);
   }
 

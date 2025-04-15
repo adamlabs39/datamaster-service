@@ -9,7 +9,7 @@ import { affectedRowMustBeOne, findPartOf, isUuidExist, parseAllSeets } from "..
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
-import { LokasiModel, NameTarifKomponenModel, PenjaminModel, TarifModel, TindakanModel } from "@adameds/model-sdk/datamaster";
+import { NameTarifKomponenModel, PenjaminModel, RuanganModel, TarifModel, TindakanModel } from "@adameds/model-sdk/datamaster";
 import { GlobalValidation } from "../validations/global-validation.js";
 import { LabRepository } from "../repositories/lab-repository.js";
 import TindakanRepository from "../repositories/tindakan-repository.js";
@@ -70,8 +70,8 @@ export default class TarifService {
       ruanganList.push({uuid, jenis_tarif, metode, code, name, pelayanan, ruangan, harga_bed});
     })
 
-    const [result_tindakan, reuslt_penjamin, result_komponen, result_ruangan, result_lab ] = await Promise.all([
-      TindakanRepository.findAllByNameIn(tarifTindakan.map(tt => tt.tindakan), faskestUuid),
+    const [reuslt_penjamin, result_komponen, result_ruangan, result_lab ] = await Promise.all([
+      // TindakanRepository.findAllByNameIn(tarifTindakan.map(tt => tt.tindakan), faskestUuid),
       PenjaminRepository.findAllByNameIn(penjaminList.map(p => p.penjamin), faskestUuid),
       NameTarifKomponenRepository.findByNameIn(komponenTarif.map(kt => kt.komponen_tarif), faskestUuid),
       RuanganRepository.findAllByNameIn([...new Set(ruanganList.map(r => r.ruangan))], faskestUuid),
@@ -81,11 +81,12 @@ export default class TarifService {
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_RANGAN, ruanganList);
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_TINDAKAN, tarifTindakan);
 
-    tarifTindakan.forEach((tt, index) => {
-      const match = result_tindakan.find(t => t.name == tt.tindakan);
-      if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tindakan ${tt.name} tidak ditemukan`), HttpStatus.NOT_FOUND);
-      tarifTindakan[index].tindakan_uuid = match.uuid;
-    })
+
+    // tarifTindakan.forEach((tt, index) => {
+    //   const match = result_tindakan.find(t => t.name == tt.tindakan);
+    //   if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tindakan ${tt.name} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    //   tarifTindakan[index].tindakan_uuid = match.uuid;
+    // })
 
     /**
      * MEMBUAT STRUKTUR TINDAKAN pada tarif
@@ -191,7 +192,7 @@ export default class TarifService {
       const match = result_ruangan.find(rr => r.ruangan == rr.name);
       if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `ruangan ${r.ruangan} tidak ditemukan`), HttpStatus.NOT_FOUND);
       const penjamin = penjaminList.filter(pn => pn.code == r.code);
-      ruanganList[index].location_uuid = match.uuid;
+      ruanganList[index].ruangan_uuid = match.uuid;
       ruanganList[index].penjamin = penjamin.map(p => ({penjain_uuid: p.uuid, harga: r.harga_bed}))
       ruanganList[index].unit_pelayanan = [{unit_pelayanan: r.pelayanan}];
       ruanganList[index].tindakan = [];
@@ -208,6 +209,9 @@ export default class TarifService {
       d.status = true;
       return d;
     })
+
+
+    
     
     await sequelizeInstance.transaction(async tr => {
       await TarifRepository.saveAll(payload, tr);
@@ -316,8 +320,8 @@ export default class TarifService {
 
 
   static async findAll(request){
-    const result = await TarifRepository.findAll(request);
-    return generateSuccessResponse("Berhasil menampilkan semua tarif", result);
+    const {payload, properties} = await TarifRepository.findAll(request);
+    return generateSuccessResponse("Berhasil menampilkan semua tarif", payload, properties);
   }
 
 
@@ -431,12 +435,13 @@ export default class TarifService {
     request = ZodValidator.validate(TarifValidation.CREATE_RUANGAN, request);
     let [penjaminList, ] = await Promise.all([
       isUuidExist(request.tarif_penjamin.map(t => t.penjamin_uuid), PenjaminModel, "penjamin_uuid"),
-      findPartOf({faskes_uuid: request.faskes_uuid, uuid: request.location_uuid}, LokasiModel)
+      RuanganRepository.findByUuid(request.ruangan_uuid, request.faskes_uuid)
     ]);
     penjaminList = request.tarif_penjamin.map(tp => {
       const match = penjaminList.find(p => p.uuid == tp.penjamin_uuid);
       return {
         penjamin_uuid: match.uuid,
+        penjamin_name: match.name,
         harga: tp.harga
       }
     })
@@ -446,28 +451,31 @@ export default class TarifService {
     await sequelizeInstance.transaction(async tr => {
       await TarifRepository.save(request, TarifModel, tr);
     });
-    console.log(request);
     return generateSuccessResponse(`Berhasil menambahkan tarif ruangan`);
   }
 
 
 
   static async updateRuangan(request){
+    console.log(request)
     request = ZodValidator.validate(TarifValidation.UPDATE_RUANGAN, request);
     let tarifRuangan = await TarifRepository.findByUuid({faskes_uuid: request.faskes_uuid, uuid: request.uuid}, TarifModel);
     if(!tarifRuangan) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tarif ruangan dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
-    let [penjaminList, ] = await Promise.all([
+    let [penjaminList, ruangan] = await Promise.all([
       isUuidExist(request.tarif_penjamin.map(t => t.penjamin_uuid), PenjaminModel, "penjamin_uuid"),
-      findPartOf({faskes_uuid: request.faskes_uuid, uuid: request.location_uuid}, LokasiModel)
+      RuanganRepository.findByUuid(request.ruangan_uuid, request.faskes_uuid)
     ])
+
+    if(!ruangan) throw new HttpException(generateErrorResponse("Gagal update ruangan", "notfound", `ruangan dengan uuid ${request.ruangan_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
     penjaminList = request.tarif_penjamin.map(tp => {
       const match = penjaminList.find(p => p.uuid == tp.penjamin_uuid);
       return {
         penjamin_uuid: match.uuid,
+        penjamin_name: match.name,
         harga: tp.harga
       }
     })
-    request.unit_pelayanan = JSON.stringify(request.unit_pelayanan);
+    // request.unit_pelayanan = JSON.stringify(request.unit_pelayanan);
     request.penjamin = JSON.stringify(penjaminList);
     delete request.tarif_penjamin;
     await sequelizeInstance.transaction(async tr => {
@@ -479,13 +487,20 @@ export default class TarifService {
         code: request.code ?? tarifRuangan.code,
         jenis_tarif: request.jenis_tarif ?? tarifRuangan.jenis_tarif,
         penjamin: JSON.stringify(penjaminList) ?? tarifRuangan.penjamin,
-        location_uuid: request.location_uuid ?? tarifRuangan.location_uuid,
+        ruangan_uuid: request.ruangan_uuid ?? tarifRuangan.ruangan_uuid,
         unit_pelayanan: JSON.stringify(request.unit_pelayanan) ?? tarifRuangan.unit_pelayanan,
         status: request.status ?? tarifRuangan.status
       }, tr);
     });
     return generateSuccessResponse(`Berhasil memperbarui tarif ruangan`);
   }
+
+
+
+
+
+
+
 
   static async getAllTarif(request) {
     const filters = { name: request.name, unit: request.unit, penjamin: request.penjamin };

@@ -97,11 +97,12 @@ export default class TindakanRepository extends BaseRePosiotry {
     };
   }
 
-  static async getAllTindakanAktif() {
+  static async getAllTindakanAktif(faskes_uuid) {
     return await Tindakan.findAll({
       where: {
         deletedAt: null,
         status: true,
+        faskes_uuid: faskes_uuid
       },
     });
   }

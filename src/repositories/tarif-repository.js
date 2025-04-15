@@ -1,8 +1,39 @@
 import { Op, Transaction } from "sequelize";
 import Tarif from "../models/tarif-model.js";
-import { TarifModel } from "@adameds/model-sdk/datamaster";
+import { KategoriRuanganModel, RuanganModel, TarifModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
+
+
+
+TarifModel.hasOne(RuanganModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  sourceKey: "ruangan_uuid",
+  as: "ruangan"
+})
+
+RuanganModel.belongsTo(TarifModel, {
+  constraints: false,
+  foreignKey: "ruangan_uuid",
+  targetKey: "uuid",
+  as: "tarif"
+})
+
+
+RuanganModel.hasOne(KategoriRuanganModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  sourceKey: "kategori_ruangan_uuid",
+  as: "kategori"
+})
+
+KategoriRuanganModel.belongsTo(RuanganModel, {
+  constraints: false,
+  foreignKey: "kategori_ruangan_uuid",
+  targetKey: "uuid",
+  as: "ruangan"
+})
 
 export default class TarifRepository extends BaseRePosiotry {
   /**
@@ -44,84 +75,51 @@ export default class TarifRepository extends BaseRePosiotry {
    * @returns
    */
   static async findAll(request) {
-    let whereClause = {
-      [Op.and]: [
-        {
-          faskes_uuid: request.faskes_uuid,
-        },
-        {
-          deletedAt: {
-            [Op.is]: null,
-          },
-        },
-      ],
-    };
-    if (request.jenis_tarif) {
-      whereClause = {
-        [Op.and]: [
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            jenis_tarif: request.jenis_tarif,
-          },
-        ],
-      };
+    const whereClause = {
+      faskes_uuid: request.faskes_uuid,
+      deletedAt: {
+        [Op.is]: null
+      }
     }
-    if (request.name) {
-      whereClause = {
-        [Op.and]: [
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            name: {
-              [Op.iLike]: `%${request.name}%`,
-            },
-          },
-        ],
-      };
-    }
-    if (request.is_mcu !== null) {
-      whereClause = {
-        [Op.and]: [
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            is_mcu: request.is_mcu,
-          },
-        ],
-      };
-    }
-    const result = await TarifModel.findAll({
+    if(request.jenis_tarif) whereClause.jenis_tarif = request.jenis_tarif;
+    if(request.name) whereClause.name = {[Op.iLike]: `${request.name}`};
+    if(request.is_mcu) whereClause.is_mcu = request.is_mcu;
+    const {count, rows} = await TarifModel.findAndCountAll({
       where: whereClause,
-      order: [["id", request.order_by]],
+      order: [["createdAt", request.order_by]],
+      include: [
+        {
+          model: RuanganModel,
+          attributes: ["uuid", "faskes_uuid", "name", "no_room", "kategori_ruangan_uuid", "kelas_ruangan", "status", "createdAt", "updatedAt", "deletedAt"],
+          required: false,
+          as: "ruangan",
+          include: [{
+            model: KategoriRuanganModel,
+            required: true,
+            as: "kategori",
+            attributes: ["uuid", "faskes_uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"]
+          }]
+        }
+      ]
     });
-    return result.map((t) => {
-      let trf = t.toJSON();
-      trf.tag_penjamin = JSON.parse(t.toJSON().penjamin);
-      trf.tag_unit_pelayanan = JSON.parse(t.toJSON().unit_pelayanan);
-      trf.tindakan = JSON.parse(t.toJSON().tindakan);
-      delete trf.penjamin;
-      delete trf.unit_pelayanan;
-      return trf;
-    });
+
+    return {
+      payload: rows.map(t => {
+        const tarif = t.toJSON();
+        tarif.tag_penjamin = JSON.parse(t.toJSON().penjamin);
+        tarif.tag_unit_pelayanan = JSON.parse(t.toJSON().unit_pelayanan);
+        tarif.tindakan = JSON.parse(t.toJSON().tindakan);
+        delete tarif.penjamin;
+        delete tarif.unit_pelayanan;
+        return tarif;
+      }),
+      properties: {
+        limit: request.limit,
+        offset: request.offset,
+        total_item: count,
+        total_page: Math.ceil(count / request.offset)
+      }
+    }
   }
 
   static async findTarifByCode(code, faskesUuid) {

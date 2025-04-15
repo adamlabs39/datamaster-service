@@ -12,6 +12,28 @@ import { LokasiStokModel } from "@adameds/model-sdk/farmasi";
 
 
 
+PartOfOrganizationModel.hasOne(AddressModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  sourceKey: "address_uuid",
+});
+AddressModel.belongsTo(PartOfOrganizationModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  targetKey: "address_uuid",
+});
+
+OrganizationModel.hasOne(AddressModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  sourceKey: "address_uuid",
+});
+AddressModel.belongsTo(OrganizationModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  targetKey: "address_uuid",
+});
+
 
 /**
  * 
@@ -341,28 +363,6 @@ export async function validateAddress(address) {
 export async function findPartOf(request, model) {
   let result;
   if (model == OrganizationModel || model == PartOfOrganizationModel) {
-    console.log("triger");
-    PartOfOrganizationModel.hasOne(AddressModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      sourceKey: "address_uuid",
-    });
-    AddressModel.belongsTo(PartOfOrganizationModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      targetKey: "address_uuid",
-    });
-
-    OrganizationModel.hasOne(AddressModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      sourceKey: "address_uuid",
-    });
-    AddressModel.belongsTo(OrganizationModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      targetKey: "address_uuid",
-    });
     result = await OrganizationModel.findOne({
       where: {
         [Op.and]: [
@@ -401,7 +401,7 @@ export async function findPartOf(request, model) {
         ],
       });
       if (!result) {
-        throw new HttpException(generateErrorResponse("Gagal", `uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+        throw new HttpException(generateErrorResponse("Gagal", `part_of dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
       }
       let res = result.toJSON();
       delete res.AddressModel;

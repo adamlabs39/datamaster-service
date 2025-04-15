@@ -79,9 +79,8 @@ export default class NameTarifKomponenService {
     return generateSuccessResponse(`Berhasil menampilkan komponen tarif`, nameKomponenTarif);
   }
 
-  static async getAllNameTarifKomponenAktif() {
-    const result =
-      await NameTarifKomponenRepository.getAllNameTarifKomponenAktif();
+  static async getAllNameTarifKomponenAktif(faskes_uuid) {
+    const result = await NameTarifKomponenRepository.getAllNameTarifKomponenAktif(faskes_uuid);
     return successResponse(messageSuccessShow, result);
   }
 

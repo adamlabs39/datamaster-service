@@ -75,78 +75,20 @@ export default class KategoriRuanganRepository {
   }
 
   static async getAllKategoriRuanganAktif(request) {
-    let whereClause;
-    if (request.name) {
-      whereClause = {
-        [Op.or]: [
-          {
-            [Op.and]: [
-              {
-                deletedAt: {
-                  [Op.is]: null,
-                },
-              },
-              {
-                status: true,
-              },
-              {
-                faskes_uuid: request.faskes_uuid,
-              },
-            ],
-          },
-          {
-            [Op.and]: [
-              {
-                name: {
-                  [Op.iLike]: `%${request.name}%`,
-                },
-              },
-              {
-                faskes_uuid: request.faskes_uuid,
-              },
-            ],
-          },
-        ],
-      };
-    } else {
-      whereClause = {
-        [Op.or]: [
-          {
-            [Op.and]: [
-              {
-                deletedAt: {
-                  [Op.is]: null,
-                },
-              },
-              {
-                status: true,
-              },
-              {
-                faskes_uuid: request.faskes_uuid,
-              },
-            ],
-          },
-          {
-            [Op.and]: [
-              {
-                name: {
-                  [Op.iLike]: `%${request.name}%`,
-                },
-              },
-              {
-                faskes_uuid: request.faskes_uuid,
-              },
-            ],
-          },
-        ],
-      };
-    }
+    let whereClause = {
+      deletedAt: null,
+      faskes_uuid: request.faskes_uuid,
+      status: true
+    };
+    if("name" in request) whereClause.name = {[Op.iLike]: `%${request.name}%`}
+
 
     const { count, rows } = await KategoriRuanganModel.findAndCountAll({
       limit: request.limit,
       offset: request.offset,
       order: [["id", request.order_by]],
       where: whereClause,
+      attributes: ["uuid", "faskes_uuid", "name", "status", "createdAt", "updatedAt", "deletedAt"]
     });
 
     return {

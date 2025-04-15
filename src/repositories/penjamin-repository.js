@@ -62,11 +62,12 @@ export default class PenjaminRepository extends BaseRePosiotry {
     return await Penjamin.findOne({ where: { code: code } });
   }
 
-  static async getAllPenjaminAktif() {
+  static async getAllPenjaminAktif(faskes_uuid) {
     return await Penjamin.findAll({
       where: {
         deletedAt: null,
         status: true,
+        faskes_uuid: faskes_uuid
       },
     });
   }
@@ -78,9 +79,10 @@ export default class PenjaminRepository extends BaseRePosiotry {
     });
   }
 
-  static async getAllPenjamin(name = null, page = 1, limit = 10) {
+  static async getAllPenjamin(name = null, page = 1, limit = 10, faskes_uuid) {
     let whereClause = {
       deletedAt: null,
+      faskes_uuid, faskes_uuid
     };
 
     if (name) {
