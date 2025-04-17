@@ -101,10 +101,10 @@ export default class DiagnosisService {
     seets.forEach(s => {
       s.eachRow((d, index) => {
         if(index == 1) return;
+        const [ , category, code, english_name, indonesian_name] = d.values;
         diagnosisList.push({
-          code: d.values[1] ?? null,
-          english_name: d.values[2],
-          indonesian_name: null,
+          code: `${code !== undefined? `${category}.${code}` : category}`,
+          name: `${english_name.trim().replace(/\s+/g, ' ')}~${indonesian_name? indonesian_name.trim().replace(/\s+/g, ' ') : ""}`,
           status: true,
         })
       })

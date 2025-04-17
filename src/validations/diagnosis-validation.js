@@ -11,8 +11,7 @@ export default class DiagnosisValidation {
   static IMPORT = z.array(
     z.object({
       code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255),
-      english_name: z.string().min(1, nameRequired).max(255).nullable().optional(),
-      indonesian_name: z.string().min(1, nameRequired).max(255).optional().nullable(),
+      name: z.string({required_error: "english_name atau indonesian_name tidak boleh kosong"}).max(255),
       status: z.boolean({ required_error: statusRequired }),
     })
   );
