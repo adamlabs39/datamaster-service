@@ -157,7 +157,7 @@ export default class LokasiRepository extends BaseRePosiotry {
       list.push(lokasi);
       l.toJSON().PartOfLokasiModels.forEach(p => list.push(p));
       return list;
-    })[0]
+    })
 
     return {
       data: locationList,

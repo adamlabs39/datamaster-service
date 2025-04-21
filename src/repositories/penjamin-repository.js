@@ -139,11 +139,9 @@ export default class PenjaminRepository extends BaseRePosiotry {
   static async deletePenjamin(penjamin) {
     const result = await sequelizeInstance.transaction(async (tr) => {
       const date = Math.floor(Date.now() / 1000);
-      const code = penjamin.code + "_" + date;
       await penjamin.update(
         {
           deletedAt: date,
-          code: code,
         },
         { transaction: tr }
       );

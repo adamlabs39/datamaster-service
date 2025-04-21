@@ -99,10 +99,14 @@ export default class ItemGigiRepository extends BaseRePosiotry {
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
-        { transaction: tr }
+        { 
+          transaction: tr,
+          where: {
+            uuid: itemGigi.uuid,
+          }
+        }
       );
     });
-
     return result;
   }
 

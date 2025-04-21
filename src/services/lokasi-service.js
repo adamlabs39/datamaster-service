@@ -117,13 +117,13 @@ export default class LokasiService {
           description: l.values[5],
           phone: l.values[6],
           email: l.values[7],
-          url: l.values[8],
+          url: l.values[8].text ? l.values[8].text : null,
           location_type: l.values[9],
           status_operasional: l.values[10] == undefined || l.values[10] == null ? null : l.values[10],
           class_name: l.values[11] !== undefined ? l.values[11] : null,
           part_of_name: l.values[12] || null,
           status: true,
-          is_poli: l.values[13].toLowerCase() === "true" ? true : false,
+          is_poli: l.values[13],
           code_antrian_poli: l.values[14] ? l.values[14] : null,
         });
       }

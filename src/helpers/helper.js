@@ -144,6 +144,11 @@ export async function isCodeOrnameAlredyExist(object, model) {
           {
             faskes_uuid: object.faskes_uuid,
           },
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          }
         ],
       },
     });

@@ -129,7 +129,7 @@ export default class GigiService {
     const fileBuffer = await fs.readFile(filePath);
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
-    const gigi = data[0].data
+    let gigi = data[0].data
       .map((gi) => {
         if (gi[1] !== undefined) {
           return {
@@ -173,6 +173,7 @@ export default class GigiService {
       "display"
     );
 
+    gigi = gigi.map(g => ({code: g.code, display: g.display, name: parseInt(g.name)}));
     ZodValidator.validate(GigiValidation.IMPORT, gigi);
     await GigiRepository.saveAll(gigi);
     return generateSuccessResponse("Berhasil import gigi");
