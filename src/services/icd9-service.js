@@ -111,13 +111,14 @@ export default class ICD9Service {
       }
     });
     isThereDuplicate(icd9s.map(ic => {
-      if(ic.code){
+      if("code" in ic){
         return ic.code.toLowerCase()
+      } else {
+        return null;
       }
-      else return null;
     }).filter(d => d !== null), "code");
     isThereDuplicate(icd9s.map(ic => {
-      if(ic.name){
+      if("name" in ic){
         return ic.name.toLowerCase();
       }
       else return null;
