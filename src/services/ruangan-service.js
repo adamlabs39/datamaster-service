@@ -147,24 +147,29 @@ export default class RuanganService {
     const data = xlsx.parse(fileBuffer);
     data[0].data.shift();
     let categoryNames = new Array();
+
     const ruanganList = data[0].data.map(r => {
       categoryNames.push(r[3]);
+
+
       return {
         faskes_uuid: faskesUuid ?? null,
         code: r[1] ?? null,
         name: r[2] ?? null,
-        no_room: r[4] ?? null,
+        no_room: r[4] != null? parseInt(r[4]) : null,
         kategori_ruangan: r[3] ?? null,
-        kelas_ruangan: r[5] ?? null,
+        kelas_ruangan: r[5] ? transformKelasRuangan(r[5]) : null,
         status: true
       }
+
+
     });
     isThereDuplicate(ruanganList.map(r => {
       if(r.code){
         return r.code.toLowerCase()
       }
       return null
-    }).filter(c => c !== null), "code");
+}).filter(c => c !== null), "code");
     
     isThereDuplicate(ruanganList.map(r => {
       if(r.name){
@@ -226,5 +231,22 @@ export default class RuanganService {
       }
     })
     return generateSuccessResponse(`Berhasil menghapus ruangan ${ruangan.name}`);
+  }
+}
+
+function transformKelasRuangan(data){
+  switch (data.toLowerCase()) {
+    case "kelas 1":
+      return 1
+    case "kelas 2":
+      return 2
+    case "kelas 3":
+      return 3
+    case "vip":
+      return 4
+    case "vvip":
+      return 5
+    default:
+      throw new HttpException(generateErrorResponse("Gagal", "invalid", `kelas ${data} tidak ada`), HttpStatus.NOT_FOUND)
   }
 }
