@@ -5,6 +5,36 @@ import { toEpochDate } from "../helpers/helper.js";
 
 export class PartOfLocationRepository extends BaseRePosiotry {
 
+
+  /**
+   * 
+   * @param {{code: string, faskes_uuid: string}} request 
+   * @returns 
+   */
+  static async findByCode(request){
+    let partOfLocation = await PartOfLocationModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            code: request.code,
+          },
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+        ],
+      },
+    });
+    if (partOfLocation) return partOfLocation.toJSON();
+    else return null;
+  }
+  
+
+
   /**
    * 
    * @param {Array<string>} uuidList 

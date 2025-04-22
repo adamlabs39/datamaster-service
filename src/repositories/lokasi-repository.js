@@ -20,6 +20,37 @@ PartOfLocationModel.belongsTo(LokasiModel, {
 export default class LokasiRepository extends BaseRePosiotry {
 
 
+
+  /**
+   * 
+   * @param {{faskes_uuid: string, code: string}} request 
+   * @returns 
+   */
+  static async findByCode(request) {
+    let lokasi = await LokasiModel.findOne({
+      where: {
+        [Op.and]: [
+          {
+            deletedAt: {
+              [Op.is]: null,
+            },
+          },
+          {
+            code: request.code,
+          },
+          {
+            faskes_uuid: request.faskes_uuid,
+          },
+        ],
+      },
+    });
+    if (lokasi) return lokasi.toJSON();
+    else return null;
+  }
+
+
+
+
   /**
    *
    * @param {Array<string>} uuidList

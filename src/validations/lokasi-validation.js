@@ -1,6 +1,14 @@
 import { z } from "zod";
 
 export default class LokasiValidation {
+
+
+  static FIND_BY_CODE = z.object({
+    code: z.string({ required_error: "Kode tidak boleh kosong" }).min(1, "Kode diperlukan").max(255),
+    faskes_uuid: z.string({ required_error: "faskes_uuid tidak boleh kosong" }).uuid({ message: "faskes_uuid tidak valid" }),
+  });
+
+
   static IMPORT = z.array(
     z.object({
       code: z.string().min(1, "Kode diperlukan").max(255),

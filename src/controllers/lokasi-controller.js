@@ -5,6 +5,23 @@ import { validateExcel } from "../helpers/helper.js";
 import { PartOfLokasiService } from "../services/part-of-lokasi-service.js";
 
 export default class LokasiController {
+
+
+
+
+  static async findByCode(request, response, nextFucntion){
+    try {
+      const { code } = request.params;
+      const faskes_uuid = request.author.faskesUuid;
+      const result = await LokasiService.findByCode({code, faskes_uuid});
+      response.status(200).json(result);
+    } catch (error) {
+      nextFucntion(error);
+    }
+  }
+
+
+
   static async createLokasi(req, res, nextFunction) {
     try {
       const body = {...req.body, faskes_uuid: req.author.faskesUuid };

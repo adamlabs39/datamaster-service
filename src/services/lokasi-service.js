@@ -23,6 +23,23 @@ import { GlobalValidation } from "../validations/global-validation.js";
 import { PartOfLokasiService } from "./part-of-lokasi-service.js";
 
 export default class LokasiService {
+
+
+  static async findByCode(request) {
+    const {code, faskes_uuid} = ZodValidator.validate(LokasiValidation.FIND_BY_CODE, request);
+    let lokasi = await LokasiRepository.findByCode({ code, faskes_uuid });
+    if (!lokasi) {
+      lokasi = await PartOfLocationRepository.findByCode({ code, faskes_uuid });
+    }
+    if (!lokasi) {
+      throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi dengan kode ${code} tidak ditemukan`), HttpStatus.NOT_FOUND);
+    }
+    return generateSuccessResponse(`Berhasil menampilkan lokasi dengan kode ${code}`, lokasi);
+  }
+
+
+
+
   static async findAllPartOf(request) {
     const { data, properties } = await PartOfLocationRepository.findAll(request);
     return {
