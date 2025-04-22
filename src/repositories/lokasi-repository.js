@@ -181,13 +181,12 @@ export default class LokasiRepository extends BaseRePosiotry {
       ],
     });
 
-    const locationList = rows.map((l) => {
-      const list = [];
+    let locationList  = [];
+    rows.forEach((l) => {
       const lokasi = l.toJSON();
       delete lokasi.PartOfLokasiModels;
-      list.push(lokasi);
-      l.toJSON().PartOfLokasiModels.forEach(p => list.push(p));
-      return list;
+      locationList.push(lokasi);
+      l.toJSON().PartOfLokasiModels.forEach(p => locationList.push(p));
     })
 
     return {
