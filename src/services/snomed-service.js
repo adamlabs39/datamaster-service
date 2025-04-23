@@ -88,7 +88,7 @@ export default class SnomedService {
     });
     isThereDuplicate(snomedList.map(s => {
       if("code" in s){
-        return s.code.toLowerCase();
+        return `${s.code}`.toLowerCase();
       }
     }).filter(d => d !== undefined), "code");
     
