@@ -154,6 +154,7 @@ export default class ICD9Repository extends BaseRePosiotry {
         deletedAt: null,
         status: true,
       },
+      order: [["id", "DESC"]]
     });
   }
 
@@ -162,6 +163,7 @@ export default class ICD9Repository extends BaseRePosiotry {
       where: {
         deletedAt: null,
       },
+      order: [["id", "DESC"]]
     });
   }
 
