@@ -67,9 +67,11 @@ export default class OrganizationRepository extends BaseRePosiotry {
           }
         ]
       },
+      attributes: ["uuid", "faskes_uuid", "code", "name", "phone", "email", "url", "address_uuid", "satu_sehat_id", "status", "organization_ihs_number", "createdAt", "updatedAt", "deletedAt"],
       include: [
         {
           model: AddressModel,
+          attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country", "createdAt", "updatedAt", "deletedAt"],
           required: true
         }
       ]
