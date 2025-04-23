@@ -172,8 +172,7 @@ export default class GigiService {
         .filter((d) => d !== undefined),
       "display"
     );
-
-    gigi = gigi.map(g => ({code: g.code, display: g.display, name: parseInt(g.name)}));
+    gigi = gigi.map(g => ({code: g.code, display: g.display, name: `${g.name}` }));
     ZodValidator.validate(GigiValidation.IMPORT, gigi);
     await GigiRepository.saveAll(gigi);
     return generateSuccessResponse("Berhasil import gigi");

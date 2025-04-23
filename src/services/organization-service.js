@@ -118,9 +118,12 @@ export default class OrganizationService {
     });
     const kNameList = kabupatenList.map((k) => k.name.toLowerCase().replace(/kota|kab.?/gi, "").replace(/\s+/g, "").trim());
     kabupatenNameList.forEach((kb) => {
-      if (!kNameList.includes(kb.toLowerCase())) {
-        throw new HttpException(generateErrorResponse("Gagal", "bad request", `kabupaten/kota ${kb} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST);
-      }
+      kNameList.forEach(k => {
+        console.log(k, kb)
+        if(!k.includes(kb.toLowerCase().replace(/kota|kab.?/gi, "").replace(/\s+/g, "").trim())) {
+          throw new HttpException(generateErrorResponse("Gagal", "bad request", `kabupaten/kota ${kb} tidak ada dalam sistem`), HttpStatus.BAD_REQUEST);
+        }
+      })
     });
 
     const kcNameList = kecamatanList.map((kcm) => kcm.name.toLowerCase());

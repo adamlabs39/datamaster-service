@@ -29,6 +29,14 @@ PartOfOrganizationModel.belongsTo(Organization, {
   foreignKey: "faskes_uuid",
   targetKey: "faskes_uuid",
 });
+
+
+const addressXPartOfOrgAssociation = PartOfOrganizationModel.belongsTo(AddressModel, {
+  foreignKey: "address_uuid",
+  targetKey: "uuid",
+  constraints: false,
+  as: "address",
+});
 export default class OrganizationRepository extends BaseRePosiotry {
 
 
@@ -238,7 +246,14 @@ export default class OrganizationRepository extends BaseRePosiotry {
         {
           model: PartOfOrganizationModel,
           required: false,
-          attributes: ["id", "uuid", "name", "code", "satu_sehat_id", "createdAt", "updatedAt", "deletedAt"],
+          attributes: ["id", "uuid", "name", "code", "satu_sehat_id", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email","url", "address_uuid", "createdAt", "updatedAt", "deletedAt"],
+          include: [
+            {
+              association: addressXPartOfOrgAssociation,
+              required: false,
+              attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country", "createdAt", "updatedAt", "deletedAt"],
+            }
+          ]
         },
       ],
       order: [["createdAt", order_by]],

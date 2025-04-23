@@ -68,6 +68,9 @@ export class AddressRepository extends BaseRePosiotry {
    * @param { Transaction } tr
    */
   static async saveAll(addressList, tr) {
-    await AddressModel.bulkCreate(addressList, { transaction: tr });
+    await AddressModel.bulkCreate(addressList, { 
+      transaction: tr,
+      returning: false,
+    });
   }
 }
