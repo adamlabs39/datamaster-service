@@ -92,11 +92,6 @@ export default class SnomedService {
       }
     }).filter(d => d !== undefined), "code");
     
-    isThereDuplicate(snomedList.map(s => {
-      if("name" in s){
-        return s.name.toLowerCase();
-      }
-    }).filter(d => d !== undefined), "name");
     ZodValidator.validate(SnomedValidation.IMPORT, snomedList);
     await SnomedRepository.saveAll(snomedList);
     return generateSuccessResponse("Berhasil import snomed");
