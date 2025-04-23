@@ -117,12 +117,6 @@ export default class ICD9Service {
         return null;
       }
     }).filter(d => d !== null), "code");
-    isThereDuplicate(icd9s.map(ic => {
-      if("name" in ic){
-        return ic.name.toLowerCase();
-      }
-      else return null;
-    }).filter(d => d !== null), "name");
     ZodValidator.validate(ICD9Validation.IMPORT, icd9s);
     await ICD9Repository.saveAll(icd9s);
     return generateSuccessResponse("Berhasil import Icd9");

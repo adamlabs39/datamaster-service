@@ -87,13 +87,13 @@ export default class SnomedService {
       }
     });
     isThereDuplicate(snomedList.map(s => {
-      if(s.code){
+      if("code" in s){
         return s.code.toLowerCase();
       }
     }).filter(d => d !== undefined), "code");
     
     isThereDuplicate(snomedList.map(s => {
-      if(s.name){
+      if("name" in s){
         return s.name.toLowerCase();
       }
     }).filter(d => d !== undefined), "name");
