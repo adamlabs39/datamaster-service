@@ -97,7 +97,8 @@ export default class OrganizationRepository extends BaseRePosiotry {
             uuid: request.uuid
           }
         ]
-      }
+      },
+      returning: false
     });
     return affected[0];
   }

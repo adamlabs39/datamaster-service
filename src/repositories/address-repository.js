@@ -56,7 +56,8 @@ export class AddressRepository extends BaseRePosiotry {
             uuid: request.uuid
           }
         ]
-      }
+      },
+      returning: false
     });
     return affected[0];
   }
