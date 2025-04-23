@@ -246,7 +246,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
         {
           model: PartOfOrganizationModel,
           required: false,
-          attributes: ["id", "uuid", "name", "code", "satu_sehat_id", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email","url", "address_uuid", "createdAt", "updatedAt", "deletedAt"],
+          attributes: ["id", "uuid", "name", "code", "satu_sehat_id", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email","url", "address_uuid", "status", "createdAt", "updatedAt", "deletedAt"],
           include: [
             {
               association: addressXPartOfOrgAssociation,
