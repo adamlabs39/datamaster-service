@@ -11,7 +11,7 @@ export default class OrganizationValidation {
     phone: z.string({ required_error: phoneRequired }).min(1, phoneRequired).max(255),
     url: z.string({ required_error: "URL tidak boleh kosong" }).url(urlInvalid).max(255),
     status: z.boolean({ required_error: statusRequired }),
-    satu_sehat_id: z.string({ required_error: "satu_sehat_id tidak boleh kosong" }).min(1, "satu_sehat_id tidak valid").max(255, "satu_sehat_id tidak valid"),
+    satu_sehat_id: z.string({ required_error: "satu_sehat_id tidak boleh kosong" }).min(1, "satu_sehat_id tidak valid").max(255, "satu_sehat_id tidak valid").optional().nullable(),
     address: z.object({
       full_address: z.string({required_error: "full_address tidak boleh kosong"}),
       prov: z.string({required_error: "prov tidak boleh kososng"}),
@@ -55,7 +55,7 @@ export default class OrganizationValidation {
     phone: z.string({ required_error: phoneRequired }).min(1, phoneRequired).max(255),
     url: z.string({ required_error: "URL tidak boleh kosong" }).url(urlInvalid).max(255),
     status: z.boolean({ required_error: statusRequired }),
-    satu_sehat_id: z.string({ required_error: "satu_sehat_id tidak boleh kosong" }).min(1, "satu_sehat_id tidak valid").max(255, "satu_sehat_id tidak valid"),
+    satu_sehat_id: z.string({ required_error: "satu_sehat_id tidak boleh kosong" }).min(1, "satu_sehat_id tidak valid").max(255, "satu_sehat_id tidak valid").optional().nullable(),
     address: z.object({
       full_address: z.string(),
       prov: z.string(),
