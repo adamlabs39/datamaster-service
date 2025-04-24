@@ -81,20 +81,20 @@ export default class SnomedService {
     const snomedList = data[0].data.map(snomed => {
       return {
         uuid: uuidv7(),
-        code: snomed[1],
+        code: `${snomed[1]}`,
         name: snomed[2], 
         status: true
       }
     });
     isThereDuplicate(snomedList.map(s => {
       if("code" in s){
-        return s.code.toLowerCase();
+        return `${s.code}`.toLowerCase();
       }
     }).filter(d => d !== undefined), "code");
     
     isThereDuplicate(snomedList.map(s => {
       if("name" in s){
-        return s.name.toLowerCase();
+        return `${s.name}`.toLowerCase();
       }
     }).filter(d => d !== undefined), "name");
     ZodValidator.validate(SnomedValidation.IMPORT, snomedList);
