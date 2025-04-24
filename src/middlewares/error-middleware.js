@@ -58,7 +58,7 @@ const errorMiddleware = (error, request, response, next) => {
           };
         }
       }),
-    });
+    }).field(d !== null ? d : undefined);
   }
 
   if (error instanceof ForbiddenException) {
