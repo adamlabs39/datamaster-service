@@ -50,10 +50,14 @@ const errorMiddleware = (error, request, response, next) => {
   if (error instanceof ValidationError) {
     return response.status(409).json({
       message: "Data gagal disimpan",
-      errors: error.errors.map((err) => ({
-        field: err.path,
-        message: err.message,
-      })),
+      errors: error.errors.map((err) => {
+        if(err.path !== "faskes_uuid"){
+          return {
+            field: err.path,
+            message: err.message,
+          };
+        }
+      }),
     });
   }
 
