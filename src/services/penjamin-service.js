@@ -26,15 +26,12 @@ import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
 import { uuidv7 } from "uuidv7";
 import { generateSuccessResponse } from "../helpers/generate-message.js"
-import { isCodeOrnameAlredyExist, isThereDuplicate } from "../helpers/helper.js";
-import { PenjaminModel } from "@adameds/model-sdk/datamaster";
+import { isThereDuplicate } from "../helpers/helper.js";
 
 export default class PenjaminService {
 
-
   static async createPenjamin(data) {
     ZodValidator.validate(PenjaminValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, PenjaminModel);
     await PenjaminRepository.addPenjamin(data);
     return successResponse(messageSuccessSave);
   }
