@@ -3,9 +3,17 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import ItemGigi from "../models/item_gigi-model.js";
 import KategoriGigiRepository from "./kategori_gigi-repository.js";
 import KategoriGigi from "../models/kategori_gigi-model.js";
-import { ItemGigiModel } from "@adameds/model-sdk/datamaster";
+import { ItemGigiModel, CategoriGigiModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 
+
+
+const categoriXItemGigiAssociation = ItemGigiModel.belongsTo(CategoriGigiModel, { 
+  foreignKey: "kategori_gigi_uuid",
+  as: "kategori_gigi",
+  targetKey: "uuid",
+  constraints: false,
+});
 export default class ItemGigiRepository extends BaseRePosiotry {
 
 
@@ -48,19 +56,40 @@ export default class ItemGigiRepository extends BaseRePosiotry {
       where: whereClause,
       limit: limit,
       offset: offset,
+      include: [{
+        association: categoriXItemGigiAssociation,
+        required: true,
+        attributes: ["uuid", "system", "code", "display", "name", "createdAt", "updatedAt", "deletedAt"],
+        where: {
+          deletedAt: null,
+        },
+      }],
       order: [["createdAt", "DESC"]],
     });
 
     return {
-      totalItems: count,
-      itemGigiList: rows,
-      currentPage: page,
-      paginationInfo: {
-        currentPage: page,
-        totalPages: Math.ceil(count / limit),
-        limit: limit,
-      },
-    };
+      payload: rows.map(item => {
+        let itm = item.toJSON();
+        itm.image = `data:image/png;base64,${itm.image}`;
+        return itm;
+      }),
+      properies: {
+        total_item: count,
+        total_page: Math.ceil(count / limit),
+        current_page: page,
+        page_size: limit,
+      }
+    }
+    // return {
+    //   total_item: count,
+    //   : rows,
+    //   currentPage: page,
+    //   properties: {
+    //     currentPage: page,
+    //     totalPages: Math.ceil(count / limit),
+    //     limit: limit,
+    //   },
+    // };
   }
 
   static async getKategoriGigiByUuid(uuid) {

@@ -97,44 +97,12 @@ export default class ItemGigiService {
     return successResponse(messageSuccessEdit);
   }
 
+
+
+  
   static async getAllItemGigi(name, page, pageSize) {
-    const result = await ItemGigiRepository.getAllItemGigi(
-      name,
-      parseInt(page) || 1,
-      parseInt(pageSize) || 10
-    );
-
-    const itemGigiList = await Promise.all(
-      result.itemGigiList.map(async (item) => {
-        const nameKategoriGigi =
-          await KategoriGigiService.getKategoriGigiNameByUuid(
-            item.kategori_gigi_uuid
-          );
-        return {
-          ...item.toJSON(),
-          kategori_gigi_name: nameKategoriGigi ? nameKategoriGigi : null,
-        };
-      })
-    );
-
-    console.log(itemGigiList)
-
-    return generateSuccessResponse(
-      messageSuccessShow, itemGigiList, {
-        page: result.paginationInfo.currentPage,
-        page_size: result.paginationInfo.limit,
-        total: result.totalItems,
-      })
-
-    // return Result.responseWithPaginate(
-    //   messageSuccessShow,
-    //   itemGigiList,
-    //   {
-    //     page: result.paginationInfo.currentPage,
-    //     page_size: result.paginationInfo.limit,
-    //     total: result.totalItems,
-    //   },
-    // );
+    const {payload, properies} = await ItemGigiRepository.getAllItemGigi(name, parseInt(page) || 1, parseInt(pageSize) || 10);
+    return generateSuccessResponse("berhasil menampilkan item gigi", payload, properies);
   }
 
   static async getAllItemGigiAktif() {
