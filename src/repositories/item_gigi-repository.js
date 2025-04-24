@@ -64,7 +64,7 @@ export default class ItemGigiRepository extends BaseRePosiotry {
           deletedAt: null,
         },
       }],
-      order: [["createdAt", "DESC"]],
+      order: [["id", "DESC"]],
     });
 
     return {
