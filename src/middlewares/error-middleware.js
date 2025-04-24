@@ -57,8 +57,8 @@ const errorMiddleware = (error, request, response, next) => {
             message: err.message,
           };
         }
-      }),
-    }).field(d !== null ? d : undefined);
+      }).field(d !== null ? d : undefined),
+    })
   }
 
   if (error instanceof ForbiddenException) {
