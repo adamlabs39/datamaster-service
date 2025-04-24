@@ -57,7 +57,7 @@ const errorMiddleware = (error, request, response, next) => {
             message: err.message,
           };
         }
-      }).field(d => d !== null ? d : undefined),
+      }).filter(d => d !== null ? d : undefined),
     })
   }
 
