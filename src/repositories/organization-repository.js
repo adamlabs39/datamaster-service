@@ -244,7 +244,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
         {
           model: AddressModel,
           required: false,
-          attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country", "createdAt", "updatedAt", "deletedAt"],
+          attributes: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
         },
         {
           model: PartOfOrganizationModel,
@@ -254,7 +254,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
             {
               association: addressXPartOfOrgAssociation,
               required: false,
-              attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country", "createdAt", "updatedAt", "deletedAt"],
+              attributes: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
             }
           ]
         },
@@ -263,16 +263,17 @@ export default class OrganizationRepository extends BaseRePosiotry {
     });
 
     let organizationList = [];
+    let masterOrganization = [];
     rows.forEach(o => {
       const org = o.toJSON();
       if(org.AddressModel) org.address = org.AddressModel
       org.PartOfOrganizationModels.forEach(p => organizationList.push(p));
       delete org.AddressModel;
       delete org.PartOfOrganizationModels;
-      organizationList.push(org);
+      masterOrganization.push(org);
     });
     return {
-      organizationList: organizationList.reverse(),
+      organizationList: [...masterOrganization, organizationList].reverse(),
       paginationInfo: {
         total_items: organizationList.length,
         current_page: page,

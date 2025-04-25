@@ -36,7 +36,7 @@ export class PartOfOrganizationRepository extends BaseRePosiotry {
       include: [
         {
           model: AddressModel,
-          attributes: ["uuid", "faskes_uuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
+          attributes: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
           required: true,
         },
       ],
