@@ -84,7 +84,7 @@ export default class TindakanService {
       }
     }
 
-    await TindakanRepository.updateTindakan(existingTindakan, data);
+    await TindakanRepository.updateTindakan({...existingTindakan.toJSON(), ...validationResult});
     return successResponse(messageSuccessEdit);
   }
 

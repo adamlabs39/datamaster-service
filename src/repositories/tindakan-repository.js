@@ -5,6 +5,8 @@ import Snomed from "../models/snomed-model.js";
 import ICD9 from "../models/icd9-model.js";
 import { TindakanModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
+import { HttpException } from "../errors/http-exception.js";
+import { generateErrorResponse } from "../helpers/generate-message.js";
 
 export default class TindakanRepository extends BaseRePosiotry {
   /**
@@ -146,22 +148,20 @@ export default class TindakanRepository extends BaseRePosiotry {
     });
   }
 
-  static async updateTindakan(tindakan, data) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      data.updatedAt = Math.floor(Date.now() / 1000);
-      const updatedTindakan = await tindakan.update(data, {
-        transaction: tr,
+  static async updateTindakan(request) {
+    await sequelizeInstance.transaction(async tr => {
+      const tindakan = await TindakanModel.update(request, {
         where: {
-          uuid: tindakan.uuid,
-          faskes_uuid: tindakan.faskes_uuid,
-          deletedAt: {
-            [Op.is]: null,
-          },
+          uuid: request.uuid,
+          faskes_uuid: request.faskes_uuid,
         },
+        transaction: tr
       });
-      return updatedTindakan;
-    });
-    return result;
+      if(tindakan[0] !== 1){
+        throw new HttpException(generateErrorResponse("Gagal update tindakan", "internal server error", "gagal update tindakan"), 500)
+      }
+    })
+    
   }
 
   static async deleteTindakan(tindakan) {
