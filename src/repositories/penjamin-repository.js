@@ -11,7 +11,6 @@ export default class PenjaminRepository extends BaseRePosiotry {
    * @returns 
    */
   static async findAllByNameIn(nameList, faskes_uuid) {
-    nameList = nameList.map((name) => name.toLowerCase());
     const penjaminList = await Penjamin.findAll({
       where: {
         [Op.and]: [

@@ -177,6 +177,7 @@ export default class LokasiRepository extends BaseRePosiotry {
           model: PartOfLocationModel,
           where: whereClause,
           required: false,
+          order: [[id, request.order_by]]
         },
       ],
     });
