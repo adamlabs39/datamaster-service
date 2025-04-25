@@ -20,6 +20,7 @@ export default class TindakanController {
 
   static async updateTindakan(req, res, nextFunction) {
     try {
+      req.body.faskes_uuid = req.author.faskesUuid;
       const result = await TindakanService.updateTindakan(req.params.uuid, req.body);
       res.status(200).json(result);
     } catch (error) {
