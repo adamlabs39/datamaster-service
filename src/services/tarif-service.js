@@ -64,7 +64,10 @@ export default class TarifService {
 
       if(tindakanSame) komponenTarif.push({code, komponen_tarif, harga_tarif_persen, harga_tarif_rupiah});
       else {
-        tarifTindakan.push({uuid, jenis_tarif, code, name, mode, pelayanan, tindakan, komponen_tarif, presentase, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu: is_mcu.trim().toLowerCase() == "true" ? true : false, tarif_lab})
+        if(is_mcu instanceof String) {
+          is_mcu = is_mcu.trim().toLowerCase() == "true" ? true : false;
+        }
+        tarifTindakan.push({uuid, jenis_tarif, code, name, mode, pelayanan, tindakan, komponen_tarif, presentase, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu, tarif_lab})
       }
     });
 

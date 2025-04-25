@@ -1,6 +1,5 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-import Gigi from "../models/gigi-model.js";
 import { BaseRePosiotry } from "./base-repository.js";
 import { GigiModel } from "@adameds/model-sdk/datamaster";
 
@@ -12,13 +11,13 @@ export default class GigiRepository extends BaseRePosiotry {
    */
   static async saveAll(gigi) {
     await sequelizeInstance.transaction(async tr => {
-      await Gigi.bulkCreate(gigi, { transaction: tr });
+      await GigiModel.bulkCreate(gigi, { transaction: tr });
     })
   }
 
   static async addGigi(data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      return await Gigi.create(data, { transaction: tr });
+      return await GigiModel.create(data, { transaction: tr });
     });
 
     return result;
@@ -31,7 +30,7 @@ export default class GigiRepository extends BaseRePosiotry {
     }
 
     const offset = (page - 1) * limit;
-    const { count, rows } = await Gigi.findAndCountAll({
+    const { count, rows } = await GigiModel.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
@@ -51,19 +50,19 @@ export default class GigiRepository extends BaseRePosiotry {
   }
 
   static async findGigiByUuid(uuid) {
-    return await Gigi.findOne({ where: { uuid } });
+    return await GigiModel.findOne({ where: { uuid } });
   }
 
   static async findGigiByCode(code) {
-    return await Gigi.findOne({ where: { code: code } });
+    return await GigiModel.findOne({ where: { code: code } });
   }
 
   static async findGigiByDisplay(display) {
-    return await Gigi.findOne({ where: { display } });
+    return await GigiModel.findOne({ where: { display } });
   }
 
   static async findGigiByName(name) {
-    return await Gigi.findOne({ where: { name } });
+    return await GigiModel.findOne({ where: { name } });
   }
 
   static async updateGigi(gigi, data) {
@@ -92,7 +91,7 @@ export default class GigiRepository extends BaseRePosiotry {
   }
 
   static async getAllGigiAktif() {
-    return await Gigi.findAll({
+    return await GigiModel.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -101,7 +100,7 @@ export default class GigiRepository extends BaseRePosiotry {
   }
 
   static async exportGigi() {
-    return await Gigi.findAll({
+    return await GigiModel.findAll({
       where: {
         deletedAt: null,
       },

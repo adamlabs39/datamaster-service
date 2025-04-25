@@ -35,8 +35,8 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 
 export default class GigiService {
   static async createGigi(data) {
-    ZodValidator.validate(GigiValidation.CREATE, data);
     data.name = `${data.name}`;
+    ZodValidator.validate(GigiValidation.CREATE, data);
     await GigiRepository.addGigi(data);
     return successResponse(messageSuccessSave);
   }
@@ -46,7 +46,7 @@ export default class GigiService {
     if (!checkUUID) {
       throw new BadRequestException(messageErrorEdit, messageErrorUuidNotValid);
     }
-
+    data.name = `${data.name}`;
     const validationResult = ZodValidator.validate(GigiValidation.UPDATE, data);
 
     data.name = `${data.name}`;
