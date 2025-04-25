@@ -189,7 +189,7 @@ export default class LokasiRepository extends BaseRePosiotry {
     })
 
     return {
-      data: locationList,
+      data: locationList.reverse(),
       properties: {
         total_item: locationList.length,
         total_pages: Math.ceil(count / request.limit),
