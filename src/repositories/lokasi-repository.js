@@ -128,7 +128,7 @@ export default class LokasiRepository extends BaseRePosiotry {
 
   static async addLokasi(data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      return await Lokasi.create(data, { transaction: tr });
+      return await LokasiModel.create(data, { transaction: tr });
     });
     return result;
   }
@@ -175,9 +175,7 @@ export default class LokasiRepository extends BaseRePosiotry {
       include: [
         {
           model: PartOfLocationModel,
-          where: whereClause,
           required: false,
-          order: [["id", request.order_by]]
         },
       ],
     });
