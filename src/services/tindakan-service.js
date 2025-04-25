@@ -77,7 +77,7 @@ export default class TindakanService {
 
     if (data.code) {
       if (data.code != existingTindakan.code) {
-        const existingCodeTindakan = await TindakanRepository.findTindakanByCode(data.code);
+        const existingCodeTindakan = await TindakanRepository.findTindakanByCode(data.code, data.faskes_uuid);
         if (existingCodeTindakan) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
