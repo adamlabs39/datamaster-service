@@ -140,7 +140,7 @@ export default class LokasiService {
           class_name: l.values[11] !== undefined ? l.values[11] : null,
           part_of_name: l.values[12] || null,
           status: true,
-          is_poli: l.values[13],
+          is_poli: l.values[13] ?? (l.values[13] === "TRUE" ? true : false),
           code_antrian_poli: l.values[14] ? l.values[14] : null,
         });
       }
