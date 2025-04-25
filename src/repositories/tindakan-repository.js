@@ -128,8 +128,16 @@ export default class TindakanRepository extends BaseRePosiotry {
     });
   }
 
-  static async findTindakanById(uuid) {
-    return await Tindakan.findOne({ where: { uuid } });
+  static async findTindakanById(request) {
+    return await Tindakan.findOne({
+      where: {
+        uuid: request.uuid,
+        faskes_uuid: request.faskes_uuid,
+        deletedAt: {
+          [Op.is]: null
+        }
+      }
+    });
   }
 
   static async findTindakanByCode(code, faskesUuid) {
@@ -149,7 +157,6 @@ export default class TindakanRepository extends BaseRePosiotry {
   }
 
   static async updateTindakan(request) {
-    console.log("REQ UDPATE TINDAKAN ==>>", request)
     await sequelizeInstance.transaction(async tr => {
       const tindakan = await TindakanModel.update(request, {
         where: {

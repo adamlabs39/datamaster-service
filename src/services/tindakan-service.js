@@ -70,7 +70,7 @@ export default class TindakanService {
       throw new ValidationException({ errors: validationResult.errors });
     }
 
-    const existingTindakan = await TindakanRepository.findTindakanById(uuid);
+    const existingTindakan = await TindakanRepository.findTindakanById({faskes_uuid: data.faskes_uuid, uuid: uuid});
     if (!existingTindakan) {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
