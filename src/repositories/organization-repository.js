@@ -259,7 +259,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
           ]
         },
       ],
-      order: [["createdAt", order_by]],
+      order: [["id", order_by]],
     });
 
     let organizationList = [];
@@ -272,7 +272,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
       organizationList.push(org);
     });
     return {
-      organizationList: organizationList,
+      organizationList: organizationList.reverse(),
       paginationInfo: {
         total_items: organizationList.length,
         current_page: page,

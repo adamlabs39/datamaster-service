@@ -3,22 +3,24 @@ import { Op, Transaction } from "sequelize";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
+
+
+PartOfOrganizationModel.hasOne(AddressModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  sourceKey: "address_uuid",
+});
+AddressModel.belongsTo(PartOfOrganizationModel, {
+  constraints: false,
+  foreignKey: "uuid",
+  targetKey: "address_uuid",
+});
 export class PartOfOrganizationRepository extends BaseRePosiotry {
   /**
    *
    * @param {{faskes_uuid: string, uuid: string}} request
    */
   static async findByUuidIncludeAddress(request) {
-    PartOfOrganizationModel.hasOne(AddressModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      sourceKey: "address_uuid",
-    });
-    AddressModel.belongsTo(PartOfOrganizationModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      targetKey: "address_uuid",
-    });
     const partOfOrg = await PartOfOrganizationModel.findOne({
       where: {
         [Op.and]: [
@@ -30,9 +32,11 @@ export class PartOfOrganizationRepository extends BaseRePosiotry {
           },
         ],
       },
+      attributes: ["uuid", "faskes_uuid", "code", "name", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email", "url", "address", "status", "createdAt", "updatedAt", "deletedAt"],
       include: [
         {
           model: AddressModel,
+          attributes: ["uuid", "faskes_uuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
           required: true,
         },
       ],
