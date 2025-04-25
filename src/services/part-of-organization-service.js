@@ -49,7 +49,7 @@ export class PartOfOrganizationService {
       };
       request.address_uuid = address_uuid;
       request.part_of_name = partOfValid.name;
-      await Promise.all([PartOfOrganizationRepository.save(request, tr), AddressRepository.save(address, AddressModel, tr)]);
+      await Promise.all([PartOfOrganizationRepository.save(request, tr), AddressRepository.save(address, tr)]);
     });
     return generateSuccessResponse("Berhasil membuat part of organisasi");
   }
