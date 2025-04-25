@@ -50,7 +50,17 @@ export default class TarifService {
 
       // duplikat tarif lab
       const tarifLabSame = tarifLab.find(tl => ((tl.tarif_lab == tarif_lab) && (tl.code == code)));
-      if(!tarifLabSame) if(is_mcu.trim().toLowerCase() == "true") tarifLab.push({code, tarif_lab}); 
+      if(!tarifLabSame) {
+        if(is_mcu instanceof String){
+          if(is_mcu.trim().toLowerCase() == "true") {
+            tarifLab.push({code, tarif_lab}); 
+          }
+        }
+      }else if(is_mcu instanceof Boolean){
+        tarifLab.push({code, tarif_lab});
+      }else {
+        throw new HttpException(generateErrorResponse("is_mcu tidak valid", "invalid", "is_mcu harus boolean"), HttpStatus.BAD_REQUEST)
+      }
       
       
       // pelaayanan: EX: RAJAL, RANAP, ICU, IGD

@@ -50,7 +50,7 @@ export default class LokasiController {
       const faskes_uuid = req.author.faskesUuid || null;
       const limit = req.query.limit || 10;
       const offset = req.query.offset || 1;
-      const order_by = req.query.order_by || "ASC";
+      const order_by = req.query.order_by || "DESC";
       const name = req.query.name || null;
       const result = await LokasiService.findAllPartOf({faskes_uuid, limit, offset, order_by, name});
       res.status(200).json(result);
@@ -105,7 +105,7 @@ export default class LokasiController {
     try {
       const offset = parseInt(req.query.offset) || 1;
       const limit = parseInt(req.query.limit) || 10;
-      const order_by = req.query.order_by ?? "ASC";
+      const order_by = req.query.order_by ?? "DESC";
       const faskes_uuid = req.author.faskesUuid;
       const name = req.query.search ?? null;
       const result = await LokasiService.getAllLokasi({limit, offset, order_by, faskes_uuid, name});
@@ -119,7 +119,7 @@ export default class LokasiController {
     try {
       const offset = parseInt(req.query.offset) || 1;
       const limit = parseInt(req.query.limit) || 10;
-      const order_by = req.query.order_by ?? "ASC";
+      const order_by = req.query.order_by ?? "DESC";
       const faskes_uuid = req.author.faskesUuid;
       const name = req.query.search ?? null;
       const isActive = req.query.is_active ?? true;
