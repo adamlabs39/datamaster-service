@@ -9,7 +9,7 @@ import { affectedRowMustBeOne, findPartOf, isUuidExist, parseAllSeets } from "..
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
-import { NameTarifKomponenModel, PenjaminModel, RuanganModel, TarifModel, TindakanModel } from "@adameds/model-sdk/datamaster";
+import { NameTarifKomponenModel, PenjaminModel, TarifModel, TindakanModel } from "@adameds/model-sdk/datamaster";
 import { GlobalValidation } from "../validations/global-validation.js";
 import { LabRepository } from "../repositories/lab-repository.js";
 import TindakanRepository from "../repositories/tindakan-repository.js";
@@ -57,9 +57,14 @@ export default class TarifService {
       const pelayananSame = pelayananList.find(p => ((p.code == code) && (p.pelayanan == pelayanan)));
       if(!pelayananSame) pelayananList.push({code: code, pelayanan});
 
+      if(presentase instanceof String){
+        presentase = presentase.toLowerCase() == "true" ? true : false;
+      }
+
+
       if(tindakanSame) komponenTarif.push({code, komponen_tarif, harga_tarif_persen, harga_tarif_rupiah});
       else {
-        tarifTindakan.push({uuid, jenis_tarif, code, name, mode, pelayanan, tindakan, komponen_tarif, presentase: presentase.trim().toLowerCase() == "true"? true : false, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu: is_mcu.trim().toLowerCase() == "true" ? true : false, tarif_lab})
+        tarifTindakan.push({uuid, jenis_tarif, code, name, mode, pelayanan, tindakan, komponen_tarif, presentase, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu: is_mcu.trim().toLowerCase() == "true" ? true : false, tarif_lab})
       }
     });
 
