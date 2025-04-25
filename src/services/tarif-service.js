@@ -50,7 +50,7 @@ export default class TarifService {
 
       // duplikat tarif lab
       const tarifLabSame = tarifLab.find(tl => ((tl.tarif_lab == tarif_lab) && (tl.code == code)));
-      if(!tarifLabSame) if(is_mcu.trim().toLowerCase() == "true") tarifLab.push({code, tarif_lab});
+      if(!tarifLabSame) if(is_mcu.trim().toLowerCase() == "true") tarifLab.push({code, tarif_lab}); 
       
       
       // pelaayanan: EX: RAJAL, RANAP, ICU, IGD
