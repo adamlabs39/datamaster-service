@@ -148,15 +148,17 @@ export default class TindakanRepository extends BaseRePosiotry {
 
   static async updateTindakan(tindakan, data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      const updatedTindakan = await tindakan.update(
-        data,
-        {
-          updatedAt: Math.floor(Date.now() / 1000),
+      data.updatedAt = Math.floor(Date.now() / 1000);
+      const updatedTindakan = await tindakan.update(data, {
+        transaction: tr,
+        where: {
+          uuid: tindakan.uuid,
+          faskes_uuid: tindakan.faskes_uuid,
+          deletedAt: {
+            [Op.is]: null,
+          },
         },
-        {
-          transaction: tr,
-        }
-      );
+      });
       return updatedTindakan;
     });
     return result;
