@@ -32,7 +32,7 @@ export class PartOfOrganizationRepository extends BaseRePosiotry {
           },
         ],
       },
-      attributes: ["uuid", "faskes_uuid", "code", "name", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email", "url", "address", "status", "createdAt", "updatedAt", "deletedAt"],
+      attributes: ["uuid", "faskes_uuid", "code", "name", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email", "url", "status", "createdAt", "updatedAt", "deletedAt"],
       include: [
         {
           model: AddressModel,

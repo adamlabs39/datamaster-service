@@ -215,7 +215,7 @@ export default class TarifService {
       if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `ruangan ${r.ruangan} tidak ditemukan`), HttpStatus.NOT_FOUND);
       const penjamin = penjaminList.filter(pn => pn.code == r.code);
       ruanganList[index].ruangan_uuid = match.uuid;
-      ruanganList[index].penjamin = penjamin.map(p => ({penjamin_uuid: p.uuid, harga: r.harga_bed}))
+      ruanganList[index].penjamin = penjamin.map(p => ({penjamin_uuid: p.uuid, harga: r.harga_bed, penjamin_name: p.penjamin}))
       ruanganList[index].unit_pelayanan = [{unit_pelayanan: r.pelayanan}];
       ruanganList[index].tindakan = [];
       delete ruanganList[index].pelayanan;
@@ -232,7 +232,6 @@ export default class TarifService {
       d.status = true;
       return d;
     })
-
     await sequelizeInstance.transaction(async tr => {
       await TarifRepository.saveAll(payload, tr);
     });

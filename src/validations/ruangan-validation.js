@@ -17,7 +17,7 @@ export default class RuanganValidation {
     code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255, codeMaxLength),
     name: z.string({ required_error: nameRequired }).min(1, nameRequired).max(255, nameMaxLength),
     no_room: z.number({ required_error: noRoomRequired }).min(1, noRoomRequired),
-    kategori_ruangan_uuid: z.number({ required_error: "Kategori ruangan uuid tidak boleh kosong" }),
+    kategori_ruangan_uuid: z.string({ required_error: "Kategori ruangan uuid tidak boleh kosong" }),
     kelas_ruangan: z.number({ required_error: kelasRuanganRequired }),
     status: z.boolean({ required_error: statusRequired }),
   });
