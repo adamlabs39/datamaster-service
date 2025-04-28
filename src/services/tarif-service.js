@@ -48,11 +48,15 @@ export default class TarifService {
       let [, , jenis_tarif, , code, name, mode, pelayanan, tindakan, komponen_tarif, presentase, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu, tarif_lab] = t.values;
       let tindakanSame = tarifTindakan.find(t => t.code === code);
 
+      is_mcu = !(new Boolean(is_mcu).valueOf());
+      harga_tarif_persen = harga_tarif_persen === "" ? null : parseInt(harga_tarif_persen);
+
       // duplikat tarif lab
       const tarifLabSame = tarifLab.find(tl => ((tl.tarif_lab == tarif_lab) && (tl.code == code)));
       if(!tarifLabSame) {
         if(is_mcu instanceof String){
           if(is_mcu.trim().toLowerCase() == "true") {
+            is_mcu = is_mcu.trim().toLowerCase() == "true"? true : false;
             tarifLab.push({code, tarif_lab}); 
           }
         }
@@ -98,8 +102,6 @@ export default class TarifService {
 
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_RANGAN, ruanganList);
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_TINDAKAN, tarifTindakan);
-
-
     // tarifTindakan.forEach((tt, index) => {
     //   const match = result_tindakan.find(t => t.name == tt.tindakan);
     //   if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tindakan ${tt.name} tidak ditemukan`), HttpStatus.NOT_FOUND);
@@ -227,9 +229,6 @@ export default class TarifService {
       d.status = true;
       return d;
     })
-
-
-    
     
     await sequelizeInstance.transaction(async tr => {
       await TarifRepository.saveAll(payload, tr);
