@@ -182,8 +182,9 @@ export default class TarifValidation {
     tindakan: z.string({required_error: "tindakan tidak boleh kosong"}),
     komponen_tarif: z.string({required_error: "komponen tarif tidak boleh kosong"}),
     presentase: z.boolean({required_error: "presentase tidak boleh kosong"}),
+    grand_total: z.number({required_error: "grand total tidak boleh kosong"}),
     harga_tarif_persen: z.number().nullable().optional(),
-    harga_tarif_rupiah: z.string().nullable().optional(),
+    harga_tarif_rupiah: z.number().nullable().optional(),
     is_mcu: z.boolean({required_error: "is_mcu tidak boleh kosong"}),
     tarif_lab: z.string().nullable().optional()
   }))

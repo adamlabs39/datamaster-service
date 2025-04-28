@@ -50,6 +50,9 @@ export default class TarifService {
 
       is_mcu = !(new Boolean(is_mcu).valueOf());
       harga_tarif_persen = harga_tarif_persen === "" ? null : parseInt(harga_tarif_persen);
+      harga_tarif_rupiah = this.stirngToDouble(harga_tarif_rupiah);
+      grand_total = this.stirngToDouble(grand_total);
+
 
       // duplikat tarif lab
       const tarifLabSame = tarifLab.find(tl => ((tl.tarif_lab == tarif_lab) && (tl.code == code)));
@@ -100,6 +103,7 @@ export default class TarifService {
       LabRepository.findAllByNameIn(tarifLab.map(t => t.tarif_lab), faskestUuid)
     ]);
 
+    console.log(tarifTindakan);
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_RANGAN, ruanganList);
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_TINDAKAN, tarifTindakan);
     // tarifTindakan.forEach((tt, index) => {
@@ -237,9 +241,11 @@ export default class TarifService {
   }
 
   static stirngToDouble(currency) {
-    const cleanedString = currency.replace(/Rp\.|\s|,|(\.\d{2})$/g, "").replace(/\./g, "");
-    const number = parseFloat(cleanedString);
-    return isNaN(number) ? 0 : number;
+    if(currency){
+      const cleanedString = currency.replace(/Rp\.|\s|,|(\.\d{2})$/g, "").replace(/\./g, "");
+      const number = parseFloat(cleanedString);
+      return isNaN(number) ? 0 : number;
+    }
   }
 
 
