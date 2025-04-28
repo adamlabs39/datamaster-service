@@ -102,8 +102,6 @@ export default class TarifService {
       RuanganRepository.findAllByNameIn([...new Set(ruanganList.map(r => r.ruangan))], faskestUuid),
       LabRepository.findAllByNameIn(tarifLab.map(t => t.tarif_lab), faskestUuid)
     ]);
-
-    console.log(tarifTindakan);
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_RANGAN, ruanganList);
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_TINDAKAN, tarifTindakan);
     // tarifTindakan.forEach((tt, index) => {
@@ -194,11 +192,11 @@ export default class TarifService {
       tarifTindakan[index].penjamin = penjamin.map(p => ({penjamin_uuid: p.uuid, penjamin_name: p.penjamin}))
       tarifTindakan[index].tindakan[0].presentase = tt.presentase;
       tarifTindakan[index].tindakan[0].total_harga = tt.grand_total;
+      tarifTindakan[index].grand_total;
       delete tarifTindakan[index].harga_tarif_rupiah;
       delete tarifTindakan[index].harga_tarif_persen;
       delete tarifTindakan[index].tarif_lab;
       delete tarifTindakan[index].presentase;
-      delete tarifTindakan[index].grand_total;
       delete tarifTindakan[index].komponen_tarif;
       delete tarifTindakan[index].tindakan_uuid;
       delete tarifTindakan[index].pelayanan;
@@ -230,10 +228,11 @@ export default class TarifService {
       d.unit_pelayanan = JSON.stringify(d.unit_pelayanan);
       d.tindakan = JSON.stringify(d.tindakan);
       d.faskes_uuid = faskestUuid;
+      d.grand_total = d.grand_total;
       d.status = true;
       return d;
     })
-    
+
     await sequelizeInstance.transaction(async tr => {
       await TarifRepository.saveAll(payload, tr);
     });
