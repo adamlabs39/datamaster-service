@@ -367,6 +367,7 @@ export async function validateAddress(address) {
  */
 export async function findPartOf(request, model) {
   let result;
+  const attribute = ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"]
   if (model == OrganizationModel || model == PartOfOrganizationModel) {
     result = await OrganizationModel.findOne({
       where: {
@@ -383,6 +384,7 @@ export async function findPartOf(request, model) {
         {
           model: AddressModel,
           required: true,
+          attributes: attribute,
         },
       ],
     });
@@ -402,6 +404,7 @@ export async function findPartOf(request, model) {
           {
             model: AddressModel,
             required: true,
+            attributes: attribute
           },
         ],
       });

@@ -75,9 +75,7 @@ export default class PegawaiService {
 
     if (data.nik) {
       if (data.nik != existingPegawai.nik) {
-        const existingNikPegawai = await PegawaiRepository.findPegawaiByNIK(
-          data.nik
-        );
+        const existingNikPegawai = await PegawaiRepository.findPegawaiByNIK(data.nik);
         if (existingNikPegawai) {
           throw new ConflictException(messageErrorEdit, messageErrorConflict);
         }
