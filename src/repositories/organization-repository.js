@@ -273,7 +273,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
       masterOrganization.push(org);
     });
     return {
-      organizationList: [...masterOrganization, organizationList].reverse(),
+      organizationList: [...masterOrganization, ...organizationList].reverse(),
       paginationInfo: {
         total_items: organizationList.length,
         current_page: page,

@@ -247,7 +247,7 @@ export default class OrganizationService {
 
   static async getAllOrganization(name, page, pageSize, order_by, faskesUuid) {
     const {organizationList, paginationInfo} = await OrganizationRepository.getAllOrganization(name, page, pageSize, order_by, faskesUuid);
-    return generateSuccessResponse("Berhasil menampilkan semua data organization", organizationList.length == 1 ? [] : organizationList, paginationInfo);
+    return generateSuccessResponse("Berhasil menampilkan semua data organization", organizationList, paginationInfo);
   }
 
   static async getAllOrganizationAktif(faskes_uuid) {
