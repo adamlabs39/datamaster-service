@@ -151,7 +151,7 @@ export default class RuanganRepository extends BaseRePosiotry {
       limit: limit,
       offset: offset,
       order: [["id", order_by]],
-      attributes: ["uuid", "faskes_uuid", "code", "name", "no_room", "kategori_ruangan_uuid", "status", "createdAt", "updatedAt", "deletedAt"]
+      attributes: ["uuid", "faskes_uuid", "code", "name", "no_room", "kategori_ruangan_uuid", "kelas_ruangan", "status", "createdAt", "updatedAt", "deletedAt"]
     });
 
     return {
