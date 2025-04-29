@@ -213,11 +213,13 @@ export default class PractitionerRepository extends BaseRePosiotry {
             uuid: request.uuid,
           },
         ],
+        attribute: ["uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt", "deletedAt"]
       },
       include: [
         {
           model: PegawaiModel,
           required: true,
+          attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "tanggal_lahir", "gender"]
         },
       ],
     });
