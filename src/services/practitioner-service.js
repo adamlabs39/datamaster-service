@@ -41,6 +41,7 @@ export default class PractitionerService {
       PractitionerRepository.findByBpjsCode(data.code_bpjs, data.faskes_uuid),
       PegawaiRepository.findByUuid({faskes_uuid: data.faskes_uuid, uuid: data.pegawai_uuid})
     ]);
+    console.log("pegawai :==>", isPegawaiExist)
     if (isPractitioenrExist) throw new HttpException(generateErrorResponse("Gagal", "conflic", `practisioner dengan kode bpjs ${data.code_bpjs} sudah terdaftar`), HttpStatus.CONFLIC);
     if(!isPegawaiExist) throw new HttpException(generateErrorResponse("Gagal", "notfound", `pegawai dengan uuid ${data.pegawai_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
 
