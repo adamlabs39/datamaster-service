@@ -60,7 +60,9 @@ export default class UserService {
       user.status = request.status;
       user.roleUuid = request.role_uuid;
       user.practitionerUuid = request.practitioner_uuid;
-      user.password = await bcrypt.hash(request.password, 10);
+      if(request.password){
+        user.password = await bcrypt.hash(request.password, 10);
+      }
       const affected = await UserRepository.update(user, tr);
       if (affected !== 1) {
         throw new HttpException(generateErrorResponse("Gagal", "internal server error", `gagal update user`), HttpStatus.INTERNAL_SERVER_ERROR);
