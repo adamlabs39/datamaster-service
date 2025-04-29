@@ -155,7 +155,7 @@ export default class PractitionerService {
 
   static async getAllPractitioner(request) {
     const {data, properties} = await PractitionerRepository.findAll(request);
-    return generateSuccessResponse("Berhasil menampilkan semua practitioenr", data, properties);
+    return generateSuccessResponse("Berhasil menampilkan semua praktisioner", data, properties);
   }
 
   static mapPoli = (poli, lokasi) => {

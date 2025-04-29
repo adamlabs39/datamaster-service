@@ -159,18 +159,25 @@ export default class UserRepository {
   static async findAllAsSuperadmin(request) {
 
 
-    console.log(request)
-
-
     let whereClause = {
       deletedAt: {
         [Op.is]: null
       }
     }
 
+    let filterByName = {
+      deletedAt: null
+    }
+
+    let filterByRole = {
+      deletedAt: null
+    }
+
+
+
     if(request.faskesUuid) whereClause.faskesUuid = request.faskesUuid;
-    if(request.name) whereClause.name = { [Op.iLike]: `%${request.name}%` };
-    if(request.role) whereClause.role = { [Op.iLike]: `%${request.role}%` };
+    if(request.name) filterByName.name = { [Op.iLike]: `%${request.name}%` };
+    if(request.role) filterByRole.name = { [Op.iLike]: `%${request.role.name}%` };
 
     const { count, rows } = await UserModel.findAndCountAll({
       limit: request.pageSize,
@@ -183,6 +190,7 @@ export default class UserRepository {
           model: RoleModel,
           attributes: ["name", "uuid"],
           required: true,
+          where: filterByRole
         },
         {
           model: PractitionerModel,
@@ -191,6 +199,7 @@ export default class UserRepository {
           include: [
             {
               model: PegawaiModel,
+              where: filterByName,
               as: "pegawai",
               required: true,
               attributes: ["uuid", "name", "nik", "first_title", "last_title", "gender", "tanggal_lahir"],
@@ -336,84 +345,26 @@ export default class UserRepository {
     });
   }
 
-  static async findAll(page, pageSize, order, role, name, faskesUuid) {
+  static async findAll(page, pageSize, order, role, name, faskesUuid) {  
+    const filterByName = { deletedAt: null }
+    const filterByRole = { deletedAt: null }
 
-    // const rawQuery = `SELECT DISTINCT(u.uuid), * FROM users AS u LEFT JOIN role AS r ON u.role_uuid = r.uuid LEFT JOIN practitioner AS p ON u.practitioner_uuid = p.uuid WHERE u.deleted_at IS NULL AND u.faskes_uuid = :faskes_uuid`;
-    // const count = `SELECT COUNT(*) FROM users AS u LEFT JOIN role AS r ON u.role_uuid = r.uuid LEFT JOIN practitioner AS p ON u.practitioner_uuid = p.uuid WHERE u.deleted_at IS NULL AND u.faskes_uuid = :faskes_uuid`;
-    
-    // let result = await sequelizeInstance.query(rawQuery, {
-    //   replacements: { faskes_uuid: faskesUuid },
-    //   type: QueryTypes.SELECT,
-    // });
-
-    // const countResult = await sequelizeInstance.query(count, {
-    //   replacements: { faskes_uuid: faskesUuid },
-    //   type: QueryTypes.SELECT,
-    // });
-    // const totalItem = countResult[0].count;
-
-    // result = result.map((user) => {
-    //   user.permissions = JSON.parse(user.permissions);
-    //   if(!user.practitioner) user.practitioner = null;
-    //   if(!user.role) user.role = null;
-    //   return user;
-    // })
-    // console.log(result)
-
-
-
-
-
-
-    const offset = page * pageSize;
-    
-
-    let whereClause;
-    if(name){
-      whereClause = {
-        [Op.and]: [
-          { 
-            faskes_uuid: faskesUuid 
-          },
-          {
-            name: {
-              [Op.iLike]: `%${name}%`
-            }
-          },
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-        ],
-      }
-    }
-    else {
-      whereClause = {
-        [Op.and]: [
-          { 
-            faskes_uuid: faskesUuid 
-          },
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-        ],
-      }
-    }
-
+    if(name) filterByName.name = {[Op.iLike]: `%${name}%`}
+    if(role) filterByRole.name = {[Op.iLike]: `%${role.name}%`}
     const { count, rows } = await UserModel.findAndCountAll({
       limit: pageSize,
-      offset: offset,
+      offset: page,
       order: [["id", order]],
-      where: whereClause,
+      where: {
+        deletedAt: null,
+        faskesUuid: faskesUuid
+      },
       attributes: ["uuid", "username", "email", "phone", "status", "permissions", "faskesUuid", "createdAt"],
       include: [
         {
           model: RoleModel,
           attributes: ["name", "uuid"],
-          where: role,
+          where: filterByRole,
           required: true,
         },
         {
@@ -423,6 +374,7 @@ export default class UserRepository {
           include: [
             {
               model: PegawaiModel,
+              where: filterByName,
               as: "pegawai",
               required: true,
               attributes: ["uuid", "name", "nik", "first_title", "last_title", "gender", "tanggal_lahir"],

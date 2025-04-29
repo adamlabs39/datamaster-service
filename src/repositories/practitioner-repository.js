@@ -6,6 +6,14 @@ import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
+
+
+const pegawaiXpractitioner = PegawaiModel.belongsTo(PractitionerModel, {
+  constraints: false,
+  foreignKey: "pegawai_uuid",
+  targetKey: "uuid",
+  as: "pegawai"
+})
 export default class PractitionerRepository extends BaseRePosiotry {
 
 
@@ -126,18 +134,6 @@ export default class PractitionerRepository extends BaseRePosiotry {
   }
 
   static async findAll(request) {
-    console.log(request);
-    PractitionerModel.hasOne(PegawaiModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      sourceKey: "pegawai_uuid",
-    });
-
-    PegawaiModel.belongsTo(PractitionerModel, {
-      constraints: false,
-      foreignKey: "uuid",
-      targetKey: "pegawai_uuid",
-    });
     let whereClause = {
       deletedAt: {
         [Op.is]: null,
@@ -145,33 +141,42 @@ export default class PractitionerRepository extends BaseRePosiotry {
       faskes_uuid: request.faskes_uuid,
     };
 
-    if (request.name)
-      whereClause.name = {
-        [Op.iLike]: `%${request.name}%`,
-      };
+    let searchByPegawainame = {
+      deletedAt: {
+        [Op.is]: null
+      },
+      faskes_uuid: request.faskes_uuid
+    }
 
+
+    if(request.name) searchByPegawainame.name = {
+      [Op.iLike]: `%${request.name}%`
+    }
     if(request.is_doctor) whereClause.is_doctor = request.is_doctor;
+
+
+
     const { count, rows } = await PractitionerModel.findAndCountAll({
       where: whereClause,
       limit: request.pageSize,
       offset: request.page - 1,
+      order: [["id", request.order_by]],
       attributes: ["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "created_at", "updated_at", "deleted_at"],
       include: [
         {
-          model: PegawaiModel,
+          association: pegawaiXpractitioner,
           attributes: ["id", "uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "created_at", "updated_at", "deleted_at"],
           required: true,
+          where: searchByPegawainame
         },
       ],
     });
 
     return {
-      data: rows.map((p) => {
-        let pr = p.toJSON();
-        pr.poli_pelayanan = JSON.parse(p.toJSON().poli_pelayanan);
-        delete pr.PegawaiModel;
-        pr.pegawai = p.toJSON().PegawaiModel;
-        return pr;
+      data: rows.map(pegawai => {
+        let p = pegawai.toJSON()
+        if(p.poli_pelayanan) p.poli_pelayanan = JSON.parse(pegawai.toJSON().poli_pelayanan);
+        return p;
       }),
       properties: {
         current_page: request.page,
