@@ -20,6 +20,7 @@ export default class PegawaiController {
 
   static async updatePegawai(req, res, nextFunction) {
     try {
+      req.body.faskes_uuid = req.author.faskesUuid;
       const result = await PegawaiService.updatePegawai(req.params.uuid, req.body);
       res.status(200).json(result);
     } catch (error) {

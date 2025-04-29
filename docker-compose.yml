@@ -4,7 +4,7 @@ services:
       context: ./
       dockerfile: Dockerfile
       no_cache: true
-    container_name: datamaster-service
+    container_name: api-datamaster
     image: adameds/datamaster-service-dev:dev
     ports:
       - 5000:5000
