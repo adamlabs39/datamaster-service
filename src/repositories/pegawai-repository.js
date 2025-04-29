@@ -61,8 +61,8 @@ export default class PegawaiRepository extends BaseRePosiotry {
             },
           },
         ],
-        attribute: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt", "deletedAt"],
       },
+      attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt", "deletedAt"],
     });
     if (pegawai) return pegawai.toJSON();
     else return null;
