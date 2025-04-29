@@ -1,10 +1,26 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Pegawai from "../models/pegawai-model.js";
-import { PegawaiModel } from "@adameds/model-sdk/datamaster";
+import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 
 export default class PegawaiRepository extends BaseRePosiotry {
+
+
+  static async findByUuid({uuid, faskes_uuid}){
+    const result = await PractitionerModel.findOne({
+      where: {
+        uuid: uuid,
+        faskes_uuid: faskes_uuid,
+        deletedAt: null
+      },
+      attributes: ["uuid", "faskes_uuid", "pegawai_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt","deletedAt"],
+    });
+    if(result) result.toJSON();
+    else return null;
+  }
+
+
   /**
    *
    * @param {Array<{}>} pegawaiList
@@ -108,6 +124,7 @@ export default class PegawaiRepository extends BaseRePosiotry {
       where: whereClause,
       limit: limit,
       offset: offset,
+      attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt","updatedAt", "deletedAt"],
       order: [["id", order_by]],
     });
 

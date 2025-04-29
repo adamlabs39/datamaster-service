@@ -39,7 +39,7 @@ export default class PractitionerService {
     ZodValidator.validate(PractitionerValidation.CREATE_DOKTER, data);
     const [isPractitioenrExist, isPegawaiExist] = await Promise.all([
       PractitionerRepository.findByBpjsCode(data.code_bpjs, data.faskes_uuid),
-      PegawaiRepository.findByUuid({faskes_uuid: data.faskes_uuid, uuid: data.pegawai_uuid}, PegawaiModel)
+      PegawaiRepository.findByUuid({faskes_uuid: data.faskes_uuid, uuid: data.uuid})
     ]);
     if (isPractitioenrExist) throw new HttpException(generateErrorResponse("Gagal", "conflic", `practisioner dengan kode bpjs ${data.code_bpjs} sudah terdaftar`), HttpStatus.CONFLIC);
     if(!isPegawaiExist) throw new HttpException(generateErrorResponse("Gagal", "notfound", `pegawai dengan uuid ${data.pegawai_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
