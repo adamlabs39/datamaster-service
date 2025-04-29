@@ -7,11 +7,16 @@ import { BaseRePosiotry } from "./base-repository.js";
 export default class PegawaiRepository extends BaseRePosiotry {
 
 
-  static async findByUuid({uuid, faskes_uuid}){
+  /**
+   * 
+   * @param {{uuid: string, faskes_uuid: string}} request 
+   * @returns 
+   */
+  static async findByUuid(request){
     const result = await PractitionerModel.findOne({
       where: {
-        uuid: uuid,
-        faskes_uuid: faskes_uuid,
+        uuid: request.uuid,
+        faskes_uuid: request.faskes_uuid,
         deletedAt: null
       },
       attributes: ["uuid", "faskes_uuid", "pegawai_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt","deletedAt"],
