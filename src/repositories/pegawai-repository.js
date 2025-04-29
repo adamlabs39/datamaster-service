@@ -19,7 +19,7 @@ export default class PegawaiRepository extends BaseRePosiotry {
         faskes_uuid: request.faskes_uuid,
         deletedAt: null
       },
-      attributes: ["uuid", "faskes_uuid", "pegawai_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt","deletedAt"],
+      attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_name", "last_name", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt","deletedAt"],
     });
     if(result) result.toJSON();
     else return null;
