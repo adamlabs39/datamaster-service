@@ -1,6 +1,5 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-import Pegawai from "../models/pegawai-model.js";
 import { PegawaiModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 
@@ -21,7 +20,8 @@ export default class PegawaiRepository extends BaseRePosiotry {
       },
       attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt","deletedAt"],
     });
-    if(result) result.toJSON();
+    console.log(result);
+    if(result) return result.toJSON();
     else return null;
   }
 
@@ -39,13 +39,13 @@ export default class PegawaiRepository extends BaseRePosiotry {
 
   static async addPegawai(data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      return await Pegawai.create(data, { transaction: tr });
+      return await PegawaiModel.create(data, { transaction: tr });
     });
     return result;
   }
 
   static async findPegawaiBySatuSehatId(satu_sehat_id) {
-    return await Pegawai.findOne({
+    return await PegawaiModel.findOne({
       where: { satu_sehat_id: satu_sehat_id },
     });
   }
@@ -74,7 +74,7 @@ export default class PegawaiRepository extends BaseRePosiotry {
   }
 
   static async getAllPegawaiAktif(faskes_uuid) {
-    return await Pegawai.findAll({
+    return await PegawaiModel.findAll({
       where: {
         [Op.and]: [
           {
@@ -147,25 +147,25 @@ export default class PegawaiRepository extends BaseRePosiotry {
   }
 
   static async findPegawaiById(uuid) {
-    return await Pegawai.findOne({ where: { uuid } });
+    return await PegawaiModel.findOne({ where: { uuid } });
   }
 
   static async findPegawaiByUuid(uuid) {
-    return await Pegawai.findOne({
+    return await PegawaiModel.findOne({
       where: { uuid },
       attributes: ["name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender"],
     });
   }
 
   static async findPegawaiName(name) {
-    return await Pegawai.findOne({
+    return await PegawaiModel.findOne({
       where: { name },
       attributes: ["uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender"],
     });
   }
 
   static async exportPegawai() {
-    return await Pegawai.findAll({
+    return await PegawaiModel.findAll({
       where: {
         deletedAt: null,
       },
