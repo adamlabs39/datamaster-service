@@ -20,7 +20,6 @@ export default class PegawaiRepository extends BaseRePosiotry {
       },
       attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt","deletedAt"],
     });
-    console.log(result);
     if(result) return result.toJSON();
     else return null;
   }
@@ -39,7 +38,10 @@ export default class PegawaiRepository extends BaseRePosiotry {
 
   static async addPegawai(data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      return await PegawaiModel.create(data, { transaction: tr });
+      return await PegawaiModel.create(data, { 
+        transaction: tr,
+        attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt", "deletedAt"],
+      });
     });
     return result;
   }

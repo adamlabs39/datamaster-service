@@ -1,28 +1,15 @@
 import PractitionerValidation from "../validations/practitioner-validation.js";
 import ZodValidator from "../validations/validator.js";
-import ValidationException from "../errors/validation-exception.js";
 import successResponse from "../response/result-response.js";
 import PractitionerRepository from "../repositories/practitioner-repository.js";
-import {
-  messageErrorDataNotFound,
-  messageErrorDelete,
-  messageErrorShow,
-  messageSuccessDelete,
-  messageSuccessExport,
-  messageSuccessShow } from "../validations/message-validation-error.js";
-import NotFoundException from "../errors/notfound-exception.js";
-import Utils from "../helpers/utils.js";
-import BadRequestException from "../errors/bad_request-exception.js";
-import Result from "../response/result.js";
+import { messageSuccessExport } from "../validations/message-validation-error.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-import PegawaiService from "./pegawai-service.js";
-import LokasiService from "./lokasi-service.js"; 
 import { uuidv7 } from "uuidv7";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import LokasiRepository from "../repositories/lokasi-repository.js";
-import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
-import { affectedRowMustBeOne, isUuidExist } from "../helpers/helper.js";
+import { PegawaiModel } from "@adameds/model-sdk/datamaster";
+import { affectedRowMustBeOne } from "../helpers/helper.js";
 import PegawaiRepository from "../repositories/pegawai-repository.js";
 import { GlobalValidation } from "../validations/global-validation.js";
 import { PartOfLocationRepository } from "../repositories/part-of-location-repository.js";
@@ -41,7 +28,6 @@ export default class PractitionerService {
       PractitionerRepository.findByBpjsCode(data.code_bpjs, data.faskes_uuid),
       PegawaiRepository.findByUuid({faskes_uuid: data.faskes_uuid, uuid: data.pegawai_uuid})
     ]);
-    console.log("pegawai :==>", isPegawaiExist)
     if (isPractitioenrExist) throw new HttpException(generateErrorResponse("Gagal", "conflic", `practisioner dengan kode bpjs ${data.code_bpjs} sudah terdaftar`), HttpStatus.CONFLIC);
     if(!isPegawaiExist) throw new HttpException(generateErrorResponse("Gagal", "notfound", `pegawai dengan uuid ${data.pegawai_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
 
