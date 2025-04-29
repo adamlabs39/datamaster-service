@@ -1,7 +1,7 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Pegawai from "../models/pegawai-model.js";
-import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
+import { PegawaiModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 
 export default class PegawaiRepository extends BaseRePosiotry {
@@ -13,7 +13,7 @@ export default class PegawaiRepository extends BaseRePosiotry {
    * @returns 
    */
   static async findByUuid(request){
-    const result = await PractitionerModel.findOne({
+    const result = await PegawaiModel.findOne({
       where: {
         uuid: request.uuid,
         faskes_uuid: request.faskes_uuid,
