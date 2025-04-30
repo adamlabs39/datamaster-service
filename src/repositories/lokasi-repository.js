@@ -162,12 +162,12 @@ export default class LokasiRepository extends BaseRePosiotry {
       deletedAt: {
         [Op.is]: null
       },
-      faskes_uuid: request.faskes_uuid
+      faskes_uuid: request.faskes_uuid,
     };
     if(request.name) whereClause.name = { [Op.iLike]: `%${request.name}%`}
 
     const { count, rows } = await LokasiModel.findAndCountAll({
-      where: whereClause,
+      // where: whereClause,
       limit: request.limit,
       offset: request.offset - 1,
       order: [["id", request.order_by]],
@@ -176,6 +176,7 @@ export default class LokasiRepository extends BaseRePosiotry {
         {
           model: PartOfLocationModel,
           required: false,
+          where: whereClause
         },
       ],
     });
@@ -278,59 +279,17 @@ export default class LokasiRepository extends BaseRePosiotry {
   }
 
   static async getAllLokasiAktif(request) {
-    let whereClause;
-    LokasiModel.hasMany(PartOfLocationModel, {
-      foreignKey: "faskes_uuid",
-      constraints: false,
-      sourceKey: "faskes_uuid",
-    });
-
-    PartOfLocationModel.belongsTo(LokasiModel, {
-      foreignKey: "faskes_uuid",
-      constraints: false,
-      targetKey: "faskes_uuid",
-    });
-    if (request.name !== null) {
-      whereClause = {
-        [Op.and]: [
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-          {
-            name: {
-              [Op.iLike]: `%${request.name}%`,
-            },
-          },
-          {
-            status: request.isActive,
-          },
-        ],
-      };
-    } else {
-      whereClause = {
-        [Op.and]: [
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-          {
-            status: request.isActive,
-          },
-        ],
-      };
-    }
+    let whereClause = {
+      deletedAt: null,
+      faskes_uuid: request.faskes_uuid,
+      status: true
+    };
+    if(request.is_poli) whereClause.is_poli = request.is_poli;
+    if(request.name) whereClause.name = {[Op.iLike]: `%${request.name}%`}
+    if(request.type) whereClause.location_type = request.type;
 
     const { count, rows } = await LokasiModel.findAndCountAll({
-      where: whereClause,
+      // where: whereClause,
       limit: request.limit,
       offset: request.offset - 1,
       order: [["id", request.order_by]],
@@ -338,6 +297,7 @@ export default class LokasiRepository extends BaseRePosiotry {
         {
           model: PartOfLocationModel,
           required: true,
+          where: whereClause
         },
       ],
     });

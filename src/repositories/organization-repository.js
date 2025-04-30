@@ -237,7 +237,10 @@ export default class OrganizationRepository extends BaseRePosiotry {
 
     const offset = (page - 1) * limit;
     let { count, rows } = await OrganizationModel.findAndCountAll({
-      where: whereClause,
+      where: { 
+        faskes_uuid: faskesUuid,
+        deletedAt: null
+      },
       offset: offset,
       limit: limit,
       include: [
@@ -249,6 +252,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
         {
           model: PartOfOrganizationModel,
           required: false,
+          where: whereClause,
           attributes: ["id", "uuid", "name", "code", "satu_sehat_id", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email","url", "address_uuid", "status", "createdAt", "updatedAt", "deletedAt"],
           include: [
             {

@@ -77,26 +77,11 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
   }
 
   static async getAllNameTarifKomponen(name = null, page = 1, limit = 10, faskesuuid) {
-    let whereClause = { deletedAt: null };
-    if (name) {
-      whereClause.name = {
-        [Op.iLike]: `%${name}%`,
-      };
-    }
+    let whereClause = { deletedAt: null, faskes_uuid: faskesuuid };
+    if (name) whereClause.name = {[Op.iLike]: `%${name}%`};
     const offset = (page - 1) * limit;
     const { count, rows } = await NameTarifKomponenModel.findAndCountAll({
-      where: {
-        [Op.and]: [
-          {
-            deletedAt: {
-              [Op.is]: null
-            }
-          },
-          {
-            faskes_uuid: faskesuuid
-          }
-        ]
-      },
+      where: whereClause,
       limit: limit,
       offset: offset,
       order: [["createdAt", "DESC"]],

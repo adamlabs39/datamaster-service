@@ -82,11 +82,11 @@ export default class TarifRepository extends BaseRePosiotry {
       }
     }
     if(request.jenis_tarif) whereClause.jenis_tarif = request.jenis_tarif;
-    if(request.name) whereClause.name = {[Op.iLike]: `${request.name}`};
+    if(request.name) whereClause.name = {[Op.iLike]: `%${request.name}%`};
     if(request.is_mcu) whereClause.is_mcu = request.is_mcu;
     const {count, rows} = await TarifModel.findAndCountAll({
       where: whereClause,
-      order: [["createdAt", request.order_by]],
+      order: [["id", request.order_by]],
       include: [
         {
           model: RuanganModel,

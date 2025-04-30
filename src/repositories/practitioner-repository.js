@@ -191,6 +191,7 @@ export default class PractitionerRepository extends BaseRePosiotry {
    * @param {{uuid: string, faskes_uuid: string}} request
    */
   static async findByUuidIncludePractitionerPoli(request) {
+    console.log("REPO", request)
     PractitionerModel.hasOne(PegawaiModel, {
       constraints: false,
       foreignKey: "uuid",
@@ -205,16 +206,10 @@ export default class PractitionerRepository extends BaseRePosiotry {
 
     const practitioner = await PractitionerModel.findOne({
       where: {
-        [Op.and]: [
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-          {
-            uuid: request.uuid,
-          },
-        ],
-        attribute: ["uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt", "deletedAt"]
+        faskes_uuid: request.faskes_uuid,
+        uuid: request.uuid
       },
+      attributes: {exclude: ["practitioner_uuid"]},
       include: [
         {
           model: PegawaiModel,
@@ -232,37 +227,7 @@ export default class PractitionerRepository extends BaseRePosiotry {
       return p;
     } else return null;
   }
-
-
-  /**
-   *
-   * @param {string} uuid
-   * @param {string} faskes_uuid
-   * @returns
-   */
-  static async findByUuid(uuid, faskes_uuid) {
-    const practitioenr = await PractitionerModel.findOne({
-      where: {
-        [Op.and]: [
-          {
-            uuid: uuid,
-          },
-          {
-            faskes_uuid: faskes_uuid,
-          },
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-        ],
-      },
-      attributes: ["uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt", "deletedAt"],
-    });
-    if (practitioenr) return practitioenr.toJSON();
-    else return null;
-  }
-
+  
   /**
    *
    * @param {PractitionerModel} updateRequest

@@ -45,7 +45,9 @@ export default class PegawaiController {
 
   static async getPegawaiAktif(req, res, nextFunction) {
     try {
-      const result = await PegawaiService.getAllPegawaiAktif(req.author.faskesUuid);
+      const type = req.query.type ?? null;
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await PegawaiService.getAllPegawaiAktif({faskes_uuid, type});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

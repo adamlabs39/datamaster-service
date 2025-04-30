@@ -108,8 +108,8 @@ export default class PegawaiService {
     );
   }
 
-  static async getAllPegawaiAktif(faskes_uuid) {
-    const result = await PegawaiRepository.getAllPegawaiAktif(faskes_uuid);
+  static async getAllPegawaiAktif(request) {
+    const result = await PegawaiRepository.getAllPegawaiAktif(request);
     const data = this.convertAllPegawaiDates(result);
     return Result.responseMessagePayload(messageSuccessShow, data);
   }

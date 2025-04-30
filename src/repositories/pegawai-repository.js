@@ -75,23 +75,16 @@ export default class PegawaiRepository extends BaseRePosiotry {
     else return null;
   }
 
-  static async getAllPegawaiAktif(faskes_uuid) {
+  static async getAllPegawaiAktif(request) {
+    const whereClause = {
+      deletedAt: {[Op.is]: null},
+      faskes_uuid: request.faskes_uuid,
+      status: true
+    }
+
+    if(request.type) whereClause.tipe = request.type;
     return await PegawaiModel.findAll({
-      where: {
-        [Op.and]: [
-          {
-            status: true
-          },
-          {
-            deletedAt: {
-              [Op.is]: null
-            }
-          },
-          {
-            faskes_uuid: faskes_uuid
-          }
-        ]
-      },
+      where: whereClause,
       attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt", "deletedAt"]
     });
   }

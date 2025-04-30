@@ -122,8 +122,10 @@ export default class LokasiController {
       const order_by = req.query.order_by ?? "DESC";
       const faskes_uuid = req.author.faskesUuid;
       const name = req.query.search ?? null;
-      const isActive = req.query.is_active ?? true;
-      const result = await LokasiService.getAllLokasiAktif({limit, offset, order_by, faskes_uuid, name, isActive});
+      const is_active = req.query.is_active ?? true;
+      const type = req.query.type ?? null;
+      const is_poli = req.query.is_poli ?? null;
+      const result = await LokasiService.getAllLokasiAktif({limit, offset, order_by, faskes_uuid, name, is_active, type, is_poli});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

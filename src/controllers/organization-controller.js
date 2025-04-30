@@ -65,7 +65,7 @@ export default class OrganizationController {
     try {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.limit) || 10;
-      const name = req.query.name;
+      const name = req.query.name ?? null;
       const order_by = req.query.order_by || "DESC";
 
       const organizationList = await OrganizationService.getAllOrganization(name, page, pageSize, order_by, req.author.faskesUuid);

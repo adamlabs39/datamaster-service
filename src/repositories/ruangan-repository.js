@@ -106,37 +106,11 @@ export default class RuanganRepository extends BaseRePosiotry {
   }
 
   static async getAllRuangan(name = null, kategori_ruangan_uuid = null, kelas_ruangan = null, page = 1, limit = 10, faskes_uuid, order_by) {
-    let whereClause = {
-      [Op.and]: [
-        {
-          deletedAt: {
-            [Op.is]: null,
-          },
-        },
-        {
-          faskes_uuid: faskes_uuid,
-        },
-      ],
-    };
-
-    if (name) {
-      whereClause = {
-        [Op.and]: [
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            faskes_uuid: faskes_uuid,
-          },
-          {
-            name: `%${name}%`,
-          },
-        ],
-      };
+    const whereClause = {
+      faskes_uuid: faskes_uuid, 
+      deletedAt: null
     }
-
+    if(name) whereClause.name = {[Op.iLike]: `%${name}%`}
     if (kategori_ruangan_uuid) {
       whereClause.kategori_ruangan_uuid = kategori_ruangan_uuid;
     }

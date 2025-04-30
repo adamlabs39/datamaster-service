@@ -84,6 +84,7 @@ export default class PractitionerService {
    * @returns 
    */
   static async updatePractitioner(request) {
+    console.log("update dokter", request)
     ZodValidator.validate(PractitionerValidation.UPDATE_DOKTER, request);
     const [practitioner, pegawai] = await Promise.all([
       PractitionerRepository.findByUuidIncludePractitionerPoli({uuid: request.uuid, faskes_uuid: request.faskes_uuid}),
@@ -125,13 +126,14 @@ export default class PractitionerService {
    */
   static async updatePractitionerNonDokter(updateRequest) {
     ZodValidator.validate(PractitionerValidation.UPDATE_NON_DOKTER, updateRequest);
-    const practitioner = await PractitionerRepository.findByUuid(updateRequest.uuid, updateRequest.faskes_uuid);
+    const {uuid, faskes_uuid} = updateRequest;
+    const practitioner = await PractitionerRepository.findByUuid({faskes_uuid, uuid});
     if (!practitioner) {
       throw new HttpException(generateErrorResponse("Gagal", "notfound", `practisioner dengan uuid ${updateRequest.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
     }
     await sequelizeInstance.transaction(async tr => {
       console.log({...practitioner, ...updateRequest})
-      const affected = await PractitionerRepository.update({...updateRequest, ...practitioner}, tr);
+      const affected = await PractitionerRepository.update({...practitioner, ...updateRequest, poli_pelayanan: "[]"}, tr);
       if(affected !== 1){
         throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal update practisioner non dokter"), HttpStatus.INTERNAL_SERVER_ERROR);
       }

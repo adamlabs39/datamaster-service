@@ -42,37 +42,11 @@ export default class SuratRepository {
   }
 
   static async getAllSurat(request) {
-    let whereClause = {
-      [Op.and]: [
-        {
-          faskes_uuid: request.faskes_uuid,
-        },
-        {
-          deletedAt: {
-            [Op.is]: null,
-          },
-        },
-      ],
-    };
-    if (request.name) {
-      whereClause = {
-        [Op.and]: [
-          {
-            faskes_uuid: request.faskes_uuid,
-          },
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            name: {
-              [Op.iLike]: `%${request.name}%`,
-            },
-          },
-        ],
-      };
+    const whereClause = {
+      deletedAt: null,
+      faskes_uuid: request.faskes_uuid
     }
+    if(request.name) whereClause.name = {[Op.iLike]: `%${request.name}%`}
     const offset = (request.page - 1) * request.pageSize;
     const { count, rows } = await SuratModel.findAndCountAll({
       where: whereClause,

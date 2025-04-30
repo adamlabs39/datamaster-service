@@ -1,3 +1,5 @@
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse } from "../helpers/generate-message.js";
 import PractitionerService from "../services/practitioner-service.js";
 
 export default class PractitionerController {
@@ -16,17 +18,26 @@ export default class PractitionerController {
     }
   }
 
+  /**
+   * 
+   * @param {Request} req 
+   * @param {Response} res 
+   * @param {import("express").NextFunction} nextFunction 
+   */
   static async updatePractitioner(req, res, nextFunction) {
     try {
-      const uuid = req.params.uuid;
+      const uuid = req.params.uuid ?? null;
       const body = {...req.body, faskes_uuid: req.author.faskesUuid, uuid };
-      if (body.is_doctor) {
+      if (body.is_doctor == true) {
         const result = await PractitionerService.updatePractitioner(body);
         res.status(200).json(result);
       }
-      if (!body.is_doctor) {
+      if (body.is_doctor == false) {
         const result = await PractitionerService.updatePractitionerNonDokter(body);
         res.status(200).json(result);
+      }
+      else {
+        throw new HttpException(generateErrorResponse("Gagal update", "badrequest", "is_doctor harus boolean"), HttpStatus.BAD_REQUEST)
       }
     } catch (error) {
       nextFunction(error);

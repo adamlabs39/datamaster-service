@@ -31,7 +31,7 @@ export default class SuratController {
     try {
       const page = req.query.page || 1;
       const pageSize = req.query.limit || 10;
-      const name = req.query.name = null;
+      const name = req.query.name ?? null;
       const order_by = req.query.order_by || "DESC";
       const faskes_uuid = req.author.faskesUuid;
 
