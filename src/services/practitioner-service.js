@@ -97,8 +97,12 @@ export default class PractitionerService {
       generateErrorResponse("Gagal", "notfound", `pegawai dengan uuid ${request.pegawai_uuid} tiidak ditemukan`), HttpStatus.NOT_FOUND
     )
     const lokasiUuidList = request.poli_pelayanan.map(p => p.lokasi_uuid);
-    let masterLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, request.faskes_uuid);
-    let partOfLokasi = await LokasiRepository.findAllByUuidIn(lokasiUuidList, request.faskes_uuid);
+
+    let [masterLokasi, partOfLokasi] = await Promise.all([
+      LokasiRepository.findAllByUuidIn(lokasiUuidList, request.faskes_uuid),
+      PartOfLocationRepository.findAllByUuidIn(lokasiUuidList, request.faskes_uuid)
+    ])
+
     lokasiUuidList.forEach((l, index) => {
      let isExist = masterLokasi.find(m => m.uuid == l);
      if(!isExist){

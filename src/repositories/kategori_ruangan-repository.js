@@ -85,7 +85,7 @@ export default class KategoriRuanganRepository {
 
     const { count, rows } = await KategoriRuanganModel.findAndCountAll({
       limit: request.limit,
-      offset: request.offset,
+      offset: request.offset - 1,
       order: [["id", request.order_by]],
       where: whereClause,
       attributes: ["uuid", "faskes_uuid", "name", "status", "createdAt", "updatedAt", "deletedAt"]

@@ -12,7 +12,6 @@ import { generateErrorResponse, generateSuccessResponse } from "../helpers/gener
 import { NameTarifKomponenModel, PenjaminModel, TarifModel, TindakanModel } from "@adameds/model-sdk/datamaster";
 import { GlobalValidation } from "../validations/global-validation.js";
 import { LabRepository } from "../repositories/lab-repository.js";
-import TindakanRepository from "../repositories/tindakan-repository.js";
 import NameTarifKomponenRepository from "../repositories/name_tarif_komponen-repository.js";
 import PenjaminRepository from "../repositories/penjamin-repository.js";
 import RuanganRepository from "../repositories/ruangan-repository.js";
@@ -120,6 +119,7 @@ export default class TarifService {
       komponenTarif[index].k_code = kt.code;
       komponenTarif[index].uuid = match.uuid;
       komponenTarif[index].tarif_per_komponen = kt.harga_tarif_persen ?? kt.harga_tarif_rupiah;
+      komponenTarif[index].komponen_tarif_name = match.name;
       komponenTarif[index].presentase = kt.harga_tarif_persen ? true : false;
     });
   
@@ -127,14 +127,15 @@ export default class TarifService {
       const match = komponenTarif.filter(k => k.k_code == tt.code);
       tarifTindakan[index].tindakan = [
         {
-          tindakan_uuid: tt.tindakan_uuid,
+          tindakan_uuid: tt.uuid,
           komponen_tarif: match.map(m => {
             return {
               tarif_komponen_uuid: m.uuid,
+              tarif_komponen_name: m.komponen_tarif,
               tarif_per_komponen: m.tarif_per_komponen,
               tarif_uuid: tt.uuid,
               faskes_uuid: faskestUuid,
-              tindakan_uuid: tt.tindakan_uuid,
+              tindakan_uuid: tt.uuid,
               presentase: m.presentase
             }
           })
@@ -215,7 +216,7 @@ export default class TarifService {
       if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `ruangan ${r.ruangan} tidak ditemukan`), HttpStatus.NOT_FOUND);
       const penjamin = penjaminList.filter(pn => pn.code == r.code);
       ruanganList[index].ruangan_uuid = match.uuid;
-      ruanganList[index].penjamin = penjamin.map(p => ({penjamin_uuid: p.uuid, harga: r.harga_bed, penjamin_name: p.penjamin}))
+      ruanganList[index].penjamin = penjamin.map(p => ({penjamin_uuid: p.uuid, harga: this.stirngToDouble(r.harga_bed), penjamin_name: p.penjamin}))
       ruanganList[index].unit_pelayanan = [{unit_pelayanan: r.pelayanan}];
       ruanganList[index].tindakan = [];
       delete ruanganList[index].pelayanan;

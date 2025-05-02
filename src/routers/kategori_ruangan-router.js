@@ -35,9 +35,6 @@ kategoriRuanganRouter.get(
   "/kategori_ruangan/:uuid",
   KategoriRuanganController.getKategoriRuanganById
 );
-kategoriRuanganRouter.delete(
-  "/kategori_ruangan/:uuid",
-  KategoriRuanganController.deleteKategoriRuangan
-);
+kategoriRuanganRouter.delete("/kategori_ruangan/:uuid", KategoriRuanganController.deleteKategoriRuangan);
 
 export default kategoriRuanganRouter;
