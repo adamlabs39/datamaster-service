@@ -25,7 +25,7 @@ export default class TindakanRepository extends BaseRePosiotry {
    */
   static async saveAll(tindakanList) {
     return await sequelizeInstance.transaction(async (tr) => {
-      await Tindakan.bulkCreate(tindakanList, { transaction: tr });
+      await TindakanModel.bulkCreate(tindakanList, { transaction: tr });
     });
   }
 
@@ -65,7 +65,7 @@ export default class TindakanRepository extends BaseRePosiotry {
 
   static async addTindakan(data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      const tindakan = await Tindakan.create(data, { transaction: tr });
+      const tindakan = await TindakanModel.create(data, { transaction: tr });
       return tindakan;
     });
     return result;
@@ -80,7 +80,7 @@ export default class TindakanRepository extends BaseRePosiotry {
       whereClause.name = { [Op.iLike]: `%${name}%` };
     }
     const offset = (page - 1) * limit;
-    const { count, rows } = await Tindakan.findAndCountAll({
+    const { count, rows } = await TindakanModel.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
@@ -100,7 +100,7 @@ export default class TindakanRepository extends BaseRePosiotry {
   }
 
   static async getAllTindakanAktif(faskes_uuid) {
-    return await Tindakan.findAll({
+    return await TindakanModel.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -110,14 +110,14 @@ export default class TindakanRepository extends BaseRePosiotry {
   }
 
   static async getAllTindakanByUuids(tindakanUuids) {
-    return await Tindakan.findAll({
+    return await TindakanModel.findAll({
       where: { uuid: Array.from(tindakanUuids) },
       attributes: ["uuid", "name"],
     });
   }
 
   static async exportTindakan() {
-    return await Tindakan.findAll({
+    return await TindakanModel.findAll({
       where: {
         deletedAt: null,
       },
@@ -129,7 +129,7 @@ export default class TindakanRepository extends BaseRePosiotry {
   }
 
   static async findTindakanById(request) {
-    return await Tindakan.findOne({
+    return await TindakanModel.findOne({
       where: {
         uuid: request.uuid,
         faskes_uuid: request.faskes_uuid,
@@ -141,7 +141,7 @@ export default class TindakanRepository extends BaseRePosiotry {
   }
 
   static async findTindakanByCode(code, faskesUuid) {
-    return await Tindakan.findOne({
+    return await TindakanModel.findOne({
       where: {
         [Op.and]: [
           { code },
