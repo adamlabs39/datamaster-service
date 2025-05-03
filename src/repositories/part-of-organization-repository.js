@@ -16,6 +16,20 @@ AddressModel.belongsTo(PartOfOrganizationModel, {
   targetKey: "address_uuid",
 });
 export class PartOfOrganizationRepository extends BaseRePosiotry {
+
+  static async delete(request){
+
+    request.deletedAt = toEpochDate(new Date());
+    const affected = await PartOfOrganizationModel.update(request, {
+      where: {
+        faskes_uuid: request.faskes_uuid,
+        deletedAt: null,
+        uuid: request.uuid
+      }
+    })
+    return affected[0];
+  }
+
   /**
    *
    * @param {{faskes_uuid: string, uuid: string}} request

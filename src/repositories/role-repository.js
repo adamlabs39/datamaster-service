@@ -3,6 +3,7 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import Role from "../models/role-model.js";
 import { RoleModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
+import { toEpochDate } from "../helpers/helper.js";
 
 export default class RoleRepository extends BaseRePosiotry {
 
@@ -14,7 +15,7 @@ export default class RoleRepository extends BaseRePosiotry {
    * @returns {Promise<RoleModel>}
    */
   static async findByName(name, faskes_uuid){
-    const role = await Role.findOne({ 
+    const role = await RoleModel.findOne({ 
       where: {
         name: name,
         faskes_uuid: faskes_uuid
@@ -54,7 +55,7 @@ export default class RoleRepository extends BaseRePosiotry {
    * @param {Array<string>} nameList 
    */
   static async finndAllRoleIn(faskesUuid, nameList){
-    const roles = await Role.findAll({
+    const roles = await RoleModel.findAll({
       where: {
         [Op.and]: [
           {
@@ -74,7 +75,11 @@ export default class RoleRepository extends BaseRePosiotry {
 
   static async addRole(data) {
     const result = await sequelizeInstance.transaction(async (tr) => {
-      return await Role.create(data, { transaction: tr });
+      return await RoleModel.create(data, 
+        { 
+          transaction: tr ,
+          returning: false
+        });
     });
     return result;
   }
@@ -113,7 +118,7 @@ export default class RoleRepository extends BaseRePosiotry {
       };   
     }
     const offset = (page - 1) * limit;
-    const { count, rows } = await Role.findAndCountAll({
+    const { count, rows } = await RoleModel.findAndCountAll({
       where: whereClause,
       limit: limit,
       offset: offset,
@@ -135,7 +140,7 @@ export default class RoleRepository extends BaseRePosiotry {
 }
 
   static async getAllRoleAktif() {
-    return await Role.findAll({
+    return await RoleModel.findAll({
       where: {
         deletedAt: null,
         status: true,
@@ -144,11 +149,11 @@ export default class RoleRepository extends BaseRePosiotry {
   }
 
   static async findRoleById(uuid) {
-    return await Role.findOne({ where: { uuid } });
+    return await RoleModel.findOne({ where: { uuid } });
   }
 
   static async findRoleByCode(code) {
-    return await Role.findOne({ where: { code } });
+    return await RoleModel.findOne({ where: { code } });
   }
 
   static async updateRole(role, data) {
@@ -162,20 +167,27 @@ export default class RoleRepository extends BaseRePosiotry {
     return result;
   }
 
-  static async exportRole() {
-    return await Role.findAll({
+  static async exportRole(faskes_uuid) {
+    return await RoleModel.findAll({
       where: {
         deletedAt: null,
+        faskes_uuid: faskes_uuid
       },
     });
   }
 
-  static async deleteRole(role) {
-    return await role.update(
-      {
-        deletedAt: Math.floor(Date.now() / 1000),
+  static async deleteRole(request) {
+    request.deletedAt = toEpochDate(new Date());
+    const affected = await RoleModel.update(request, {
+      where: {
+        uuid: request.uuid,
+        deletedAt: {
+          [Op.is]: null
+        },
+        faskes_uuid: request.faskes_uuid
       },
-      { transaction: tr }
-    );
+      returning: false
+    });
+    return affected[0];
   }
 }

@@ -85,7 +85,8 @@ export default class PegawaiRepository extends BaseRePosiotry {
     if(request.type) whereClause.tipe = request.type;
     return await PegawaiModel.findAll({
       where: whereClause,
-      attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt", "deletedAt"]
+      attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt", "updatedAt", "deletedAt"],
+      order: [["id", request.order_by]]
     });
   }
 
@@ -143,7 +144,10 @@ export default class PegawaiRepository extends BaseRePosiotry {
   }
 
   static async findPegawaiById(uuid) {
-    return await PegawaiModel.findOne({ where: { uuid } });
+    return await PegawaiModel.findOne({ 
+      where: { uuid } ,
+      attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "createdAt","updatedAt", "deletedAt"],
+    });
   }
 
   static async findPegawaiByUuid(uuid) {

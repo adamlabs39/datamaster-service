@@ -276,7 +276,7 @@ export default class OrganizationService {
     }else {
       org = await PartOfOrganizationRepository.findByUuid(request.faskes_uuid, request.uuid);
       if(org){
-        await PartOfOrganizationService.delete(request);
+        await PartOfOrganizationRepository.delete(request)
         return generateSuccessResponse(`Berhasil menghapus organisasi ${org.name}`);
       }else{
         throw new HttpException(generateErrorResponse("Gagal", "notfound", `organisasi dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);

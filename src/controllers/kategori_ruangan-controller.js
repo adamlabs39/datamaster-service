@@ -32,7 +32,8 @@ export default class KategoriRuanganController {
       const pageSize = req.query.limit;
       const name = req.query.name;
       const faskes_uuid = req.author.faskesUuid;
-      const result = await KategoriRuanganService.getAllKategoriRuangan(name, page, pageSize, faskes_uuid);
+      const order_by = req.query.order_by ?? "DESC";
+      const result = await KategoriRuanganService.getAllKategoriRuangan(name, page, pageSize, faskes_uuid, order_by);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -67,7 +68,7 @@ export default class KategoriRuanganController {
     try {
       const offset = req.query.offset || 1;
       const limit = req.query.limit || 10;
-      const order_by = req.query.order_by || "ASC";
+      const order_by = req.query.order_by || "DESC";
       const search = req.query.search || null;
       const faskes_uuid = req.author.faskesUuid ?? null;
       const status = req.is_actice || true;

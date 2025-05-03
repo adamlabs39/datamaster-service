@@ -35,7 +35,7 @@ export default class PegawaiController {
       const name = req.query.name ?? null;
       const type = req.query.type ?? null;
       const faskes_uuid = req.author.faskesUuid ?? null;
-      const order_by = req.query.order_by ?? "ASC";
+      const order_by = req.query.order_by ?? "DESC";
       const result = await PegawaiService.getAllPegawai(name, type, page, pageSize, order_by, faskes_uuid);
       res.status(200).json(result);
     } catch (error) {
@@ -47,7 +47,8 @@ export default class PegawaiController {
     try {
       const type = req.query.type ?? null;
       const faskes_uuid = req.author.faskesUuid;
-      const result = await PegawaiService.getAllPegawaiAktif({faskes_uuid, type});
+      const order_by = req.query.order_by ?? "DESC";
+      const result = await PegawaiService.getAllPegawaiAktif({faskes_uuid, type, order_by});
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

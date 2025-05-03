@@ -3,7 +3,6 @@ import { parseDateString, parseExcel } from "../helpers/helper.js";
 import bcrypt from "bcrypt";
 import UserRepository from "../repositories/user-repository.js";
 import { uuidv7 } from "uuidv7";
-import { checkRole } from "../helpers/permission-list.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { isThereDuplicate } from "../helpers/helper.js";

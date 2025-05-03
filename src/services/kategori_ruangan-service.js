@@ -79,8 +79,8 @@ export default class KategoriRuanganService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
-  static async getAllKategoriRuangan(name, page, pageSize, faskes_uuid) {
-    const result = await KategoriRuanganRepository.getAllKategoriRuangan(name, parseInt(page) || 1, parseInt(pageSize) || 10, faskes_uuid);
+  static async getAllKategoriRuangan(name, page, pageSize, faskes_uuid, order_by) {
+    const result = await KategoriRuanganRepository.getAllKategoriRuangan(name, parseInt(page) || 1, parseInt(pageSize) || 10, faskes_uuid, order_by);
     return successResponse(messageSuccessShow, result.kategoriRuanganList, {
       page: result.paginationInfo.currentPage,
       page_size: result.paginationInfo.limit,

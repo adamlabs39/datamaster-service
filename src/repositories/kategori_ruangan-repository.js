@@ -22,7 +22,7 @@ export default class KategoriRuanganRepository {
     return result;
   }
 
-  static async getAllKategoriRuangan(name = null, page = 1, limit = 10, faskes_uuid) {
+  static async getAllKategoriRuangan(name = null, page = 1, limit = 10, faskes_uuid, order_by) {
     let whereClause = {
       deletedAt: null,
       faskes_uuid: faskes_uuid,
@@ -37,7 +37,7 @@ export default class KategoriRuanganRepository {
       where: whereClause,
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", order_by]],
     });
 
     return {

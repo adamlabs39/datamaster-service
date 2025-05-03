@@ -67,7 +67,7 @@ export default class RoleController {
 
   static async exportRole(req, res, nextFunction) {
     try {
-      const result = await RoleService.exportRole();
+      const result = await RoleService.exportRole(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

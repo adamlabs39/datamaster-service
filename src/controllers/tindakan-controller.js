@@ -86,7 +86,9 @@ export default class TindakanController {
 
   static async deleteTindakan(req, res, nextFunction) {
     try {
-      const result = await TindakanService.deleteTindakan(req.params.uuid);
+      const uuid = req.params.uuid;
+      const faskes_uuid = req.author.faskesUuid;
+      const result = await TindakanService.deleteTindakan({uuid, faskes_uuid});
       res.status(200).send(result);
     } catch (error) {
       nextFunction(error);

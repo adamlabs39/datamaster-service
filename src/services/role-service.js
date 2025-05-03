@@ -104,21 +104,9 @@ export default class RoleService {
     return Result.responseMessagePayload(messageSuccessShow, result);
   }
 
-  static async exportRole() {
-    const resultSeq = await RoleRepository.exportRole();
-
-    let result = Utils.convertSequelizeResultToSnakeCase(resultSeq); // Ubah dari const ke let
-
-    if (result) {
-      result = result.map((role) => {
-        if (role.permissions) {
-          role.permissions = JSON.parse(role.permissions); // Parse JSON jika ada
-        }
-        return role;
-      });
-    }
-
-    return Result.responseMessagePayload(messageSuccessShow, result);
+  static async exportRole(faskes_uuid) {
+    const result = await RoleRepository.exportRole(faskes_uuid);
+    return generateSuccessResponse(messageSuccessShow, result);
   }
 
   static async importRole(faskesUuid, filePath) {
@@ -183,7 +171,7 @@ export default class RoleService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await RoleRepository.deleteRole(existingRole);
+    await RoleRepository.deleteRole(existingRole.toJSON());
     return successResponse(messageSuccessDelete);
   }
 }
