@@ -47,7 +47,7 @@ export default class RoleRepository extends BaseRePosiotry {
   static async save(role, transaction) {
     await RoleModel.create(role, { 
       transaction,
-      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
+      returning: false
      });
   }
 
@@ -70,7 +70,7 @@ export default class RoleRepository extends BaseRePosiotry {
           }
         ]
       },
-      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
+      attributes: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
     });
     if(roles.length !== 0 || roles) return roles.map(r => r.toJSON());
     else return [];
@@ -123,7 +123,7 @@ export default class RoleRepository extends BaseRePosiotry {
     const offset = (page - 1) * limit;
     const { count, rows } = await RoleModel.findAndCountAll({
       where: whereClause,
-      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"],
+      attributes: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"],
       limit: limit,
       offset: offset,
       order: [["id", order_by]],
@@ -149,7 +149,7 @@ export default class RoleRepository extends BaseRePosiotry {
         deletedAt: null,
         status: true,
       },
-      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
+      attributes: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
     });
   }
 
@@ -158,7 +158,7 @@ export default class RoleRepository extends BaseRePosiotry {
       where: {
         uuid: uuid
       },
-      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
+      attributes: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
     });
   }
 
@@ -188,7 +188,7 @@ export default class RoleRepository extends BaseRePosiotry {
         deletedAt: null,
         faskes_uuid: faskes_uuid
       },
-      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
+      attributes: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
     });
   }
 
