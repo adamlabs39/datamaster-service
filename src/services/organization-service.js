@@ -268,18 +268,19 @@ export default class OrganizationService {
     ZodValidator.validate(GlobalValidation.UUID_FASKES_UUID, request);
     let org;
     org = await OrganizationRepository.findByUuid(request.uuid, request.faskes_uuid);
-    if (!org) {
-      org = await PartOfOrganizationRepository.findByUuid(request.faskes_uuid, request.uuid);
-      if (!org) {
-        throw new HttpException(generateErrorResponse("Gagal", "notfound", `organisasi dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
-      }
-      await PartOfOrganizationService.delete(request);
-      return generateSuccessResponse(`Berhasil menghapus organisasi ${org.name}`);
-    } else {
+    if(org){
       await sequelizeInstance.transaction(async (tr) => {
         await OrganizationRepository.delete(org, OrganizationModel, tr);
       });
       return generateSuccessResponse(`Berhasil menghapus organisasi ${org.name}`);
+    }else {
+      org = await PartOfOrganizationRepository.findByUuid(request.faskes_uuid, request.uuid);
+      if(org){
+        await PartOfOrganizationService.delete(request);
+        return generateSuccessResponse(`Berhasil menghapus organisasi ${org.name}`);
+      }else{
+        throw new HttpException(generateErrorResponse("Gagal", "notfound", `organisasi dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
+      }
     }
   }
 }

@@ -36,7 +36,6 @@ export default class KategoriGigiService {
 
   static async createKategoriGigi(data) {
     ZodValidator.validate(KategoriGigiValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, CategoriGigiModel)
     await KategoriGigiRepository.addKategoriGigi(data);
     return successResponse(messageSuccessSave);
   }

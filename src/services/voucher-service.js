@@ -37,7 +37,6 @@ export default class VoucherService {
 
   static async createVoucher(data) {
     ZodValidator.validate(VoucherValidation.CREATE, data);
-    await isCodeOrnameAlredyExist(data, VoucherModel)
     await VoucherRepository.addVoucher(data);
     return successResponse(messageSuccessSave);
   }

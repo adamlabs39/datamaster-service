@@ -11,7 +11,7 @@ import {
 import Utils from "../helpers/utils.js";
 import BadRequestException from "../errors/bad_request-exception.js";
 import NotFoundException from "../errors/notfound-exception.js";
-import { findDuplicateElement, isCodeOrnameAlredyExist, isCodeUnique, parseExcel, uniqueCodeXFaskes } from "../helpers/helper.js";
+import { findDuplicateElement, parseExcel, uniqueCodeXFaskes } from "../helpers/helper.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { uuidv7 } from "uuidv7";
