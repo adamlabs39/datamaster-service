@@ -36,7 +36,6 @@ export default class OklusiGigiService {
 
   static async createOklusiGigi(data) {
     ZodValidator.validate(OklusiGigiValidation.CREATE, data);
-    await isCodeUnique(data, OklusiGigiModel);
     await OklusiGigiRepository.addOklusiGigi(data);
     return successResponse(messageSuccessSave);
   }
