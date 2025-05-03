@@ -1,6 +1,5 @@
 import { Op } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
-import Role from "../models/role-model.js";
 import { RoleModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
@@ -33,7 +32,10 @@ export default class RoleRepository extends BaseRePosiotry {
    */
   static async saveAll(roleList){
     await sequelizeInstance.transaction(async tr => {
-      await Role.bulkCreate(roleList, {transaction: tr});
+      await RoleModel.bulkCreate(roleList, {
+        transaction: tr,
+        returning: false
+      });
     })
   }
 
@@ -45,7 +47,7 @@ export default class RoleRepository extends BaseRePosiotry {
   static async save(role, transaction) {
     await RoleModel.create(role, { 
       transaction,
-      returning: ["id", "uuid", "faskes_uuid", "name", "permissions", "status", "created_at", "updated_at", "deleted_at"]
+      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
      });
   }
 
@@ -67,7 +69,8 @@ export default class RoleRepository extends BaseRePosiotry {
             faskes_uuid: faskesUuid
           }
         ]
-      }
+      },
+      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
     });
     if(roles.length !== 0 || roles) return roles.map(r => r.toJSON());
     else return [];
@@ -120,6 +123,7 @@ export default class RoleRepository extends BaseRePosiotry {
     const offset = (page - 1) * limit;
     const { count, rows } = await RoleModel.findAndCountAll({
       where: whereClause,
+      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"],
       limit: limit,
       offset: offset,
       order: [["id", order_by]],
@@ -145,15 +149,26 @@ export default class RoleRepository extends BaseRePosiotry {
         deletedAt: null,
         status: true,
       },
+      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
     });
   }
 
   static async findRoleById(uuid) {
-    return await RoleModel.findOne({ where: { uuid } });
+    return await RoleModel.findOne({ 
+      where: {
+        uuid: uuid
+      },
+      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
+    });
   }
 
   static async findRoleByCode(code) {
-    return await RoleModel.findOne({ where: { code } });
+    return await RoleModel.findOne({ 
+      where: {
+        code: code
+      },
+      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
+    });
   }
 
   static async updateRole(role, data) {
@@ -173,6 +188,7 @@ export default class RoleRepository extends BaseRePosiotry {
         deletedAt: null,
         faskes_uuid: faskes_uuid
       },
+      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
     });
   }
 
