@@ -85,15 +85,7 @@ export default class UserValidation {
       sip: z.string().min(1, "sip tidak boleh kosong"),
       str: z.string().min(1, "str tidak boleh kosong"),
       code_antrian_dokter: z.string().min(1, "code antrian dokter tidak boleh kosong").optional().nullable(),
-    }).refine(v => {
-      if(v.is_doctor === true){
-        console.log("dokter tirger")
-        return false;
-      }else{
-        console.log("non dokter tirger")
-        return true;
-      }
-    }, {message: "code_antrian_dokter tidak boleh kosong", path: ["code_antrian_dokter"]})
+    })
   );
 
   static IMPORT_PEGAWAI = z.array(
