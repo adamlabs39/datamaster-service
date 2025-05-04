@@ -1,5 +1,4 @@
 import { Op, Transaction } from "sequelize";
-import Tindakan from "../models/tindakan-model.js";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Snomed from "../models/snomed-model.js";
 import ICD9 from "../models/icd9-model.js";
@@ -8,7 +7,6 @@ import { BaseRePosiotry } from "./base-repository.js";
 import { HttpException } from "../errors/http-exception.js";
 import { generateErrorResponse } from "../helpers/generate-message.js";
 import { toEpochDate } from "../helpers/helper.js";
-import { result } from "lodash";
 
 export default class TindakanRepository extends BaseRePosiotry {
   /**
