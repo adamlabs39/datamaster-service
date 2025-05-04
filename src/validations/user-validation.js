@@ -86,10 +86,11 @@ export default class UserValidation {
       str: z.string().min(1, "str tidak boleh kosong"),
       code_antrian_dokter: z.string().min(1, "code antrian dokter tidak boleh kosong").optional().nullable(),
     }).refine(v => {
+      console.log("is_doctor", v.is_doctor)
       if(v.is_doctor === true){
-        return true
+        return false
       }else{
-        return false;
+        return true;
       }
     }, {message: "code_antrian_dokter tidak boleh kosong", path: ["code_antrian_dokter"]})
   );
