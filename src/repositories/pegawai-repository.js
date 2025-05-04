@@ -92,36 +92,13 @@ export default class PegawaiRepository extends BaseRePosiotry {
 
   static async getAllPegawai(name = null, type = null, page = 1, limit = 10, order_by, faskes_uuid) {
     let whereClause = {
-      [Op.and]: [
-        {
-          deletedAt: {
-            [Op.is]: null,
-          },
-        },
-        {
-          faskes_uuid: faskes_uuid,
-        },
-      ],
-    };
-    if (name) {
-      whereClause = {
-        [Op.and]: [
-          {
-            name: {
-              [Op.iLike]: `%${name}%`,
-            },
-          },
-          {
-            faskes_uuid: faskes_uuid,
-          },
-        ]
-      };
+      deletedAt: {[Op.is]: null},
+      faskes_uuid: faskes_uuid
     }
-
+    if(name) whereClause.name = {[Op.iLike]: `%${name}%`}
     if (type) {
       whereClause.tipe = type;
     }
-
     const offset = (page - 1) * limit;
     const { count, rows } = await PegawaiModel.findAndCountAll({
       where: whereClause,
