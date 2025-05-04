@@ -7,6 +7,8 @@ import { TindakanModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { HttpException } from "../errors/http-exception.js";
 import { generateErrorResponse } from "../helpers/generate-message.js";
+import { toEpochDate } from "../helpers/helper.js";
+import { result } from "lodash";
 
 export default class TindakanRepository extends BaseRePosiotry {
   /**
@@ -129,7 +131,7 @@ export default class TindakanRepository extends BaseRePosiotry {
   }
 
   static async findTindakanById(request) {
-    return await TindakanModel.findOne({
+    const result =  await TindakanModel.findOne({
       where: {
         uuid: request.uuid,
         faskes_uuid: request.faskes_uuid,
@@ -138,6 +140,8 @@ export default class TindakanRepository extends BaseRePosiotry {
         }
       }
     });
+    if(result) return result.toJSON();
+    else return null;
   }
 
   static async findTindakanByCode(code, faskesUuid) {
@@ -172,15 +176,16 @@ export default class TindakanRepository extends BaseRePosiotry {
     
   }
 
-  static async deleteTindakan(tindakan) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      return await tindakan.update(
-        {
-          deletedAt: Math.floor(Date.now() / 1000),
-        },
-        { transaction: tr }
-      );
-    });
-    return result;
+  static async deleteTindakan(request) {
+    request.deletedAt = toEpochDate(new Date())
+    const result = await TindakanModel.update(request, {
+      where: {
+        uuid: request.uuid,
+        faskes_uuid: request.faskes_uuid,
+        deletedAt: null
+      }
+    })  
+    return result[0];
   }
+
 }

@@ -209,17 +209,9 @@ export default class TindakanService {
     return successResponse(messageSuccessShow, existingTindakan);
   }
 
-  static async deleteTindakan(uuid) {
-    const checkUUID = Utils.validateUUID(uuid);
-    if (!checkUUID) {
-      throw new BadRequestException(messageErrorDelete, messageErrorUuidNotValid);
-    }
-
-    const existingTindakan = await TindakanRepository.findTindakanById(uuid);
-    if (!existingTindakan) {
-      throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
-    }
-
+  static async deleteTindakan(request) {
+    const existingTindakan = await TindakanRepository.findTindakanById(request);
+    if (!existingTindakan) throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     await TindakanRepository.deleteTindakan(existingTindakan);
     return successResponse(messageSuccessDelete);
   }
