@@ -88,10 +88,10 @@ export default class UserValidation {
     }).refine(v => {
       if(v.is_doctor === true){
         console.log("dokter tirger")
-        return true;
+        return false;
       }else{
         console.log("non dokter tirger")
-        return false;
+        return true;
       }
     }, {message: "code_antrian_dokter tidak boleh kosong", path: ["code_antrian_dokter"]})
   );
