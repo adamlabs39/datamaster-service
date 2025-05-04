@@ -32,7 +32,7 @@ export default class PegawaiRepository extends BaseRePosiotry {
   static async saveAll(pegawaiList, transaction) {
    await PegawaiModel.bulkCreate(pegawaiList, {
     transaction: transaction,
-    returning: true,
+    returning: false,
    })
   }
 

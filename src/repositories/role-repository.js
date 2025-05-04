@@ -167,7 +167,10 @@ export default class RoleRepository extends BaseRePosiotry {
       where: {
         code: code
       },
-      returning: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
+      attributes: {
+        include: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["role_uuid"]
+      }
     });
   }
 
