@@ -166,7 +166,7 @@ export default class ItemGigiService {
     for (let index = 0; index < workSheet.getImages().length; index++) {
       const imageId = workSheet.getImages()[index].imageId;
       const buffer = Buffer.from(workbook.getImage(imageId).buffer, "utf-8");
-      itemGigi[index].image = buffer.toString("base64");
+      itemGigi[index].image = `data:image/png;base64,${buffer.toString("base64")}`;
     }
     isThereDuplicate(itemGigi.map(it => {
       if (it.code) return it.code;

@@ -141,12 +141,18 @@ export default class PegawaiRepository extends BaseRePosiotry {
     });
   }
 
-  static async exportPegawai() {
-    return await PegawaiModel.findAll({
+  static async exportPegawai(faskes_uuid) {
+    const result = await PegawaiModel.findAll({
       where: {
         deletedAt: null,
+        faskes_uuid: faskes_uuid
       },
+      attributes: {
+        include: ["uuid", "faskes_uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["pegawai_uuid"]
+      }
     });
+    return result.map(t => t.toJSON())
   }
 
   static async updatePegawai(pegawai, data) {

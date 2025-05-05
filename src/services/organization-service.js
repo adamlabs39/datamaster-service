@@ -17,8 +17,7 @@ import KelurahanRepository from "../repositories/kelurahan-repository.js";
 import { PartOfOrganizationRepository } from "../repositories/part-of-organization-repository.js";
 import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { GlobalValidation } from "../validations/global-validation.js";
-import { AddressModel } from "@adameds/model-sdk/setting";
-import { PartOfOrganizationService } from "./part-of-organization-service.js";
+import FaskesRepository from "../repositories/faskes-repository.js";
 
 export default class OrganizationService {
   static async findAllPartOf(request) {
@@ -27,6 +26,8 @@ export default class OrganizationService {
   }
 
   static async create(data) {
+    const faskes = await FaskesRepository.findByUuid(data.faskes_uuid);
+    data.organization_ihs_number = faskes.organization_ihs_number;
     ZodValidator.validate(OrganizationValidation.CREATE, data);
     await validateAddress({
       province_code: data.address.prov,

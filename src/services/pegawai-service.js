@@ -150,8 +150,8 @@ export default class PegawaiService {
     return Result.responseMessagePayload(messageSuccessShow, dataPegawai);
   }
 
-  static async exportPegawai() {
-    const result = await PegawaiRepository.exportPegawai();
+  static async exportPegawai(faskes_uuid) {
+    const result = await PegawaiRepository.exportPegawai(faskes_uuid);
     return successResponse(messageSuccessExport, result);
   }
 

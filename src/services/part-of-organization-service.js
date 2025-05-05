@@ -11,7 +11,6 @@ import FaskesRepository from "../repositories/faskes-repository.js";
 import { findPartOf, validateAddress } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import { AddressRepository } from "../repositories/address-repository.js";
-import { AddressModel } from "@adameds/model-sdk/setting";
 
 export class PartOfOrganizationService {
   static async create(request) {

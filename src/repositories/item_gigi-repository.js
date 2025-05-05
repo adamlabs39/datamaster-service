@@ -68,11 +68,7 @@ export default class ItemGigiRepository extends BaseRePosiotry {
     });
 
     return {
-      payload: rows.map(item => {
-        let itm = item.toJSON();
-        itm.image = `data:image/png;base64,${itm.image}`;
-        return itm;
-      }),
+      payload: rows.map(item => item.toJSON()),
       properies: {
         total_item: count,
         total_page: Math.ceil(count / limit),

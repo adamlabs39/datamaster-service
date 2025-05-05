@@ -80,7 +80,7 @@ export default class PegawaiController {
 
   static async exportPegawai(req, res, nextFunction) {
     try {
-      const result = await PegawaiService.exportPegawai();
+      const result = await PegawaiService.exportPegawai(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

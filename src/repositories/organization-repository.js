@@ -279,7 +279,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
     return {
       organizationList: [...masterOrganization, ...organizationList].reverse(),
       paginationInfo: {
-        total_items: organizationList.length,
+        total_items: [...masterOrganization, ...organizationList].length,
         current_page: page,
         total_pages: Math.ceil(count / limit),
         limit: limit,

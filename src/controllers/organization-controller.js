@@ -5,7 +5,6 @@ import { PartOfOrganizationService } from "../services/part-of-organization-serv
 
 export default class OrganizationController {
 
-
   /**
    * 
    * @param {Request} req 
