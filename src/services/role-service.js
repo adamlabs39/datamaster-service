@@ -66,7 +66,7 @@ export default class RoleService {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    await RoleRepository.updateRole(...existingRole, ...data);
+    await RoleRepository.updateRole({...existingRole, ...data});
     return successResponse(messageSuccessEdit);
   }
 
