@@ -33,7 +33,7 @@ export default class UserValidation {
     permissions: this.#PERMISSIONS,
     phone: z.string().min(1, phoneRequired),
     email: z.string().email().min(1, emailRequired),
-    username: z.string().min(1, usernameRequired).regex(/\d/, { message: "Password harus mengandung angka" }).regex(/[!@#$%^&*(),.?":{}|<>]/, { message: "Password harus mengandung karakter spesial" }),
+    username: z.string().min(1, usernameRequired),
     password: z.string().min(1, passwordRequired).regex(/\d/, { message: "Password harus mengandung angka" }).regex(/[!@#$%^&*(),.?":{}|<>]/, { message: "Password harus mengandung karakter spesial" }),
     status: z.boolean(),
   });

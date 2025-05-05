@@ -71,7 +71,7 @@ export default class TarifRepository extends BaseRePosiotry {
 
   /**
    *
-   * @param {{jenis_tarif: string, name: string, limit: number, offset: number, order_by: string, faskes_uuid: string, is_mcu: boolean}} request
+   * @param {{jenis_tarif: string, name: string, limit: number, offset: number, order_by: string, faskes_uuid: string, is_mcu: boolean, unit_pelayanan: string, penjamin: string}} request
    * @returns
    */
   static async findAll(request) {
@@ -84,6 +84,8 @@ export default class TarifRepository extends BaseRePosiotry {
     if(request.jenis_tarif) whereClause.jenis_tarif = request.jenis_tarif;
     if(request.name) whereClause.name = {[Op.iLike]: `%${request.name}%`};
     if(request.is_mcu) whereClause.is_mcu = request.is_mcu;
+    if(request.unit_pelayanan) whereClause.unit_pelayanan = {[Op.iLike]: `%${request.unit_pelayanan}%`}
+    if(request.penjamin) whereClause.penjamin = {[Op.iLike]: `%${request.penjamin}%`}
     const {count, rows} = await TarifModel.findAndCountAll({
       where: whereClause,
       order: [["id", request.order_by]],

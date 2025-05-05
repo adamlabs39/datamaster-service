@@ -56,7 +56,9 @@ export default class TarifController {
       const faskes_uuid = req.author.faskesUuid || null;
       const is_mcu = req.query.is_mcu || null;
       const order_by = req.query.order_by || "DESC"
-      const tarifList = await TarifService.findAll({limit, offset, name, jenis_tarif, faskes_uuid, order_by, is_mcu});
+      const unit_pelayanan = req.query.unit_pelayanan ?? null;
+      const penjamin = req.query.penjamin ?? null;
+      const tarifList = await TarifService.findAll({limit, offset, name, jenis_tarif, faskes_uuid, order_by, is_mcu, unit_pelayanan, penjamin});
       res.status(200).json(tarifList);
     } catch (error) {
       nextFunction(error);
