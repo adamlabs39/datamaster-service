@@ -3,6 +3,8 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import { RoleModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
+import { HttpException, HttpStatus } from "../errors/http-exception.js";
+import { generateErrorResponse } from "../helpers/generate-message.js";
 
 export default class RoleRepository extends BaseRePosiotry {
 
@@ -174,15 +176,18 @@ export default class RoleRepository extends BaseRePosiotry {
     });
   }
 
-  static async updateRole(role, data) {
-    const result = await sequelizeInstance.transaction(async (tr) => {
-      return await role.update(
-        data,
-        { updatedAt: Math.floor(Date.now() / 1000) },
-        { transaction: tr }
-      );
+  static async updateRole(request) {
+    request.updatedAt = toEpochDate(new Date());
+    const result = await RoleModel.update(request, {
+      where: {
+        faskes_uuid: request.faskes_uuid,
+        uuid: request.uuid,
+        deletedAt: null
+      }
     });
-    return result;
+    if(result[0] !== 1){
+      throw new HttpException(generateErrorResponse("Gagal update", "internal server error", "gagal update role", HttpStatus.INTERNAL_SERVER_ERROR));
+    }
   }
 
   static async exportRole(faskes_uuid) {

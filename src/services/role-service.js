@@ -66,16 +66,7 @@ export default class RoleService {
       throw new NotFoundException(messageErrorEdit, messageErrorDataNotFound);
     }
 
-    if (data.code) {
-      if (data.code != existingRole.code) {
-        const existingCodeRole = await RoleRepository.findRoleByCode(data.code);
-        if (existingCodeRole) {
-          throw new ConflictException(messageErrorEdit, messageErrorConflict);
-        }
-      }
-    }
-
-    await RoleRepository.updateRole(existingRole, data);
+    await RoleRepository.updateRole(...existingRole.toJSON(), ...data);
     return successResponse(messageSuccessEdit);
   }
 
