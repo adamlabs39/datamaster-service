@@ -128,7 +128,9 @@ export default class TarifService {
       tarifTindakan[index].tindakan = [
         {
           tindakan_uuid: tt.uuid,
+          tindakan_name: tt.name,
           komponen_tarif: match.map(m => {
+
             return {
               tarif_komponen_uuid: m.uuid,
               tarif_komponen_name: m.komponen_tarif,
@@ -136,7 +138,6 @@ export default class TarifService {
               tarif_uuid: tt.uuid,
               faskes_uuid: faskestUuid,
               tindakan_uuid: tt.uuid,
-              presentase: m.presentase
             }
           })
         }
@@ -257,20 +258,27 @@ export default class TarifService {
       ZodValidator.validate(TarifValidation.IS_MCU_FALSE, request)
       request.uuid = uuidv7();
       let {tindakan, tag_unit_pelayanan, tag_penjamin} = request;
-      let [, , , pnjmin] = await Promise.all([
+      let [, resultTindakan, resultKomponen, pnjmin] = await Promise.all([
         isUuidExist(tag_unit_pelayanan.map(u => u.tindakan_uuid), TindakanModel, "tindakan_uuid"),
         isUuidExist(tindakan.map(t => t.tindakan_uuid), TindakanModel, "tindakan_uuid"),
-        isUuidExist(tindakan.map(t => t.komponen_tarif.map(k => k.tarif_komponen_uuid))[0], NameTarifKomponenModel, "tarif_komponen_uuid"),
+        isUuidExist(tindakan.map(t => t.komponen_tarif.map(k => k.tarif_komponen_uuid)).flat(), NameTarifKomponenModel, "tarif_komponen_uuid"),
         isUuidExist(tag_penjamin.map(p => p.penjamin_uuid), PenjaminModel, "penjamin_uuid")
       ]);
+
+
+
       pnjmin = pnjmin.map(p => ({ penjamin_uuid: p.uuid, penjamin_name: p.name }));
-      tindakan = tindakan.map(t => t.komponen_tarif.map(k => {
-        k.tarif_uuid = request.uuid;
-        k.faskes_uuid = request.faskes_uuid;
-        k.tindakan_uuid = t.tindakan_uuid
-        k.presentase = t.presentase;
-        return k;
-      }))[0];
+
+      tindakan = tindakan.map(t => {
+        t.tindakan_name = resultTindakan.find(rt => rt.uuid === t.tindakan_uuid)?.name;
+        return t;
+      })
+
+      tindakan.forEach(t => t.komponen_tarif.forEach((data, index) => {
+        t.komponen_tarif[index].tarif_komponen_name = resultKomponen.find(r => r.uuid == data.tarif_komponen_uuid)?.name;
+        t.komponen_tarif[index].faskes_uuid = request.faskes_uuid;
+        t.komponen_tarif[index].tindakan_uuid = t.tindakan_uuid;
+      }))
 
       const tarifTindakn =  {
         uuid: request.uuid,
@@ -283,7 +291,7 @@ export default class TarifService {
         grand_total: request.grand_total,
         unit_pelayanan: JSON.stringify(request.tag_unit_pelayanan),
         penjamin: JSON.stringify(pnjmin),
-        tindakan: JSON.stringify(request.tindakan),
+        tindakan: JSON.stringify(tindakan),
         status: request.status
       }
 
