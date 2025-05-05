@@ -156,12 +156,14 @@ export default class RoleRepository extends BaseRePosiotry {
   }
 
   static async findRoleById(uuid) {
-    return await RoleModel.findOne({ 
+    const result =  await RoleModel.findOne({ 
       where: {
         uuid: uuid
       },
       attributes: ["uuid", "faskes_uuid", "code", "name", "permissions", "status", "createdAt", "updatedAt", "deletedAt"]
     });
+    if(result) return result.toJSON();
+    else return null;
   }
 
   static async findRoleByCode(code) {
