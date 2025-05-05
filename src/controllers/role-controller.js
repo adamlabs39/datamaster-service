@@ -76,7 +76,7 @@ export default class RoleController {
 
   static async getAllRoleAktif(req, res, nextFunction) {
     try {
-      const result = await RoleService.getAllRoleAktif();
+      const result = await RoleService.getAllRoleAktif(req.author.faskesUuid);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

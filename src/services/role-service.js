@@ -79,20 +79,9 @@ export default class RoleService {
     }
   }
 
-  static async getAllRoleAktif() {
-    const resultSeq = await RoleRepository.getAllRoleAktif();
-    let result = Utils.convertSequelizeResultToSnakeCase(resultSeq); // Ubah dari const ke let
-
-    if (result) {
-      result = result.map((role) => {
-        if (role.permissions) {
-          role.permissions = JSON.parse(role.permissions); // Parse JSON jika ada
-        }
-        return role;
-      });
-    }
-
-    return Result.responseMessagePayload(messageSuccessShow, result);
+  static async getAllRoleAktif(faskes_uuid) {
+    const roles = await RoleRepository.getAllRoleAktif(faskes_uuid);
+    return roles;
   }
 
   static async exportRole(faskes_uuid) {
