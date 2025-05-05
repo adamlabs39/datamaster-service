@@ -56,7 +56,7 @@ export default class UserValidation {
   static UPDATE_PASSWORD = z.object({
     uuid: z.string({ required_error: uuidRequired }).min(1, uuidRequired),
     faskesUuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
-    new_password: z.string({ required_error: faskesUuidRequired }).min(1, passwordRequired),
+    new_password: z.string({ required_error: faskesUuidRequired }).min(1, passwordRequired).regex(/\d/, { message: "Password harus mengandung angka" }).regex(/[!@#$%^&*(),.?":{}|<>]/, { message: "Password harus mengandung karakter spesial" }),
   });
 
   static DELETE = z.object({
@@ -72,7 +72,7 @@ export default class UserValidation {
       permissions: string().min(1).optional(),
       email: z.string().email().min(1, emailRequired),
       username: z.string().min(1, usernameRequired),
-      password: z.string().min(1, passwordRequired),
+      password: z.string().min(1, passwordRequired).regex(/\d/, { message: "Password harus mengandung angka" }).regex(/[!@#$%^&*(),.?":{}|<>]/, { message: "Password harus mengandung karakter spesial" }),
       status: z.boolean(),
     })
   );
