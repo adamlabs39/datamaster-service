@@ -183,6 +183,7 @@ export default class UserService {
       }
       delete useList[index].role;
       useList[index].roleUuid = isExist.uuid;  
+      useList[index].permissions = isExist.permissions;
       passPromises.push(
         new Promise(async(resolve, reject) => {
           resolve({

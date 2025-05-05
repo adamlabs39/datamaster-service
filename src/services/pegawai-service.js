@@ -152,7 +152,7 @@ export default class PegawaiService {
 
   static async exportPegawai(faskes_uuid) {
     const result = await PegawaiRepository.exportPegawai(faskes_uuid);
-    return successResponse(messageSuccessExport, result);
+    return generateSuccessResponse("Berhasil export pegawai", result);
   }
 
   static async importPegawai(faskesUuid, filePath) {
