@@ -98,11 +98,10 @@ export default class UserValidation {
       permissions: string().min(1).optional(),
       email: z.string().email().min(1, emailRequired),
       username: z.string().min(1, usernameRequired),
-      password: z
-        .string()
-        .min(8, "password minimal harus 8 karakter")
-        .regex(/\d/, "password harus mengandung setidaknya satu angka")
-        .regex(/[!@#$%^&*(),.?":{}|<>]/, "password harus mengandung setidaknya satu karakter spesial"),
+      password: z.string({required_error: "password tidak boleh kosong"})
+      .min(8, "password minimal harus 8 karakter")
+      .regex(/\d/, "password harus mengandung setidaknya satu angka")
+      .regex(/[!@#$%^&*(),.?":{}|<>]/, "password harus mengandung setidaknya satu karakter spesial"),
       status: z.boolean(),
     })
   );
