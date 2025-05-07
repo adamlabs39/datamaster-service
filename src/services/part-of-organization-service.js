@@ -57,17 +57,6 @@ export class PartOfOrganizationService {
   }
 
 
-
-
-
-
-
-
-
-
-
-
-
   static async update(request) {
     ZodValidator.validate(PartOfOrganizationValidation.UPDATE, request);
     await validateAddress({
@@ -100,7 +89,6 @@ export class PartOfOrganizationService {
       };
       request.address_uuid = address.uuid;
       request.part_of_name = partOf.name;
-      console.log(addressUpdated);
       const [affected1, affected2] = await Promise.all([
         PartOfOrganizationRepository.update({ ...organization, ...request }, tr),
         AddressRepository.update(addressUpdated, tr)

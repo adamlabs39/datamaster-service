@@ -180,21 +180,6 @@ export default class OrganizationService {
       }
     });
 
-    partOfOrganizationList = partOfOrganizationList.map(pof => {
-      let isParent = orgList.find(o => o.name === pof.part_of_name);
-      if(!isParent){
-        isParent = partOfOrganizationList.find(p => p.name === pof.part_of_name);
-        if(!isParent){
-          throw new HttpException(
-            generateErrorResponse("Gagal", "notfound", `part of organisasi ${pof.part_of_name} tidak ditemukan`), HttpStatus.NOT_FOUND
-          )
-        }
-        pof.part_of = isParent.uuid;
-        return pof
-      }
-      pof.part_of = isParent.uuid;
-      return pof;
-    });
     await sequelizeInstance.transaction(async (tr) => {
       await Promise.all([
         OrganizationRepository.saveAll(orgList, tr), 
