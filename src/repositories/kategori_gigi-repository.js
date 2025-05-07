@@ -49,7 +49,7 @@ export default class KategoriGigiRepository extends BaseRePosiotry {
       where: whereClause,
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", "DESC"]],
     });
 
     return {

@@ -75,7 +75,7 @@ export default class OrganizationValidation {
     code: z.string({ required_error: "code tidak boleh kosong" }).min(1).max(50),
     type: z.string({ required_error: "type tidak boleh kosong" }).min(1).max(50),
     satu_sehat_id: z.string().max(50).nullable().optional(),
-    part_of: z.string({ required_error: "part_of tidak boleh kosong" }),
+    part_of: z.string().optional().nullable(),
   });
 
 

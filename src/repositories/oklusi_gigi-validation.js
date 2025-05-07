@@ -37,7 +37,7 @@ export default class OklusiGigiRepository extends BaseRePosiotry {
       where: whereClause,
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", "DESC"]],
     });
 
     return {

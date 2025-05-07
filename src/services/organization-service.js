@@ -18,6 +18,7 @@ import { PartOfOrganizationRepository } from "../repositories/part-of-organizati
 import { OrganizationModel, PartOfOrganizationModel } from "@adameds/model-sdk/datamaster";
 import { GlobalValidation } from "../validations/global-validation.js";
 import FaskesRepository from "../repositories/faskes-repository.js";
+import { PartOfOrganizationService } from "./part-of-organization-service.js";
 
 export default class OrganizationService {
   static async findAllPartOf(request) {
@@ -198,11 +199,7 @@ export default class OrganizationService {
       village_code: request.address.village
     });
     const organization = await OrganizationRepository.findByUuidIncludeAddress({faskes_uuid: request.faskes_uuid, uuid: request.uuid});
-    if(!organization){
-      throw new HttpException(
-        generateErrorResponse("Gagal", "notfound", `uuid organisasi ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
-      )
-    }
+    if(!organization) return await PartOfOrganizationService.create(request);
     const address = organization.address;
     const addressUpdated = {
       uuid: address.uuid,

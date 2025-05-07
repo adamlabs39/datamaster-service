@@ -51,7 +51,7 @@ export default class UserValidation {
       phone: z.string().min(1, phoneRequired),
       email: z.string().email().min(1, emailRequired),
       username: z.string().min(1, usernameRequired),
-      password: z.string().min(1, passwordRequired).optional(),
+      password: z.string().min(1, passwordRequired).optional().nullable(),
       confirm_password: z.string().min(1, "konfirmasi password tidak boleh kosong").optional(),
       status: z.boolean(),
     })
