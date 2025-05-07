@@ -49,6 +49,7 @@ export class PartOfLokasiService {
         throw new HttpException(generateErrorResponse("Gagal", "notfound", `lokasi ${request.part_of} tidak ditemukan`), HttpStatus.NOT_FOUND);
     }
     await sequelizeInstance.transaction(async (tr) => {
+      request.part_of = null;
       const affected = await PartOfLocationRepository.update({ ...locationUpdate, ...request }, tr);
       if (affected !== 1) {
         throw new HttpException(generateErrorResponse("Gagal", "internal server error", "gagal memperbarui part of lokasi"), HttpStatus.INTERNAL_SERVER_ERROR);

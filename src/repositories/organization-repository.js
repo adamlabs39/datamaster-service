@@ -384,27 +384,6 @@ export default class OrganizationRepository extends BaseRePosiotry {
 
   // Enhanced exportOrganization function
   static async exportOrganization(faskes_uuid) {
-    OrganizationModel.hasMany(PartOfOrganizationModel, {
-      foreignKey: "faskes_uuid",
-      constraints: false,
-      sourceKey: "faskes_uuid"
-    })
-    PartOfOrganizationModel.belongsTo(OrganizationModel, {
-      foreignKey: "faskes_uuid",
-      constraints: false,
-      targetKey: "faskes_uuid"
-    });
-
-    OrganizationModel.hasOne(AddressModel, {
-      foreignKey: "uuid",
-      constraints: false,
-      sourceKey: "address_uuid"
-    });
-    AddressModel.belongsTo(OrganizationModel  , {
-      constraints: false,
-      foreignKey: "uuid",
-      targetKey: "address_uuid"
-    })
     const organizationList = await OrganizationModel.findAll({
       where: {
         [Op.and]: [
@@ -418,19 +397,51 @@ export default class OrganizationRepository extends BaseRePosiotry {
           }
         ]
       },
+      attributes: {
+        include: ["uuid", "faskes_uuid", "code", "name", "phone", "email", "url", "address_uuid", "satu_sehat_id", "status", "organization_ihs_number", "createdAt", "updatedAt", "deletedAt"],
+      },
       include: [
         {
           model: PartOfOrganizationModel,
           required: false,
+          attributes: ["uuid", "faskes_uuid", "code", "name", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email", "url", "address_uuid", "status", "createdAt", "updatedAt", "deletedAt"],
+          include: [
+            {
+              model: AddressModel,
+              required: false,
+              attributes: {
+                exclude: ["address_uuid"],
+                include: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
+              }
+            }
+          ],
         },
         {
           model: AddressModel,
-          required: true
+          required: true,
+          attributes: {
+            exclude: ["address_uuid"],
+            include: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
+          }
         }
       ]
     });
 
-    if(organizationList.length > 0) return organizationList.map(o => o.toJSON());
-    else [];
+    const masterOrg = [];
+    const partOfOrg = [];
+    organizationList.forEach(org => {
+      let o = org.toJSON();
+      o.address = o.AddressModel;
+
+      o.PartOfOrganizationModels.forEach(p => {
+        p.address = p.AddressModel;
+        delete p.AddressModel;
+        partOfOrg.push(p);
+      })
+      delete o.AddressModel;
+      delete o.PartOfOrganizationModels;
+      masterOrg.push(o);
+    })
+    return [...masterOrg, ...partOfOrg]
   }
 }

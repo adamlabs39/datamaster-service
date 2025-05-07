@@ -161,21 +161,6 @@ export default class LokasiService {
 
     let lokasiList = locationList.filter((l) => l.part_of_name === null);
     let partOfLocationList = locationList.filter((l) => l.part_of_name !== null);
-    // partOfLocationList = partOfLocationList.map(po => {
-    //   let isParent = locationList.find(l => l.name === po.part_of_name);
-    //   if(!isParent){
-    //     isParent = partOfLocationList.find(pol => pol.name === po.part_of_name);
-    //     if(!isParent){
-    //       throw new HttpException(
-    //         generateErrorResponse("Gagal", "notfound", `part of lokasi ${po.part_of_name} tidak ditemukan`), HttpStatus.NOT_FOUND
-    //       )
-    //     }
-    //     po.part_of = isParent.uuid;
-    //     return po;
-    //   }
-    //   po.part_of = isParent.uuid;
-    //   return po;
-    // });
     ZodValidator.validate(LokasiValidation.IMPORT, locationList);
     await sequelizeInstance.transaction(async (tr) => {
       await LokasiRepository.saveAll(lokasiList, tr);
