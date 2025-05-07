@@ -45,7 +45,6 @@ export default class SnomedRepository {
       where: {
         uuid: snomed.uuid,
       },
-      fields: ["updatedAt"],
       returning: false,
     });
     return affected[0];
@@ -64,7 +63,7 @@ export default class SnomedRepository {
         uuid: request.uuid,
       },
       transaction: transaction,
-      fields: ["updatedAt"],
+      returning: false
     });
     return snomed[0];
   }
