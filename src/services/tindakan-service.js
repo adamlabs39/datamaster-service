@@ -93,8 +93,8 @@ export default class TindakanService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
-  static async exportTindakan() {
-    const result = await TindakanRepository.exportTindakan();
+  static async exportTindakan(faskes_uuid) {
+    const result = await TindakanRepository.exportTindakan(faskes_uuid);
     return successResponse(messageSuccessExport, result);
   }
 

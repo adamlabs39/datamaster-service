@@ -2,12 +2,27 @@ import { Op, Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Snomed from "../models/snomed-model.js";
 import ICD9 from "../models/icd9-model.js";
-import { TindakanModel } from "@adameds/model-sdk/datamaster";
+import { Icd9Model, SnomedModel, TindakanModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { HttpException } from "../errors/http-exception.js";
 import { generateErrorResponse } from "../helpers/generate-message.js";
 import { toEpochDate } from "../helpers/helper.js";
 
+
+
+const tindakanXsnomed = SnomedModel.belongsTo(TindakanModel, {
+  foreignKey: "snomed_uuid",
+  targetKey: "uuid",
+  as: "snomed",
+  constraints: false
+})
+
+const tindakanXIcd9 = Icd9Model.belongsTo(TindakanModel, {
+  constraints: false,
+  foreignKey: "icd9_uuid",
+  targetKey: "uuid",
+  as: "icd9"
+})
 export default class TindakanRepository extends BaseRePosiotry {
   /**
    *
@@ -116,14 +131,23 @@ export default class TindakanRepository extends BaseRePosiotry {
     });
   }
 
-  static async exportTindakan() {
+  static async exportTindakan(faskes_uuid) {
     return await TindakanModel.findAll({
       where: {
         deletedAt: null,
+        faskes_uuid: faskes_uuid
       },
       include: [
-        { model: Snomed, as: "snomed", attributes: ["name"] },
-        { model: ICD9, as: "icd9", attributes: ["name"] },
+        { 
+          association: tindakanXsnomed,
+          required: false,
+          attributes: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"]
+        },
+        { 
+          association: tindakanXIcd9,
+          required: false,
+          attributes: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"]
+        },
       ],
     });
   }
