@@ -34,8 +34,11 @@ export default class UserValidation {
     phone: z.string().min(1, phoneRequired),
     email: z.string().email().min(1, emailRequired),
     username: z.string().min(1, usernameRequired),
-    password: z.string().min(8, "password minimal harus 8 karakter").regex(/\d/, "Password harus mengandung setidaknya satu angka")
-    .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
+    password: z
+      .string()
+      .min(8, "password minimal harus 8 karakter")
+      .regex(/\d/, "Password harus mengandung setidaknya satu angka")
+      .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
     status: z.boolean(),
   });
 
@@ -53,18 +56,33 @@ export default class UserValidation {
       status: z.boolean(),
     })
     .refine((ctx) => ctx.password === ctx.confirm_password, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] })
-    .refine((ctx) => {
-      if(ctx.password) !/\d/.test(ctx.password)
-    }, {message: "password harus mengandung angka", path: ["password"]})
-  .refine((ctx) => {
-    if(ctx.password) !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password)
-  }, {message: "password harus mengandung minimal 1 karakter kusus", path: ["password"]})
+    .refine(
+      (ctx) => {
+        if (ctx.password) !/\d/.test(ctx.password);
+      },
+      { message: "password harus mengandung angka", path: ["password"] }
+    )
+    .refine(
+      (ctx) => {
+        if (ctx.password) !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password);
+      },
+      { message: "password harus mengandung minimal 1 karakter kusus", path: ["password"] }
+    )
+    .refine(
+      (ctx) => {
+        if (ctx.password) ctx.password.length !== 8 ? true : false;
+      },
+      { message: "password minimal harus 8 karakter", path: ["password"] }
+    );
 
   static UPDATE_PASSWORD = z.object({
     uuid: z.string({ required_error: uuidRequired }).min(1, uuidRequired),
     faskesUuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
-    new_password: z.string({ required_error: faskesUuidRequired }).min(8, "pasword minimal harus 8 karakter").regex(/\d/, "Password harus mengandung setidaknya satu angka")
-    .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
+    new_password: z
+      .string({ required_error: faskesUuidRequired })
+      .min(8, "pasword minimal harus 8 karakter")
+      .regex(/\d/, "Password harus mengandung setidaknya satu angka")
+      .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
   });
 
   static DELETE = z.object({
@@ -80,8 +98,11 @@ export default class UserValidation {
       permissions: string().min(1).optional(),
       email: z.string().email().min(1, emailRequired),
       username: z.string().min(1, usernameRequired),
-      password: z.string().min(8, "password minimal harus 8 karakter").regex(/\d/, "Password harus mengandung setidaknya satu angka")
-      .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
+      password: z
+        .string()
+        .min(8, "password minimal harus 8 karakter")
+        .regex(/\d/, "Password harus mengandung setidaknya satu angka")
+        .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
       status: z.boolean(),
     })
   );
@@ -89,7 +110,7 @@ export default class UserValidation {
     z.object({
       faskes_uuid: z.string().min(1, faskesUuidRequired),
       pegawai_uuid: z.string().min(1, "uuid pegawai tidak boleh kosong"),
-      is_doctor: z.boolean({required_error: "is_doctor tidak boleh kosong", invalid_type_error: "is_doctor harus boolean"}),
+      is_doctor: z.boolean({ required_error: "is_doctor tidak boleh kosong", invalid_type_error: "is_doctor harus boolean" }),
       code_bpjs: z.string().min(1, "kode bpjs tidak boleh kosong").nullable(),
       sip: z.string().min(1, "sip tidak boleh kosong"),
       str: z.string().min(1, "str tidak boleh kosong"),

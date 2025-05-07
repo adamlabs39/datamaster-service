@@ -5,7 +5,6 @@ import { SnomedModel } from "@adameds/model-sdk/datamaster";
 
 export default class SnomedRepository {
 
-
   /**
    * 
    * @param {string} uuid 
@@ -43,6 +42,8 @@ export default class SnomedRepository {
       where: {
         uuid: snomed.uuid,
       },
+      fields: ["updatedAt"],
+      returning: false
     });
     return affected[0];
   }
