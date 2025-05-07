@@ -58,19 +58,19 @@ export default class UserValidation {
     .refine((ctx) => ctx.password === ctx.confirm_password, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] })
     .refine(
       (ctx) => {
-        if (ctx.password) !/\d/.test(ctx.password);
+        if (ctx.password ==! undefined || ctx.password !== null) !/\d/.test(ctx.password);
       },
       { message: "password harus mengandung setidaknya satu angka", path: ["password"] }
     )
     .refine(
       (ctx) => {
-        if (ctx.password) !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password);
+        if (ctx.password ==! undefined || ctx.password !== null) !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password);
       },
       { message: "password harus mengandung setidaknya satu karakter spesial", path: ["password"] }
     )
     .refine(
       (ctx) => {
-        if (ctx.password) ctx.password.length !== 8 ? true : false;
+        if (ctx.password ==! undefined || ctx.password !== null) ctx.password.length !== 8 ? true : false;
       },
       { message: "password minimal harus 8 karakter", path: ["password"] }
     );
@@ -95,7 +95,7 @@ export default class UserValidation {
       faskesUuid: z.string().min(1).optional(),
       roleUuid: z.string(),
       practitionerUuid: z.string().min(1, "practitioner uuid tidak boleh kosong").optional(),
-      permissions: string().min(1).optional(),
+      permissions: z.string().min(1).optional(),
       email: z.string().email().min(1, emailRequired),
       username: z.string().min(1, usernameRequired),
       password: z.string()
