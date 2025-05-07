@@ -37,8 +37,8 @@ export default class UserValidation {
     password: z
       .string()
       .min(8, "password minimal harus 8 karakter")
-      .regex(/\d/, "Password harus mengandung setidaknya satu angka")
-      .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
+      .regex(/\d/, "password harus mengandung setidaknya satu angka")
+      .regex(/[!@#$%^&*(),.?":{}|<>]/, "password harus mengandung setidaknya satu karakter spesial"),
     status: z.boolean(),
   });
 
@@ -60,13 +60,13 @@ export default class UserValidation {
       (ctx) => {
         if (ctx.password) !/\d/.test(ctx.password);
       },
-      { message: "password harus mengandung angka", path: ["password"] }
+      { message: "password harus mengandung setidaknya satu angka", path: ["password"] }
     )
     .refine(
       (ctx) => {
         if (ctx.password) !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password);
       },
-      { message: "password harus mengandung minimal 1 karakter kusus", path: ["password"] }
+      { message: "password harus mengandung setidaknya satu karakter spesial", path: ["password"] }
     )
     .refine(
       (ctx) => {
@@ -81,8 +81,8 @@ export default class UserValidation {
     new_password: z
       .string({ required_error: faskesUuidRequired })
       .min(8, "pasword minimal harus 8 karakter")
-      .regex(/\d/, "Password harus mengandung setidaknya satu angka")
-      .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
+      .regex(/\d/, "password harus mengandung setidaknya satu angka")
+      .regex(/[!@#$%^&*(),.?":{}|<>]/, "password harus mengandung setidaknya satu karakter spesial"),
   });
 
   static DELETE = z.object({
@@ -101,8 +101,8 @@ export default class UserValidation {
       password: z
         .string()
         .min(8, "password minimal harus 8 karakter")
-        .regex(/\d/, "Password harus mengandung setidaknya satu angka")
-        .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
+        .regex(/\d/, "password harus mengandung setidaknya satu angka")
+        .regex(/[!@#$%^&*(),.?":{}|<>]/, "password harus mengandung setidaknya satu karakter spesial"),
       status: z.boolean(),
     })
   );
