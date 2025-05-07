@@ -18,6 +18,7 @@ export class PartOfLokasiService {
     const parentLocation = await findPartOf({faskes_uuid: request.faskes_uuid, uuid: request.part_of}, LokasiModel);
     await sequelizeInstance.transaction(async (tr) => {
       request.part_of_name = parentLocation.name;
+      request.part_of = null;
       await PartOfLocationRepository.save(request, tr);
     });
     return generateSuccessResponse(`Berhasil menambahkan lokasi ${request.name} part of dari ${parentLocation.name}`);
