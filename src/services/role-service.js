@@ -151,7 +151,7 @@ export default class RoleService {
       throw new NotFoundException(messageErrorDelete, messageErrorDataNotFound);
     }
 
-    await RoleRepository.deleteRole(existingRole.toJSON());
+    await RoleRepository.deleteRole(existingRole);
     return successResponse(messageSuccessDelete);
   }
 }
