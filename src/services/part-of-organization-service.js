@@ -13,6 +13,8 @@ import { uuidv7 } from "uuidv7";
 import { AddressRepository } from "../repositories/address-repository.js";
 
 export class PartOfOrganizationService {
+
+
   static async create(request) {
     const faskes = await FaskesRepository.findByUuid(request.faskes_uuid);
     request.organization_ihs_number = faskes.organization_ihs_number;
@@ -32,6 +34,7 @@ export class PartOfOrganizationService {
       request.part_of_name = partOfValid.name;
     }
     await sequelizeInstance.transaction(async (tr) => {
+      request.part_of = null;
       const address_uuid = uuidv7();
       const address = {
         uuid: address_uuid,
@@ -52,6 +55,18 @@ export class PartOfOrganizationService {
     });
     return generateSuccessResponse("Berhasil membuat part of organisasi");
   }
+
+
+
+
+
+
+
+
+
+
+
+
 
   static async update(request) {
     ZodValidator.validate(PartOfOrganizationValidation.UPDATE, request);
