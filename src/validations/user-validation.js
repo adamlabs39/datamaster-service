@@ -34,7 +34,7 @@ export default class UserValidation {
     phone: z.string().min(1, phoneRequired),
     email: z.string().email().min(1, emailRequired),
     username: z.string().min(1, usernameRequired),
-    password: z.string().min(8, passwordRequired).regex(/\d/, "Password harus mengandung setidaknya satu angka")
+    password: z.string().min(8, "password minimal harus 8 karakter").regex(/\d/, "Password harus mengandung setidaknya satu angka")
     .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
     status: z.boolean(),
   });
@@ -52,12 +52,18 @@ export default class UserValidation {
       confirm_password: z.string().min(1, "konfirmasi password tidak boleh kosong").optional(),
       status: z.boolean(),
     })
-    .refine((ctx) => ctx.password === ctx.confirm_password, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] });
+    .refine((ctx) => ctx.password === ctx.confirm_password, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] })
+    .refine((ctx) => {
+      if(ctx.password) !/\d/.test(ctx.password)
+    }, {message: "password harus mengandung angka", path: ["password"]})
+  .refine((ctx) => {
+    if(ctx.password) !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password)
+  }, {message: "password harus mengandung minimal 1 karakter kusus", path: ["password"]})
 
   static UPDATE_PASSWORD = z.object({
     uuid: z.string({ required_error: uuidRequired }).min(1, uuidRequired),
     faskesUuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
-    new_password: z.string({ required_error: faskesUuidRequired }).min(8, passwordRequired).regex(/\d/, "Password harus mengandung setidaknya satu angka")
+    new_password: z.string({ required_error: faskesUuidRequired }).min(8, "pasword minimal harus 8 karakter").regex(/\d/, "Password harus mengandung setidaknya satu angka")
     .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
   });
 
@@ -74,7 +80,7 @@ export default class UserValidation {
       permissions: string().min(1).optional(),
       email: z.string().email().min(1, emailRequired),
       username: z.string().min(1, usernameRequired),
-      password: z.string().min(8, passwordRequired).regex(/\d/, "Password harus mengandung setidaknya satu angka")
+      password: z.string().min(8, "password minimal harus 8 karakter").regex(/\d/, "Password harus mengandung setidaknya satu angka")
       .regex(/[!@#$%^&*(),.?":{}|<>]/, "Password harus mengandung setidaknya satu karakter spesial"),
       status: z.boolean(),
     })
