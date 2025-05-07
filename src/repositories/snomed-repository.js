@@ -4,13 +4,12 @@ import Snomed from "../models/snomed-model.js";
 import { SnomedModel } from "@adameds/model-sdk/datamaster";
 
 export default class SnomedRepository {
-
   /**
-   * 
-   * @param {string} uuid 
+   *
+   * @param {string} uuid
    * @returns {Promise<SnomedModel | null>}
    */
-  static async findByUuid(uuid){
+  static async findByUuid(uuid) {
     const snomed = await SnomedModel.findOne({
       where: {
         [Op.and]: [
@@ -24,15 +23,19 @@ export default class SnomedRepository {
           },
         ],
       },
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"],
+      },
     });
     if (snomed) return snomed.toJSON();
     else return null;
   }
 
   /**
-   * 
-   * @param {SnomedModel} snomed 
-   * @param {Transaction} transaction 
+   *
+   * @param {SnomedModel} snomed
+   * @param {Transaction} transaction
    * @returns {Promise<number>}
    */
   static async delete(snomed, transaction) {
@@ -43,7 +46,7 @@ export default class SnomedRepository {
         uuid: snomed.uuid,
       },
       fields: ["updatedAt"],
-      returning: false
+      returning: false,
     });
     return affected[0];
   }
@@ -61,6 +64,7 @@ export default class SnomedRepository {
         uuid: request.uuid,
       },
       transaction: transaction,
+      fields: ["updatedAt"],
     });
     return snomed[0];
   }
@@ -84,6 +88,10 @@ export default class SnomedRepository {
           },
         ],
       },
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"],
+      },
     });
     if (snomed) return snomed.toJSON();
     else return null;
@@ -95,7 +103,10 @@ export default class SnomedRepository {
    */
   static async saveAll(snomeds) {
     return await sequelizeInstance.transaction(async (tr) => {
-      await Snomed.bulkCreate(snomeds, { transaction: tr });
+      await SnomedModel.bulkCreate(snomeds, {
+        transaction: tr,
+        returning: false,
+      });
     });
   }
 
@@ -103,6 +114,10 @@ export default class SnomedRepository {
     const snomed = await Snomed.findOne({
       where: {
         name: name,
+      },
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"],
       },
     });
     if (!snomed) {
@@ -130,6 +145,10 @@ export default class SnomedRepository {
             },
           },
         ],
+      },
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"],
       },
     });
     if (snomedList.length === 0) {
@@ -161,6 +180,10 @@ export default class SnomedRepository {
       where: whereClause,
       limit: limit,
       offset: offset,
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"]
+      },
       order: [["createdAt", "DESC"]],
     });
 
@@ -179,23 +202,45 @@ export default class SnomedRepository {
   static async getAllSnomedByUuids(uuids) {
     return await Snomed.findAll({
       where: { uuid: Array.from(uuids) },
-      attributes: ["uuid", "code", "name"],
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"]
+      }
     });
   }
 
   static async getSnomedByName(name) {
     return await Snomed.findOne({
       where: { name: name },
-      attributes: ["uuid", "code", "name"],
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"]
+      }
     });
   }
 
   static async findSnomedById(uuid) {
-    return await Snomed.findOne({ where: { uuid } });
+    return await Snomed.findOne({
+       where: { 
+        uuid: uuid,
+        attributes: {
+          include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+          exclude: ["snomed_uuid"]
+        }
+      }
+    });
   }
 
   static async findSnomedByCode(code) {
-    return await Snomed.findOne({ where: { code: code } });
+    return await Snomed.findOne({
+      where: { 
+        code: code
+      },
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"]
+      }
+    });
   }
 
   static async updateSnomed(snomed, data) {
@@ -233,6 +278,10 @@ export default class SnomedRepository {
       where: {
         deletedAt: null,
       },
+      attributes: {
+        include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
+        exclude: ["snomed_uuid"]
+      }
     });
   }
 }
