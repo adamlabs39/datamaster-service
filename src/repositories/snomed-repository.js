@@ -183,7 +183,7 @@ export default class SnomedRepository {
         include: ["uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"],
         exclude: ["snomed_uuid"]
       },
-      order: [["createdAt", "DESC"]],
+      order: [["id", "DESC"]],
     });
 
     return {
