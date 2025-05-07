@@ -4,6 +4,7 @@ import { validateExcel } from "../helpers/helper.js";
 import { HttpException, HttpStatus } from "../errors/http-exception.js";
 import { generateErrorResponse } from "../helpers/generate-message.js";
 
+
 export default class TarifController {
   static async createTarif(req, res, nextFunction) {
     try {
