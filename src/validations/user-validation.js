@@ -75,7 +75,7 @@ export default class UserValidation {
         console.log("passwd", ctx.password)
         console.log(ctx.password === undefined)
         console.log(ctx.password !== undefined)
-        if (ctx.password !== undefined || ctx.password !== null){
+        if (ctx.password !== undefined){
           if(ctx.password.length !== 8){
             return true
           }else{
