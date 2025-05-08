@@ -172,6 +172,8 @@ export default class UserService {
         status: true,
       });
     });
+
+    
     const passPromises = [];
     const roleNameList = await RoleRepository.finndAllRoleIn(faskesuuid, useList.map(u => u.role).filter(d => d !== null || d !== undefined))
     useList.forEach((u, index) => {
@@ -192,8 +194,11 @@ export default class UserService {
           })
         })
       );
-
+      
     });
+    ZodValidator.validate(UserValidation.IMPORT_USER, useList);
+    ZodValidator.validate(UserValidation.IMPORT_PRACTITOR, practitionerList);
+    ZodValidator.validate(UserValidation.IMPORT_PEGAWAI, pegawaiList);
     const passHased = await Promise.all(passPromises);
     useList.forEach((u, index) => {
       const passHash = passHased.find(h => h.username === u.username);
@@ -224,9 +229,7 @@ export default class UserService {
       if(p.nik) return p.nik;
     }).filter(d => d !== undefined), "nik");
 
-    ZodValidator.validate(UserValidation.IMPORT_USER, useList);
-    ZodValidator.validate(UserValidation.IMPORT_PRACTITOR, practitionerList);
-    ZodValidator.validate(UserValidation.IMPORT_PEGAWAI, pegawaiList);
+   
     
 
     await sequelizeInstance.transaction(async (tr) => {
