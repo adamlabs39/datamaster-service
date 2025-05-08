@@ -57,6 +57,12 @@ const errorMiddleware = (error, request, response, next) => {
             message: err.message,
           };
         }
+        if(err.path == "lower(code::text)"){
+          return {
+            field: "code",
+            message: "code yang anda gunakan sudah ada"
+          }
+        }
       }).filter(d => d !== null ? d : undefined),
     })
   }
