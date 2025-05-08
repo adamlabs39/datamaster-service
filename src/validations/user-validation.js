@@ -71,6 +71,8 @@ export default class UserValidation {
     .refine(
       (ctx) => {
         console.log(ctx);
+        console.log(typeof ctx.password);
+        console.log("passwd", ctx.password)
         if (ctx.password ==! undefined || ctx.password !== null || ctx.password !== "") ctx.password.length !== 8 ? true : false;
       },
       { message: "password minimal harus 8 karakter", path: ["password"] }

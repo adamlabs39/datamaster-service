@@ -52,15 +52,16 @@ const errorMiddleware = (error, request, response, next) => {
       message: "Data gagal disimpan",
       errors: error.errors.map((err) => {
         if(err.path !== "faskes_uuid"){
-          return {
-            field: err.path,
-            message: err.message,
-          };
-        }
-        if(err.path == "lower(code::text)"){
-          return {
-            field: "code",
-            message: "code yang anda gunakan sudah ada"
+          if(err.path === "lower(code::text)"){
+            return {
+              field: "code",
+              message: "code yang anda gunakan sudah ada"
+            }
+          }else{
+            return {
+              field: err.path,
+              message: err.message,
+            };
           }
         }
       }).filter(d => d !== null ? d : undefined),
