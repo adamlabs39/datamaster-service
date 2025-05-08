@@ -110,40 +110,44 @@ export default class UserValidation {
   });
 
   static IMPORT_USER = z.array(
-    z.object({
-      faskesUuid: z.string().min(1).optional(),
-      roleUuid: z.string(),
-      practitionerUuid: z.string().min(1, "practitioner uuid tidak boleh kosong").optional(),
-      permissions: z.string().min(1).optional(),
-      email: z.string().email().min(1, emailRequired),
-      username: z.string().min(1, usernameRequired),
-      password: z
-        .string()
-        .min(1)
-        .superRefine((val, ctx) => {
-          if (val.length < 8) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "password minimal harus 8 karakter",
-            });
-          }
+    z
+      .object({
+        faskesUuid: z.string().min(1).optional(),
+        roleUuid: z.string(),
+        practitionerUuid: z.string().min(1, "practitioner uuid tidak boleh kosong").optional(),
+        permissions: z.string().min(1).optional(),
+        email: z.string().email().min(1, emailRequired),
+        username: z.string().min(1, usernameRequired),
+        password: z.string().min(1, "password tidak boleh kosong"),
+        status: z.boolean(),
+      })
+      .superRefine((data, ctx) => {
+        const password = data.password;
 
-          if (!/\d/.test(val)) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "password harus mengandung setidaknya satu angka",
-            });
-          }
+        if (password.length < 8) {
+          ctx.addIssue({
+            path: ["password"],
+            code: z.ZodIssueCode.custom,
+            message: "password minimal harus 8 karakter",
+          });
+        }
 
-          if (!/[!@#$%^&*(),.?":{}|<>]/.test(val)) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "password harus mengandung setidaknya satu karakter spesial",
-            });
-          }
-        }),
-      status: z.boolean(),
-    })
+        if (!/\d/.test(password)) {
+          ctx.addIssue({
+            path: ["password"],
+            code: z.ZodIssueCode.custom,
+            message: "password harus mengandung setidaknya satu angka",
+          });
+        }
+
+        if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+          ctx.addIssue({
+            path: ["password"],
+            code: z.ZodIssueCode.custom,
+            message: "password harus mengandung setidaknya satu karakter spesial",
+          });
+        }
+      })
   );
 
   static IMPORT_PRACTITOR = z.array(
