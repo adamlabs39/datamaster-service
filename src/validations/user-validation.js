@@ -58,13 +58,13 @@ export default class UserValidation {
     .refine((ctx) => ctx.password === ctx.confirm_password, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] })
     .refine(
       (ctx) => {
-        if (ctx.password !== undefined || ctx.password !== null || ctx.password === "") !/\d/.test(ctx.password);
+        if (ctx.password !== undefined || ctx.password !== null) !/\d/.test(ctx.password);
       },
       { message: "password harus mengandung setidaknya satu angka", path: ["password"] }
     )
     .refine(
       (ctx) => {
-        if (ctx.password !== undefined || ctx.password !== null|| ctx.password === "") !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password);
+        if (ctx.password !== undefined || ctx.password !== null) !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password);
       },
       { message: "password harus mengandung setidaknya satu karakter spesial", path: ["password"] }
     )
@@ -73,7 +73,9 @@ export default class UserValidation {
         console.log(ctx);
         console.log(typeof ctx.password);
         console.log("passwd", ctx.password)
-        if (ctx.password !== undefined || ctx.password !== null || ctx.password !== "") ctx.password.length !== 8 ? true : false;
+        console.log(ctx.password === undefined)
+        console.log(ctx.password !== undefined)
+        if (ctx.password !== undefined || ctx.password !== null) ctx.password.length !== 8 ? true : false;
       },
       { message: "password minimal harus 8 karakter", path: ["password"] }
     );
