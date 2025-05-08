@@ -70,7 +70,7 @@ export default class UserValidation {
     )
     .refine(
       (ctx) => {
-        if (ctx.password ==! undefined || ctx.password !== null || ctx.password === "") ctx.password.length !== 8 ? true : false;
+        if (ctx.password ==! undefined || ctx.password !== null || ctx.password !== "") ctx.password.length !== 8 ? true : false;
       },
       { message: "password minimal harus 8 karakter", path: ["password"] }
     );
@@ -98,8 +98,7 @@ export default class UserValidation {
       permissions: z.string().min(1).optional(),
       email: z.string().email().min(1, emailRequired),
       username: z.string().min(1, usernameRequired),
-      password: z.string()
-      .min(8, "password minimal harus 8 karakter")
+      password: z.string().min(8, "password minimal harus 8 karakter")
       .regex(/\d/, "password harus mengandung setidaknya satu angka")
       .regex(/[!@#$%^&*(),.?":{}|<>]/, "password harus mengandung setidaknya satu karakter spesial"),
       status: z.boolean(),
