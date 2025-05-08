@@ -43,50 +43,106 @@ export default class UserValidation {
   });
 
   static UPDATE = z
-    .object({
-      user_uuid: z.string({ required_error: "user_uuid tidak boleh kosong" }).min(1, uuidRequired),
-      role_uuid: z.string({ required_error: roleRequired }).min(1, roleRequired),
-      faskes_uuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
-      practitioner_uuid: z.string().min(1, "uuid praktisioner tidak boleh kosong").optional(),
-      phone: z.string().min(1, phoneRequired),
-      email: z.string().email().min(1, emailRequired),
-      username: z.string().min(1, usernameRequired),
-      password: z.string().min(1, passwordRequired).optional().nullable(),
-      confirm_password: z.string().min(1, "konfirmasi password tidak boleh kosong").optional(),
-      status: z.boolean(),
-    })
-    .refine((ctx) => ctx.password === ctx.confirm_password, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] })
-    .refine(
-      (ctx) => {
-        if (ctx.password !== undefined || ctx.password !== null) !/\d/.test(ctx.password);
-      },
-      { message: "password harus mengandung setidaknya satu angka", path: ["password"] }
-    )
-    .refine(
-      (ctx) => {
-        if (ctx.password !== undefined || ctx.password !== null) !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password);
-      },
-      { message: "password harus mengandung setidaknya satu karakter spesial", path: ["password"] }
-    )
-    .refine(
-      (ctx) => {
-        console.log(ctx);
-        console.log(typeof ctx.password);
-        console.log("passwd", ctx.password)
-        console.log(ctx.password === undefined)
-        console.log(ctx.password !== undefined)
-        if (ctx.password !== undefined){
-          if(ctx.password.length !== 8){
-            return true
-          }else{
-            return false
-          }
-        }else{
-          return false;
-        }
-      },
-      { message: "password minimal harus 8 karakter", path: ["password"] }
-    );
+  .object({
+    user_uuid: z.string({ required_error: "user_uuid tidak boleh kosong" }).min(1, uuidRequired),
+    role_uuid: z.string({ required_error: roleRequired }).min(1, roleRequired),
+    faskes_uuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
+    practitioner_uuid: z.string().min(1, "uuid praktisioner tidak boleh kosong").optional(),
+    phone: z.string().min(1, phoneRequired),
+    email: z.string().email().min(1, emailRequired),
+    username: z.string().min(1, usernameRequired),
+    password: z.string().optional().nullable(),
+    confirm_password: z.string().optional().nullable(),
+    status: z.boolean(),
+  }).superRefine((data, ctx) => {
+    const password = data.password ?? "";
+    const confirmPassword = data.confirm_password ?? "";
+    if (password) {
+      if (password.length < 8) {
+        ctx.addIssue({
+          path: ["password"],
+          message: "password minimal harus 8 karakter",
+          code: z.ZodIssueCode.custom,
+        });
+      }
+
+      if (!/\d/.test(password)) {
+        ctx.addIssue({
+          path: ["password"],
+          message: "password harus mengandung setidaknya satu angka",
+          code: z.ZodIssueCode.custom,
+        });
+      }
+
+      if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+        ctx.addIssue({
+          path: ["password"],
+          message: "password harus mengandung setidaknya satu karakter spesial",
+          code: z.ZodIssueCode.custom,
+        });
+      }
+
+      // Validasi konfirmasi password
+      if (password !== confirmPassword) {
+        ctx.addIssue({
+          path: ["confirm_password"],
+          message: "konfirmasi password harus sama dengan password",
+          code: z.ZodIssueCode.custom,
+        });
+      }
+    }
+  });
+
+
+  // static UPDATE = z
+  //   .object({
+  //     user_uuid: z.string({ required_error: "user_uuid tidak boleh kosong" }).min(1, uuidRequired),
+  //     role_uuid: z.string({ required_error: roleRequired }).min(1, roleRequired),
+  //     faskes_uuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
+  //     practitioner_uuid: z.string().min(1, "uuid praktisioner tidak boleh kosong").optional(),
+  //     phone: z.string().min(1, phoneRequired),
+  //     email: z.string().email().min(1, emailRequired),
+  //     username: z.string().min(1, usernameRequired),
+  //     password: z.string().min(1, passwordRequired).optional().nullable(),
+  //     confirm_password: z.string().min(1, "konfirmasi password tidak boleh kosong").optional(),
+  //     status: z.boolean(),
+  //   })
+  //   .refine((ctx) => ctx.password === ctx.confirm_password, { message: "konfirmasi password harus sama dengan password", path: ["confirmPassword"] })
+  //   .refine(
+  //     (ctx) => {
+  //       if (ctx.password !== undefined) {
+  //         return !/\d/.test(ctx.password);
+  //       }else{
+  //         return true;
+  //       }
+  //     },
+  //     { message: "password harus mengandung setidaknya satu angka", path: ["password"] }
+  //   )
+  //   .refine(
+  //     (ctx) => {
+  //       if (ctx.password !== undefined) {
+  //         return !/[!@#$%^&*(),.?":{}|<>]/.test(ctx.password);
+  //       }
+  //       else{
+  //         return true;
+  //       }
+  //     },
+  //     { message: "password harus mengandung setidaknya satu karakter spesial", path: ["password"] }
+  //   )
+  //   .refine(
+  //     (ctx) => {
+  //       if (ctx.password !== undefined){
+  //         if(ctx.password.length !== 8){
+  //           return false
+  //         }else{
+  //           return true
+  //         }
+  //       }else{
+  //         return true;
+  //       }
+  //     },
+  //     { message: "password minimal harus 8 karakter", path: ["password"] }
+  //   );
 
   static UPDATE_PASSWORD = z.object({
     uuid: z.string({ required_error: uuidRequired }).min(1, uuidRequired),
@@ -112,8 +168,8 @@ export default class UserValidation {
       email: z.string().email().min(1, emailRequired),
       username: z.string().min(1, usernameRequired),
       password: z.string().min(8, "password minimal harus 8 karakter")
-      .regex(/\d/, "password harus mengandung setidaknya satu angka")
-      .regex(/[!@#$%^&*(),.?":{}|<>]/, "password harus mengandung setidaknya satu karakter spesial"),
+      .refine((val) => /\d/.test(val), { message: "password harus mengandung setidaknya satu angka"})
+      .refine((val) => /[!@#$%^&*(),.?":{}|<>]/.test(val), { message: "password harus mengandung setidaknya satu karakter spesial"}),
       status: z.boolean(),
     })
   );
