@@ -110,8 +110,7 @@ export default class UserValidation {
   });
 
   static IMPORT_USER = z.array(
-    z
-      .object({
+    z.object({
         faskesUuid: z.string().min(1).optional(),
         roleUuid: z.string(),
         practitionerUuid: z.string().min(1, "practitioner uuid tidak boleh kosong").optional(),
@@ -122,7 +121,10 @@ export default class UserValidation {
         status: z.boolean(),
       })
       .superRefine((data, ctx) => {
-        const password = data.password;
+        const password = data.password?.trim();
+
+        // Jangan validasi jika kosong (akan ditangani oleh .min(1) di atas)
+        if (!password) return;
 
         if (password.length < 8) {
           ctx.addIssue({
@@ -150,6 +152,7 @@ export default class UserValidation {
       })
   );
 
+  
   static IMPORT_PRACTITOR = z.array(
     z.object({
       faskes_uuid: z.string().min(1, faskesUuidRequired),
