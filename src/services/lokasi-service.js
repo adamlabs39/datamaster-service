@@ -55,7 +55,7 @@ export default class LokasiService {
     ZodValidator.validate(LokasiValidation.CREATE, data);
     const isExist = await LokasiRepository.findByFaskesUuid(data.faskes_uuid);
     if (isExist) {
-      throw new HttpException(generateErrorResponse("Gagal", "conflic", `lokasi dengan tipe site hanya bisa dubuat untuk 1 faskes saja`), HttpStatus.CONFLIC);
+      throw new HttpException(generateErrorResponse("Gagal", "conflic", `Lokasi dengan tipe site hanya bisa dibuat untuk 1 faskes saja`), HttpStatus.CONFLIC);
     }
     await sequelizeInstance.transaction(async (tr) => {
       await LokasiRepository.save(data, tr);
