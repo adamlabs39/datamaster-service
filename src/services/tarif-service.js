@@ -310,9 +310,12 @@ export default class TarifService {
       if(t.komponen_tarif){
         return t.komponen_tarif.map(k => k.tarif_komponen_uuid);
       }
-    }).filter(d => d !== undefined)[0];
+    }).filter(d => d !== undefined).flat();
 
-    let [, , penjamin, tarifTindakan] = await Promise.all([
+
+
+
+    let [tindakanList, komponenList, penjamin, tarifTindakan] = await Promise.all([
       isUuidExist(request?.tindakan.map(t => t.tindakan_uuid), TindakanModel, "tindakan_uuid"),
       isUuidExist(komponenTarifuuidList, NameTarifKomponenModel, "tarif_komponen_uuid"),
       isUuidExist(tag_penjamin.map(p => p.penjamin_uuid), PenjaminModel, "penjamin_uuid"),
@@ -321,6 +324,16 @@ export default class TarifService {
     if(!tarifTindakan) throw new HttpException(
       generateErrorResponse("Gagal", "notfound", `tarif dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND
     )
+    tindakan.forEach(t => t.komponen_tarif.forEach((data, index) => {
+      t.komponen_tarif[index].tarif_komponen_name = komponenList.find(r => r.uuid == data.tarif_komponen_uuid)?.name;
+      t.komponen_tarif[index].faskes_uuid = request.faskes_uuid;
+      t.komponen_tarif[index].tindakan_uuid = t.tindakan_uuid;
+    }))
+
+    tindakan.forEach((tn, index) => {
+      tindakan[index].tindakan_name = tindakanList.find(td => td.uuid === tn.tindakan_uuid)?.name
+    });
+
     await sequelizeInstance.transaction(async tr => {
       tarifTindakan.jenis_tarif = request.jenis_tarif ?? tarifTindakan.jenis_tarif;
       tarifTindakan.code = request.code ?? tarifTindakan.code;
@@ -363,7 +376,7 @@ export default class TarifService {
 
     let tarifKomponenUuidList = tindakan.map(tn => {
       if(tn.komponen_tarif) return tn.komponen_tarif.map(k => k.tarif_komponen_uuid);
-    }).filter(d => d !== undefined)[0];
+    }).filter(d => d !== undefined).flat();
 
     let tindakanUuidList = tindakan.map(t => {
       if(t.tindakan_uuid) return t.tindakan_uuid;
@@ -371,7 +384,7 @@ export default class TarifService {
 
     let penjaminUuidList = request.tag_penjamin.map(p => p.penjamin_uuid);
 
-    let [, , pnjmin] = await Promise.all([
+    let [resultTindakan, resultKomponen, pnjmin] = await Promise.all([
       isUuidExist(tindakanUuidList, TindakanModel, "tindakan_uuid"),
       isUuidExist(tarifKomponenUuidList, NameTarifKomponenModel, "tarif_komponen_uuid"),
       isUuidExist(penjaminUuidList, PenjaminModel, "penjamin_uuid")
@@ -397,25 +410,35 @@ export default class TarifService {
         tindakanList.push(t)
       }
     });
-      const tarifTindakn =  {
-        uuid: request.uuid,
-        faskes_uuid: request.faskes_uuid,
-        jenis_tarif: request.jenis_tarif,
-        code: request.code,
-        name: request.name,
-        is_mcu: request.is_mcu,
-        mode: request.mode_pilihan_tarif,
-        grand_total: request.grand_total,
-        unit_pelayanan: JSON.stringify(request.tag_unit_pelayanan),
-        penjamin: JSON.stringify(pnjmin),
-        tindakan: JSON.stringify(tindakanList),
-        status: request.status
-      }
 
-      await sequelizeInstance.transaction(async tr => {
-        await TarifRepository.save(tarifTindakn, TarifModel, tr);
-      });
-      return generateSuccessResponse(`Berhasil membuat tarif mcu true`);    
+    tindakanList.forEach((t, index) => {
+      tindakanList[index].tindakan_name = resultTindakan.find(rt => rt.uuid === t.tindakan_uuid)?.name
+    })
+
+
+    tindakan.forEach(t => t.komponen_tarif.forEach((data, index) => {
+      t.komponen_tarif[index].tarif_komponen_name = resultKomponen.find(r => r.uuid == data.tarif_komponen_uuid)?.name;
+      t.komponen_tarif[index].faskes_uuid = request.faskes_uuid;
+      t.komponen_tarif[index].tindakan_uuid = t.tindakan_uuid;
+    }))
+    const tarifTindakn =  {
+      uuid: request.uuid,
+      faskes_uuid: request.faskes_uuid,
+      jenis_tarif: request.jenis_tarif,
+      code: request.code,
+      name: request.name,
+      is_mcu: request.is_mcu,
+      mode: request.mode_pilihan_tarif,
+      grand_total: request.grand_total,
+      unit_pelayanan: JSON.stringify(request.tag_unit_pelayanan),
+      penjamin: JSON.stringify(pnjmin),
+      tindakan: JSON.stringify(tindakanList),
+      status: request.status
+    }
+    await sequelizeInstance.transaction(async tr => {
+      await TarifRepository.save(tarifTindakn, TarifModel, tr);
+    });
+    return generateSuccessResponse(`Berhasil membuat tarif mcu true`);    
   }
 
   static async updateTarifMcuTrue(request){
@@ -431,12 +454,22 @@ export default class TarifService {
         }
       }).filter(d => d !== undefined).flat();
 
-     let [penjaminList, , tarifKomponenList, tarif] = await Promise.all([
+     let [penjaminList, tindakanList, tarifKomponenList, tarif] = await Promise.all([
       isUuidExist(penjaminUuidList, PenjaminModel, "penjamin_uuid"),
       isUuidExist(tindakanUuidList, TindakanModel,  "tindakan_uuid"),
       isUuidExist(tarifkomponenUuidList, NameTarifKomponenModel, "tarif_komponen_uuid"),
       TarifRepository.findByUuid({faskes_uuid: request.faskes_uuid, uuid: request.uuid}, TarifModel)
      ]);
+
+     tindakan.forEach((t, index) => tindakan[index].tindakan_name = tindakanList.find(tn => tn.uuid === t.tindakan_uuid)?.name);
+     tindakan.forEach(t => t.komponen_tarif.forEach((data, index) => {
+      t.komponen_tarif[index].tarif_komponen_name = tarifKomponenList.find(r => r.uuid == data.tarif_komponen_uuid)?.name;
+      t.komponen_tarif[index].faskes_uuid = request.faskes_uuid;
+      t.komponen_tarif[index].tindakan_uuid = t.tindakan_uuid;
+    }))
+
+
+
      if(!tarif) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tarif dengan uuid ${request.uuid} tidak ditemukan`), HttpStatus.NOT_FOUND);
      await sequelizeInstance.transaction(async tr => {
       affectedRowMustBeOne(await TarifRepository.update({

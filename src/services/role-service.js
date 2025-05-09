@@ -81,7 +81,7 @@ export default class RoleService {
 
   static async getAllRoleAktif(faskes_uuid) {
     const roles = await RoleRepository.getAllRoleAktif(faskes_uuid);
-    return roles;
+    return generateSuccessResponse("Berhasil menampilkan semua roles", roles);
   }
 
   static async exportRole(faskes_uuid) {
