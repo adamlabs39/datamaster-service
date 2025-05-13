@@ -25,18 +25,32 @@ export default class OrganizationController {
     }
   }
 
+  /**
+   * 
+   * @param {Request} request - Request
+   * @param {Response} response - response
+   * @param {NewableFunction} nextFunction - NextFunction
+   */
+  static async findAllIncludePartOf(request, response, nextFunction) {
+    try{
+      const faskes_uuid = request.author.faskesUuid;
+      const limit = request.query.limit ?? 10;
+      const offset = request.query.offset ?? 0;
+      const order_by = request.query.order_by ?? "DESC";
+      const search = request.query.search ?? "";
+      const result = await OrganizationService.findAllIncludePrartOf({faskes_uuid, limit, offset, order_by, search});
+      response.status(200).json(result)
+    }catch(error){
+      nextFunction(error);
+    }
+  }
+
 
 
   static async createOrganization(req, res, nextFunction) {
     try {
-      const body = { ...req.body, faskes_uuid: req.author.faskesUuid };
-      let result;
-      
-      if("part_of" in body){
-        result = await PartOfOrganizationService.create(body)
-      }else {
-        result = await OrganizationService.create(body);
-      }
+      req.body.faskes_uuid = req.author.faskesUuid;
+      const result = await OrganizationService.create(req.body);
       res.status(201).json(result);
     } catch (error) {
       nextFunction(error);

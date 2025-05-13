@@ -7,7 +7,7 @@ import { messageSuccessShow } from "../validations/message-validation-error.js";
 import ProvinceService from "./province-service.js";
 import KabupatenService from "./kabupaten-service.js";
 import KecamatanService from "./kecamatan-service.js";
-import { isCodeOrnameAlredyExist, isThereDuplicate, parseExcel, validateAddress } from "../helpers/helper.js";
+import { isThereDuplicate, parseExcel, validateAddress } from "../helpers/helper.js";
 import { uuidv7 } from "uuidv7";
 import { AddressRepository } from "../repositories/address-repository.js";
 import { generateErrorResponse, generateSuccessResponse } from "../helpers/generate-message.js";
@@ -25,6 +25,12 @@ export default class OrganizationService {
     const { data, properties } = await PartOfOrganizationRepository.findAll(request);
     return generateSuccessResponse("Berhasil menampilkan semua data part of organization", data, properties);
   }
+  
+
+  static async findAllIncludePrartOf(request){
+    const {data, properties} = await OrganizationRepository.findAllIncludePartOf(request);
+    return generateSuccessResponse("Berhasil menampilkan semua organisasi", data, properties);
+  }
 
   static async create(data) {
     const faskes = await FaskesRepository.findByUuid(data.faskes_uuid);
@@ -36,6 +42,13 @@ export default class OrganizationService {
       sub_distric_code: data.address.district,
       village_code: data.address.village,
     });
+    if(data.part_of_uuid){
+      const partOf = await OrganizationRepository.findByUuid(data.part_of_uuid, data.faskes_uuid);
+      if(!partOf) {
+        throw new HttpException(generateErrorResponse("Gagal", "notfound", `part_of_uuid ${data.part_of_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
+      }
+      data.part_of = partOf.satu_sehat_id;
+    }
     await sequelizeInstance.transaction(async (tr) => {
       const address_uuid = uuidv7();
       const address = {
@@ -165,27 +178,25 @@ export default class OrganizationService {
         city: kabupaten.code,
         village: kelurahan.code,
         postalCode: o.kode_pos,
-        country: "Indonesia",
+        country: "id-ID",
       });
       delete organizationList[index].province;
       delete organizationList[index].kabupaten;
       delete organizationList[index].kecamatan;
     });
-    let partOfOrganizationList = [];
-    const orgList = [];
-    organizationList.forEach((o) => {
-      if (o.part_of_name == null || o.part_of_name == "-") {
-        orgList.push(o);
-      } else {
-        partOfOrganizationList.push(o);
+
+    organizationList.forEach((org, index) => {
+      if(org.part_of_name){
+        const partOf = organizationList.find(o => o.name == org.part_of_name);
+        organizationList[index].part_of_uuid = partOf.uuid
       }
-    });
+    })
 
     await sequelizeInstance.transaction(async (tr) => {
       await Promise.all([
-        OrganizationRepository.saveAll(orgList, tr), 
-        AddressRepository.saveAll(addressList, tr), 
-        PartOfOrganizationRepository.saveAll(partOfOrganizationList, tr)]);
+        OrganizationRepository.saveAll(organizationList, tr), 
+        AddressRepository.saveAll(addressList, tr)
+      ]);
     });
     return generateSuccessResponse("Berhasil import organization");
   }

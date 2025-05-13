@@ -10,6 +10,7 @@ organizationRouter.get("/organization/part-of", OrganizationController.findAllPa
 organizationRouter.post("/organization", OrganizationController.createOrganization);
 organizationRouter.put("/organization/:uuid", OrganizationController.updateOrganization);
 organizationRouter.get("/organization", OrganizationController.getAllOrganization);
+organizationRouter.get("/organization-include-partof", OrganizationController.findAllIncludePartOf);
 organizationRouter.get("/organization/export", OrganizationController.exportOrganization);
 organizationRouter.post("/organization/import", upload.single("file"), OrganizationController.importOrganization);
 organizationRouter.get("/organization/aktif", OrganizationController.getAllOrganizationAktif);

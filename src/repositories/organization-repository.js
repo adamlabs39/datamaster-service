@@ -6,7 +6,6 @@ import { toEpochDate } from "../helpers/helper.js";
 import { BaseRePosiotry } from "./base-repository.js";
 import { AddressModel } from "@adameds/model-sdk/setting";
 
-
 OrganizationModel.hasOne(AddressModel, {
   constraints: false,
   foreignKey: "uuid",
@@ -30,7 +29,6 @@ PartOfOrganizationModel.belongsTo(Organization, {
   targetKey: "faskes_uuid",
 });
 
-
 const addressXPartOfOrgAssociation = PartOfOrganizationModel.belongsTo(AddressModel, {
   foreignKey: "address_uuid",
   targetKey: "uuid",
@@ -38,96 +36,152 @@ const addressXPartOfOrgAssociation = PartOfOrganizationModel.belongsTo(AddressMo
   as: "address",
 });
 export default class OrganizationRepository extends BaseRePosiotry {
+  /**
+   *
+   * @param {{faskes_uuid: string, limit: string, offset: string, order_by: string, search: string}} request - data request
+   */
+  static async findAllIncludePartOf(request) {
+    const count = `
+      SELECT COUNT(*) AS total 
+      FROM organization AS org 
+      LEFT JOIN organization AS org2 ON org.uuid = org2.part_of_uuid 
+        WHERE org.faskes_uuid = :faskes_uuid 
+        AND org.name ILIKE :search 
+        AND org.deleted_at IS NULL 
+        AND org2.deleted_at IS NULL`;
 
+    // Validasi manual order_by agar aman
+    const allowedOrderBy = ["ASC", "DESC"];
+    const orderBy = allowedOrderBy.includes(request.order_by?.toUpperCase()) ? request.order_by.toUpperCase() : "ASC";
+
+    const query = `
+      SELECT 
+        org.uuid, org.faskes_uuid, org.code, org.name, org.phone, org.email, 
+        org.part_of, org.part_of_uuid, org2.name AS part_of_name, org.url, 
+        org.satu_sehat_id, org.status, org.organization_ihs_number, 
+        org.created_at, org.updated_at, org.deleted_at AS org_deleted_at 
+          FROM organization AS org 
+          LEFT JOIN organization AS org2 ON org.uuid = org2.part_of_uuid 
+          WHERE org.faskes_uuid = :faskes_uuid 
+        AND org.name ILIKE :search 
+        AND org.deleted_at IS NULL 
+        AND org2.deleted_at IS NULL 
+      ORDER BY org.id ${orderBy} 
+      LIMIT :limit OFFSET :offset`;
+
+    const total = await sequelizeInstance.query(count, {
+      replacements: {
+        faskes_uuid: request.faskes_uuid,
+        search: `%${request.search || ""}%`,
+      },
+      type: sequelizeInstance.QueryTypes.SELECT,
+    });
+
+    const result = await sequelizeInstance.query(query, {
+      replacements: {
+        faskes_uuid: request.faskes_uuid,
+        limit: Number(request.limit),
+        offset: Number(request.offset),
+        search: `%${request.search || ""}%`,
+      },
+      type: sequelizeInstance.QueryTypes.SELECT,
+    });
+
+    return {
+      data: result,
+      properties: {
+        limit: request.limit,
+        offset: request.offset,
+        total_item: total[0].total,
+        total_page: Math.ceil((request.offset + 1) /parseInt(total[0].total))
+      }
+    }
+  }
 
   /**
-   * 
+   *
    * @param {{uuid: string, faskes_uuid: string}} request
    * @returns {Promise<OrganizationModel>}
    */
-  static async findByUuidIncludeAddress(request){
+  static async findByUuidIncludeAddress(request) {
     OrganizationModel.hasOne(AddressModel, {
       constraints: false,
       foreignKey: "uuid",
       sourceKey: "address_uuid",
-    })
+    });
     AddressModel.belongsTo(OrganizationModel, {
       constraints: false,
       foreignKey: "uuid",
       targetKey: "address_uuid",
-    })
+    });
     const organization = await OrganizationModel.findOne({
       where: {
         [Op.and]: [
           {
-            faskes_uuid: request.faskes_uuid
+            faskes_uuid: request.faskes_uuid,
           },
           {
-            uuid: request.uuid
-          }
-        ]
+            uuid: request.uuid,
+          },
+        ],
       },
       attributes: ["uuid", "faskes_uuid", "code", "name", "phone", "email", "url", "address_uuid", "satu_sehat_id", "status", "organization_ihs_number", "createdAt", "updatedAt", "deletedAt"],
       include: [
         {
           model: AddressModel,
           attributes: ["uuid", "faskes_uuid", "full_address", "prov", "city", "district", "rt", "rw", "village", "postal_code", "country", "createdAt", "updatedAt", "deletedAt"],
-          required: true
-        }
-      ]
+          required: true,
+        },
+      ],
     });
-    if(organization) {
+    if (organization) {
       const or = organization.toJSON();
       delete or.AddressModel;
-      or.address =organization.toJSON().AddressModel;
+      or.address = organization.toJSON().AddressModel;
       return or;
-    }
-    else return null;
+    } else return null;
   }
 
-
-  static async update(request, transaction){
+  static async update(request, transaction) {
     request.updatedAt = toEpochDate(new Date());
     const affected = await OrganizationModel.update(request, {
       transaction: transaction,
       where: {
         [Op.and]: [
           {
-            faskes_uuid: request.faskes_uuid
+            faskes_uuid: request.faskes_uuid,
           },
           {
-            uuid: request.uuid
-          }
-        ]
+            uuid: request.uuid,
+          },
+        ],
       },
-      returning: false
+      returning: false,
     });
     return affected[0];
   }
 
-
-  static async findByUuid(uuid, faskes_uuid){
+  static async findByUuid(uuid, faskes_uuid) {
     const organization = await OrganizationModel.findOne({
       where: {
         [Op.and]: [
           {
-            uuid: uuid
+            uuid: uuid,
           },
           {
-            faskes_uuid: faskes_uuid
+            faskes_uuid: faskes_uuid,
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
-          }
-        ]
-      }
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
     });
-    if(organization) return organization.toJSON();
+    if (organization) return organization.toJSON();
     else return null;
   }
-
 
   static async save(organization, transaction) {
     await OrganizationModel.create(organization, { transaction });
@@ -233,13 +287,13 @@ export default class OrganizationRepository extends BaseRePosiotry {
       ],
     };
 
-    if (name) whereClause.name = {[Op.iLike]: `%${name}%`}
+    if (name) whereClause.name = { [Op.iLike]: `%${name}%` };
 
     const offset = (page - 1) * limit;
     let { count, rows } = await OrganizationModel.findAndCountAll({
-      where: { 
+      where: {
         faskes_uuid: faskesUuid,
-        deletedAt: null
+        deletedAt: null,
       },
       offset: offset,
       limit: limit,
@@ -253,14 +307,32 @@ export default class OrganizationRepository extends BaseRePosiotry {
           model: PartOfOrganizationModel,
           required: false,
           where: whereClause,
-          attributes: ["id", "uuid", "name", "code", "satu_sehat_id", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email","url", "address_uuid", "status", "createdAt", "updatedAt", "deletedAt"],
+          attributes: [
+            "id",
+            "uuid",
+            "name",
+            "code",
+            "satu_sehat_id",
+            "part_of",
+            "part_of_name",
+            "satu_sehat_id",
+            "organization_ihs_number",
+            "phone",
+            "email",
+            "url",
+            "address_uuid",
+            "status",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+          ],
           include: [
             {
               association: addressXPartOfOrgAssociation,
               required: false,
               attributes: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
-            }
-          ]
+            },
+          ],
         },
       ],
       order: [["id", order_by]],
@@ -268,10 +340,10 @@ export default class OrganizationRepository extends BaseRePosiotry {
 
     let organizationList = [];
     let masterOrganization = [];
-    rows.forEach(o => {
+    rows.forEach((o) => {
       const org = o.toJSON();
-      if(org.AddressModel) org.address = org.AddressModel
-      org.PartOfOrganizationModels.forEach(p => organizationList.push(p));
+      if (org.AddressModel) org.address = org.AddressModel;
+      org.PartOfOrganizationModels.forEach((p) => organizationList.push(p));
       delete org.AddressModel;
       delete org.PartOfOrganizationModels;
       masterOrganization.push(org);
@@ -328,13 +400,12 @@ export default class OrganizationRepository extends BaseRePosiotry {
         },
       ],
     });
-    if(organization){
+    if (organization) {
       const data = organization.toJSON();
       delete data.AddressModel;
       data.address = organization.toJSON().AddressModel;
       return data;
-    }
-    else return null;
+    } else return null;
   }
 
   static async findOrganizationByName(name) {
@@ -388,14 +459,14 @@ export default class OrganizationRepository extends BaseRePosiotry {
       where: {
         [Op.and]: [
           {
-            faskes_uuid: faskes_uuid
+            faskes_uuid: faskes_uuid,
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
-          }
-        ]
+              [Op.is]: null,
+            },
+          },
+        ],
       },
       attributes: {
         include: ["uuid", "faskes_uuid", "code", "name", "phone", "email", "url", "address_uuid", "satu_sehat_id", "status", "organization_ihs_number", "createdAt", "updatedAt", "deletedAt"],
@@ -404,7 +475,24 @@ export default class OrganizationRepository extends BaseRePosiotry {
         {
           model: PartOfOrganizationModel,
           required: false,
-          attributes: ["uuid", "faskes_uuid", "code", "name", "part_of", "part_of_name", "satu_sehat_id", "organization_ihs_number", "phone", "email", "url", "address_uuid", "status", "createdAt", "updatedAt", "deletedAt"],
+          attributes: [
+            "uuid",
+            "faskes_uuid",
+            "code",
+            "name",
+            "part_of",
+            "part_of_name",
+            "satu_sehat_id",
+            "organization_ihs_number",
+            "phone",
+            "email",
+            "url",
+            "address_uuid",
+            "status",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+          ],
           include: [
             {
               model: AddressModel,
@@ -412,8 +500,8 @@ export default class OrganizationRepository extends BaseRePosiotry {
               attributes: {
                 exclude: ["address_uuid"],
                 include: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
-              }
-            }
+              },
+            },
           ],
         },
         {
@@ -422,26 +510,26 @@ export default class OrganizationRepository extends BaseRePosiotry {
           attributes: {
             exclude: ["address_uuid"],
             include: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
-          }
-        }
-      ]
+          },
+        },
+      ],
     });
 
     const masterOrg = [];
     const partOfOrg = [];
-    organizationList.forEach(org => {
+    organizationList.forEach((org) => {
       let o = org.toJSON();
       o.address = o.AddressModel;
 
-      o.PartOfOrganizationModels.forEach(p => {
+      o.PartOfOrganizationModels.forEach((p) => {
         p.address = p.AddressModel;
         delete p.AddressModel;
         partOfOrg.push(p);
-      })
+      });
       delete o.AddressModel;
       delete o.PartOfOrganizationModels;
       masterOrg.push(o);
-    })
-    return [...masterOrg, ...partOfOrg]
+    });
+    return [...masterOrg, ...partOfOrg];
   }
 }
