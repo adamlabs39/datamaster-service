@@ -43,29 +43,20 @@ export default class OrganizationRepository extends BaseRePosiotry {
   static async findAllIncludePartOf(request) {
     const count = `
       SELECT COUNT(*) AS total 
-      FROM organization AS org 
-      LEFT JOIN organization AS org2 ON org.uuid = org2.part_of_uuid 
+      FROM organization AS org
         WHERE org.faskes_uuid = :faskes_uuid 
         AND org.name ILIKE :search 
-        AND org.deleted_at IS NULL 
-        AND org2.deleted_at IS NULL`;
+        AND org.deleted_at IS NULL `;
 
     // Validasi manual order_by agar aman
     const allowedOrderBy = ["ASC", "DESC"];
     const orderBy = allowedOrderBy.includes(request.order_by?.toUpperCase()) ? request.order_by.toUpperCase() : "ASC";
 
     const query = `
-      SELECT 
-        org.uuid, org.faskes_uuid, org.code, org.name, org.phone, org.email, 
-        org.part_of, org.part_of_uuid, org2.name AS part_of_name, org.url, 
-        org.satu_sehat_id, org.status, org.organization_ihs_number, 
-        org.created_at, org.updated_at, org.deleted_at AS org_deleted_at 
-          FROM organization AS org 
-          LEFT JOIN organization AS org2 ON org.uuid = org2.part_of_uuid 
-          WHERE org.faskes_uuid = :faskes_uuid 
-        AND org.name ILIKE :search 
-        AND org.deleted_at IS NULL 
-        AND org2.deleted_at IS NULL 
+      SELECT org.*, (SELECT name FROM organization AS o WHERE o.uuid = org.part_of_uuid) as part_of_name FROM organization AS org WHERE 
+            org.faskes_uuid = :faskes_uuid 
+            AND org.name ILIKE :search 
+            AND org.deleted_at IS NULL 
       ORDER BY org.id ${orderBy} 
       LIMIT :limit OFFSET :offset`;
 
@@ -93,9 +84,9 @@ export default class OrganizationRepository extends BaseRePosiotry {
         limit: request.limit,
         offset: request.offset,
         total_item: total[0].total,
-        total_page: Math.ceil((request.offset + 1) /parseInt(total[0].total))
-      }
-    }
+        total_page: Math.ceil((request.offset + 1) / parseInt(total[0].total)),
+      },
+    };
   }
 
   /**

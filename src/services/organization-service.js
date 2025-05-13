@@ -98,7 +98,7 @@ export default class OrganizationService {
         keluarahan: row.values[11],
         kode_pos: row.values[12] === undefined ? null : row.values[12].toString(),
         alamat: row.values[13],
-        part_of_name: row.values[14] == "-" || row.values[14] == undefined ? null : row.values[14],
+        part_of_name: row.values[14],
         status: true,
       });
     });
@@ -107,14 +107,12 @@ export default class OrganizationService {
     const provinceNameList = [];
     const kabupatenNameList = [];
     const kecamatanNameList = [];
-    const partOfNameList = [];
     const addressList = [];
     const vilageNameList = [];
     organizationList.forEach((o) => {
       if (!provinceNameList.includes(o.province)) provinceNameList.push(o.province);
       if (!kabupatenNameList.includes(o.kabupaten)) kabupatenNameList.push(o.kabupaten);
       if (!kecamatanNameList.includes(o.kecamatan)) kecamatanNameList.push(o.kecamatan);
-      if (!partOfNameList.includes(o.part_of_name)) partOfNameList.push(o.part_of_name);
       if (!vilageNameList.includes(o.keluarahan)) vilageNameList.push(o.keluarahan);
       return;
     });
@@ -188,6 +186,9 @@ export default class OrganizationService {
     organizationList.forEach((org, index) => {
       if(org.part_of_name){
         const partOf = organizationList.find(o => o.name == org.part_of_name);
+        if(!partOf) {
+          throw new HttpException(generateErrorResponse("Gagal", "notfound", `part of ${org.name} tidak diketahui`), HttpStatus.NOT_FOUND);
+        }
         organizationList[index].part_of_uuid = partOf.uuid
       }
     })
@@ -211,6 +212,15 @@ export default class OrganizationService {
     });
     const organization = await OrganizationRepository.findByUuidIncludeAddress({faskes_uuid: request.faskes_uuid, uuid: request.uuid});
     if(!organization) return await PartOfOrganizationService.create(request);
+
+    if(request.part_of_uuid){
+      const partOf = await OrganizationRepository.findByUuid(request.uuid, request.faskes_uuid);
+      if(!partOf){
+        throw new HttpException(generateErrorResponse("Gagal", "notfound", `part_of_uuid ${request.part_of_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
+      }
+      request.part_of_uuid = partOf.uuid;
+    }
+
     const address = organization.address;
     const addressUpdated = {
       uuid: address.uuid,
