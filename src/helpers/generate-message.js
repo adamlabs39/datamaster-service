@@ -30,3 +30,22 @@ export function generateErrorResponse(error, type, message) {
     ],
   };
 }
+
+
+/**
+ * this helper for zod validator
+ * @param {string} field - field that error
+ * @returns {string} - mesaage
+ */
+export function invalidMessage(field){
+  return `${field} tidak valid`
+}
+
+/**
+ * this helper for zod validator
+ * @param {string} field - field that error
+ * @returns {string} - message
+ */
+export function requiredMessage(field){
+  return `${field} tidak boleh kosong`
+}

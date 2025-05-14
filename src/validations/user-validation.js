@@ -1,5 +1,6 @@
 import { string, z } from "zod";
 import { emailRequired, faskesUuidRequired, nameRequired, passwordRequired, phoneRequired, roleRequired, usernameRequired, uuidRequired } from "./user-validation-message-error.js";
+import { invalidMessage, requiredMessage } from "../helpers/generate-message.js";
 
 export default class UserValidation {
   static #PERMISSIONS = z.array(
@@ -31,15 +32,15 @@ export default class UserValidation {
     role_uuid: z.string({ required_error: "role_uuid tidak boleh kosong" }).uuid({ message: "role uuid tidak valid" }),
     practitioner_uuid: z.string({ required_error: "practitioner uuid tidak boleh kosong" }).min(1, "practitioner uuid tidak boleh kosong"),
     permissions: this.#PERMISSIONS,
-    phone: z.string().min(1, phoneRequired),
-    email: z.string().email().min(1, emailRequired),
-    username: z.string().min(1, usernameRequired),
+    phone: z.string({required_error: "phone tidak boleh kosong"}).min(1, phoneRequired),
+    email: z.string({required_error: "email tidak boleh kosong"}).email({message: "email tidak valid"}).min(1, emailRequired),
+    username: z.string({required_error: "email tidak valid"}).min(1, usernameRequired),
     password: z
-      .string()
+      .string({required_error: "password tidak boleh kosong"})
       .min(8, "password minimal harus 8 karakter")
       .regex(/\d/, "password harus mengandung setidaknya satu angka")
       .regex(/[!@#$%^&*(),.?":{}|<>]/, "password harus mengandung setidaknya satu karakter spesial"),
-    status: z.boolean(),
+    status: z.boolean({required_error: requiredMessage("status")}),
   });
 
   static UPDATE = z
@@ -48,12 +49,12 @@ export default class UserValidation {
       role_uuid: z.string({ required_error: roleRequired }).min(1, roleRequired),
       faskes_uuid: z.string({ required_error: faskesUuidRequired }).min(1, faskesUuidRequired),
       practitioner_uuid: z.string().min(1, "uuid praktisioner tidak boleh kosong").optional(),
-      phone: z.string().min(1, phoneRequired),
-      email: z.string().email().min(1, emailRequired),
-      username: z.string().min(1, usernameRequired),
+      phone: z.string({required_error: requiredMessage("phone")}).min(1, phoneRequired),
+      email: z.string({required_error: requiredMessage("email")}).email({message: invalidMessage("email")}).min(1, emailRequired),
+      username: z.string({required_error: requiredMessage("username")}).min(1, usernameRequired),
       password: z.string().optional().nullable(),
       confirm_password: z.string().optional().nullable(),
-      status: z.boolean(),
+      status: z.boolean({required_error: requiredMessage("status")}),
     })
     .superRefine((data, ctx) => {
       const password = data.password ?? "";
@@ -111,14 +112,14 @@ export default class UserValidation {
 
   static IMPORT_USER = z.array(
     z.object({
-        faskesUuid: z.string().min(1).optional(),
-        roleUuid: z.string(),
+        faskesUuid: z.string({required_error: requiredMessage("faskes_uuid")}).min(1).optional(),
+        roleUuid: z.string({required_error: requiredMessage("role_uuid")}),
         practitionerUuid: z.string().min(1, "practitioner uuid tidak boleh kosong").optional(),
         permissions: z.string().min(1).optional(),
-        email: z.string().email().min(1, emailRequired),
-        username: z.string().min(1, usernameRequired),
-        password: z.string().min(1, "password tidak boleh kosong"),
-        status: z.boolean(),
+        email: z.string({required_error: requiredMessage("email")}).email({message: requiredMessage("email")}).min(1, emailRequired),
+        username: z.string({required_error: requiredMessage("username")}).min(1, usernameRequired),
+        password: z.string({required_error: requiredMessage("password")}).min(1, "password tidak boleh kosong"),
+        status: z.boolean({required_error: requiredMessage("status")}),
       })
       .superRefine((data, ctx) => {
         const password = data.password?.trim();
@@ -155,12 +156,12 @@ export default class UserValidation {
   
   static IMPORT_PRACTITOR = z.array(
     z.object({
-      faskes_uuid: z.string().min(1, faskesUuidRequired),
-      pegawai_uuid: z.string().min(1, "uuid pegawai tidak boleh kosong"),
+      faskes_uuid: z.string({required_error: requiredMessage("faskes_uuid")}).min(1, faskesUuidRequired),
+      pegawai_uuid: z.string({required_error: requiredMessage("pegawai_uuid")}).min(1, "uuid pegawai tidak boleh kosong"),
       is_doctor: z.boolean({ required_error: "is_doctor tidak boleh kosong", invalid_type_error: "is_doctor harus boolean" }),
       code_bpjs: z.string().min(1, "kode bpjs tidak boleh kosong").nullable(),
-      sip: z.string().min(1, "sip tidak boleh kosong"),
-      str: z.string().min(1, "str tidak boleh kosong"),
+      sip: z.string({required_error: requiredMessage("sip")}).min(1, "sip tidak boleh kosong"),
+      str: z.string({required_error: requiredMessage("str")}).min(1, "str tidak boleh kosong"),
       code_antrian_dokter: z.string().min(1, "code antrian dokter tidak boleh kosong").optional().nullable(),
     })
   );

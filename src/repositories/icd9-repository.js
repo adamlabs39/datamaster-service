@@ -4,6 +4,8 @@ import ICD9 from "../models/icd9-model.js";
 import { Icd9Model } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 
+
+const attributes = ["uuid", "name", "status"]
 export default class ICD9Repository extends BaseRePosiotry {
 
 
@@ -26,6 +28,7 @@ export default class ICD9Repository extends BaseRePosiotry {
           },
         ],
       },
+      attributes: attributes
     });
     if (icd9) return icd9.toJSON();
     else return null;
@@ -48,6 +51,7 @@ export default class ICD9Repository extends BaseRePosiotry {
           }
         ]
       },
+      attributes: attributes
     });
 
     if(icd9List.length === 0) {
@@ -60,6 +64,7 @@ export default class ICD9Repository extends BaseRePosiotry {
       where: {
         name: name,
       },
+      attributes: attributes
     });
 
     if (!idcd10) {
@@ -67,7 +72,9 @@ export default class ICD9Repository extends BaseRePosiotry {
     } else return idcd10.toJSON();
   } 
   static async addICD9(data) {
-   await Icd9Model.create(data);
+   await Icd9Model.create(data, {
+    returning: false
+   });
   }
 
   static async getAllICD9(name = null, page = 1, limit = 10) {
@@ -87,6 +94,7 @@ export default class ICD9Repository extends BaseRePosiotry {
       limit: limit,
       offset: offset,
       order: [["id", "DESC"]],
+      attributes: attributes
     });
 
     return {
@@ -104,23 +112,23 @@ export default class ICD9Repository extends BaseRePosiotry {
   static async getAllICD9ByUuids(uuids) {
     return await ICD9.findAll({
       where: { uuid: Array.from(uuids) },
-      attributes: ["uuid", "code", "name"],
+      attributes: attributes,
     });
   }
 
   static async getICD9ByName(name) {
     return await ICD9.findOne({
       where: { name: name },
-      attributes: ["uuid", "code", "name"],
+      attributes: attributes,
     });
   }
 
   static async findICD9ById(uuid) {
-    return await ICD9.findOne({ where: { uuid } });
+    return await ICD9.findOne({ where: { uuid }, attributes: attributes });
   }
 
   static async findICD9ByCode(code) {
-    return await ICD9.findOne({ where: { code: code } });
+    return await ICD9.findOne({ where: { code: code }, attributes: attributes });
   }
 
   static async updateICD9(icd9, data) {
@@ -154,7 +162,8 @@ export default class ICD9Repository extends BaseRePosiotry {
         deletedAt: null,
         status: true,
       },
-      order: [["id", "DESC"]]
+      order: [["id", "DESC"]],
+      attributes: attributes
     });
   }
 
@@ -163,7 +172,8 @@ export default class ICD9Repository extends BaseRePosiotry {
       where: {
         deletedAt: null,
       },
-      order: [["id", "DESC"]]
+      order: [["id", "DESC"]],
+      attributes: attributes
     });
   }
 
@@ -174,7 +184,7 @@ export default class ICD9Repository extends BaseRePosiotry {
    */
   static async saveAll(icd9s){
     return sequelizeInstance.transaction(async tr => {
-      await ICD9.bulkCreate(icd9s, { transaction: tr });
+      await ICD9.bulkCreate(icd9s, { transaction: tr, returning: false});
     })
   }
 }

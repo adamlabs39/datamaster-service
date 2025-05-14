@@ -154,6 +154,10 @@ export default class TindakanService {
     return generateSuccessResponse("Tindakan berhasil diimport");
   }
 
+  
+
+
+
   static async getAllTindakan(name, page = 1, pageSize = 10, faskes_uuid) {
     const result = await TindakanRepository.getAllTindakan(name, parseInt(page), parseInt(pageSize), faskes_uuid);
 
