@@ -44,8 +44,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
     const count = `
       SELECT COUNT(*) AS total 
       FROM organization AS org
-        WHERE org.faskes_uuid = :faskes_uuid 
-        AND org.name ILIKE :search 
+        WHERE org.faskes_uuid = :faskes_uuid
         AND org.deleted_at IS NULL `;
 
     // Validasi manual order_by agar aman
@@ -53,7 +52,12 @@ export default class OrganizationRepository extends BaseRePosiotry {
     const orderBy = allowedOrderBy.includes(request.order_by?.toUpperCase()) ? request.order_by.toUpperCase() : "ASC";
 
     const query = `
-      SELECT org.*, (SELECT name FROM organization AS o WHERE o.uuid = org.part_of_uuid) as part_of_name FROM organization AS org WHERE 
+      SELECT org.*,
+          addr.full_address AS full_address, addr.prov AS province_code, addr.city AS city_code, 
+          addr.district AS district_code, addr.rt AS rt, addr.rw AS rw, addr.village AS village_code, 
+          addr.postal_code AS postal_code, addr.country AS country, 
+          (SELECT name FROM organization AS o WHERE o.uuid = org.part_of_uuid) as part_of_name FROM organization AS org
+      INNER JOIN addresses AS addr ON (org.address_uuid = addr.uuid) WHERE 
             org.faskes_uuid = :faskes_uuid 
             AND org.name ILIKE :search 
             AND org.deleted_at IS NULL 
