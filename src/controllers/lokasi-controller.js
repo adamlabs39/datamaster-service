@@ -24,16 +24,32 @@ export default class LokasiController {
 
   static async createLokasi(req, res, nextFunction) {
     try {
-      const body = {...req.body, faskes_uuid: req.author.faskesUuid };
-      let result;
-      if(body?.location_type == "Site") {
-        result = await LokasiService.createLokasi(body);
-      }
-      else {
-        result = await PartOfLokasiService.create(body);
-      }
+      req.body.faskes_uuid = req.author.faskesUuid;
+      const result = await LokasiService.createLokasi(req.body);
       res.status(201).json(result);
     } catch (error) {
+      nextFunction(error);
+    }
+  }
+
+
+
+  /**
+   * 
+   * @param {Request} request - express request
+   * @param {Response} response - express Response
+   * @param {import("express").NextFunction} nextFunction - express nextFunction
+   */
+  static async findAllIncludePartOf(request, response, nextFunction){
+    try{
+      const faskes_uuid = request.author.faskesUuid;
+      const limit = request.query.limit ?? 10;
+      const offset = request.query.offset ?? 0;
+      const search = request.query.search ?? "";
+      const order_by = request.query.order_by ?? "DESC";
+      const result = await LokasiService.findAllIncludePartOf({faskes_uuid, limit, offset, search, order_by})
+      response.status(200).json(result);
+    }catch(error){
       nextFunction(error);
     }
   }

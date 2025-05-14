@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { string, z } from "zod";
 
 export default class LokasiValidation {
 
@@ -25,7 +25,7 @@ export default class LokasiValidation {
       location_type: z.string({required_error: "type tidak boleh kosong"}).min(1, "Tipe lokasi diperlukan").max(255),
       class_code: z.string().min(1, "Kode kelas diperlukan").max(255).optional().nullable(),
       class_name: z.string().min(1, "Nama kelas diperlukan").max(255).optional().nullable(),
-      part_of_name: z.string().nullable(),
+      part_of_uuid: z.string().optional().nullable(),
       status: z.boolean({ required_error: "Status diperlukan" }),
     })
   );
@@ -34,16 +34,18 @@ export default class LokasiValidation {
 
   static CREATE = z.object({
     faskes_uuid: z.string({required_error: "faskes_uuid tidak boleh kosong"}).uuid(),
-    code: z.string().min(1, "Kode diperlukan").max(255),
-    name: z.string().min(1, "Nama diperlukan").max(255),
-    description: z.string().min(1, "Deskripsi diperlukan").max(255),
-    phone: z.string().min(1, "Nomor telepon diperlukan").max(100),
-    email: z.string().min(1, "Email diperlukan").email("Format email tidak valid"),
-    url: z.string().url("URL tidak valid"),
+    code: z.string({required_error: "code tidak boeleh kosong"}).min(1, "Kode diperlukan").max(255),
+    name: z.string({required_error: "name tidak boleh kosong"}).min(1, "Nama diperlukan").max(255),
+    description: z.string({required_error: "description tidak boleh kosong"}).min(1, "Deskripsi diperlukan").max(255),
+    phone: z.string({required_error: "phone tidak boleh kosong"}).min(1, "Nomor telepon diperlukan").max(100),
+    email: z.string({required_error: "email tidak boleh kosong"}).min(1, "Email diperlukan").email("Format email tidak valid"),
+    url: z.string({required_error: "url tidak boleh kosong"}).url("URL tidak valid"),
     status_operasional: z.string().min(1).max(255).optional().nullable(),
     satu_sehat_id: z.string().optional().nullable(),
     organization_ihs_number: z.string({required_error: "organization_ihs_number tidak boleh kosong"}).max(20, "organization_ihs_number tidak valid"),
-    location_type: z.string().min(1, "Tipe lokasi diperlukan").max(255),
+    location_type: z.string({required_error: "location_type tidak boleh kosong"}).min(1, "Tipe lokasi diperlukan").max(255),
+    part_of_uuid: z.string().optional().nullable(),
+    part_of: z.string().optional().nullable(),
     class_code: z.string().min(1, "Kode kelas diperlukan").max(255).optional().nullable(),
     class_name: z.string().min(1, "Nama kelas diperlukan").max(255).optional().nullable(),
     code_antrian_poli: z.string().max(255).optional().nullable(),
@@ -148,6 +150,7 @@ export default class LokasiValidation {
       class_code: z.string().min(1, "Kode kelas diperlukan").max(255).optional().nullable(),
       class_name: z.string().min(1, "Nama kelas diperlukan").max(255).optional().nullable(),
       code_antrian_poli: z.string().max(255).optional().nullable(),
+      part_of_uuid: z.string().optional().nullable(),
       is_poli: z
         .boolean({
           required_error: "Status poli tidak boleh kosong",

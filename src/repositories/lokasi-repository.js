@@ -5,7 +5,6 @@ import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster"
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
-
 LokasiModel.hasMany(PartOfLocationModel, {
   foreignKey: "faskes_uuid",
   constraints: false,
@@ -18,13 +17,73 @@ PartOfLocationModel.belongsTo(LokasiModel, {
   targetKey: "faskes_uuid",
 });
 export default class LokasiRepository extends BaseRePosiotry {
-
-
+  /**
+   *
+   * @param {{faskes_uuid: string, uuid: string}} request
+   */
+  static async findByUuid(request) {
+    const query = `SELECT * FROM lokasi WHERE faskes_uuid = :faskes_uuid AND uuid = :uuid AND deleted_at IS NULL`;
+    const result = await sequelizeInstance.query(query, {
+      replacements: {
+        uuid: request.uuid,
+        faskes_uuid: request.faskes_uuid,
+      },
+    });
+    return result[0][0];
+  }
 
   /**
-   * 
-   * @param {{faskes_uuid: string, code: string}} request 
-   * @returns 
+   *
+   * @param {{limit: string, offset: string, order_by: string, search: string, faskes_uuid: string }} request
+   */
+  static async findAllLokasiIncludePartOf(request) {
+    console.table(request);
+    /**
+     * COUNT BERAPA BANYAK DATA
+     */
+    const qeury1 = `SELECT COUNT(*) FROM lokasi as l WHERE l.faskes_uuid = :faskes_uuid AND deleted_at IS NULL`;
+    const count = await sequelizeInstance.query(qeury1, { 
+      replacements: {
+        faskes_uuid: request.faskes_uuid
+      }  
+    });
+
+
+
+
+    /**
+     * MEKLAKUKAN QUERY KE DATABASE
+     */
+    const query2 = `SELECT 
+      l.*, (SELECT l2.name FROM lokasi AS l2 WHERE l2.faskes_uuid = :faskes_uuid 
+        AND uuid = l.part_of_uuid AND deleted_at IS NULL) AS part_of_name 
+      FROM lokasi AS l WHERE faskes_uuid = :faskes_uuid AND deleted_at IS NULL AND l.name ILIKE :search ORDER BY id ${request.order_by} LIMIT :limit OFFSET :offset`;
+    const result = await sequelizeInstance.query(query2, {
+      replacements: {
+        faskes_uuid: request.faskes_uuid,
+        search: `%${request.search}%`,
+        limit: request.limit,
+        offset: request.offset,
+      },
+    });
+
+
+
+    return {
+      payload: result[0],
+      properties: {
+        total_page: Math.ceil(request.limit / parseInt(count[0][0].count)),
+        total_item: parseInt(count[0][0].count),
+        limit: request.limit,
+        offset: request.offset,
+      },
+    };
+  }
+
+  /**
+   *
+   * @param {{faskes_uuid: string, code: string}} request
+   * @returns
    */
   static async findByCode(request) {
     let lokasi = await LokasiModel.findOne({
@@ -47,9 +106,6 @@ export default class LokasiRepository extends BaseRePosiotry {
     if (lokasi) return lokasi.toJSON();
     else return null;
   }
-
-
-
 
   /**
    *
@@ -134,8 +190,8 @@ export default class LokasiRepository extends BaseRePosiotry {
   }
 
   /**
-   * 
-   * @param {string} faskes_uuid 
+   *
+   * @param {string} faskes_uuid
    * @returns {Promise<LokasiModel | null>}
    */
   static async findByFaskesUuid(faskes_uuid) {
@@ -160,11 +216,11 @@ export default class LokasiRepository extends BaseRePosiotry {
   static async getAllLokasi(request) {
     let whereClause = {
       deletedAt: {
-        [Op.is]: null
+        [Op.is]: null,
       },
       faskes_uuid: request.faskes_uuid,
     };
-    if(request.name) whereClause.name = { [Op.iLike]: `%${request.name}%`}
+    if (request.name) whereClause.name = { [Op.iLike]: `%${request.name}%` };
 
     const { count, rows } = await LokasiModel.findAndCountAll({
       // where: whereClause,
@@ -176,18 +232,18 @@ export default class LokasiRepository extends BaseRePosiotry {
         {
           model: PartOfLocationModel,
           required: false,
-          where: whereClause
+          where: whereClause,
         },
       ],
     });
 
-    let locationList  = [];
+    let locationList = [];
     rows.forEach((l) => {
       const lokasi = l.toJSON();
       delete lokasi.PartOfLokasiModels;
       locationList.push(lokasi);
-      l.toJSON().PartOfLokasiModels.forEach(p => locationList.push(p));
-    })
+      l.toJSON().PartOfLokasiModels.forEach((p) => locationList.push(p));
+    });
 
     return {
       data: locationList.reverse(),
@@ -282,11 +338,11 @@ export default class LokasiRepository extends BaseRePosiotry {
     let whereClause = {
       deletedAt: null,
       faskes_uuid: request.faskes_uuid,
-      status: true
+      status: true,
     };
-    if(request.is_poli) whereClause.is_poli = request.is_poli;
-    if(request.name) whereClause.name = {[Op.iLike]: `%${request.name}%`}
-    if(request.type) whereClause.location_type = request.type;
+    if (request.is_poli) whereClause.is_poli = request.is_poli;
+    if (request.name) whereClause.name = { [Op.iLike]: `%${request.name}%` };
+    if (request.type) whereClause.location_type = request.type;
 
     const { count, rows } = await LokasiModel.findAndCountAll({
       // where: whereClause,
@@ -297,7 +353,7 @@ export default class LokasiRepository extends BaseRePosiotry {
         {
           model: PartOfLocationModel,
           required: true,
-          where: whereClause
+          where: whereClause,
         },
       ],
     });

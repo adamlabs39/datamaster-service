@@ -9,7 +9,7 @@ const upload = multer({ dest: "src/uploads/" });
 lokasiRouter.post("/lokasi", LokasiController.createLokasi);
 lokasiRouter.put("/lokasi/:uuid", LokasiController.updateLokasi);
 lokasiRouter.get("/lokasi/code/:code", LokasiController.findByCode);
-lokasiRouter.get("/lokasi", LokasiController.getAllLokasi);
+lokasiRouter.get("/lokasi", LokasiController.findAllIncludePartOf);
 lokasiRouter.get("/lokasi/part_of", LokasiController.findAllPartOf);
 lokasiRouter.get("/lokasi/export", LokasiController.exportLokasi);
 lokasiRouter.post("/lokasi/import", upload.single("file"), LokasiController.importLokasi);
