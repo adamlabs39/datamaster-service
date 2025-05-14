@@ -75,7 +75,7 @@ export default class PractitionerService {
     await sequelizeInstance.transaction(async tr => {
       await PractitionerRepository.save(tr, data);
     });
-    return generateSuccessResponse('Berhasil memnambahkan praktisioner non dokter');
+    return generateSuccessResponse('Berhasil menambahkan praktisioner');
   }
 
   /**

@@ -26,14 +26,14 @@ export default class RoleValidation {
         ])
       ),
     })
-  );
+  )
 
   static CREATE = z.object({
     code: z.string({ required_error: codeRequired }).min(1, codeRequired).max(255, codeMaxLength),
     name: z.string({ required_error: nameRequired }).min(1, nameRequired).max(255, nameMaxLength),
     status: z.boolean({ required_error: statusRequired }),
     permissions: this.#PERMISSION,
-  });
+  }).refine(v => v.permissions.length !== 0, {message: "permissions tidak boleh kosong", path: ["permissions"]});
 
   static UPDATE = z.object({
     code: z.string().min(1, codeRequired).max(255, codeMaxLength).optional(),

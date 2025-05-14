@@ -44,11 +44,10 @@ export default class TarifService {
     tindakan.eachRow((t, index) => {
       if(index === 1) return;
       const uuid = uuidv7();
-      let [, , jenis_tarif, , code, name, mode, pelayanan, tindakan, komponen_tarif, presentase, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu, tarif_lab] = t.values;
+      let [, , jenis_tarif, , code, name, mode, pelayanan, tindakan, komponen_tarif, harga_tarif_rupiah, grand_total, is_mcu, tarif_lab] = t.values;
       let tindakanSame = tarifTindakan.find(t => t.code === code);
 
       is_mcu = !(new Boolean(is_mcu).valueOf());
-      harga_tarif_persen = harga_tarif_persen === "" ? null : parseInt(harga_tarif_persen);
       harga_tarif_rupiah = this.stirngToDouble(harga_tarif_rupiah);
       grand_total = this.stirngToDouble(grand_total);
 
@@ -56,13 +55,13 @@ export default class TarifService {
       // duplikat tarif lab
       const tarifLabSame = tarifLab.find(tl => ((tl.tarif_lab == tarif_lab) && (tl.code == code)));
       if(!tarifLabSame) {
-        if(is_mcu instanceof String){
+        if(typeof is_mcu == "string"){
           if(is_mcu.trim().toLowerCase() == "true") {
             is_mcu = is_mcu.trim().toLowerCase() == "true"? true : false;
             tarifLab.push({code, tarif_lab}); 
           }
         }
-      }else if(is_mcu instanceof Boolean){
+      }else if(typeof is_mcu == "boolean"){
         tarifLab.push({code, tarif_lab});
       }else {
         throw new HttpException(generateErrorResponse("is_mcu tidak valid", "invalid", "is_mcu harus boolean"), HttpStatus.BAD_REQUEST)
@@ -73,17 +72,12 @@ export default class TarifService {
       const pelayananSame = pelayananList.find(p => ((p.code == code) && (p.pelayanan == pelayanan)));
       if(!pelayananSame) pelayananList.push({code: code, pelayanan});
 
-      if(presentase instanceof String){
-        presentase = presentase.toLowerCase() == "true" ? true : false;
-      }
-
-
-      if(tindakanSame) komponenTarif.push({code, komponen_tarif, harga_tarif_persen, harga_tarif_rupiah});
+      if(tindakanSame) komponenTarif.push({code, komponen_tarif, harga_tarif_rupiah});
       else {
         if(is_mcu instanceof String) {
           is_mcu = is_mcu.trim().toLowerCase() == "true" ? true : false;
         }
-        tarifTindakan.push({uuid, jenis_tarif, code, name, mode, pelayanan, tindakan, komponen_tarif, presentase, harga_tarif_persen, harga_tarif_rupiah, grand_total, is_mcu, tarif_lab})
+        tarifTindakan.push({uuid, jenis_tarif, code, name, mode, pelayanan, tindakan, komponen_tarif, harga_tarif_rupiah, grand_total, is_mcu, tarif_lab})
       }
     });
 
@@ -102,7 +96,7 @@ export default class TarifService {
       LabRepository.findAllByNameIn(tarifLab.map(t => t.tarif_lab), faskestUuid)
     ]);
     ZodValidator.validate(TarifValidation.IMPORT_TARIF_RANGAN, ruanganList);
-    ZodValidator.validate(TarifValidation.IMPORT_TARIF_TINDAKAN, tarifTindakan);
+    // ZodValidator.validate(TarifValidation.IMPORT_TARIF_TINDAKAN, tarifTindakan);
     // tarifTindakan.forEach((tt, index) => {
     //   const match = result_tindakan.find(t => t.name == tt.tindakan);
     //   if(!match) throw new HttpException(generateErrorResponse("Gagal", "notfound", `tindakan ${tt.name} tidak ditemukan`), HttpStatus.NOT_FOUND);
