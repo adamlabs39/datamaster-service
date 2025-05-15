@@ -80,12 +80,12 @@ export default class PenjaminService {
     return Utils.convertSequelizeResultToSnakeCase(result);
   }
 
-  static async getAllPenjamin(name, page, pageSize, faskes_uuid) {
+  static async getAllPenjamin(name, page, pageSize, faskes_uuid, order_by) {
     const result = await PenjaminRepository.getAllPenjamin(
       name,
       parseInt(page) || 1,
       parseInt(pageSize) || 10,
-      faskes_uuid
+      faskes_uuid, order_by
     );
     return successResponse(messageSuccessShow, result.penjaminList, {
       page: result.paginationInfo.currentPage,

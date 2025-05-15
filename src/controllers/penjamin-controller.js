@@ -39,8 +39,9 @@ export default class PenjaminController {
       const page = req.query.page;
       const pageSize = req.query.limit;
       const name = req.query.name;
+      const order_by = req.query.order_by ?? "DESC"
 
-      const result = await PenjaminService.getAllPenjamin(name, page, pageSize, req.author.faskesUuid);
+      const result = await PenjaminService.getAllPenjamin(name, page, pageSize, req.author.faskesUuid, order_by);
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);

@@ -84,7 +84,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
       where: whereClause,
       limit: limit,
       offset: offset,
-      order: [["createdAt", "DESC"]],
+      order: [["id", "DESC"]],
     });
 
     return {
@@ -167,6 +167,7 @@ export default class NameTarifKomponenRepository extends BaseRePosiotry {
         status: true,
         faskes_uuid: faskes_uuid
       },
+      order: [["id", "DESC"]]
     });
   }
 

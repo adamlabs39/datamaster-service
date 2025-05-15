@@ -5,7 +5,7 @@ import { Icd9Model } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 
 
-const attributes = ["uuid", "name", "status"]
+const attributes = ["uuid", "code", "name", "status"]
 export default class ICD9Repository extends BaseRePosiotry {
 
 
