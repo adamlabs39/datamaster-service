@@ -3,12 +3,24 @@ import sequelizeInstance from "@adameds/model-sdk/instance";
 import ICD9 from "../models/icd9-model.js";
 import { Icd9Model } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
+import { toEpochDate } from "../helpers/helper.js";
 
 
 const attributes = ["uuid", "code", "name", "status"]
 export default class ICD9Repository extends BaseRePosiotry {
 
 
+  static async delete(request, trsansaction){
+    request.deletedAt = toEpochDate(new Date());
+    await Icd9Model.update(request, {
+      where: {
+        id: request.id,
+        uuid: request.uuid,
+        deletedAt: null
+      },
+      transaction: trsansaction
+    })
+  }
   /**
    * 
    * @param {string} uuid 

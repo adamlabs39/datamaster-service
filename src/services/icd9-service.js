@@ -159,7 +159,7 @@ export default class ICD9Service {
       )
     }
     await sequelizeInstance.transaction(async tr => {
-      await ICD9Repository.delete(icd9, Icd9Model, tr);
+      await ICD9Repository.delete(icd9, tr)
     });
     return generateSuccessResponse(`Berhasil menghapus ${icd9.name}`);
   }
