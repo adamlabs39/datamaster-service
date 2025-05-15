@@ -6,7 +6,7 @@ import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
 
-const attributes = ["uuid", "code", "name", "status"]
+const attributes = ["id", "uuid", "code", "name", "status"]
 export default class ICD9Repository extends BaseRePosiotry {
 
 
