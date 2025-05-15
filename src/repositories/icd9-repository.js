@@ -1,4 +1,4 @@
-import { Op } from "sequelize";
+import { Op, where } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import ICD9 from "../models/icd9-model.js";
 import { Icd9Model } from "@adameds/model-sdk/datamaster";
@@ -149,7 +149,14 @@ export default class ICD9Repository extends BaseRePosiotry {
         {
           deletedAt: Math.floor(Date.now() / 1000),
         },
-        { transaction: tr }
+        { 
+          transaction: tr,
+          where: {
+            id: icd9.id,
+            uuid: icd9.uuid,
+            deletedAt: null
+          }
+        }
       );
     });
 
