@@ -214,7 +214,7 @@ export default class OrganizationService {
     if(!organization) return await PartOfOrganizationService.create(request);
 
     if(request.part_of_uuid){
-      const partOf = await OrganizationRepository.findByUuid(request.uuid, request.faskes_uuid);
+      const partOf = await OrganizationRepository.findByUuid(request.part_of_uuid, request.faskes_uuid);
       if(!partOf){
         throw new HttpException(generateErrorResponse("Gagal", "notfound", `part_of_uuid ${request.part_of_uuid} tidak ditemukan`), HttpStatus.NOT_FOUND)
       }
