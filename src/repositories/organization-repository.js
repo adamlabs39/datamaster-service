@@ -76,7 +76,7 @@ export default class OrganizationRepository extends BaseRePosiotry {
       replacements: {
         faskes_uuid: request.faskes_uuid,
         limit: Number(request.limit),
-        offset: Number(request.offset),
+        offset: Number(request.offset - 1),
         search: `%${request.search || ""}%`,
       },
       type: sequelizeInstance.QueryTypes.SELECT,
@@ -450,81 +450,26 @@ export default class OrganizationRepository extends BaseRePosiotry {
 
   // Enhanced exportOrganization function
   static async exportOrganization(faskes_uuid) {
-    const organizationList = await OrganizationModel.findAll({
-      where: {
-        [Op.and]: [
-          {
-            faskes_uuid: faskes_uuid,
-          },
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-        ],
-      },
-      attributes: {
-        include: ["uuid", "faskes_uuid", "code", "name", "phone", "email", "url", "address_uuid", "satu_sehat_id", "status", "organization_ihs_number", "createdAt", "updatedAt", "deletedAt"],
-      },
-      include: [
-        {
-          model: PartOfOrganizationModel,
-          required: false,
-          attributes: [
-            "uuid",
-            "faskes_uuid",
-            "code",
-            "name",
-            "part_of",
-            "part_of_name",
-            "satu_sehat_id",
-            "organization_ihs_number",
-            "phone",
-            "email",
-            "url",
-            "address_uuid",
-            "status",
-            "createdAt",
-            "updatedAt",
-            "deletedAt",
-          ],
-          include: [
-            {
-              model: AddressModel,
-              required: false,
-              attributes: {
-                exclude: ["address_uuid"],
-                include: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
-              },
-            },
-          ],
-        },
-        {
-          model: AddressModel,
-          required: true,
-          attributes: {
-            exclude: ["address_uuid"],
-            include: ["uuid", "faskesUuid", "fullAddress", "prov", "city", "district", "rt", "rw", "village", "postalCode", "country", "createdAt", "updatedAt", "deletedAt"],
-          },
-        },
-      ],
-    });
+    const query = `
+     SELECT org.*,
+          addr.full_address AS full_address, 
+          (SELECT p.name FROM provinsi AS p WHERE code = addr.prov) AS province, 
+          (SELECT k.name FROM kabupaten AS k WHERE k.code = addr.city) AS city, 
+          (SELECT kc.name FROM kecamatan AS kc WHERE kc.code = addr.district) AS district, 
+          (SELECT kl.name FROM kelurahan AS kl WHERE kl.code =  addr.village) AS village,
+          addr.rt AS rt, addr.rw AS rw, 
+          addr.postal_code AS postal_code, addr.country AS country, 
+          (SELECT name FROM organization AS o WHERE o.uuid = org.part_of_uuid) as part_of_name FROM organization AS org
+      INNER JOIN addresses AS addr ON (org.address_uuid = addr.uuid) WHERE 
+            org.faskes_uuid = :faskes_uuid 
+            AND org.deleted_at IS NULL 
+      ORDER BY org.id DESC`;
 
-    const masterOrg = [];
-    const partOfOrg = [];
-    organizationList.forEach((org) => {
-      let o = org.toJSON();
-      o.address = o.AddressModel;
-
-      o.PartOfOrganizationModels.forEach((p) => {
-        p.address = p.AddressModel;
-        delete p.AddressModel;
-        partOfOrg.push(p);
-      });
-      delete o.AddressModel;
-      delete o.PartOfOrganizationModels;
-      masterOrg.push(o);
+    const result = await sequelizeInstance.query(query, {
+      replacements: {
+        faskes_uuid: faskes_uuid
+      }
     });
-    return [...masterOrg, ...partOfOrg];
+    return result[0];
   }
 }

@@ -35,9 +35,9 @@ export default class OrganizationController {
     try{
       const faskes_uuid = request.author.faskesUuid;
       const limit = request.query.limit ?? 10;
-      const offset = request.query.offset ?? 0;
+      const offset = request.query.page ?? 1;
       const order_by = request.query.order_by ?? "DESC";
-      const search = request.query.search ?? "";
+      const search = request.query.name ?? "";
       const result = await OrganizationService.findAllIncludePrartOf({faskes_uuid, limit, offset, order_by, search});
       response.status(200).json(result)
     }catch(error){

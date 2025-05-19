@@ -48,7 +48,7 @@ export default class TarifValidation {
         tarif_per_komponen: z.number({required_error: "tarif_per_komponen tidak boleh kosong"}),
       })).min(1, listKomponenTarifRequired),
       total_harga: z.number({required_error: "total_harga tidak boleh kosong", invalid_type_error: "total_harga harus angka"}),
-      presentase: z.boolean({required_error: "presentase tidak boleh kosong", invalid_type_error: "presentase "})
+      // presentase: z.boolean({required_error: "presentase tidak boleh kosong", invalid_type_error: "presentase "})
     }),
     z.object({
       tarif_komponen_tindakan_lab_uuid: z.string({required_error: "tarif_komponen_tindakan_lab_uuid",}).uuid({message: "tarif_komponen_tindakan_lab_uuid tidak valid"})
