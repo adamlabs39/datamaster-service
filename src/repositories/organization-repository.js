@@ -43,9 +43,9 @@ export default class OrganizationRepository extends BaseRePosiotry {
   static async findAllIncludePartOf(request) {
     const count = `
       SELECT COUNT(*) AS total 
-      FROM organization AS org
+      FROM organization AS org INNER JOIN addresses AS addr ON (org.address_uuid = addr.uuid)
         WHERE org.faskes_uuid = :faskes_uuid
-        AND org.deleted_at IS NULL `;
+        AND org.deleted_at IS NULL`;
 
     // Validasi manual order_by agar aman
     const allowedOrderBy = ["ASC", "DESC"];
@@ -64,23 +64,24 @@ export default class OrganizationRepository extends BaseRePosiotry {
       ORDER BY org.id ${orderBy} 
       LIMIT :limit OFFSET :offset`;
 
-    const total = await sequelizeInstance.query(count, {
-      replacements: {
-        faskes_uuid: request.faskes_uuid,
-        search: `%${request.search || ""}%`,
-      },
-      type: sequelizeInstance.QueryTypes.SELECT,
-    });
-
-    const result = await sequelizeInstance.query(query, {
-      replacements: {
-        faskes_uuid: request.faskes_uuid,
-        limit: Number(request.limit),
-        offset: Number(request.offset - 1),
-        search: `%${request.search || ""}%`,
-      },
-      type: sequelizeInstance.QueryTypes.SELECT,
-    });
+    const [total, result] = await Promise.all([
+      sequelizeInstance.query(count, {
+        replacements: {
+          faskes_uuid: request.faskes_uuid,
+          search: `%${request.search || ""}%`,
+        },
+        type: sequelizeInstance.QueryTypes.SELECT,
+      }),
+      sequelizeInstance.query(query, {
+        replacements: {
+          faskes_uuid: request.faskes_uuid,
+          limit: Number(request.limit),
+          offset: Number(request.offset - 1) * Number(request.limit),
+          search: `%${request.search ?? ""}%`,
+        },
+        type: sequelizeInstance.QueryTypes.SELECT,
+      }),
+    ]);
 
     return {
       data: result,
@@ -467,8 +468,8 @@ export default class OrganizationRepository extends BaseRePosiotry {
 
     const result = await sequelizeInstance.query(query, {
       replacements: {
-        faskes_uuid: faskes_uuid
-      }
+        faskes_uuid: faskes_uuid,
+      },
     });
     return result[0];
   }
