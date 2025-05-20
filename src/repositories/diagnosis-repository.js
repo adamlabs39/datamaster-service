@@ -84,30 +84,13 @@ export default class DiagnosisRepository {
   }
 
   static async getAllDiagnosis(request) {
-    let whereClause = {
-      [Op.and]: [
-        {
-          deletedAt: {
-            [Op.is]: null,
-          },
-        },
-      ],
-    };
-
+    const whereClause = {
+      deletedAt: null,
+      status: true,
+    }
     if (request.name) {
-      whereClause = {
-        [Op.and]: [
-          {
-            deletedAt: {
-              [Op.is]: null,
-            },
-          },
-          {
-            name: {
-              [Op.iLike]: `%%${request.name}`,
-            },
-          },
-        ],
+      whereClause.name = {
+        [Op.iLike]: `%${request.name}%`,
       };
     }
     const offset = (request.page - 1) * request.pageSize;
