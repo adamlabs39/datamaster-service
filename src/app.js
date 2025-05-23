@@ -1,4 +1,4 @@
-import express from "express";
+import express, { response } from "express";
 import "dotenv/config";
 import router from "./routers/router.js";
 import { errorMiddleware } from "./middlewares/error-middleware.js";
@@ -19,6 +19,7 @@ app.use(morgan("dev"))
 app.use(cors());
 app.use(bodyParser.json({ limit: "2mb" }));
 app.use(bodyParser.urlencoded({ limit: "2mb", extended: true }));
+app.use("/health", (request, response) => response.status(200).json({ health: "The server is Helth", status: "OK" }));
 app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, mobileRouts);
 app.use(authorizationSdk(["/api/v3/datamaster/mobile/faskes"]));
 app.use(snakeCaseKeys);
