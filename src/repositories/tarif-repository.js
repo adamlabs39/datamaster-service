@@ -1,39 +1,40 @@
 import { Op, Transaction } from "sequelize";
 import Tarif from "../models/tarif-model.js";
-import { KategoriRuanganModel, RuanganModel, TarifModel } from "@adameds/model-sdk/datamaster";
+import {
+  KategoriRuanganModel,
+  RuanganModel,
+  TarifModel,
+} from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
-
-
 
 TarifModel.hasOne(RuanganModel, {
   constraints: false,
   foreignKey: "uuid",
-  sourceKey: "ruangan_uuid",
-  as: "ruangan"
-})
+  sourceKey: "lokasi_uuid",
+  as: "ruangan",
+});
 
 RuanganModel.belongsTo(TarifModel, {
   constraints: false,
   foreignKey: "ruangan_uuid",
   targetKey: "uuid",
-  as: "tarif"
-})
-
+  as: "tarif",
+});
 
 RuanganModel.hasOne(KategoriRuanganModel, {
   constraints: false,
   foreignKey: "uuid",
   sourceKey: "kategori_ruangan_uuid",
-  as: "kategori"
-})
+  as: "kategori",
+});
 
 KategoriRuanganModel.belongsTo(RuanganModel, {
   constraints: false,
   foreignKey: "kategori_ruangan_uuid",
   targetKey: "uuid",
-  as: "ruangan"
-})
+  as: "ruangan",
+});
 
 export default class TarifRepository extends BaseRePosiotry {
   /**
@@ -78,35 +79,61 @@ export default class TarifRepository extends BaseRePosiotry {
     const whereClause = {
       faskes_uuid: request.faskes_uuid,
       deletedAt: {
-        [Op.is]: null
-      }
-    }
-    if(request.jenis_tarif) whereClause.jenis_tarif = request.jenis_tarif;
-    if(request.name) whereClause.name = {[Op.iLike]: `%${request.name}%`};
-    if(request.is_mcu) whereClause.is_mcu = request.is_mcu;
-    if(request.unit_pelayanan) whereClause.unit_pelayanan = {[Op.iLike]: `%${request.unit_pelayanan}%`}
-    if(request.penjamin) whereClause.penjamin = {[Op.iLike]: `%${request.penjamin}%`}
-    const {count, rows} = await TarifModel.findAndCountAll({
+        [Op.is]: null,
+      },
+    };
+    if (request.jenis_tarif) whereClause.jenis_tarif = request.jenis_tarif;
+    if (request.name) whereClause.name = { [Op.iLike]: `%${request.name}%` };
+    if (request.is_mcu) whereClause.is_mcu = request.is_mcu;
+    if (request.unit_pelayanan)
+      whereClause.unit_pelayanan = {
+        [Op.iLike]: `%${request.unit_pelayanan}%`,
+      };
+    if (request.penjamin)
+      whereClause.penjamin = { [Op.iLike]: `%${request.penjamin}%` };
+    const { count, rows } = await TarifModel.findAndCountAll({
       where: whereClause,
       order: [["id", request.order_by]],
       include: [
         {
           model: RuanganModel,
-          attributes: ["uuid", "faskes_uuid", "name", "no_room", "kategori_ruangan_uuid", "kelas_ruangan", "status", "createdAt", "updatedAt", "deletedAt"],
+          attributes: [
+            "uuid",
+            "faskes_uuid",
+            "name",
+            "no_room",
+            "kategori_ruangan_uuid",
+            "kelas_ruangan",
+            "status",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+          ],
           required: false,
           as: "ruangan",
-          include: [{
-            model: KategoriRuanganModel,
-            required: true,
-            as: "kategori",
-            attributes: ["uuid", "faskes_uuid", "code", "name", "status", "createdAt", "updatedAt", "deletedAt"]
-          }]
-        }
-      ]
+          include: [
+            {
+              model: KategoriRuanganModel,
+              required: true,
+              as: "kategori",
+              attributes: [
+                "uuid",
+                "faskes_uuid",
+                "code",
+                "name",
+                "status",
+                "createdAt",
+                "updatedAt",
+                "deletedAt",
+              ],
+            },
+          ],
+        },
+      ],
     });
 
     return {
-      payload: rows.map(t => {
+      payload: rows.map((t) => {
         const tarif = t.toJSON();
         tarif.tag_penjamin = JSON.parse(t.toJSON().penjamin);
         tarif.tag_unit_pelayanan = JSON.parse(t.toJSON().unit_pelayanan);
@@ -119,9 +146,9 @@ export default class TarifRepository extends BaseRePosiotry {
         limit: request.limit,
         offset: request.offset,
         total_item: count,
-        total_page: Math.ceil(count / request.offset)
-      }
-    }
+        total_page: Math.ceil(count / request.offset),
+      },
+    };
   }
 
   static async findTarifByCode(code, faskesUuid) {

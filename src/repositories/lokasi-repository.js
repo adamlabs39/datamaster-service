@@ -1,7 +1,10 @@
 import { Op, QueryTypes, Transaction } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Lokasi from "../models/lokasi-model.js";
-import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
+import {
+  LokasiModel,
+  PartOfLocationModel,
+} from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
@@ -34,6 +37,39 @@ export default class LokasiRepository extends BaseRePosiotry {
 
   /**
    *
+   * @param {Array<string>} names
+   * @param {string} faskesUuid
+   */
+  static async findAllByNameIn(names, faskesUuid) {
+    const lokasiList = await LokasiModel.findAll({
+      where: {
+        [Op.and]: [
+          {
+            [Op.or]: names.map((n) => ({ name: n })),
+          },
+          {
+            faskes_uuid: faskesUuid,
+          },
+        ],
+      },
+      attributes: [
+        "uuid",
+        "faskes_uuid",
+        "code",
+        "name",
+        "no_room",
+        "kategori_ruangan_uuid",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+      ],
+    });
+    return lokasiList.map((r) => r.toJSON());
+  }
+
+  /**
+   *
    * @param {{limit: string, offset: string, order_by: string, search: string, faskes_uuid: string }} request
    */
   static async findAllLokasiIncludePartOf(request) {
@@ -42,14 +78,11 @@ export default class LokasiRepository extends BaseRePosiotry {
      * COUNT BERAPA BANYAK DATA
      */
     const qeury1 = `SELECT COUNT(*) FROM lokasi as l WHERE l.faskes_uuid = :faskes_uuid AND deleted_at IS NULL`;
-    const count = await sequelizeInstance.query(qeury1, { 
+    const count = await sequelizeInstance.query(qeury1, {
       replacements: {
-        faskes_uuid: request.faskes_uuid
-      }  
+        faskes_uuid: request.faskes_uuid,
+      },
     });
-
-
-
 
     /**
      * MEKLAKUKAN QUERY KE DATABASE
@@ -66,8 +99,6 @@ export default class LokasiRepository extends BaseRePosiotry {
         offset: request.offset,
       },
     });
-
-
 
     return {
       payload: result[0],
