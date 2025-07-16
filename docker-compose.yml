@@ -10,7 +10,7 @@ services:
     networks:
       - datamaster-bridge
     environment:
-      DOTENV_KEY: ${DOTENV_KEY}
+      INFICIAL_TOKEN: ${INFICIAL_TOKEN}
       # API CONFIG
       API_BASE: ${API_BASE}
       API_VERSION: ${API_VERSION}
