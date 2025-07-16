@@ -1,17 +1,44 @@
-import { LokasiModel, PartOfLocationModel } from "@adameds/model-sdk/datamaster";
+import {
+  LokasiModel,
+  PartOfLocationModel,
+} from "@adameds/model-sdk/datamaster";
 import { Op, Transaction } from "sequelize";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
-export class PartOfLocationRepository extends BaseRePosiotry {
+const type = ["Bed"];
 
+export class PartOfLocationRepository extends BaseRePosiotry {
+  static async findAllByPartOfUuid(req) {
+    try {
+      const result = await LokasiModel.findAll({
+        where: {
+          [Op.and]: [
+            {
+              deletedAt: {
+                [Op.is]: null,
+              },
+              status: true,
+              faskes_uuid: req.faskes_uuid,
+              part_of_uuid: req.part_of_uuid,
+              location_type: type[0],
+            },
+          ],
+        },
+      });
+
+      return result;
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   /**
-   * 
-   * @param {{code: string, faskes_uuid: string}} request 
-   * @returns 
+   *
+   * @param {{code: string, faskes_uuid: string}} request
+   * @returns
    */
-  static async findByCode(request){
+  static async findByCode(request) {
     let partOfLocation = await PartOfLocationModel.findOne({
       where: {
         [Op.and]: [
@@ -32,35 +59,33 @@ export class PartOfLocationRepository extends BaseRePosiotry {
     if (partOfLocation) return partOfLocation.toJSON();
     else return null;
   }
-  
-
 
   /**
-   * 
-   * @param {Array<string>} uuidList 
+   *
+   * @param {Array<string>} uuidList
    * @param {string} faskes_uuid
    */
-  static async findAllByUuidIn(uuidList, faskes_uuid){
+  static async findAllByUuidIn(uuidList, faskes_uuid) {
     const pof = await PartOfLocationModel.findAll({
       where: {
         [Op.and]: [
           {
             uuid: {
-              [Op.in]: uuidList
-            }
+              [Op.in]: uuidList,
+            },
           },
           {
-            faskes_uuid: faskes_uuid
+            faskes_uuid: faskes_uuid,
           },
           {
             deletedAt: {
-              [Op.is]: null
-            }
-          }
-        ]
-      }
+              [Op.is]: null,
+            },
+          },
+        ],
+      },
     });
-    if(pof.length > 0) return pof.map(d => d.toJSON());
+    if (pof.length > 0) return pof.map((d) => d.toJSON());
     else return null;
   }
 
@@ -192,11 +217,13 @@ export class PartOfLocationRepository extends BaseRePosiotry {
    * @param {Transaction} transaction
    */
   static async save(partofLokasi, transaction) {
-    await PartOfLocationModel.create(partofLokasi, { transaction: transaction });
+    await PartOfLocationModel.create(partofLokasi, {
+      transaction: transaction,
+    });
   }
 
   static async update(update_request, transaction) {
-    update_request.updatedAt = toEpochDate(new Date())
+    update_request.updatedAt = toEpochDate(new Date());
     const afectedRow = await PartOfLocationModel.update(update_request, {
       transaction: transaction,
       where: {

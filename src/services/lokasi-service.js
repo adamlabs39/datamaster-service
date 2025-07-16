@@ -69,6 +69,14 @@ export default class LokasiService {
     };
   }
 
+  static async findAllByPartOfUuid(request) {
+    const data = await PartOfLocationRepository.findAllByPartOfUuid(request);
+    return {
+      message: "Berhasil menampilkan semua part of lokasi",
+      payload: data ?? [],
+    };
+  }
+
   static async createLokasi(data) {
     console.table(data);
     const faskes = await FaskesRepository.findFaskesById(data.faskes_uuid);
