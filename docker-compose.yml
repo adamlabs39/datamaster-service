@@ -10,7 +10,7 @@ services:
     networks:
       - datamaster-bridge
     environment:
-      INFICIAL_TOKEN: ${INFICIAL_TOKEN}
+      INFISICAL_TOKEN: ${INFISICAL_TOKEN}
       API_BASE: ${API_BASE}
       API_VERSION: ${API_VERSION}
       API_MODULE: ${API_MODULE}
