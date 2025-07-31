@@ -410,6 +410,19 @@ export default class LokasiRepository extends BaseRePosiotry {
     };
   }
 
+  static async getAllLokasiPoliAktif(request) {
+    let whereClause = {
+      is_poli: true,
+      deletedAt: null,
+      faskes_uuid: request.faskes_uuid,
+      status: true,
+    };
+    if (request.name) whereClause.name = { [Op.iLike]: `%${request.name}%` };
+    return await LokasiModel.findAll({
+      where: whereClause,
+    });
+  }
+
   static async deleteLokasi(lokasi) {
     const result = await sequelizeInstance.transaction(async (tr) => {
       return await lokasi.update(

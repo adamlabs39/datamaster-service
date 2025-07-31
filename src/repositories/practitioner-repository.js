@@ -1,4 +1,4 @@
-import { Op, Transaction, where } from "sequelize";
+import { Op, Sequelize, Transaction, where } from "sequelize";
 import sequelizeInstance from "@adameds/model-sdk/instance";
 import Practitioner from "../models/practitioner-model.js";
 import Pegawai from "../models/pegawai-model.js";
@@ -6,24 +6,33 @@ import { PegawaiModel, PractitionerModel } from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
 
-
-
 const pegawaiXpractitioner = PegawaiModel.belongsTo(PractitionerModel, {
   constraints: false,
   foreignKey: "pegawai_uuid",
   targetKey: "uuid",
-  as: "pegawai"
-})
+  as: "pegawai",
+});
 export default class PractitionerRepository extends BaseRePosiotry {
-
-
-  static async saveAll(practitionerList){
-    await PractitionerModel.bulkCreate(practitionerList, { 
-      returning: ["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "created_at", "updated_at", "deleted_at"],
-     });
+  static async saveAll(practitionerList) {
+    await PractitionerModel.bulkCreate(practitionerList, {
+      returning: [
+        "id",
+        "uuid",
+        "faskes_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "poli_pelayanan",
+        "status",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+      ],
+    });
   }
-
-
 
   /**
    *
@@ -31,7 +40,8 @@ export default class PractitionerRepository extends BaseRePosiotry {
    * @returns {Promise<number>}
    */
   static async delete(request) {
-    if (request.poli_pelayanan) request.poli_pelayanan = JSON.stringify(request.poli_pelayanan);
+    if (request.poli_pelayanan)
+      request.poli_pelayanan = JSON.stringify(request.poli_pelayanan);
     request.deletedAt = toEpochDate(new Date());
     const result = await PractitionerModel.update(request, {
       where: {
@@ -51,7 +61,22 @@ export default class PractitionerRepository extends BaseRePosiotry {
   static async save(tr, request) {
     await PractitionerModel.create(request, {
       transaction: tr,
-      returning: ["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "created_at", "updated_at", "deleted_at"],
+      returning: [
+        "id",
+        "uuid",
+        "faskes_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "poli_pelayanan",
+        "status",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+      ],
     });
   }
 
@@ -76,7 +101,22 @@ export default class PractitionerRepository extends BaseRePosiotry {
           },
         ],
       },
-      attributes: ["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "created_at", "updated_at", "deleted_at"],
+      attributes: [
+        "id",
+        "uuid",
+        "faskes_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "poli_pelayanan",
+        "status",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+      ],
     });
     if (practitioenr) {
       let pr = practitioenr.toJSON();
@@ -143,39 +183,67 @@ export default class PractitionerRepository extends BaseRePosiotry {
 
     let searchByPegawainame = {
       deletedAt: {
-        [Op.is]: null
+        [Op.is]: null,
       },
-      faskes_uuid: request.faskes_uuid
-    }
+      faskes_uuid: request.faskes_uuid,
+    };
 
-
-    if(request.name) searchByPegawainame.name = {
-      [Op.iLike]: `%${request.name}%`
-    }
-    if(request.is_doctor) whereClause.is_doctor = request.is_doctor;
-
-
+    if (request.name)
+      searchByPegawainame.name = {
+        [Op.iLike]: `%${request.name}%`,
+      };
+    if (request.is_doctor) whereClause.is_doctor = request.is_doctor;
 
     const { count, rows } = await PractitionerModel.findAndCountAll({
       where: whereClause,
       limit: request.pageSize,
       offset: request.page - 1,
       order: [["id", request.order_by]],
-      attributes: ["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "created_at", "updated_at", "deleted_at"],
+      attributes: [
+        "id",
+        "uuid",
+        "faskes_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "poli_pelayanan",
+        "status",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+      ],
       include: [
         {
           association: pegawaiXpractitioner,
-          attributes: ["id", "uuid", "name", "nik", "tipe", "first_title", "last_title", "tanggal_lahir", "gender", "status", "created_at", "updated_at", "deleted_at"],
+          attributes: [
+            "id",
+            "uuid",
+            "name",
+            "nik",
+            "tipe",
+            "first_title",
+            "last_title",
+            "tanggal_lahir",
+            "gender",
+            "status",
+            "created_at",
+            "updated_at",
+            "deleted_at",
+          ],
           required: true,
-          where: searchByPegawainame
+          where: searchByPegawainame,
         },
       ],
     });
 
     return {
-      data: rows.map(pegawai => {
-        let p = pegawai.toJSON()
-        if(p.poli_pelayanan) p.poli_pelayanan = JSON.parse(pegawai.toJSON().poli_pelayanan);
+      data: rows.map((pegawai) => {
+        let p = pegawai.toJSON();
+        if (p.poli_pelayanan)
+          p.poli_pelayanan = JSON.parse(pegawai.toJSON().poli_pelayanan);
         return p;
       }),
       properties: {
@@ -191,7 +259,7 @@ export default class PractitionerRepository extends BaseRePosiotry {
    * @param {{uuid: string, faskes_uuid: string}} request
    */
   static async findByUuidIncludePractitionerPoli(request) {
-    console.log("REPO", request)
+    console.log("REPO", request);
     PractitionerModel.hasOne(PegawaiModel, {
       constraints: false,
       foreignKey: "uuid",
@@ -207,14 +275,22 @@ export default class PractitionerRepository extends BaseRePosiotry {
     const practitioner = await PractitionerModel.findOne({
       where: {
         faskes_uuid: request.faskes_uuid,
-        uuid: request.uuid
+        uuid: request.uuid,
       },
-      attributes: {exclude: ["practitioner_uuid"]},
+      attributes: { exclude: ["practitioner_uuid"] },
       include: [
         {
           model: PegawaiModel,
           required: true,
-          attributes: ["uuid", "faskes_uuid", "name", "nik", "tipe", "tanggal_lahir", "gender"]
+          attributes: [
+            "uuid",
+            "faskes_uuid",
+            "name",
+            "nik",
+            "tipe",
+            "tanggal_lahir",
+            "gender",
+          ],
         },
       ],
     });
@@ -227,7 +303,7 @@ export default class PractitionerRepository extends BaseRePosiotry {
       return p;
     } else return null;
   }
-  
+
   /**
    *
    * @param {PractitionerModel} updateRequest
@@ -260,7 +336,21 @@ export default class PractitionerRepository extends BaseRePosiotry {
    */
   static async findByBpjsCode(bpjsCode, faskes_uuid) {
     const practitioner = await PractitionerModel.findOne({
-      attributes: ["uuid", "faskes_uuid", "pegawai_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "status", "createdAt", "updatedAt", "deletedAt"],
+      attributes: [
+        "uuid",
+        "faskes_uuid",
+        "pegawai_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+      ],
       where: {
         [Op.and]: [
           {
@@ -320,7 +410,21 @@ export default class PractitionerRepository extends BaseRePosiotry {
           },
         ],
       },
-      attributes: ["uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt", "deletedAt"],
+      attributes: [
+        "uuid",
+        "faskes_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "poli_pelayanan",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+      ],
     });
     if (practitioner) {
       const pr = practitioner.toJSON();
@@ -377,12 +481,31 @@ export default class PractitionerRepository extends BaseRePosiotry {
       },
       faskes_uuid: request.faskes_uuid,
     };
-    if (request.name) whereClause.name = `%${request.name}$`;
+    if (request.name) {
+      whereClause[Op.or] = [
+        { "$pegawai.name$": { [Op.iLike]: `%${request.name}%` } },
+      ];
+    }
     if (request.is_doctor) whereClause.is_doctor = request.is_doctor;
 
     const practitionerList = await PractitionerModel.findAll({
       where: whereClause,
-      attributes: ["id", "uuid", "faskes_uuid", "sip", "str", "code_bpjs", "satu_sehat_id", "is_doctor", "code_antrian_dokter", "poli_pelayanan", "status", "createdAt", "updatedAt", "deletedAt"],
+      attributes: [
+        "id",
+        "uuid",
+        "faskes_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "poli_pelayanan",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+      ],
       include: [
         {
           model: PegawaiModel,
@@ -392,6 +515,66 @@ export default class PractitionerRepository extends BaseRePosiotry {
         },
       ],
       order: [["id", request.order_by]],
+    });
+    if (practitionerList) {
+      return practitionerList.map((p) => {
+        let pr = p.toJSON();
+        pr.poli_pelayanan = JSON.parse(p.toJSON().poli_pelayanan);
+        return pr;
+      });
+    } else return [];
+  }
+
+  static async getAllPractitionerAktifByPoli(request) {
+    let whereClause = {
+      deletedAt: {
+        [Op.is]: null,
+      },
+      faskes_uuid: request.faskes_uuid,
+      is_doctor: true,
+    };
+    if (request.name) {
+      whereClause[Op.or] = [
+        { "$pegawai.name$": { [Op.iLike]: `%${request.name}%` } },
+      ];
+    }
+    if (request.poli_uuid) {
+      whereClause[Op.and] = [
+        ...(whereClause[Op.and] || []),
+        Sequelize.literal(`EXISTS (
+      SELECT 1 FROM jsonb_array_elements(poli_pelayanan::jsonb) AS poli
+      WHERE poli->>'lokasi_uuid' = '${request.poli_uuid}'
+    )`),
+      ];
+    }
+
+    const practitionerList = await PractitionerModel.findAll({
+      where: whereClause,
+      attributes: [
+        "id",
+        "uuid",
+        "faskes_uuid",
+        "sip",
+        "str",
+        "code_bpjs",
+        "satu_sehat_id",
+        "is_doctor",
+        "code_antrian_dokter",
+        "poli_pelayanan",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+      ],
+      include: [
+        {
+          model: PegawaiModel,
+          required: false,
+          as: "pegawai",
+          attributes: ["name", "nik", "tipe", "tanggal_lahir", "gender"],
+        },
+      ],
+      order: [["id", "ASC"]],
     });
     if (practitionerList) {
       return practitionerList.map((p) => {

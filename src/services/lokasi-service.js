@@ -185,6 +185,14 @@ export default class LokasiService {
     };
   }
 
+  static async getAllLokasiPoliAktif(request) {
+    const data = await LokasiRepository.getAllLokasiPoliAktif(request);
+    return {
+      message: "Berhasil menampilkan semua lokasi",
+      payload: data ?? [],
+    };
+  }
+
   static async getLokasiById(uuid) {
     const checkUUID = Utils.validateUUID(uuid);
     if (!checkUUID) {

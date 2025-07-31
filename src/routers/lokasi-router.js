@@ -21,6 +21,7 @@ lokasiRouter.post(
   upload.single("file"),
   LokasiController.importLokasi
 );
+lokasiRouter.get("/lokasi/poli/aktif", LokasiController.getAllLokasiPoliAktif);
 lokasiRouter.get("/lokasi/aktif", LokasiController.getAllLokasiAktif);
 lokasiRouter.get("/lokasi/:uuid", LokasiController.getLokasiById);
 lokasiRouter.delete("/lokasi/:uuid", LokasiController.deleteLokasi);

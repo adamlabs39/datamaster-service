@@ -166,6 +166,17 @@ export default class LokasiController {
     }
   }
 
+  static async getAllLokasiPoliAktif(req, res, nextFunction) {
+    try {
+      const data = req.query;
+      data.faskes_uuid = req.author.faskesUuid;
+      const result = await LokasiService.getAllLokasiPoliAktif(data);
+      res.status(200).json(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getAllLokasiByPartOfUuid(req, res, nextFunction) {
     try {
       const faskes_uuid = req.author.faskesUuid;
