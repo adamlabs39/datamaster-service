@@ -120,6 +120,20 @@ export default class PractitionerController {
     }
   }
 
+  static async getAllPractitionerAktifByPoliMobile(req, res, nextFunction) {
+    try {
+      console.log("req == ", req);
+      const data = req.query;
+      data.faskes_uuid = req.headers.faskes_uuid;
+      const result = await PractitionerService.getAllPractitionerAktifByPoli(
+        data
+      );
+      res.status(200).json(result);
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
+
   static async getPractitionerById(req, res, nextFunction) {
     try {
       const uuid = req.params.uuid;
