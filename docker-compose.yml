@@ -14,7 +14,6 @@ services:
       API_BASE: ${API_BASE}
       API_VERSION: ${API_VERSION}
       API_MODULE: ${API_MODULE}
-      API_KEY_SECRET: ${API_KEY_SECRET}
       APPLICATION_MODE: ${APPLICATION_MODE}
     restart: always
 networks:
