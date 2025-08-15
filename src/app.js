@@ -28,6 +28,10 @@ app.use(
     "/api/v3/datamaster/mobile/faskes",
     "/api/v3/datamaster/mobile/lokasi/poli/aktif",
     "/api/v3/datamaster/mobile/practitioner/poli/aktif",
+    "/api/v3/datamaster/mobile/provinsi",
+    "/api/v3/datamaster/mobile/kabupaten",
+    "/api/v3/datamaster/mobile/kecamatan",
+    "/api/v3/datamaster/mobile/kelurahan",
   ])
 );
 app.use(snakeCaseKeys);
