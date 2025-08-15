@@ -6,7 +6,18 @@ import { toEpochDate } from "../helpers/helper.js";
 export default class FaskesRepository extends BaseRePosiotry {
   static async findByUuid(uuid) {
     const faskes = await FaskesModel.findOne({
-      attributes: ["uuid", "code", "name", "status", "organization_ihs_number", "client_id", "client_secret", "createdAt", "updatedAt", "deletedAt"],
+      attributes: [
+        "uuid",
+        "code",
+        "name",
+        "status",
+        "organization_ihs_number",
+        "client_id",
+        "client_secret",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+      ],
       where: {
         [Op.and]: [
           {
@@ -147,9 +158,7 @@ export default class FaskesRepository extends BaseRePosiotry {
     return affected[0];
   }
 
-  static async restoreFaskes(uuid) {
-  
-  }
+  static async restoreFaskes(uuid) {}
 
   static async findAllFaskesIncludePoliAndAddress(request) {
     FaskesModel.hasMany(LokasiModel, {
@@ -214,5 +223,45 @@ export default class FaskesRepository extends BaseRePosiotry {
         },
       };
     }
+  }
+
+  static async findFaskesIncludePoliAndAddress(request) {
+    FaskesModel.hasMany(LokasiModel, {
+      constraints: false,
+      foreignKey: "faskes_uuid",
+      sourceKey: "uuid",
+    });
+    LokasiModel.belongsTo(FaskesModel, {
+      constraints: false,
+      foreignKey: "faskes_uuid",
+      targetKey: "uuid",
+    });
+    const whereClause = {
+      [Op.and]: [
+        {
+          deletedAt: {
+            [Op.is]: null,
+          },
+        },
+        {
+          uuid: request.uuid,
+        },
+      ],
+    };
+
+    const result = await FaskesModel.findOne({
+      where: whereClause,
+      include: [
+        {
+          model: LokasiModel,
+          required: false,
+        },
+      ],
+    });
+
+    const resp = result.toJSON();
+    resp.poli = resp.LokasiModels; // Pindahkan LokasiModels ke poli
+    delete resp.LokasiModels; // Hapus key LokasiModels (opsional)
+    return resp; // Jika ingin tetap object
   }
 }

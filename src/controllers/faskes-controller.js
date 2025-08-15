@@ -70,7 +70,7 @@ export default class FaskesController {
   static async getFaskesByUuid(req, res, nextFunction) {
     try {
       const uuid = req.params.uuid ?? null;
-      const result = await FaskesService.fidnByUuid({uuid});
+      const result = await FaskesService.fidnByUuid({ uuid });
       res.status(200).json(result);
     } catch (error) {
       nextFunction(error);
@@ -96,81 +96,70 @@ export default class FaskesController {
   }
 
   /**
-   * 
-   * @param {Request} request 
-   * @param {Response} response 
-   * @param {nextFunction} nextFunction 
+   *
+   * @param {Request} request
+   * @param {Response} response
+   * @param {nextFunction} nextFunction
    */
-  static async findAllFaskesIncludeAddressAndPoli(request, response, nextFunction){
-    try{
+  static async findAllFaskesIncludeAddressAndPoli(
+    request,
+    response,
+    nextFunction
+  ) {
+    try {
       const page = request.query.page ?? 1;
-      const pageSize = request.query.page_size ?? 10
-      const orderBy = request.query.order_by ?? "DESC"
+      const pageSize = request.query.page_size ?? 10;
+      const orderBy = request.query.order_by ?? "DESC";
       const search = request.query.search ?? null;
-      const result = await FaskesService.findAllFaskesIncludeAddressAndPoli({page, pageSize, orderBy, search});
+      const result = await FaskesService.findAllFaskesIncludeAddressAndPoli({
+        page,
+        pageSize,
+        orderBy,
+        search,
+      });
       response.status(200).json(result);
-    }catch(error){
+    } catch (error) {
       nextFunction(error);
     }
   }
 
-  static async getAllForPatient(request, response, nextFunction){
-    try{
-      
+  static async getAllForPatient(request, response, nextFunction) {
+    try {
       const result = {
         message: "Berhasil menampilkan semua faskes",
         payload: [
           {
-            "uuid" : "048ba575-618d-5a13-9c9a-d483917e41c0",
-            "name" : "RSUD Dr. Soetomo",
-            "distance" : 1.2,
-            "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
-            "phone" : "031 5501077",
+            uuid: "048ba575-618d-5a13-9c9a-d483917e41c0",
+            name: "RSUD Dr. Soetomo",
+            distance: 1.2,
+            address:
+              "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
+            phone: "031 5501077",
           },
           {
-            "uuid" : "048ba575-618d-5a13-9c9a-d483917e41c0",
-            "name" : "RSUD dokter mahen",
-            "distance" : 1.2,
-            "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
-            "phone" : "082 13225 2488",
-            "image" : "https://upload.wikimedia.org/wikipedia/id/a/a9/Rsudrsoetomo1.jpg"
-          }
+            uuid: "048ba575-618d-5a13-9c9a-d483917e41c0",
+            name: "RSUD dokter mahen",
+            distance: 1.2,
+            address:
+              "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
+            phone: "082 13225 2488",
+            image:
+              "https://upload.wikimedia.org/wikipedia/id/a/a9/Rsudrsoetomo1.jpg",
+          },
         ],
-      }
+      };
       response.status(200).json(result);
-    }catch(error){
+    } catch (error) {
       nextFunction(error);
     }
   }
 
-  static getDetailForPatient(request, response, nextFunction){
-    try{
-      // TODO : STILL STATIC
-      const result = {
-        message : "berhasil mendapatkan data",
-        payload : {
-          "uuid" : "048ba575-618d-5a13-9c9a-d483917e41c0",
-          "name" : "RSUD Dr. Soetomo",
-          "distance" : 1.2,
-          "address" : "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Airlangga, Kec. Gubeng, Kota SBY, Jawa Timur 60286",
-          "phone" : "031 5501077",
-          "maps_url" : "https://g.co/kgs/gdopY9L",
-          "image" : "https://upload.wikimedia.org/wikipedia/id/a/a9/Rsudrsoetomo1.jpg",
-          "poli" : [
-            {
-              "name" : "Poli Anak",
-            },
-            {
-              "name" : "Poli Gigi",
-            },
-            {
-              "name" : "Poli Mata",
-            }
-          ]
-        }
-      }
+  static async getDetailForPatient(request, response, nextFunction) {
+    try {
+      const data = request.params;
+      const result = await FaskesService.getDetailForPatient(data);
       response.status(200).json(result);
-    }catch(error){
+    } catch (error) {
       nextFunction(error);
     }
   }

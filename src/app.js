@@ -25,6 +25,7 @@ app.use("/health", (request, response) =>
 app.use(`/${API_BASE}/${API_VERSION}/${API_MODULE}`, mobileRouts);
 app.use(
   authorizationSdk([
+    "/api/v3/datamaster/mobile/faskes/:uuid",
     "/api/v3/datamaster/mobile/faskes",
     "/api/v3/datamaster/mobile/lokasi/poli/aktif",
     "/api/v3/datamaster/mobile/practitioner/poli/aktif",
