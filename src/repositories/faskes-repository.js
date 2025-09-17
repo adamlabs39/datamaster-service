@@ -1,7 +1,39 @@
 import { Op } from "sequelize";
-import { FaskesModel, LokasiModel } from "@adameds/model-sdk/datamaster";
+import {
+  FaskesModel,
+  KabupatenModel,
+  KecamatanModel,
+  KelurahanModel,
+  LokasiModel,
+  ProvinceModel,
+} from "@adameds/model-sdk/datamaster";
 import { BaseRePosiotry } from "./base-repository.js";
 import { toEpochDate } from "../helpers/helper.js";
+import { AddressModel, FaskesProfilesModel } from "@adameds/model-sdk/setting";
+
+AddressModel.belongsTo(ProvinceModel, {
+  foreignKey: "prov",
+  targetKey: "code",
+  as: "province",
+});
+
+AddressModel.belongsTo(KabupatenModel, {
+  foreignKey: "city",
+  targetKey: "code",
+  as: "cityData",
+});
+
+AddressModel.belongsTo(KecamatanModel, {
+  foreignKey: "district",
+  targetKey: "code",
+  as: "districtData",
+});
+
+AddressModel.belongsTo(KelurahanModel, {
+  foreignKey: "village",
+  targetKey: "code",
+  as: "villageData",
+});
 
 export default class FaskesRepository extends BaseRePosiotry {
   static async findByUuid(uuid) {
@@ -236,6 +268,13 @@ export default class FaskesRepository extends BaseRePosiotry {
       foreignKey: "faskes_uuid",
       targetKey: "uuid",
     });
+
+    FaskesModel.hasOne(FaskesProfilesModel, {
+      foreignKey: "faskesUuid",
+      sourceKey: "uuid",
+      constraints: false,
+    });
+
     const whereClause = {
       [Op.and]: [
         {
@@ -249,6 +288,19 @@ export default class FaskesRepository extends BaseRePosiotry {
       ],
     };
 
+    // // Manual query untuk cross-check
+    // const manualCheck = await FaskesProfilesModel.findOne({
+    //   where: { faskes_uuid: request.uuid },
+    // });
+    // console.log("Manual check result:", manualCheck?.toJSON());
+    console.log(
+      "AddressModel attributes:",
+      Object.entries(AddressModel.rawAttributes).map(([k, v]) => ({
+        prop: k,
+        field: v.field || k,
+      }))
+    );
+
     const result = await FaskesModel.findOne({
       where: whereClause,
       include: [
@@ -256,12 +308,72 @@ export default class FaskesRepository extends BaseRePosiotry {
           model: LokasiModel,
           required: false,
         },
+        {
+          model: FaskesProfilesModel,
+          required: false,
+          as: "faskes_profile",
+          include: [
+            {
+              model: AddressModel,
+              required: false,
+              as: "address",
+              include: [
+                {
+                  model: ProvinceModel,
+                  as: "province",
+                  attributes: ["code", "name"],
+                },
+                {
+                  model: KabupatenModel,
+                  as: "cityData",
+                  attributes: ["code", "name"],
+                },
+                {
+                  model: KecamatanModel,
+                  as: "districtData",
+                  attributes: ["code", "name"],
+                },
+                {
+                  model: KelurahanModel,
+                  as: "villageData",
+                  attributes: ["code", "name"],
+                },
+              ],
+              attributes: {
+                exclude: [
+                  "prov",
+                  "city",
+                  "district",
+                  "village",
+                  "createdAt",
+                  "updatedAt",
+                  "deletedAt",
+                  "address_uuid",
+                  "uuid",
+                  "faskesUuid",
+                ],
+              },
+            },
+          ],
+        },
       ],
     });
 
-    const resp = result.toJSON();
-    resp.poli = resp.LokasiModels; // Pindahkan LokasiModels ke poli
-    delete resp.LokasiModels; // Hapus key LokasiModels (opsional)
-    return resp; // Jika ingin tetap object
+    console.log(JSON.stringify(result, null, 2));
+
+    const resp = result?.toJSON();
+    if (!resp) return resp;
+
+    // const manualCheckAddress = await AddressModel.findOne({
+    //   where: { uuid: "01995580-1ff0-772e-a5aa-b410e493cb43" },
+    //   raw: true, // hasil berupa plain object, bukan instance Sequelize
+    // });
+    // console.log("Manual check address :", manualCheckAddress?.toJSON());
+
+    const { LokasiModels, ...rest } = resp;
+    return {
+      ...rest,
+      poli: LokasiModels,
+    };
   }
 }
