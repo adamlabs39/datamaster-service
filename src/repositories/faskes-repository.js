@@ -227,8 +227,10 @@ export default class FaskesRepository extends BaseRePosiotry {
     }
     const { count, rows } = await FaskesModel.findAndCountAll({
       where: whereClause,
+      distinct: true, // ⬅️ penting!
+      col: "id",
       limit: request.pageSize,
-      offset: request.page,
+      offset: (request.page - 1) * request.pageSize,
       order: [["id", request.orderBy]],
       include: [
         {
@@ -237,6 +239,7 @@ export default class FaskesRepository extends BaseRePosiotry {
         },
       ],
     });
+    // console.log("rows => ", JSON.stringify(rows));
     if (count == 0) {
       return [];
     } else {
@@ -248,7 +251,7 @@ export default class FaskesRepository extends BaseRePosiotry {
           return resp;
         }),
         paginationInfo: {
-          totalPage: Math.ceil(request.pageSize / count),
+          totalPage: Math.ceil(count / request.pageSize),
           totalItem: count,
           currentPage: request.page,
           limit: request.pageSize,
