@@ -39,5 +39,4 @@ practitionerRouter.delete(
   "/practitioner/:uuid",
   PractitionerController.deletePractitioner
 );
-
 export default practitionerRouter;

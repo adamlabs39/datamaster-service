@@ -445,6 +445,23 @@ export default class PractitionerRepository extends BaseRePosiotry {
     });
   }
 
+  static async findPractitionerByCodeAntrianByFaskes(req) {
+    return await Practitioner.findOne({
+      where: {
+        code_antrian_dokter: req.code,
+        faskes_uuid: req.faskes_uuid,
+      },
+      include: [
+        {
+          model: Pegawai,
+          as: "Pegawai", // Optional: specify alias if needed
+          required: true, // Ensures only Practitioners with associated Pegawai are included
+          attributes: ["name", "nik", "tipe", "tanggal_lahir", "gender"],
+        },
+      ],
+    });
+  }
+
   static async findPractitionerBySatuSehatId(satu_sehat_id) {
     return await Practitioner.findOne({
       where: { satu_sehat_id: satu_sehat_id },

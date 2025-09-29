@@ -33,6 +33,7 @@ app.use(
     "/api/v3/datamaster/mobile/kabupaten",
     "/api/v3/datamaster/mobile/kecamatan",
     "/api/v3/datamaster/mobile/kelurahan",
+    "/api/v3/datamaster/mobile/practitioner/code-antrian/:code",
   ])
 );
 app.use(snakeCaseKeys);

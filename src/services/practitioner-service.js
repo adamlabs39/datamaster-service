@@ -325,4 +325,22 @@ export default class PractitionerService {
     });
     return generateSuccessResponse(`Berhasil menghapus practitioner`);
   }
+
+  static async findPractitionerByCodeAntrianByFaskes(req) {
+    const practitioner =
+      await PractitionerRepository.findPractitionerByCodeAntrianByFaskes(req);
+    if (!practitioner)
+      throw new HttpException(
+        generateErrorResponse(
+          "Gagal",
+          "notfound",
+          `practitioner dengan uuid ${request.uuid} tidak ditemukan`
+        ),
+        HttpStatus.NOT_FOUND
+      );
+    return generateSuccessResponse(
+      "Berhasil menampilkan practitioner",
+      practitioner
+    );
+  }
 }

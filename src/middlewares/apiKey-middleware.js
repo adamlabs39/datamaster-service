@@ -24,6 +24,7 @@ export function apiKeyMiddleware(request, response, nextFunction) {
     console.log("Deskripsi API Key:", process.env.API_KEY_SECRET);
     console.log("API Key:", apiKey);
     const descript = Criptio.AES.decrypt(apiKey, process.env.API_KEY_SECRET);
+    console.log("Hasil Deskripsi:", descript.toString(Criptio.enc.Utf8));
     if (!descript.toString(Criptio.enc.Utf8)) {
       throw new HttpException(
         generateErrorResponse("Gagal", "Unauthorized", "X-API-KEY tidak valid"),

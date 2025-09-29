@@ -159,4 +159,18 @@ export default class PractitionerController {
       nextFunction(error);
     }
   }
+
+  static async findPractitionerByCodeAntrianByFaskes(req, res, nextFunction) {
+    try {
+      let data = req.params;
+      data.faskes_uuid = req.headers.faskes_uuid;
+
+      const result =
+        await PractitionerService.findPractitionerByCodeAntrianByFaskes(data);
+      res.status(200).json(result);
+      res.status;
+    } catch (error) {
+      nextFunction(error);
+    }
+  }
 }

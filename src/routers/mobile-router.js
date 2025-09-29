@@ -49,4 +49,10 @@ mobileRouts.get(
   apiKeyMiddleware,
   KelurahanController.getAllKelurahan
 );
+
+mobileRouts.get(
+  "/mobile/practitioner/code-antrian/:code",
+  apiKeyMiddleware,
+  PractitionerController.findPractitionerByCodeAntrianByFaskes
+);
 export { mobileRouts };
