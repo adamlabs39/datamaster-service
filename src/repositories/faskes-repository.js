@@ -203,6 +203,12 @@ export default class FaskesRepository extends BaseRePosiotry {
       foreignKey: "faskes_uuid",
       targetKey: "uuid",
     });
+    FaskesModel.hasOne(FaskesProfilesModel, {
+      foreignKey: "faskesUuid",
+      sourceKey: "uuid",
+      constraints: false,
+    });
+
     let whereClause;
     if (request.search) {
       whereClause = {
@@ -236,6 +242,54 @@ export default class FaskesRepository extends BaseRePosiotry {
         {
           model: LokasiModel,
           required: false,
+        },
+        {
+          model: FaskesProfilesModel,
+          required: false,
+          as: "faskes_profile",
+          include: [
+            {
+              model: AddressModel,
+              required: false,
+              as: "address",
+              include: [
+                {
+                  model: ProvinceModel,
+                  as: "province",
+                  attributes: ["code", "name"],
+                },
+                {
+                  model: KabupatenModel,
+                  as: "cityData",
+                  attributes: ["code", "name"],
+                },
+                {
+                  model: KecamatanModel,
+                  as: "districtData",
+                  attributes: ["code", "name"],
+                },
+                {
+                  model: KelurahanModel,
+                  as: "villageData",
+                  attributes: ["code", "name"],
+                },
+              ],
+              attributes: {
+                exclude: [
+                  "prov",
+                  "city",
+                  "district",
+                  "village",
+                  "createdAt",
+                  "updatedAt",
+                  "deletedAt",
+                  "address_uuid",
+                  "uuid",
+                  "faskesUuid",
+                ],
+              },
+            },
+          ],
         },
       ],
     });
