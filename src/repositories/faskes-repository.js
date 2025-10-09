@@ -254,21 +254,6 @@ export default class FaskesRepository extends BaseRePosiotry {
               as: "address",
               include: [
                 {
-                  model: ProvinceModel,
-                  as: "province",
-                  attributes: ["code", "name"],
-                },
-                {
-                  model: KabupatenModel,
-                  as: "cityData",
-                  attributes: ["code", "name"],
-                },
-                {
-                  model: KecamatanModel,
-                  as: "districtData",
-                  attributes: ["code", "name"],
-                },
-                {
                   model: KelurahanModel,
                   as: "villageData",
                   attributes: ["code", "name"],
@@ -276,10 +261,6 @@ export default class FaskesRepository extends BaseRePosiotry {
               ],
               attributes: {
                 exclude: [
-                  "prov",
-                  "city",
-                  "district",
-                  "village",
                   "createdAt",
                   "updatedAt",
                   "deletedAt",
@@ -376,21 +357,6 @@ export default class FaskesRepository extends BaseRePosiotry {
               as: "address",
               include: [
                 {
-                  model: ProvinceModel,
-                  as: "province",
-                  attributes: ["code", "name"],
-                },
-                {
-                  model: KabupatenModel,
-                  as: "cityData",
-                  attributes: ["code", "name"],
-                },
-                {
-                  model: KecamatanModel,
-                  as: "districtData",
-                  attributes: ["code", "name"],
-                },
-                {
                   model: KelurahanModel,
                   as: "villageData",
                   attributes: ["code", "name"],
@@ -398,10 +364,6 @@ export default class FaskesRepository extends BaseRePosiotry {
               ],
               attributes: {
                 exclude: [
-                  "prov",
-                  "city",
-                  "district",
-                  "village",
                   "createdAt",
                   "updatedAt",
                   "deletedAt",
