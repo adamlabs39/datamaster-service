@@ -16,8 +16,8 @@
     "supertest": "^6.3.4"
   },
   "dependencies": {
-    "@adameds/authorization-sdk": "^1.0.5",
-    "@adameds/model-sdk": "^1.0.90",
+    "@adameds/authorization-sdk": "^1.0.0",
+    "@adameds/model-sdk": "^1.0.93",
     "axios": "^1.7.4",
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.2",
@@ -35,7 +35,7 @@
     "node-xlsx": "^0.24.0",
     "pg": "^8.12.0",
     "redis": "^4.7.0",
-    "sequelize": "^6.37.5",
+    "sequelize": "^6.37.7",
     "sequelize-cli": "^6.6.2",
     "uuid": "^10.0.0",
     "uuidv7": "^1.0.1",
